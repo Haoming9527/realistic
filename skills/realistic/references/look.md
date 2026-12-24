@@ -1,5 +1,7 @@
 # A light path you can test
 
+For a film under [blind review](blind-review.md), use the permitted views and numerical checks only. Keep other experiments for interactive work or unrestricted stills.
+
 ## Establish exposure before dressing
 
 Work in scene-linear light. Decode color textures once, treat normals, roughness, occlusion and height as data. Check a neutral surface, dark recess and bright specular at the same exposure. Keep the high range until the output transform. Use one display transform and disclose SDR versus actual HDR delivery. A bright SDR movie can come from a linear HDR render.
@@ -16,7 +18,7 @@ Use a surface's real scale. Separate body color, micro-normal and roughness. Tes
 
 ## Prove an effect
 
-Choose a shaded matte patch reached indirectly and a nearby control with a different light path. Disable auto-exposure, temporal jitter, bloom and changing noise. Hide the donor from the crop. Save a baseline, then change just the donor from muted blue to red at similar luminance. Recompute indirect light. Compare **only the shaded receiver** and control with [the crop tool](tools.md). The receiver should shift red relative to the control. Also inspect a blocked receiver or disable the indirect channel. If both patches move together, suspect grading or a fill. One A/B result supports the specific path. It cannot certify a renderer.
+See [experiments.md](experiments.md) for the test procedure and a two-way threshold check. Choose a shaded matte patch reached indirectly and a nearby control with a different light path. Disable auto-exposure, temporal jitter, bloom and changing noise. Hide the donor from the crop. Save a baseline, then change just the donor from muted blue to red at similar luminance. Recompute indirect light. Compare **only the shaded receiver** and control with [the crop tool](tools.md). The receiver should shift red relative to the control. Also inspect a blocked receiver or disable the indirect channel. If both patches move together, suspect grading or a fill. One A/B result supports the specific path. It cannot certify a renderer.
 
 Test a reflection by moving sideways until its bright source leaves the screen. Its reflection should still follow the geometry. Move the source separately. For adaptation, pan from bright sky into shadow and record a short strip. Highlights should settle quickly on entry to brightness and shadow detail should return gradually after turning away. Keep adaptation off for comparisons.
 

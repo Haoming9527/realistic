@@ -1,0 +1,109 @@
+"""Offline checks for a standalone installation of the skill."""
+
+import re
+import shutil
+import subprocess
+import sys
+import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from urllib.parse import unquote, urlsplit
+
+SOURCE = Path(__file__).resolve().parents[1] / "skills" / "realistic"
+LINK = re.compile(r"(?:\]\(\s*|^ {0,3}\[[^\]\n]+\]:\s*)<?([^\s>)]+)", re.MULTILINE)
+PRIVATE_PATH = re.compile(
+    r"file://|/(?:home|Users|root|tmp|private/var|mnt/data)/"
+    r"|[a-z]:[\\/]Users[\\/]|(?:^|[^\w])\.work[\\/]",
+    re.IGNORECASE,
+)
+
+
+class InstalledSkill(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        folder = TemporaryDirectory()
+        cls.addClassCleanup(folder.cleanup)
+        cls.root = shutil.copytree(
+            SOURCE,
+            Path(folder.name).resolve() / SOURCE.name,
+            symlinks=True,
+            ignore=shutil.ignore_patterns("__pycache__", "*.pyc"),
+        )
+
+    def test_entry_point(self):
+        text = (self.root / "SKILL.md").read_text(encoding="utf-8")
+        header = re.match(r"---\n(.+?)\n---\n", text, re.DOTALL)
+        self.assertIsNotNone(header)
+        self.assertRegex(header[1], rf"""(?m)^name: *['"]?{self.root.name}['"]? *$""")
+        self.assertRegex(header[1], r"(?m)^description: *\S")
+
+    def test_local_links_and_paths(self):
+        for path in self.root.rglob("*"):
+            with self.subTest(path=path.relative_to(self.root)):
+                self.assertTrue(path.resolve(strict=True).is_relative_to(self.root))
+                if path.suffix not in {
+                    ".md",
+                    ".py",
+                    ".yaml",
+                    ".yml",
+                    ".json",
+                    ".txt",
+                    ".tsv",
+                }:
+                    continue
+                text = path.read_text(encoding="utf-8")
+                self.assertNotRegex(text, PRIVATE_PATH)
+                self.assertNotRegex(
+                    text,
+                    r"(?i)\b(?:x|twitter|t|fxtwitter|vxtwitter)\.(?:com|co)/|/i/article/|/status/\d{10,}",
+                )
+                if path.suffix != ".md":
+                    continue
+                for href in LINK.findall(text):
+                    url = urlsplit(href)
+                    if url.scheme == "https":
+                        self.assertIn(
+                            url.hostname,
+                            {
+                                "registry.khronos.org",
+                                "docs.blender.org",
+                                "threejs.org",
+                                "pbr-book.org",
+                                "www.openstreetmap.org",
+                                "www.mlit.go.jp",
+                                "www.usgs.gov",
+                            },
+                        )
+                        continue
+                    self.assertFalse(url.scheme or url.netloc, href)
+                    local = Path(unquote(url.path))
+                    self.assertFalse(local.is_absolute(), href)
+                    target = (path.parent / local).resolve() if url.path else path
+                    self.assertTrue(target.is_relative_to(self.root), href)
+                    self.assertTrue(target.is_file(), href)
+
+    def test_helpers_without_checkout_or_site_packages(self):
+        for script, *args in (
+            ("world.py", "plan", "--seconds", "1", "--fps", "24"),
+            ("continuity.py", "--help"),
+            ("receipts.py",),
+            ("projection.py", "--help"),
+            ("review.py", "--help"),
+            ("delivery.py", "--help"),
+            ("rail.py", "--help"),
+            ("techniques.py", "--list"),
+        ):
+            with self.subTest(script=script):
+                result = subprocess.run(
+                    [sys.executable, "-EBS", self.root / "scripts" / script, *args],
+                    cwd=self.root.parent,
+                    capture_output=True,
+                    text=True,
+                    timeout=10,
+                    check=False,
+                )
+                self.assertEqual(result.returncode, 0, result.stderr)
+
+
+if __name__ == "__main__":
+    unittest.main()

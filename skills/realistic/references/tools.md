@@ -1,6 +1,18 @@
 # Local checks
 
-Run examples from the installed skill directory, or use the full path of the helper with file arguments relative to your working directory. Python 3.9+ suffices for planning and receipts. The other commands use local FFmpeg and ffprobe. These tools never install dependencies or contact a service.
+Run examples from the installed skill directory, or use the full path of the helper with file arguments relative to your working directory. Python 3.9+ suffices for planning, receipts, technique lookup, projection and review logs. Image comparisons and media inspection also use local FFmpeg and ffprobe. These tools never install dependencies or contact a service.
+
+## Find the right check
+
+Start with [local planning](local.md) to estimate a render budget from observed times.
+
+- [Diagnose a visible symptom](diagnosis.md) or [query the technique index](techniques.md).
+- [Measure model fit](assembly.md) and [check the camera path](motion.md) before rendering.
+- For a new move, [sample a camera rail](rail.md) across its timed keys.
+- [Scan a finished encode](delivery.md) for black frames, altered timing or an unexpected audio change.
+- [Line up picture, effects and audio](timing.md) on one timeline.
+- [Prepare anonymous stills and record one independent decision](review-log.md) per round.
+- [Design a fair comparison](comparison.md) from original outputs.
 
 ## Time a shoot
 
@@ -43,3 +55,18 @@ for i in frames:
 ```
 
 Map logical names to all input files. Validators must return a boolean after checking decoding and expected shape or channels. Writers receive a temporary path with the real extension. The helper expects one writer per target and a single file per stage. Keep immutable versions in separate folders if a revision must survive. The sidecar verifies identity and content. It cannot infer a missing dependency or judge a picture.
+
+## Locate held images
+
+After the single final render, check for stutter in the decoded film or one fixed region. This uses FFmpeg and FFprobe. No new render is required.
+
+```sh
+python3 scripts/world.py cadence film.mp4
+python3 scripts/world.py cadence film.mp4 --region 160 110 300 420 --threshold 0.25 --minimum 3
+```
+
+The region is x, y, width, height in coded pixels from the top left. Frame numbers are one-based. Times come from the actual presentation timestamps of the first and last pictures in a run. The minimum includes the first picture. Each pair in a run changes by at most the threshold, measured as mean absolute 8-bit luma difference on a grid downsampled to at most 64 pixels on its longer side. The default threshold is 0.15 and the minimum is two frames. A threshold of zero still compares downsampled luma. Intentional holds and still regions can match. Camera motion, grain or compression can mask frozen elements. Inspect flagged passages at speed before drawing a conclusion. Use `verify` for timestamps, frame counts and the soundtrack.
+
+## Check a doorway in both directions
+
+Use [experiments.md](experiments.md) to set up a reproducible browser test. Run `python3 scripts/continuity.py --help` from the installed skill. This helper compares existing pictures. Keep new control captures outside a film review with a stills-only limit.

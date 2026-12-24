@@ -1,22 +1,29 @@
 # A place to explore
 
-Decide how the visitor gets around. A free walk, a constrained path and a guided orbit imply different obligations. Respect the brief. Keep a continuous ground plane, depth and coherent lighting wherever the visitor can go. If supplying a tour of panoramas, describe it as such.
+Describe what the visitor can do and what they should see. Choose a free walk, constrained path or guided orbit to suit the brief. Label a panorama tour clearly. These checks apply to an interactive deliverable. For film work under [blind review](blind-review.md), keep to the selected stills and skip additional views and test passes.
 
-## Get to the first view
+> Walk from a sunlit station platform under the canopy and turn around. Light off the paving reveals a route map in shade. Sidestep and watch the roof trusses slide across a puddle while the grit stays put.
 
-- Start with an eye at a plausible height and a lens that can see both a human-scale object and its surroundings. Keep vertical lines stable unless the viewer looks up. A first-person route needs a standing surface, ground clearance, walls, step limits, and a way back out. Sweep the camera body against geometry across a time step. At low frame rates, subdivide motion rather than tunneling.
-- Choose a reachable close subject, a way to look back and a visible continuation at the boundary. Spend the first pass on one space with these properties. Give the user a working preview early enough for the first walk to influence the rest.
-- Prefer direct touch or pointer input, keyboard alternatives and an obvious reset. Stop a guided camera before handing over control, ease from the actual pose and avoid a jump when returning. Clamp huge deltas after tab suspension. Clear active keys and drags on blur. Support reduced motion and keep sound user-initiated.
-- Draw a useful first image while heavier assets load. Report real progress where available. Provide recovery for a missing file, a graphics context failure and a device without the chosen backend. An image or video fallback can still deliver a visit if clearly labeled.
+## Walk one room before expanding
+
+- Make one space navigable early. Set eye height and field of view against a familiar object. Include a close approach, a reverse view and a way back. Walk right up to an opening. The sliver of world beyond it may now fill the view. Share a working preview and let the first walk guide what to build next.
+- Set step limits and sweep the body against floors and walls. Subdivide long time steps. Drive footfalls and subtle camera motion from grounded distance traveled **after collision resolution**. Pushing into a wall or turning in place should produce no strides. Offer reduced motion and start audio on user input.
+- Support pointer or touch, keyboard alternatives and reset. Hand off a guided camera at its actual pose. Clear keys and drags on blur and clamp elapsed time after suspension.
 
 ## Divide the work
 
-Profile the target device before choosing a rendering path. Inspect the installed engine version. For Three.js, check the scene's unit scale, color-space annotations, light units, shadow bounds and the final pass. Verify that a post chain does not duplicate tone mapping. Test a standard display before enabling an HDR path. Provide fallbacks for optional features.
+Set a frame budget on the target device. At 60 Hz the whole frame has 16.7 ms. Record actual render dimensions, cold load, shader warm-up and median and 95th percentile frame times along the route. Time GPU passes where supported. Batch by region, instance repeated pieces with stable seeds and cull tiny distant detail. Try a smaller reflection target before lowering overall resolution.
 
-Keep static structure, local irradiance and immediate responses distinct. Instance repeated objects with stable seeds. Batch architecture by material and location. Recompute a reflection when its contents or observer change. Keep camera-hidden contributors to reflection and shadow passes. Start with good silhouettes and shadow contact. Reduce reflection resolution, work per visible region and pixel ratio before sacrificing the cue the brief depends on. Measure the cost in frame times at a stated viewport and device, including loading and shader warm-up.
+Choose the split according to what changes. Use [look development](look.md) for light paths and material checks.
+
+- **Fixed daylight.** Consider baking diffuse bounce offline into lightmaps for architecture and irradiance probes for moving or unmapped objects. Keep direct sun and sky separate from bounce. At fixed exposure, disabling bounce should dim the route map while leaving direct shadow boundaries intact. If the sun moves or openings change, plan how to refresh the affected light.
+- **Moving light and shadow.** Cache visibility for fixed lights and blockers. Update shadows for moving casters and carried lights. If a handheld beam needs bounce, sample lit surfaces near the beam and check visibility to each receiver. Test the far side of a thin wall for leaks.
+- **Changing viewpoint.** Keep shine and shadows out of base color. Use shader normals and roughness to distinguish intact glaze, chips and grout. Sample local reflection probes for broad gloss. A sharp reflection in still water may warrant a planar pass from a mirrored camera. Cull from each pass's viewpoint so an offscreen truss can still appear in water or cast a shadow.
+- **Display.** Preserve linear HDR values through lighting and apply one output transform. Test tone-mapped SDR and verify HDR output on supported hardware before claiming it. If the route crosses large brightness changes, meter the scene so a passing glint cannot darken the room. Adapt quickly into brightness and more slowly into shade.
 
 ## Check the walk in a real browser
 
-Use the project's existing tests or expose a small **development-only** interface to set pose, time, fixed exposure, random seed and individual lighting contributions. Wait for an explicit assets-ready and rendered state. Verify a requested pose was applied. Capture the same camera after disabling one contribution. Do not ship a remote execution or debug console.
-
-Check the route with actual keys or touch as well as any scripted poses. Inspect the starting frame, a glance down, the brightest point, a seam approached from each direction, the view back, and one unexpected viewpoint. Resize to a phone, pause and resume, and try a cold reload. Record console and asset failures. A good desktop capture does not verify touch input. Check motion across a seam, shadows during movement, steps against a wall, temporal shimmer and exposure pumping. Save a reproducible bad pose before fixing it.
+1. Walk with real controls. Look down, turn back, approach a bright opening and stray from the planned route. Watch for shimmer, exposure pumping and sliding shadows. Save the failing pose, facing direction and movement that revealed it.
+2. Replay the route with project tests or a **development-only** pose setter. Lock time, seed and exposure. Disable sway, grain and jitter. Wait for assets and verify that the requested pose has rendered. Keep debug controls out of the shipped build.
+3. For a doorway blink, place the camera a tiny distance to either side of the threshold with orientation fixed. Repeat the pair facing back. A distant wall should change little more than in two captures from one pose. Isolate room culling, reflected visibility, fog and probe blending. Save the regression test and repeat the actual crossing with effects restored.
+4. Test touch on a target device, resize, pause, resume and reload cold. Show a useful view while loading and log asset or console errors. Exercise recovery for missing files, context loss and an unsupported graphics backend. Test and label any still or video fallback.
