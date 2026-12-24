@@ -42,3 +42,10 @@ Two edge vectors define a local plane on each triangle. The singular values of t
 The JSON reports the worst positive extension and shortening in percent, plus maximum pin drift when applicable. Each includes a frame and a triangle or vertex index. Omit limits for a report alone. Exit 0 means reported or within limits, 1 means a supplied limit was exceeded and 2 indicates invalid input, including collapsed triangles.
 
 Check the flagged triangle against its neighbors. For an inextensible flag, rotate each strip about a shared fold and carry its rest lengths along the cloth. For pin drift, check the anchor space, weights and update order. Retest the same times. A pass covers only sampled times and says nothing about collision, self-intersection or the realism of the wind.
+
+
+## When motion is sound but the cloth still looks stiff
+
+Separate silhouette, shading and load. Identify the stretched front of a bent knee, the compressed side, and where excess fabric comes to rest at a boot. Compare the loaded and trailing legs at the same scale. A narrow knit may have a single gathered crease. A loose leg may hang straight past the calf and break over the tongue. Regular ridges around the whole leg suggest a corrugated tube.
+
+If the crease exists, [project its width through the shutter](detail.md). Check which side of each lip faces the key and which side can actually see it. A large fill can give both sides the same value. Test a plausible raking light with [paths to the visible garment](lightpath.md). Check that nearby ice, skin and seams keep their tone. If the whole contour is wrong, change the cut or support under the cloth before adjusting the light.

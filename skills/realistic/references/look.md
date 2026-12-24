@@ -33,4 +33,8 @@ Test a reflection by moving sideways until its bright source leaves the screen. 
 | The distant city looks pasted on | Check atmospheric separation, depth-dependent motion, setbacks, exposure and what appears behind the foreground during travel. |
 | A still passes but the move crawls | Disable temporal filters, hold seeds, inspect neighboring crops. Separate stochastic noise from undersampled detail and level changes. |
 
+**A white patch can come from very few samples.** Inspect the existing linear image before denoising and glare. Compare the median, upper tail and maximum in the affected patch, plus a nearby textured surface and an intended light source. In one ice reflection the median stayed near 0.26 but a few values exceeded 4,000. After glare, most of the patch displayed as white. Darkening the entire picture would have cost the rest of the shot.
+
+Check the size, aim and power of the source and the surface normals first. Distinguish a persistent reflected light from rare, extreme contributions. Where more samples cannot fit the budget, a per-sample limit in the renderer can reduce variance at the cost of energy. Choose it from the actual exposure. Check the intended bright sources and shadows again. In the same shot, the affected patch recovered its texture while the 95th percentile of a tree's lights stayed at 217 on a 0–255 scale. A stable still cannot establish temporal stability.
+
 Add restrained glare from bright energy, depth of field from an actual focus distance, and motion blur from the shot clock. Compare the clean frame before accepting any lens effect. A camera treatment cannot supply missing geometry.

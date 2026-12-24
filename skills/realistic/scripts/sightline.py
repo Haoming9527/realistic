@@ -19,6 +19,7 @@ def inspect(
     on_subject=None,
     trace_blockers=False,
     on_reflection=None,
+    on_subject_cell=None,
 ):
     """Trace a sparse grid. The optional callback gets each direct hit's name, point and normal."""
     if not 8 <= columns <= 512:
@@ -144,6 +145,8 @@ def inspect(
                         v0 + (i + 0.5) * (v1 - v0) / rows,
                     )
                 )
+                if on_subject_cell is not None:
+                    on_subject_cell(j, i)
                 if on_subject is not None:
                     on_subject(name, point, normal)
                 if on_reflection is not None:

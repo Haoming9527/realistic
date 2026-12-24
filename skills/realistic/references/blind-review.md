@@ -1,6 +1,6 @@
 # Could a camera have captured this?
 
-Use the optional [review log](review-log.md) to prepare anonymous PNGs, record a single verdict with findings and changes, and close the process on the first unanimous pass.
+The optional [review log](review-log.md) can prepare anonymous PNGs, [check the copies and print the neutral question](review-log.md#get-the-neutral-question), then record a single verdict with findings and changes. Stop on the first unanimous pass.
 
 Apply this by default to every photorealistic still, film and interactive world. Keep deliberately stylized briefs in their requested style. An explicit user constraint takes priority. The builder checks fidelity to the request separately. The reviewer sees nothing about the task, the source, the intended repairs or earlier decisions.
 

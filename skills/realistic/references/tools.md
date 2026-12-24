@@ -21,7 +21,7 @@ Start with [local planning](local.md) to estimate a render budget from observed 
 - [Diagnose a visible symptom](diagnosis.md) or [query the technique index](techniques.md).
 - [Trace direct and reflected views in Blender](sightline.md) through a sparse grid of rays.
 - [Measure model fit](assembly.md) and [check the camera path](motion.md) before rendering.
-- [Locate lookalikes in a shot](field-checks.md#check-lookalikes-in-camera-space) and [measure fabric stretch and pin drift](fabric.md) without another render.
+- [Locate lookalikes in a shot](field-checks.md#check-lookalikes-in-camera-space), [compare mirrored silhouettes](field-checks.md#look-for-a-repeated-outline) and [measure fabric stretch and pin drift](fabric.md) without another render.
 - [Project a fine detail](detail.md) through the lens at shutter open, middle and close.
 - For a new move, [sample a camera rail](rail.md) across its timed keys.
 - [Scan a finished encode](delivery.md) for black frames, altered timing or an unexpected audio change.

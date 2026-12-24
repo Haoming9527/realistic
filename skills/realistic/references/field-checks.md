@@ -57,3 +57,21 @@ python3 scripts/repeats.py walk.json tags.json --within-px 25
 The first two projected centers coincide in frame 1. Frame 2 separates them by 9 pixels. The third frame separates them by 180. The tool reports one pair and two matching samples. Use `--max-depth-ratio 1.4` to narrow the search to similar apparent sizes for equally tall assets. Choose a search radius from their size on screen. The ten closest pairs appear by default. Use `--limit` to see more and `--fail-on-hit` to enforce a specific project rule.
 
 The tool checks anchor visibility inside the frame bounds. It cannot infer occlusion, appearance, limb pose, or whether repetition is intentional. Check the named locations in the existing picture. If a pair is visible, vary the underlying stance, silhouette or use. Compare the same coordinates on the next permitted review. Use `null` for a known occluded anchor in that frame.
+
+## Look for a repeated outline
+
+A row of plants can have thousands of unique branches and still repeat the same seven crown heights. Keep a formal planter's matches in scale and spacing. Change the pruning, direction of growth and order of the crowns when those should differ. Look for similar problems in rooflines or crowds.
+
+In Blender, compare the two **upper edges** from the working camera. Give both groups a common name prefix or a regular expression that selects both. Use [camera rectangles](sightline.md) in the same left-to-right order as the picture. Match the span of each row, allow for perspective and leave space above both. Use the actual frame, object names and rectangles from the shot.
+
+```sh
+blender -b scene.blend --disable-autoexec --python-exit-code 2 -P scripts/outlines.py -- \
+  --frame 42 --subject '^(Shrub|Hedge)' --columns 120 \
+  --first .12 .42 .28 .57 --second .69 .45 .83 .61
+```
+
+[The outline check](../scripts/outlines.py) looks for the first two consecutive visible hits down each column. It skips missing and top-clipped columns, takes a five-column median, and removes each line's overall tilt. `same_direction` compares left to right. `mirrored` reverses the second outline. Both report the number of paired columns, the remaining height variation in pixels and its correlation. Values near +1 indicate matching rises and falls. A flat edge or insufficient overlap gives no correlation. Check clipping, coverage and relief against the grid spacing before interpreting it. A coarser grid may miss thin tips or limbs.
+
+In the planter example, 140 columns across each group gave a same-direction correlation of −0.04 and a mirrored correlation of +0.79. Keeping the same set of heights but changing their order, lean and pruning brought the mirrored value to +0.16. The visible green edge in the two pictures changed from +0.78 to +0.18. The second measurement helped confirm that the difference survived lighting and focus.
+
+Use this as a way to locate a pattern, never a score to optimize. Deliberately matching architecture may be correct. Misaligned rectangles, a passing occluder or lighting that hides detail can change the conclusion. Check the silhouettes in the permitted pictures, then repeat the measurement at the original framing after a repair.

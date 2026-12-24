@@ -308,6 +308,69 @@ class Review(unittest.TestCase):
         grade.write_bytes(b"grade")
         self.assertEqual(self.cli("status", *sources)["state"], "approved")
 
+    def test_blind_brief_never_contains_project_context(self):
+        directory = self.cli("prepare", *self.frames)["packet"]
+        packet = ["--packet", directory]
+        result = self.cli("brief", *packet)
+        self.assertEqual(set(result), {"pictures", "brief"})
+        self.assertEqual(result["pictures"], ["A.png", "B.png"])
+        self.assertIn("genuine live-action footage", result["brief"])
+        self.assertNotRegex(result["brief"], r"(?i)\bround\b")
+        for word in (
+            "first.png",
+            "second.png",
+            directory,
+            str(self.log),
+            "previous reviewer",
+        ):
+            self.assertNotIn(word, json.dumps(result))
+        self.cli(
+            "record",
+            *packet,
+            "--reviewer",
+            "anon01",
+            "--views",
+            "pass",
+            "pass",
+            "--overall",
+            "pass",
+            "--reason",
+            "Credible surfaces and cast shadows in both views.",
+        )
+        self.cli("brief", *packet, code=2)
+
+    def test_copies_must_stay_anonymous_and_unchanged(self):
+        folder = Path(self.cli("prepare", "--still", "first.png")["packet"])
+        packet = ["--packet", str(folder)]
+        first = self.cli("brief", *packet)
+        self.assertEqual(first["pictures"], ["A.png"])
+        self.assertIn("genuine camera photograph", first["brief"])
+        photo = folder / "A.png"
+        original = photo.read_bytes()
+        notes = folder / "notes.txt"
+        notes.write_text("prior verdict")
+        self.cli("brief", *packet, code=2)
+        notes.unlink()
+        for source in ("first.png", "second.png"):
+            photo.write_bytes((self.root / source).read_bytes())
+            self.cli("brief", *packet, code=2)
+            self.cli(
+                "record",
+                *packet,
+                "--reviewer",
+                "anon",
+                "--views",
+                "pass",
+                "--overall",
+                "pass",
+                "--reason",
+                "Natural material response.",
+                code=2,
+            )
+        photo.write_bytes(original)
+        self.assertEqual(self.cli("brief", *packet), first)
+        self.assertEqual(self.cli("status", code=1)["state"], "pending")
+
     def test_packet_and_first_pass(self):
         picture(self.root / "third.png", seed=37)
         result = self.cli("prepare", *self.frames, "--frame", "127", "third.png")

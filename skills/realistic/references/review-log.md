@@ -2,6 +2,18 @@
 
 This optional Python 3.9+ helper prepares anonymous copies of existing stills and records [the blind review](blind-review.md). It never renders, sends pictures or appoints reviewers. A fresh alias cannot prove independence or visual quality. Use one private log per photograph, film or route, with one writer. Run the commands from the installed skill directory or use an absolute script path.
 
+## Get the neutral question
+
+After either `prepare` command below, set `PACKET` to the random folder printed by the command. Supply the log you used. The following example assumes a film.
+
+```sh
+python3 scripts/review.py brief private/review.json --packet "$PACKET"
+```
+
+This checks the anonymous copies against the pending record and returns only the correct question and filenames. It refuses extra files, changed pictures, symlinks or metadata added to the prepared copies. Give one new reviewer the `brief` and those pictures. Use attachments or anonymous paths. Keep the producer's notes and the log private. The check does not start a reviewer. Reading a brief twice does not authorize a second reviewer.
+
+For the same check as you record a verdict, add `--packet "$PACKET"` to `record`. If the packet changed, investigate which copies the reviewer actually saw before accepting a decision. Never transfer a verdict between images.
+
 ## One photograph
 
 Export a finished PNG in display-ready sRGB. Run these steps separately. Stop for an independent visual review between preparation and recording. The tool does not spawn an agent itself.

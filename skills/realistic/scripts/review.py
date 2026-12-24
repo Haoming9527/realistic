@@ -361,10 +361,53 @@ def prepare(args, log):
     return {"packet": str(packet), "pictures": [f"{key}.png" for key in frames]}
 
 
+def check_copies(folder, log):
+    """Check only a directory explicitly supplied by the builder."""
+    labels = [f"{label}.png" for label in log["frames"]]
+    require(
+        folder.is_dir() and not folder.is_symlink(),
+        "Expected a local picture directory",
+    )
+    require(
+        sorted(p.name for p in folder.iterdir()) == labels,
+        "Include only the anonymous pictures in this directory",
+    )
+    for name, expected in zip(labels, log["rounds"][-1]["pixels"]):
+        path = folder / name
+        require(path.is_file() and not path.is_symlink(), f"Expected a file for {name}")
+        size, digest, clean = picture(path)
+        require(
+            size == log["size"] and digest == expected,
+            f"{name} differs from the prepared pixels",
+        )
+        require(
+            path.read_bytes() == clean,
+            f"Use the original anonymous copy of {name} with no added metadata",
+        )
+    return labels
+
+
+def brief(args, log):
+    """Return the matching question and labels without any production context."""
+    require(state(log) == "pending", "Only a pending round needs a reviewer")
+    pictures = check_copies(args.packet, log)
+    # The same questions are used for manual and scripted reviews.
+    guide = Path(__file__).resolve().parents[1] / "references" / "blind-review.md"
+    text = guide.read_text(encoding="utf-8")
+    section = text.partition("### Neutral reviewer brief")[2].partition(
+        "**Review format.**"
+    )[0]
+    questions = [line[2:] for line in section.splitlines() if line.startswith("> ")]
+    require(len(questions) == 2, "Expected two neutral questions in the review guide")
+    return {"pictures": pictures, "brief": questions[0 if len(pictures) == 1 else 1]}
+
+
 def record(args, log):
     require(
         state(log) == "pending", "Prepare a round before recording its single verdict"
     )
+    if args.packet is not None:
+        check_copies(args.packet, log)
     require(len(args.reviewer) == 1, "Use exactly one fresh independent reviewer")
     require(
         len(args.views) == len(log["frames"]), "Supply one verdict per picture in order"
@@ -404,6 +447,8 @@ def run(args):
         log = {"schema": SCHEMA, "rounds": []}
     if args.action == "prepare":
         return prepare(args, log)
+    if args.action == "brief":
+        return brief(args, log)
     if args.action == "record":
         record(args, log)
     current = state(log)
@@ -457,9 +502,16 @@ def run(args):
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     commands = cli.add_subparsers(dest="action", required=True)
-    for action in ("prepare", "record", "status", "handoff"):
+    for action in ("prepare", "brief", "record", "status", "handoff"):
         parser = commands.add_parser(action)
         parser.add_argument("log", type=Path)
+        if action in ("brief", "record"):
+            parser.add_argument(
+                "--packet",
+                type=Path,
+                required=action == "brief",
+                help="check the anonymous folder returned by prepare",
+            )
         if action in ("prepare", "status"):
             parser.add_argument(
                 "--input",
