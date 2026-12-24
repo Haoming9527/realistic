@@ -1,0 +1,10 @@
+# Private renders, references, local development and deployment checkouts
+.work/
+releases/
+__pycache__/
+*.py[cod]
+.venv/
+node_modules/
+.DS_Store
+.env
+.env.*

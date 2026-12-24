@@ -1,0 +1,4 @@
+interface:
+  display_name: "Realistic"
+  short_description: "Build believable 3D places, stills and films"
+  default_prompt: "Use $realistic to build a rain-soaked tram stop at blue hour and show it from the shelter and across the tracks."

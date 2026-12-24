@@ -1,0 +1,91 @@
+"""Run with python3 -m unittest discover -s tests from the checkout."""
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+import unittest
+
+TOOLS = Path(__file__).resolve().parents[1] / "skills" / "realistic" / "scripts"
+sys.path.insert(0, str(TOOLS))
+import receipts
+
+
+class Tools(unittest.TestCase):
+    def setUp(self):
+        folder = TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.here = Path(folder.name)
+
+    def cli(self, *args, code=0):
+        command = [sys.executable, str(TOOLS / "world.py"), *args]
+        result = subprocess.run(command, cwd=self.here, capture_output=True, text=True)
+        self.assertEqual(result.returncode, code, result.stderr + result.stdout)
+        return json.loads(result.stdout) if result.stdout else None
+
+    def test_timing(self):
+        data = self.cli("plan", "--seconds", "20", "--fps", "24", "--ends", "120","216","312","480",
+                        "--cold","4","--warm","1","2","--batch","60")
+        self.assertEqual(data["frames"], 480)
+        self.assertEqual(data["samples_per_channel"],960000)
+        self.assertEqual(data["observed_range_projection_s"], [504, 976])
+        fractional = self.cli("plan","--seconds","1001/100","--fps","24000/1001","--ends","3","61","240","--rate","44100")
+        self.assertEqual(sum(s["samples"] for s in fractional["shots"]),441441)
+        self.cli("plan","--seconds","10","--fps","24000/1001",code=2)
+        self.cli("plan","--seconds","1","--fps","24","--ends","12","12","24",code=2)
+
+    def test_recovery(self):
+        source = self.here / "geometry"
+        raw, final = self.here / "raw", self.here / "final"
+        source.write_bytes(b"scene")
+        valid = lambda p: p.read_bytes() == b"picture"
+        write = lambda p: p.write_bytes(b"picture")
+        key = receipts.identity({"shutter":0.5}, {"geometry":source})
+        self.assertTrue(receipts.produce(raw, key, write, valid))
+        self.assertFalse(receipts.produce(raw, key, write, valid))
+        look = receipts.identity({"gain":1}, {"raw":raw})
+        def crash(p):
+            p.write_bytes(b"partial")
+            raise RuntimeError()
+        with self.assertRaises(RuntimeError):
+            receipts.produce(final,look,crash,valid)
+        self.assertFalse(final.exists())
+        self.assertTrue(receipts.ready(raw,key))
+        receipts.produce(final,look,write,valid)
+        self.assertFalse(receipts.ready(final,receipts.identity({"gain":2},{"raw":raw})))
+        self.assertFalse(receipts.ready(raw,receipts.identity({"shutter":0.25},{"geometry":source})))
+        final.write_bytes(b"corrupt")
+        self.assertFalse(receipts.ready(final,look))
+        self.assertTrue(receipts.produce(final,look,write,valid))
+        self.assertTrue(receipts.ready(raw,key))
+        source.write_bytes(b"new scene")
+        self.assertFalse(receipts.ready(raw,receipts.identity({"shutter":0.5},{"geometry":source})))
+
+    @unittest.skipUnless(shutil.which("ffmpeg") and shutil.which("ffprobe"), "FFmpeg required")
+    def test_change_control(self):
+        for filename, values in [("a.ppm",[40,40,70, 50,50,50]), ("b.ppm",[78,45,45, 55,55,55])]:
+            (self.here / filename).write_bytes(b"P6\n2 1\n255\n" + bytes(values))
+        args = ["compare","a.ppm","b.ppm","--receiver","0","0","1","1","--control","1","0","1","1"]
+        self.assertEqual(self.cli(*args,"--expect","red")["receiver_minus_control"],[33,0,-30])
+        self.cli(*args,"--expect","blue",code=1)
+        self.cli(*args,"--control","2","0","1","1",code=2)
+
+    @unittest.skipUnless(shutil.which("ffmpeg") and shutil.which("ffprobe"), "FFmpeg required")
+    def test_decode(self):
+        subprocess.run(["ffmpeg","-nostdin","-v","error","-f","lavfi","-i","testsrc2=s=160x96:d=1:r=24",
+                        "-f","lavfi","-i","anullsrc=r=48000:cl=stereo:d=1","-c:v","mpeg4","-c:a","aac","clip.mp4"],
+                       cwd=self.here, check=True)
+        args = ["verify","clip.mp4","--seconds","1","--fps","24","--size","160","96","--audio","--channels","2"]
+        self.assertEqual(self.cli(*args)["timeline_samples"],48000)
+        self.cli(*args,"--fps","25",code=2)
+        self.cli(*args,"--seconds","2",code=2)
+        self.cli(*args,"--channels","1",code=2)
+        with (self.here / "clip.mp4").open("r+b") as f:
+            f.truncate(512)
+        self.cli(*args,code=2)
+
+
+if __name__ == "__main__":
+    unittest.main()
