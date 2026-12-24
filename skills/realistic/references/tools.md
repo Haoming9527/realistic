@@ -1,6 +1,12 @@
-# Local checks
+# Local tools
 
 Run examples from the installed skill directory, or use the full path of the helper with file arguments relative to your working directory. Python 3.9+ suffices for planning, receipts, technique lookup, projection and review logs. Image comparisons and media inspection also use local FFmpeg and ffprobe. These tools never install dependencies or contact a service.
+
+## Make and verify a surface
+
+- [Build Blender materials](surfaces.md) from local color, roughness, wetness and height maps, or use a transmitting water boundary.
+- [Check a light path](lightpath.md) from a visible receiver back to the source, and see which objects block it.
+- [Measure the same regions in two existing frames](patches.md) to catch lost wear and changes outside a repair.
 
 ## Find the right check
 

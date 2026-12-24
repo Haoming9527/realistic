@@ -9,9 +9,16 @@ from collections import Counter
 
 
 def inspect(
-    scene, graph, subject, reflector=None, through=None, columns=96, region=None
+    scene,
+    graph,
+    subject,
+    reflector=None,
+    through=None,
+    columns=96,
+    region=None,
+    on_subject=None,
 ):
-    """Trace a sparse grid. Selectors are regular expressions on object names."""
+    """Trace a sparse grid. The optional callback gets each direct hit's name, point and normal."""
     if not 8 <= columns <= 512:
         raise ValueError("Use 8 to 512 columns")
     if region is None:
@@ -120,6 +127,8 @@ def inspect(
                 continue
             name, point, normal = hit
             primary[name] += 1
+            if name in targets and on_subject is not None:
+                on_subject(name, point, normal)
             if name in mirrors:
                 bounce = direction.reflect(normal.normalized())
                 follow = first(

@@ -2,6 +2,14 @@
 
 Choose the claim before collecting images. A pair of independent builds illustrates how two runs answered a brief. Changing one physical detail in a single scene tests its effect. Label these separately.
 
+## Decide what the result can show
+
+- **Creative demonstration.** Two builders respond to one short text. Framing, assets and sampling can change. Display the prompt, whole images, differences and actual cost. A prettier view can win on composition alone.
+- **Controlled repair.** Give both builders the same starting file, camera, assets, output size, renderer settings and request. Make copies of the starting file, then verify the camera transforms, resolution and render profile in both submissions. Publish the constraints separately from the short prompt. If the request is to fix a locked shot, fail a changed viewpoint even if it looks nicer.
+- **Physical experiment.** Change one variable in the same project and read the affected surfaces and a protected control. This identifies a mechanism. It does not establish an advantage for a skill.
+
+For a permitted A/B evaluation, keep the person or agent judging the comparison separate from the individual production reviewers. Randomize the labels and show complete frames at matching display sizes before original-size crops. Record fidelity to the request, visual preference and measurable errors independently. Permit a tie or neither. Reveal the identities, number of attempts, elapsed time, review effort and tools afterwards. Never turn one pair into a win rate. Only repeat when requested or within an agreed trial plan.
+
 ## With and without the skill
 
 1. **Freeze the request.** Save the exact prompt, starting files, permitted assets, delivery format, budget and stopping rule. Write down the views, actions and visible failures you will check before seeing either result.

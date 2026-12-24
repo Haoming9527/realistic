@@ -25,23 +25,42 @@ class Lessons(unittest.TestCase):
         self.log = self.base / "judgments.json"
 
     def write(self, *values):
+        """A v1 photograph log or a two-view sequence whose finding is in B."""
+        sequence = len(values[0].rstrip("+-")) == 2
+        frames = {"A": 24, "B": 81} if sequence else {"A": 1}
         rounds = []
         for i, v in enumerate(values):
-            row = {"pixels": [v[0] * 64], "packet": "private location"}
-            if len(v) > 1:
-                verdict = "pass" if v[1] == "+" else "fail"
+            row = {
+                "pixels": [d * 64 for d in v.rstrip("+-")],
+                "packet": "private location",
+                "changes": ["Updated seam"] if i else [],
+            }
+            if v[-1] in "+-":
+                verdict = "pass" if v[-1] == "+" else "fail"
+                finding = {
+                    "picture": "B" if sequence else "A",
+                    "issue": "private example",
+                    "explanation": "Fused.",
+                    "suggested_repair": "Separate.",
+                    "verification": "Look for a gap.",
+                }
                 row.update(
                     reviewer=f"fresh{i}",
                     overall=verdict,
-                    views={"A": verdict},
-                    findings=[{"picture": "A", "issue": "private example"}]
-                    if verdict == "fail"
-                    else [],
+                    views={"A": "pass", "B": verdict} if sequence else {"A": verdict},
+                    findings=[finding] if verdict == "fail" else [],
+                    reason="A private review.",
                 )
             rounds.append(row)
         self.log.write_text(
             json.dumps(
-                {"schema": "realistic-review-v1", "frames": {"A": 1}, "rounds": rounds}
+                {
+                    "schema": "realistic-review-v1",
+                    "mode": "sequence" if sequence else "still",
+                    "size": [3, 5],
+                    "frames": frames,
+                    "rounds": rounds,
+                }
             )
         )
 
@@ -53,6 +72,7 @@ class Lessons(unittest.TestCase):
             cmd + list(args), check=False, text=True, capture_output=True, timeout=5
         )
         self.assertEqual(r.returncode, 2 if bad else 0, r.stderr + r.stdout)
+        self.assertNotIn("Traceback", r.stderr)
         if not bad:
             return json.loads(r.stdout)
 
@@ -70,7 +90,7 @@ class Lessons(unittest.TestCase):
             **kw,
         )
 
-    def observe(self, result="improved", **kw):
+    def observe(self, result="improved", *args, **kw):
         return self.invoke(
             "test",
             "--result",
@@ -81,6 +101,7 @@ class Lessons(unittest.TestCase):
             "closed",
             "--evidence",
             "gap at hand",
+            *args,
             **kw,
         )
 
@@ -97,8 +118,16 @@ class Lessons(unittest.TestCase):
         self.assertEqual(self.observe()["status"], "provisional")
         self.assertEqual(self.log.read_bytes(), original)
         self.observe(bad=True)
-        self.write("c+")
+        self.write("c-")
+        self.assertEqual(
+            self.observe()["status"], "provisional"
+        )  # No before/after pair.
+        self.write("c-", "f+")
         self.assertEqual(self.observe()["status"], "reproduced")
+        after = self.read_item()["checks"][-1]
+        self.assertEqual(after["before"]["pixels"], "c" * 64)
+        self.assertEqual(after["pixels"], "f" * 64)
+        self.assertEqual(after["before"]["view"], after["view"])
         self.assertNotIn("private location", self.book.read_text())
         self.assertNotIn("private example", self.book.read_text())
         self.write("d-")
@@ -106,6 +135,110 @@ class Lessons(unittest.TestCase):
         self.write("e+")
         self.assertEqual(self.observe()["status"], "retire")
         self.assertEqual(self.invoke("list")["join"]["status"], "retire")
+
+    def read_item(self):
+        return json.loads(self.book.read_text())["lessons"]["join"]
+
+    def test_shared_establishing_view_is_not_the_target(self):
+        self.write("0a-")
+        self.propose()
+        self.write("0a-", "0b+")
+        self.observe("improved", "--view", "A", bad=True)
+        self.assertEqual(self.observe()["status"], "provisional")
+        saved = self.book.read_bytes()
+        self.write("1a-", "1c+")  # Changed only A at baseline. B is the same failure.
+        self.observe(bad=True)
+        self.write("1a-", "1d-", "1c+")  # An extra round cannot hide that reuse.
+        self.observe(bad=True)
+        self.write("1b-", "1c+")  # Old result repackaged as another baseline.
+        self.observe(bad=True)
+        self.assertEqual(self.book.read_bytes(), saved)
+        self.write("0d-", "0e+")  # Same A, independent B.
+        self.assertEqual(self.observe()["status"], "reproduced")
+        before = self.read_item()["checks"][-1]["before"]
+        self.assertEqual((before["view"], before["frame"]), ("B", 81))
+
+    def test_transfer_uses_the_selected_view(self):
+        self.write("a-")
+        self.propose()
+        self.write("a-", "b+")
+        self.observe()
+        self.write("0c-", "0d+")
+        self.observe(bad=True)  # A did not change in the new set.
+        self.assertEqual(
+            self.observe("improved", "--view", "B")["status"], "reproduced"
+        )
+        self.assertEqual(self.read_item()["checks"][-1]["before"]["pixels"], "c" * 64)
+
+    def test_legacy_local_history_can_continue_without_losing_evidence(self):
+        self.write("0a-")
+        self.propose()
+        self.write("0a-", "0b-")
+        self.observe()
+        data = json.loads(self.book.read_text())
+        item = data["lessons"]["join"]
+        for entry in (item["source"], *item["checks"]):
+            del entry["frame"]
+            entry["case"] = "0" * 64
+        self.book.write_text(json.dumps(data))
+        saved = self.book.read_bytes()
+        self.write("0a-", "0f-", "0d+")  # A different local review history.
+        self.observe(bad=True)
+        self.assertEqual(self.book.read_bytes(), saved)
+        self.write("0a-", "0b-", "0d+")
+        self.assertEqual(self.observe()["status"], "provisional")
+        current = self.read_item()
+        self.assertEqual(current["source"]["frame"], 81)
+        self.assertEqual(current["checks"][0]["evidence"], "gap at hand")
+        self.write("0c-", "0e+")
+        self.assertEqual(self.observe()["status"], "reproduced")
+
+    def test_older_transfer_without_a_baseline_stays_provisional(self):
+        self.write("a-")
+        self.propose()
+        self.write("a-", "b+")
+        self.observe()
+        self.write("c-", "d+")
+        self.observe()
+        data = json.loads(self.book.read_text())
+        item = data["lessons"]["join"]
+        del item["checks"][-1]["before"]
+        for entry in (item["source"], *item["checks"]):
+            del entry["frame"]
+        self.book.write_text(json.dumps(data))
+        saved = self.book.read_bytes()
+        self.assertEqual(self.invoke("list")["join"]["status"], "provisional")
+        self.assertEqual(self.book.read_bytes(), saved)
+
+    def test_damaged_review_cannot_be_used_as_evidence(self):
+        self.write("a-")
+        self.propose()
+        saved = self.book.read_bytes()
+        self.write("a-", "b+")
+        data = json.loads(self.log.read_text())
+        del data["rounds"][0]["reason"]
+        self.log.write_text(json.dumps(data))
+        self.observe(bad=True)
+        self.assertEqual(self.book.read_bytes(), saved)
+
+    def test_inconsistent_saved_transfer_is_never_reproduced(self):
+        self.write("a-")
+        self.propose()
+        self.write("a-", "b+")
+        self.observe()
+        self.write("c-", "d+")
+        self.assertEqual(self.observe()["status"], "reproduced")
+        original = self.book.read_text()
+        self.write("e+")
+        for bad in ({"pixels": "d" * 64}, {"view": "B"}, {"frame": 4}, {"round": 2}):
+            with self.subTest(bad=bad):
+                data = json.loads(original)
+                data["lessons"]["join"]["checks"][-1]["before"].update(bad)
+                invalid = json.dumps(data)
+                self.book.write_text(invalid)
+                self.invoke("list", bad=True)
+                self.observe(bad=True)
+                self.assertEqual(self.book.read_text(), invalid)
 
     def test_pending_and_inconclusive(self):
         self.write("a")

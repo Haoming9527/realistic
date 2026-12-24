@@ -45,6 +45,8 @@ Use actual positive frame numbers. For three pictures add a third `--frame NUMBE
 
 Give **one fresh independent reviewer** only the anonymous pictures and the [neutral reviewer brief](blind-review.md#neutral-reviewer-brief). Ensure the agent begins with empty history and cannot access producer notes. If the temporary path reveals the project, attach just the pictures. Never share the log, shell output, prior findings or source paths with this reviewer. If independent review is unavailable, leave the round pending and report the limitation.
 
+Each label needs a different picture. After a failure, use a corrected picture for every failed view. Moving the same pixels to another label cannot clear a rejection. A passing view can stay unchanged. If all views passed individually and continuity failed, change at least one view to repair the set. The helper checks the recorded decisions and image identifiers when loading a log, including older logs.
+
 ## Record the actual decision
 
 The following commands illustrate a failure and a subsequent pass. Record the reviewer's own judgment. Use a unique alias for each independent reviewer, list the views in A, B, C order, and include the set verdict. Use `--reason` or its alias `--rationale` to explain why the set passes or fails. This explanation is optional and separate from individual findings.

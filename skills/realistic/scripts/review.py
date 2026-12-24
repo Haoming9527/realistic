@@ -15,6 +15,9 @@ from pathlib import Path
 
 PNG = b"\x89PNG\r\n\x1a\n"
 SCHEMA = "realistic-review-v1"
+LABEL = re.compile(r"[A-Za-z0-9_.-]{1,64}")
+DIGEST = re.compile("[0-9a-f]{64}")
+DETAILS = ("explanation", "suggested_repair", "verification")
 
 
 def require(condition, message):
@@ -134,34 +137,137 @@ def picture(path):
 
 
 def note(text):
-    text = text.strip()
-    require(0 < len(text) <= 400, "Each note needs 1 to 400 characters")
+    text = review_text(text)
+    require(len(text) <= 400, "Each note needs 1 to 400 characters")
     return text
 
 
 def review_text(value):
-    text = value.strip()
-    require(text, "Supply nonempty text for each part of the review")
-    return text
+    require(isinstance(value, str) and value.strip(), "Supply nonempty review text")
+    return value.strip()
+
+
+def validate_verdict(entry, frames, still):
+    """Apply the same rules to a new decision and to a saved one."""
+    verdict, views, findings = entry["overall"], entry["views"], entry["findings"]
+    require(verdict in ("pass", "fail"), "Invalid overall verdict")
+    require(
+        isinstance(views, dict)
+        and views.keys() == frames.keys()
+        and all(v in ("pass", "fail") for v in views.values()),
+        "Supply one verdict per picture",
+    )
+    require(isinstance(findings, list), "Invalid findings")
+    if still or "reason" in entry:
+        review_text(entry.get("reason"))
+    if still:
+        require(views["A"] == verdict, "The single verdict must agree")
+    if verdict == "pass":
+        require(
+            "fail" not in views.values() and not findings,
+            "Every picture must pass without findings",
+        )
+    else:
+        # A set can fail on continuity even if every individual picture passed.
+        require(1 <= len(findings) <= 5, "Record one to five concrete findings")
+    for finding in findings:
+        require(
+            isinstance(finding, dict) and finding["picture"] in frames,
+            "Tie each finding to A, B or C in this set",
+        )
+        if still or any(k in finding for k in DETAILS):
+            for key in ("issue", *DETAILS):
+                review_text(finding.get(key))
+        else:
+            note(finding["issue"])  # Older sequence logs allow a short finding.
 
 
 def state(log):
+    """Validate the private history, without opening any path stored in it."""
+    require(isinstance(log, dict) and log.get("schema") == SCHEMA, "Invalid review log")
+    frames, size = log["frames"], log["size"]
+    # Before stills were supported, two- and three-frame logs had no mode.
+    mode = log.get("mode", "sequence")
+    still = mode == "still"
+    require(
+        isinstance(frames, dict)
+        and list(frames) == list("ABC"[: len(frames)])
+        and all(type(v) is int and v > 0 for v in frames.values())
+        and len(set(frames.values())) == len(frames)
+        and (
+            frames == {"A": 1}
+            if still
+            else mode == "sequence" and len(frames) in (2, 3)
+        ),
+        "Expected one photograph or two or three numbered sequence frames",
+    )
+    require(
+        isinstance(size, list)
+        and len(size) == 2
+        and all(type(v) is int and v > 0 for v in size)
+        and size[0] * size[1] <= 64_000_000,
+        "Invalid review dimensions",
+    )
     rounds = log["rounds"]
     require(
-        isinstance(rounds, list) and all(isinstance(r, dict) for r in rounds),
+        isinstance(rounds, list)
+        and rounds
+        and all(isinstance(r, dict) for r in rounds),
         "Invalid review history",
     )
-    require(
-        all(r.get("overall") == "fail" for r in rounds[:-1]),
-        "An earlier round is pending or already approved",
-    )
-    verdict = rounds[-1].get("overall")
-    if verdict == "pass":
+    reviewers, sets, rejected = set(), set(), set()
+    labels = set()
+    for i, entry in enumerate(rounds):
+        pixels, changes = entry["pixels"], entry["changes"]
         require(
-            rounds[-1]["views"] == dict.fromkeys(log["frames"], "pass"),
-            "The stored verdict is not unanimous",
+            isinstance(pixels, list)
+            and len(pixels) == len(frames)
+            and all(DIGEST.fullmatch(d) for d in pixels),
+            "Expected a pixel digest per view",
         )
-    return {None: "pending", "fail": "needs_changes", "pass": "approved"}[verdict]
+        group = frozenset(pixels)
+        require(len(group) == len(frames), "Choose distinct pictures for each view")
+        require(group not in sets, "This entire picture set has already been reviewed")
+        sets.add(group)
+        for label, digest in zip(frames, pixels):
+            require(digest not in rejected, f"View {label} repeats a failed picture")
+        require(
+            isinstance(changes, list) and bool(changes) == bool(i),
+            "Describe corrections only in rounds after a failure",
+        )
+        for change in changes:
+            note(change)
+        inputs = entry.get("inputs", {})
+        require(
+            isinstance(inputs, dict)
+            and labels <= inputs.keys()
+            and all(
+                LABEL.fullmatch(k) and DIGEST.fullmatch(v) for k, v in inputs.items()
+            ),
+            "Invalid or missing input fingerprints",
+        )
+        labels = inputs.keys()
+        if "overall" not in entry:
+            require(
+                i == len(rounds) - 1
+                and not {"views", "reviewer", "reason", "findings"}.intersection(entry),
+                "Only the last round may be pending and its verdict must be empty",
+            )
+            review_text(entry["packet"])
+            return "pending"
+        require(
+            i == len(rounds) - 1 or entry["overall"] == "fail",
+            "An earlier round is already approved",
+        )
+        alias = entry["reviewer"]
+        require(LABEL.fullmatch(alias), "Use a short reviewer alias")
+        require(alias.casefold() not in reviewers, "Use a fresh independent reviewer")
+        reviewers.add(alias.casefold())
+        validate_verdict(entry, frames, still)
+        rejected.update(
+            d for k, d in zip(frames, pixels) if entry["views"][k] == "fail"
+        )
+    return "approved" if rounds[-1]["overall"] == "pass" else "needs_changes"
 
 
 def save(path, log):
@@ -179,7 +285,7 @@ def fingerprint(files):
     """Hash explicitly supplied local files. Never open a path taken from a log."""
     result = {}
     for label, filename in files:
-        require(re.fullmatch(r"[A-Za-z0-9_.-]{1,64}", label), "Use a short input label")
+        require(LABEL.fullmatch(label), "Use a short input label")
         require(label not in result, "Use distinct input labels")
         path = Path(filename)
         require(
@@ -243,14 +349,11 @@ def prepare(args, log):
             )
             (packet / f"{label}.png").write_bytes(png)
             hashes.append(digest)
-        require(
-            all(sorted(hashes) != sorted(r["pixels"]) for r in log["rounds"]),
-            "This entire picture set has already been reviewed",
-        )
         entry = {"packet": str(packet), "pixels": hashes, "changes": changes}
         if inputs:
             entry["inputs"] = inputs
         log["rounds"].append(entry)
+        state(log)
         save(args.log, log)
     except BaseException:
         shutil.rmtree(packet)
@@ -263,14 +366,6 @@ def record(args, log):
         state(log) == "pending", "Prepare a round before recording its single verdict"
     )
     require(len(args.reviewer) == 1, "Use exactly one fresh independent reviewer")
-    alias = args.reviewer[0]
-    require(re.fullmatch(r"[A-Za-z0-9_.-]{1,64}", alias), "Use a short reviewer alias")
-    require(
-        all(
-            r.get("reviewer", "").casefold() != alias.casefold() for r in log["rounds"]
-        ),
-        "Use a fresh independent reviewer",
-    )
     require(
         len(args.views) == len(log["frames"]), "Supply one verdict per picture in order"
     )
@@ -280,40 +375,21 @@ def record(args, log):
             all(len(issue) == 5 for issue in args.finding),
             "Use --critique for a photograph, with explanation, repair and check",
         )
-        require(args.views == [args.overall], "The single verdict must agree")
-    if args.overall == "pass":
-        require(
-            "fail" not in args.views and not args.finding,
-            "Every picture must pass without findings",
-        )
-    else:
-        require(1 <= len(args.finding) <= 5, "Record one to five concrete findings")
     findings = []
     # Both flags append to one list so mixed reviews retain the critic's order.
     for label, issue, *details in args.finding:
-        require(label in log["frames"], "Tie each finding to A, B or C in this set")
-        finding = {
-            "picture": label,
-            "issue": review_text(issue) if details else note(issue),
-        }
-        if details:
-            explanation, repair, verification = map(review_text, details)
-            finding.update(
-                explanation=explanation,
-                suggested_repair=repair,
-                verification=verification,
-            )
+        finding = {"picture": label, "issue": review_text(issue)}
+        finding.update(zip(DETAILS, map(review_text, details)))
         findings.append(finding)
     entry = log["rounds"][-1]
     if args.reason is not None:
         entry["reason"] = review_text(args.reason)
     entry.update(
-        reviewer=alias,
+        reviewer=args.reviewer[0],
         views=dict(zip(log["frames"], args.views)),
         overall=args.overall,
         findings=findings,
     )
-    save(args.log, log)
 
 
 def run(args):
@@ -330,8 +406,11 @@ def run(args):
         return prepare(args, log)
     if args.action == "record":
         record(args, log)
+    current = state(log)
+    if args.action == "record":
+        save(args.log, log)
     status = {
-        "state": state(log),
+        "state": current,
         "round": len(log["rounds"]),
         "frames": log["frames"],
         "size": log["size"],
@@ -343,7 +422,7 @@ def run(args):
             {k: v for k, v in entry.items() if k not in ("packet", "pixels", "inputs")}
             for entry in log["rounds"]
         ]
-    elif state(log) == "pending":
+    elif current == "pending":
         status["packet"] = log["rounds"][-1]["packet"]
     if args.action == "status":
         if log.get("mode") == "still":

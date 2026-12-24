@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Keep project-local hypotheses tied to real review rounds. Never issue a verdict."""
+"""Keep project-local hypotheses tied to real review rounds. Never issue a verdict.
+
+Only a paired transfer supports reproduction. A first-round observation and
+older unpaired transfers stay in the ledger, but cannot prove an improvement.
+"""
 
 import argparse
 import json
@@ -7,15 +11,13 @@ import re
 import sys
 from pathlib import Path
 
-from review import SCHEMA, note, require, save, state
+from review import note, require, save, state
 
 VERSION = "realistic-lessons-v1"
 
 
-def reference(path, index=None, view=None, finding=None):
-    log = json.loads(path.read_text(encoding="utf-8"))
-    require(log["schema"] == SCHEMA, "Use a private review log")
-    state(log)
+def reference(log, index=None, view=None, finding=None):
+    """Identify a particular view within a validated history, without paths."""
     rounds = log["rounds"]
     if index is None:
         index = len(rounds)
@@ -30,16 +32,86 @@ def reference(path, index=None, view=None, finding=None):
         view = row["findings"][finding - 1]["picture"]
     labels = list(log["frames"])
     require(view in labels, "Choose an existing view")
-    pixel = row["pixels"][labels.index(view)]
-    require(re.fullmatch("[0-9a-f]{64}", pixel), "Invalid image identity")
     return {
-        "case": min(rounds[0]["pixels"]),
+        # A shared establishing view must not merge two different sets.
+        "case": ".".join(sorted(rounds[0]["pixels"])),
         "round": index,
         "view": view,
-        "pixels": pixel,
+        "frame": log["frames"][view],
+        "pixels": row["pixels"][labels.index(view)],
         "reviewer": row["reviewer"],
         "overall": row["overall"],
     }
+
+
+def observation(item, log, index, view):
+    origin = item["source"]
+    history = [origin, *item["checks"]]
+    check = reference(log, index, view or origin["view"])
+    first = log["rounds"][0]["pixels"]
+    # Old v1 references used only the smallest hash. Upgrade local records
+    # when the original reviewed view is available, never from that hash alone.
+    if (
+        "frame" not in origin
+        and origin["case"] == min(first)
+        and origin["view"] in log["frames"]
+        and origin["round"] < check["round"]
+        and reference(log, origin["round"], origin["view"])["pixels"]
+        == origin["pixels"]
+    ):
+        old = origin["case"]
+        for prior in history:
+            if prior["case"] == old:
+                prior["case"] = check["case"]
+
+    local = check["case"] == origin["case"]
+    if local:
+        require(check["view"] == origin["view"], "Recheck the same view first")
+    else:
+        require(
+            any(
+                c["case"] == origin["case"] and c["result"] == "improved"
+                for c in item["checks"]
+            ),
+            "Verify a local improvement before testing transfer",
+        )
+        if check["round"] > 1:
+            before = reference(log, check["round"] - 1, check["view"])
+            require(
+                before["pixels"] != check["pixels"], "The transfer view must change"
+            )
+            check["before"] = before
+
+    selected = first[list(log["frames"]).index(check["view"])]
+    for prior in history:
+        require(
+            check["pixels"] != prior["pixels"], "Test on a different reviewed image"
+        )
+        if prior["case"] == check["case"]:
+            require(check["round"] > prior["round"], "Use a later reviewed round")
+            actual = reference(log, prior["round"], prior["view"])
+            require(
+                all(
+                    prior[k] == v
+                    for k, v in actual.items()
+                    if k != "frame" or k in prior
+                ),
+                "The earlier review for this case has changed",
+            )
+            prior.update(actual)
+        else:
+            used = {
+                *prior["case"].split("."),
+                prior["pixels"],
+                prior.get("before", prior)["pixels"],
+            }
+            require(
+                used.isdisjoint(
+                    {selected, check["pixels"], check.get("before", check)["pixels"]}
+                ),
+                "Use a new case with a distinct baseline and result",
+            )
+    return check
 
 
 def decision(item):
@@ -50,9 +122,23 @@ def decision(item):
         return "retire"
     if any(q["result"] == "unclear" for q in results):
         return "revise"
-    source = item["source"]["case"]
-    cases = {x["case"] for x in results}
-    if source in cases and len(cases) > 1:
+    source = item["source"]
+    local = paired = False
+    for check in results:
+        require(check["result"] == "improved", "Unknown observation result")
+        if check["case"] == source["case"]:
+            local = True
+        elif "before" in check:
+            # A missing pair is normal for older books. A broken pair is not.
+            before = check["before"]
+            require(
+                all(before[k] == check[k] for k in ("case", "view", "frame"))
+                and before["round"] + 1 == check["round"]
+                and before["pixels"] != check["pixels"],
+                "Invalid transfer baseline",
+            )
+            paired = True
+    if local and paired:
         return "reproduced"
     return "provisional"
 
@@ -64,6 +150,7 @@ def run(args):
     else:
         data = {"schema": VERSION, "lessons": {}}
     items = data["lessons"]
+    require(isinstance(items, dict), "Expected a lessons ledger")
     if args.action == "list":
         return {
             k: {
@@ -77,12 +164,14 @@ def run(args):
     require(
         re.fullmatch("[a-z0-9][a-z0-9_-]{0,63}", args.key), "Use a short lowercase key"
     )
+    log = json.loads(args.log.read_text(encoding="utf-8"))
+    state(log)
     if args.action == "propose":
         require(
             args.key not in items,
             "Keep the original, use a new key for a changed hypothesis",
         )
-        origin = reference(args.log, args.round, finding=args.finding)
+        origin = reference(log, args.round, finding=args.finding)
         items[args.key] = {
             "source": origin,
             "finding": args.finding,
@@ -94,28 +183,8 @@ def run(args):
     else:
         require(args.key in items, "Unknown hypothesis")
         item = items[args.key]
-        origin = item["source"]
-        check = reference(args.log, args.round, view=args.view or origin["view"])
-        history = [origin] + item["checks"]
-        require(
-            all(check["pixels"] != v["pixels"] for v in history),
-            "Test on a different reviewed image",
-        )
-        if check["case"] == origin["case"]:
-            require(check["view"] == origin["view"], "Recheck the same view first")
-            require(
-                check["round"]
-                > max(c["round"] for c in history if c["case"] == origin["case"]),
-                "Use a later reviewed round",
-            )
-        else:
-            require(
-                any(
-                    c["case"] == origin["case"] and c["result"] == "improved"
-                    for c in item["checks"]
-                ),
-                "Verify a local improvement before testing transfer",
-            )
+        decision(item)
+        check = observation(item, log, args.round, args.view)
         item["checks"].append(
             {
                 **check,
@@ -125,8 +194,9 @@ def run(args):
                 "control": note(args.control),
             }
         )
+    status = decision(items[args.key])
     save(args.book, data)
-    return {"key": args.key, "status": decision(items[args.key])}
+    return {"key": args.key, "status": status}
 
 
 def main():
@@ -139,7 +209,11 @@ def main():
             continue
         s.add_argument("key")
         s.add_argument("--log", required=True, type=Path)
-        s.add_argument("--round", type=int)
+        s.add_argument(
+            "--round",
+            type=int,
+            help="review round (default last). Transfer compares the preceding round of the same view",
+        )
         if action == "propose":
             s.add_argument("--finding", required=True, type=int)
             for k in ("hypothesis", "expected", "protect"):

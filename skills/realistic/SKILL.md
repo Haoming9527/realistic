@@ -1,74 +1,47 @@
 ---
 name: realistic
-description: "Build and critique photoreal 3D worlds, rendered photographs and cinematic films. Use for a realistic Blender still from a short prompt, architecture, landscapes, interiors, walkable browser worlds, rendered stills and camera moves in Blender, Three.js or an existing renderer. Use when scale, artificial materials, lighting, reflections or motion break the illusion. For flat illustrations, ordinary UI or a prompt alone, use the requested medium directly."
+description: "Build, repair and independently review photorealistic 3D scenes, Blender photographs, cinematic films and interactive worlds. Use when a render looks artificial, a real place must be reconstructed, or the user wants a realistic camera move, material, lighting change or walkable environment in Blender, Three.js or an existing renderer. Keep ordinary photos, flat artwork and UI tasks in their requested medium."
 ---
 
 # Realistic
 
-Build a place that makes sense from the next viewpoint. Deliver the user's requested world, picture or film. Use the host project's engine, conventions and assets when suitable. Keep the workings out of the final picture.
+Deliver the requested picture, film or place. Make it hold up at the size and viewpoint the viewer will actually see. Use the project's engine and existing assets when suitable. Read only the route you need and the review instructions.
 
-## Independent review comes before delivery
+## Start with the shot
 
-For **every photorealistic photograph, film or explorable world**, even a one-sentence prompt, follow [blind review](references/blind-review.md). In each round **spawn exactly one fresh blind-review sub-agent** with empty history. In Codex, use `fork_turns="none"` when available. Give it only anonymous pictures and the neutral brief. Never let the builder approve its own work. Follow explicit user limits on delegation and cost. If independent review is unavailable, disclose it, leave approval pending and identify the best available output as unreviewed.
+Choose one row. Start building after that short read. Keep the plan, tests and notes proportional to the work.
 
-- **One photograph** gets one finished view, at delivery resolution. Review the actual final pixels, including any noise reduction or grade. Deliver the accepted picture unchanged and the editable scene.
-- **A film** gets only the same two or three representative production stills each round. No complete render until the first unanimous pass. Then render the entire film once.
-- **An interactive world** gets two or three actual captures along a repeatable route. Test movement and controls separately. Keep early builds available as work in progress.
+| User wants | First move |
+| --- | --- |
+| A [Blender photograph](references/photograph.md) | Place a real camera. Block the subject, one light path and its receiver. For an unconstrained still, inspect an inexpensive framing preview before dressing the set. |
+| A [film](references/film.md) | For a new sequence, block the timed moves. For an existing one, [preserve the original composition, subject and pacing](references/cinema.md). Lock two or three representative frame numbers before rendering. |
+| A [walkable world](references/interactive.md) | Build one room or route at real eye height. Check contact, parallax and how light changes across one threshold before expanding. |
+| An existing render looks artificial | Keep its strongest features. Locate the first visible failure in the supplied frame and [test a physical cause](references/diagnosis.md). Preserve locked camera, timing and framing. |
 
-The reviewer must judge photographic plausibility for each view and overall, explain the strongest three to five visible problems or fewer, propose specific physical repairs and say how to verify each. Fix the causes, inspect the result and repeat with a new independent reviewer until all pass. No fixed round count. Stop on the first pass. Use the [review log](references/review-log.md) to strip identifying metadata, record criticism separately from fixes and verify the deliverable. Never pass off a geometric test, a score or elapsed effort as a visual verdict.
+Read the actual input and [compare with real references](references/reference.md). For a named place check a defining dimension and a second viewpoint. When starting a new place without a target, use a concept image if permitted. A Blender-only or no-image-generation brief excludes generated concepts and textures. Respect the user's asset and cost constraints.
 
-## Make each attempt teach the next one
+Before adding detail, picture the minute before the shutter opens. Could the photographer stand there? Could the light, weather and activity coexist? Keep intended fiction. For a short prompt, supply one grounded detail that explains past use. A door sweeps a clean arc in dusty paving. Keep the surrounding area quiet.
 
-Use the [improvement loop](references/learning.md) throughout the build. Check the project's prior findings first. Before adding detail, name what the viewer must see, where it belongs and what must stay intact. At normal viewing size, can you point to each requested effect without reading the prompt? Identify what draws attention away from it. Fix the framing or light path early, while it is cheap. Check the same area at native resolution for the cause.
+## Build what will show
 
-A blind reviewer judges realism. You also own fidelity to the brief. For each failure, predict a visible result and choose a control that protects earlier successes. Compare both on the next permitted round. Keep verified lessons local, withdraw regressions and change the method when a problem repeats. Never ask a reviewer to validate your theory. Avoid extra renders for bookkeeping.
+1. **Frame the cause and its effect.** At normal viewing size, point to the requested subject and effect without reading the prompt. If the reflection lands on the roof instead of the hood, change the permitted layout now. Test [the camera and its reflection](references/sightline.md) or [the path to a light](references/lightpath.md) when uncertain. A clear path can still produce an invisible highlight.
+2. **Spend detail where it survives.** [Estimate projected size and motion blur](references/detail.md). Build the silhouette, load-bearing joints and contact first. Give windows real depth and clear water a visible bed. Check near, middle and far forms for a sudden drop in construction quality. A detailed threshold can make a flat skyline more obvious.
+3. **Give one material the most attention.** Pick a boundary such as worn brass against patina, damp pores beside standing water or a sleeve pulling at a seam. Use [editable Blender shaders](references/surfaces.md) for physically scaled maps, wet coverage and water. Match roughness, relief and edge shape to the cause. Keep highlights out of base color. [Test the light](references/look.md) before grading.
 
-## When the user asks for a Blender photograph
+## Review every photorealistic result
 
-For an explicit time limit, reserve time for the blind reviewer before choosing the output size. [Plan a timed still](references/photograph.md#when-the-user-sets-a-deadline) and keep a finished fallback. Treat a missing verdict as pending.
+Read [the neutral brief and review procedure](references/blind-review.md). **Spawn exactly one fresh independent blind-review sub-agent per round**, with empty history. In Codex use `fork_turns="none"` when available. Supply only anonymous finished pictures and the neutral brief. Hide the request, references, engine, previous verdicts and proposed fixes. The builder separately checks fidelity to the request.
 
-Read [one photograph](references/photograph.md) before building. Use a real camera position, Cycles and scene-linear lighting with AgX when available. Choose one difficult surface and a source of light whose effect the viewer can trace. Study real examples. Prefer measured materials at known scale on the nearest surfaces. Build what is behind glass and below water. Give important objects names that [sightline.py](references/sightline.md) can select. A reflected ray can reach a window even if the water looks like black paint.
+- **Photograph** — one finished view at delivery resolution, including finishing. Deliver the accepted pixels unchanged.
+- **Film** — only the same two or three key stills per round, including diagnostic renders. No animation drafts. Once every view and the set pass together, render the full sequence once.
+- **Interactive** — two or three reproducible captures from the running world. Test movement, transitions and controls separately.
 
-Check the picture at small size and native detail. Point to each requested effect, test its physical cause and correct the most distracting shortcut. Before returning the photograph run the [single-picture review](references/review-log.md#one-photograph). Give the reviewer no hints about the brief or what changed.
+Get a live-action or CGI verdict per view and overall. For each of the three to five strongest tells, or fewer if fewer are visible, require the location, visible evidence, detailed explanation, proposed physical repair and a way to verify it. Save the verdict and changes. The [review helper](references/review-log.md) can strip identifiers and check delivered pixels. It cannot judge images.
 
-## Choose the experience
+**Fix, verify and repeat until the first full pass. No fixed round limit.** Never resubmit unchanged images for a different opinion. Respect explicit user limits. If independent review is unavailable or a hard limit interrupts it, report the actual status and unresolved issues. Leave full film rendering on hold.
 
-For an ordinary photograph, picture the minute before the shutter opens. Could the photographer stand there? Would the light, weather and activity coexist? Resolve contradictions in details you invent, preserve the user's intended fiction and ask only if a conflict changes the brief.
+## Learn from each repair
 
-Identify a place, moment, point of view, action, delivery format and one observable effect that will sell the scene. For example, the last tram has left and its red tail light slides along the wet edge of a platform. Decide what the viewer can approach, what moves and what changes the light. Fill ordinary gaps with a coherent choice. Clarify only consequential unknowns.
+Keep a brief [project-local record](references/learning.md). Choose a visible prediction and an area that must stay intact. Compare the same views after the repair. If a defect returns, change the underlying approach. If wear disappears while removing bright scratches, [measure detail in both areas](references/patches.md) and restore the lost structure. Use existing pixels. Keep failed tests as evidence. A metric never grants approval.
 
-- **A still** starts with [directing one photograph](references/photograph.md). Read it even for a short prompt. Choose a view that makes the requested light path and evidence of use visible together. For a rendered still, keep the result in the requested engine. Preserve a copy of the accepted view and its editable scene.
-- **An explorable world** needs a working route promptly. Build one convincing space with movement, solid boundaries and correct eye height, share a working local view when possible, then extend the same world. Read [interactive.md](references/interactive.md).
-- **A film** needs a timed sequence, motion in the world and verified playback. Pick the shots before detailing the set. Read [film.md](references/film.md). For a live-action look, follow [the blind review](references/blind-review.md) before committing to animation.
-- **An existing scene** needs a baseline at the reported pose. Keep what works. Diagnose the first visible failure using [look development](references/look.md) before changing the renderer.
-
-When starting from scratch, prefer an offline path tracer for a photographic still or film and a browser renderer for a navigable link. A mixed brief can share geometry and camera data across two render budgets. Check each output separately. Avoid assuming an online service, paid compute, a particular GPU or publication is required.
-
-## Set the visual target
-
-Use [reference.md](references/reference.md) before building. Honor engine and asset restrictions throughout. A Blender-only or no-image-generation brief also rules out generating concept art or texture images with an image model. For a new place without a supplied target, research real photographs and generate one concept image by default when available and permitted. Save its prompt and identify it as a concept. Compare the constructed scene against its framing and light direction. Use survey evidence for dimensions. An existing sequence supplies its own baseline.
-
-## Build from evidence
-
-1. **Read the reference.** Inspect actual frames, including transitions and the view behind a foreground obstruction. If research is available, use real photographs for scale, construction, light and use. For a named place, compare dated views from different directions and verify a defining measurement. Separate measured facts from estimates and art direction. Keep private or uncleared material out of redistributable assets. If reference access is limited, say what you inferred.
-2. **Set the camera and world together.** Use a local origin, explicit up/forward axes and a real scale. Establish the eye, field of view, horizon, distance layers and crop. Fit large shapes against more than one depth. Pick a foreground edge to pass, a middle-distance subject and a background that continues beyond it. Leave room for an unscripted glance. Read [construction.md](references/construction.md) for calibration, detail budgets and contact. For joined parts, [measure fit](references/assembly.md) at both extremes of motion.
-3. **Build the holes first.** Construct the geometry behind reveals, under eaves, around stairs, between branches and outside the frame. When extra views are allowed, check a plain material pass with raking light, including a second angle. Correct silhouette, proportions, seams, support and parallax before surface detail.
-4. **Give the light a path.** Place the sources and blockers. Name one indirect receiver and one reflecting surface when relevant. Decide what can be precomputed and what must respond to view, motion or weather. Use [look.md](references/look.md) to test light transport and separate materials, exposure and lens faults. For a color-bounce control or a moving threshold, save [a repeatable experiment](references/experiments.md).
-5. **Show use at the right scale.** Put wear where hands, feet, water, wind and maintenance put it. Vary construction in families, then individual pieces. Include a few traces of something that happened just before this moment. Preserve quiet areas. [Estimate projected width and motion blur](references/detail.md) before committing to tiny marks. Resist procedural noise, random clutter and identical bright outlines everywhere.
-6. **Make time legible.** Connect motion to the world. A flashing lamp changes the nearby wall. A boot meets its support. A gust reaches a flag before the far edge follows. [Check fabric strain and attachment](references/fabric.md) over the motion. Keep seeds stable across frames. Use camera motion with a reason to start and finish. [Compare camera tracks](references/motion.md) numerically. Tie impacts and sound to the [same clock](references/timing.md).
-
-For a stubborn defect, start with [a diagnostic test](references/diagnosis.md) or [production examples](references/field-checks.md). [Look up a technique](references/techniques.md) by symptom, name and medium. Choose one intervention with an expected result. Verify that result before keeping the change. Leave unsupported or competing methods off.
-
-## For a live-action film
-
-Choose [a new build or an existing sequence](references/cinema.md). For a new film, start with metric blocking and timed camera motion. For an existing one, lock the subject, composition and camera pacing. Research real photographic cues. [Review the same selected keyframes](references/blind-review.md) using the final materials, lighting, camera and display transform. This limit includes test renders and alternate views. Deliver the editable scene and a concise record of findings, repairs and verification with the film.
-
-## Inspect and finish
-
-Render and **look** at the requested output. Use the approved review frames and final decode for films subject to blind review. A successful build or a plausible shader name cannot establish realism. For a moving world inspect the opening, near surface, reverse or occluded view, an unplanned angle, and neighboring frames where motion is difficult. Compare the actual delivery size and native crops. Look for floating supports, repeating silhouettes, clipped highlights, dark seams, ghosting and thin features that sparkle.
-
-For the strongest visible defect, record the view, physical hypothesis and one change that could disprove it. Lock the camera, time, exposure, seed and grade for each comparison. Keep or revert on the evidence. If a symptom persists, reconsider the physical cause and change the technique. Do not keep adding polish to disguise a geometry fault. Preserve a clean reference frame for regressions. When a fault recurs, save a small, reusable test in the project, with its assumptions and a failure example. Carry forward verified fixes to later shots.
-
-If asked to show the effect of this skill, [match the comparison conditions](references/comparison.md) and keep the originals. For repeatable checks see [tools.md](references/tools.md). Helpers are optional, run locally and live under this skill's `scripts/` directory. Use the installed skill path. Do not assume a repository checkout.
-
-Give the user the finished artifact or working link first, plus controls if needed. Distinguish what was rendered, inspected and tested from estimates or limitations. Keep the editable source and enough settings to reproduce the result. Do not claim a faithful survey, exact physical simulation or creative approval without evidence.
+Return the artifact first, with editable source, credits, concise review history, checks performed and remaining limits. [Verify a film after encoding](references/delivery.md). For a specific obstacle, [find one tool](references/tools.md) or [one technique](references/techniques.md) by symptom. For an explicit comparison request, [set fair conditions](references/comparison.md) before any runs.

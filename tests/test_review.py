@@ -148,6 +148,127 @@ class Review(unittest.TestCase):
         self.cli("prepare", *self.frames)
         self.cli("status", "--still", "first.png", code=2)
 
+    def test_invalid_saved_approval_cannot_bypass_still_verification(self):
+        still = ["--still", "first.png"]
+        self.cli("prepare", *still)
+        self.cli(
+            "record",
+            "--reviewer",
+            "r1",
+            "--views",
+            "pass",
+            "--overall",
+            "pass",
+            "--reason",
+            "The glass shows reflection and the view beyond.",
+        )
+        original = json.loads(self.log.read_text())
+        verdict = original["rounds"][0]
+        damaged = [
+            {k: v for k, v in original.items() if k != "mode"},
+            {**original, "mode": "unknown"},
+            {**original, "mode": "sequence"},
+            {**original, "size": [True, 5]},
+            {**original, "frames": {"A": 0}},
+            {**original, "rounds": [{"views": {"A": "pass"}, "overall": "pass"}]},
+        ]
+        for key in ("reviewer", "reason", "views", "findings", "pixels"):
+            damaged.append(
+                {**original, "rounds": [{k: v for k, v in verdict.items() if k != key}]}
+            )
+        for bad in (
+            {"reviewer": ""},
+            {"reason": " "},
+            {"views": {"A": "fail"}},
+            {"findings": [{"picture": "A", "issue": "floating"}]},
+            {"pixels": ["bad"]},
+            {"changes": ["Unmotivated change"]},
+        ):
+            damaged.append({**original, "rounds": [{**verdict, **bad}]})
+        for i, invalid in enumerate(damaged):
+            with self.subTest(case=i):
+                data = json.dumps(invalid)
+                self.log.write_text(data)
+                self.cli("status", code=2)
+                self.cli("status", *still, code=2)
+                self.cli("handoff", code=2)
+                self.assertEqual(self.log.read_text(), data)
+
+    def test_distinct_views_use_pixels_not_names_or_bit_depth(self):
+        picture(self.root / "copy.png", depth=16, filtered=False)
+        self.cli("prepare", *self.frames[:-1], "copy.png", code=2)
+        self.assertFalse(self.log.exists())
+        self.assertFalse(list(self.root.glob("pictures-*")))
+
+    def test_legacy_sequence_keeps_passing_view_and_rejects_bad_history(self):
+        self.cli("prepare", *self.frames)
+        doc = json.loads(self.log.read_text())
+        doc.pop("mode")  # The first review helper only accepted sequences.
+        self.log.write_text(json.dumps(doc))
+        self.cli(
+            "record",
+            "--reviewer",
+            "r1",
+            "--views",
+            "pass",
+            "fail",
+            "--overall",
+            "fail",
+            "--finding",
+            "B",
+            "Cardboard window.",
+        )
+        picture(self.root / "second.png", seed=42)
+        self.cli(
+            "prepare", *self.frames, "--change", "Gave B a view through the window."
+        )
+        self.cli(
+            "record",
+            "--reviewer",
+            "r2",
+            "--views",
+            "pass",
+            "pass",
+            "--overall",
+            "pass",
+        )
+        self.assertEqual(self.cli("status")["state"], "approved")
+        original = json.loads(self.log.read_text())
+        before, after = original["rounds"]
+        for old, new in [
+            ({"reviewer": "R2"}, {}),
+            ({"findings": []}, {}),
+            ({"views": {"A": "pass"}}, {}),
+            ({"inputs": {"stage": "a" * 64}}, {}),
+            ({}, {"changes": []}),
+            ({}, {"pixels": ["c" * 64, before["pixels"][1]]}),
+            ({}, {"pixels": [before["pixels"][1], "c" * 64]}),
+            ({}, {"pixels": after["pixels"][:1] * 2}),
+        ]:
+            with self.subTest(old=old, new=new):
+                original["rounds"] = [{**before, **old}, {**after, **new}]
+                self.log.write_text(json.dumps(original))
+                self.cli("status", code=2)
+
+    def test_set_only_failure_can_be_repaired_in_one_view(self):
+        self.cli("prepare", *self.frames)
+        self.cli(
+            "record",
+            "--reviewer",
+            "r1",
+            "--views",
+            "pass",
+            "pass",
+            "--overall",
+            "fail",
+            "--finding",
+            "A",
+            "Weather changes between A and B.",
+        )
+        picture(self.root / "second.png", seed=22)
+        self.cli("prepare", *self.frames, "--change", "Matched B to the weather in A.")
+        self.assertEqual(self.cli("status", code=1)["state"], "pending")
+
     def test_reviewed_inputs_must_match_before_render(self):
         stage = self.root / "sensitive location.blend"
         stage.write_bytes(b"original")
@@ -259,6 +380,11 @@ class Review(unittest.TestCase):
         picture(self.root / "first.png", seed=3)
         self.cli("prepare", *self.frames, code=2)
         self.cli("prepare", *self.frames[:4], "82", "second.png", *change, code=2)
+        failed = self.log.read_bytes()
+        self.cli("prepare", *self.frames, *change, code=2)  # Only passing A changed.
+        self.cli("prepare", *swapped, *change, code=2)  # Failed B relabeled as A.
+        self.assertEqual(self.log.read_bytes(), failed)
+        picture(self.root / "second.png", seed=20)
         self.cli("prepare", *self.frames, *change)
         success = ["--views", "pass", "pass", "--overall", "pass"]
         self.cli("record", "--reviewer", "m1", *success, code=2)
@@ -332,6 +458,8 @@ class Review(unittest.TestCase):
         self.assertEqual(failed["findings"][2]["picture"], "A")
         picture(self.root / "second.png", seed=180)
         change = "Corrected the local road height beneath the rear tire."
+        self.cli("prepare", *self.frames, "--change", change, code=2)  # A failed too.
+        picture(self.root / "first.png", seed=181)
         self.cli("prepare", *self.frames, "--change", change)
         passed = "Both wheels meet the paving and the gate reads as supported."
         self.cli(
