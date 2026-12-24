@@ -32,8 +32,14 @@ def inspect(scene, graph, surface, light, *, through=None, columns=64, region=No
     counts = Counter()
     blockers = Counter()
     aligned_surfaces = Counter()
+    nearest = None
+
+    def obstruction(point, ray, length, trace):
+        step = max(1e-6 / scene.unit_settings.scale_length, point.length * 1e-6)
+        return trace(point + ray * step, ray, length - 2 * step, "visible_glossy")
 
     def probe(name, point, ray, trace):
+        nonlocal nearest
         p = local @ point
         d = inverse @ ray
         if p.z >= 0 or d.z <= 0:
@@ -42,13 +48,19 @@ def inspect(scene, graph, surface, light, *, through=None, columns=64, region=No
         hit = p + d * length
         x, y = abs(hit.x / w), abs(hit.y / h)
         if max(x, y) > 1 or (ellipse and x * x + y * y > 1):
+            if not counts["aligned"] and axis.dot(ray) >= cosine:
+                # Intersect the infinite lamp plane. A lateral move preserves
+                # the emitter's normal and the ray's angle to its beam.
+                center = point + ray * length
+                offset = center - lamp.matrix_world.translation
+                if nearest is None or offset.length < nearest[0]:
+                    nearest = (offset.length, center, name, point, ray, length, trace)
             return
         if axis.dot(ray) < cosine:
             counts["outside_spread"] += 1
             return
         counts["aligned"] += 1
-        step = max(1e-6 / scene.unit_settings.scale_length, point.length * 1e-6)
-        obstacle = trace(point + ray * step, ray, length - 2 * step, "visible_glossy")
+        obstacle = obstruction(point, ray, length, trace)
         if obstacle:
             blockers[obstacle[0]] += 1
         else:
@@ -67,6 +79,7 @@ def inspect(scene, graph, surface, light, *, through=None, columns=64, region=No
     powered = data.energy > 0 and any(c > 0 for c in data.color)
     enabled = powered and lamp.visible_glossy and not lamp.hide_render
     guidance = []
+    placement = None
     if not lamp.visible_glossy:
         guidance.append(
             f"{light} is hidden from glossy rays. Check the reason for this exclusion before changing the surface."
@@ -80,7 +93,25 @@ def inspect(scene, graph, surface, light, *, through=None, columns=64, region=No
             "Find the surface in the camera first. Check framing, occlusion and grid density."
         )
     elif not counts["aligned"]:
-        if counts["outside_spread"]:
+        if nearest is not None:
+            distance, center, name, point, ray, length, trace = nearest
+            obstacle = obstruction(point, ray, length, trace)
+            placement = {
+                "surface": name,
+                "reflection_point_world": list(point),
+                "center_world": list(center),
+                "travel_m": distance * scene.unit_settings.scale_length,
+                "blocker": obstacle[0] if obstacle else None,
+            }
+            if obstacle:
+                guidance.append(
+                    f"{obstacle[0]} would block the nearest candidate. Check the sightline before moving the lamp."
+                )
+            else:
+                guidance.append(
+                    "If the fixture is movable, try center_world at its current orientation. Confirm the new footprint and shadows."
+                )
+        elif counts["outside_spread"]:
             guidance.append(
                 "The reflection crosses the emitter outside its spread. Check the beam and its aim."
             )
@@ -108,6 +139,7 @@ def inspect(scene, graph, surface, light, *, through=None, columns=64, region=No
         "aligned": counts["aligned"],
         "outside_spread": counts["outside_spread"],
         "open_paths": open_count,
+        "placement": placement,
         "surfaces": aligned_surfaces.most_common(6),
         "blockers": blockers.most_common(6),
         "visible_glossy": lamp.visible_glossy,

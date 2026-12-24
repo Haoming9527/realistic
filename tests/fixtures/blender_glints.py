@@ -85,4 +85,8 @@ reports["reversed"] = trace()
 lamp.rotation_euler.y = pi / 4
 lamp.location.y = 4
 reports["displaced"] = trace()
+shield.hide_render = True
+reports["available"] = trace()
+lamp.location = reports["available"]["placement"]["center_world"]
+reports["moved"] = trace()
 print("GLINTS", json.dumps(reports))

@@ -99,6 +99,20 @@ class GlintTests(unittest.TestCase):
                 self.assertEqual(report["blockers"], [])
                 self.assertTrue(report["next_steps"])
 
+    def test_place_the_lamp_on_the_proposed_path(self):
+        self.assertIsNone(self.reports["reversed"]["placement"])
+        self.assertIsNone(self.reports["clear"]["placement"])
+        blocked = self.reports["displaced"]["placement"]
+        self.assertEqual(blocked["blocker"], "Shield")
+        available = self.reports["available"]["placement"]
+        self.assertIsNone(available["blocker"])
+        self.assertEqual(available["center_world"], blocked["center_world"])
+        self.assertAlmostEqual(available["center_world"][1], 1.875, places=4)
+        self.assertAlmostEqual(available["travel_m"], 2.1287, places=3)
+        self.assertFalse(self.reports["available"]["ready"])
+        self.assertTrue(self.reports["moved"]["ready"])
+        self.assertGreater(self.reports["moved"]["open_paths"], 0)
+
 
 if __name__ == "__main__":
     unittest.main()
