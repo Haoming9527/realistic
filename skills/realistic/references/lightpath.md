@@ -37,6 +37,22 @@ A 5 × 5 grid tests 25 paths per receiver point for a square or rectangle and 21
 
 The grid width is odd, 3–15, with 5 as the default. Cost grows with the square of that width. For a thin blocker narrow the region first, then check that counts stabilize with a finer source grid. Compare the same receiver under each key and fill light. A clear path from a second lamp can explain why the visible shadow stays faint.
 
+## Does the shadow show up in the picture?
+
+Use a PNG you already have. Add `--image` to the ray check. Keep the exact scene, camera, frame, crop and render dimensions. Use an opaque SDR picture before any distortion, stabilization or resizing that moves pixels. FFmpeg must be available. This step does not render anything.
+
+```sh
+blender -b scene.blend --disable-autoexec --python-exit-code 2 -P scripts/lightpath.py -- \
+  --receiver '^Floor' --light 'Softbox' --frame 42 --region .35 .71 .54 .81 \
+  --columns 72 --area-grid 5 --image 0042.png --pair-radius 30
+```
+
+For each fully shadowed sample, the tool looks for the nearest fully lit sample of the same object and material within the radius in pixels. The default is 64. Increase the grid density for a narrow shadow. Avoid crossing paint, wet patches, strong reflections or unrelated pools of light. A lit sample can serve more than one pair. Partly lit samples stay out of the comparison.
+
+Read `shadow_contrast.pairs`, then `median`, `p10` and `p90`. Each difference is lit minus shadow in displayed luma from 0 to 255. A positive median means the shadow usually reads darker. A negative lower percentile can reveal a surface change or another light. Zero pairs gives null measurements. The helper checks PNG dimensions up to 64 megapixels. It cannot tell whether a file matches the scene.
+
+For two skaters under different lights, 373 pairs under one skate gave a median of 21.8. Under the other, 226 pairs gave only 4.6 even though the blade touched the ice. Moving that blade farther into the floor would not solve the contrast problem. Check which part of the lamp is blocked, how much fill reaches the area, and the [width of the contact during exposure](detail.md). The numbers describe the whole finished picture at the sampled points, including other lights, material changes, grading and motion blur. They never decide the review or alter `passed`.
+
 ## What the test assumes
 
 Sun rays are parallel and extend beyond the camera's far plane. Point and spot rays end at the source center. The test ignores sun angle, emitter radius, spot falloff, power, light linking, indirect light, materials and exposure. Even a zero-power lamp can have a clear path. Area samples measure geometric visibility and ignore the angular weighting of each ray. The counts cannot determine irradiance or shadow contrast.

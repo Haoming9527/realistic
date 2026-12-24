@@ -27,6 +27,10 @@ Locate the offending pixels in the **finished view**. Name the surface you think
 
 **The camera or glove looks like skin.** Check the material at a hit on the actual prop. Height and proximity masks on a scanned person can also select the camera, glasses, or a hand beside the cheek. Split those surfaces by part before applying skin scattering. Recheck the grip and the nearby wrist together. When a person is incidental, a natural turn toward the subject often tells the story more clearly.
 
+**Fabric still looks cylindrical after adding folds.** Compare the illuminated lip and shadowed side of several folds at their actual projected width. If both sides receive nearly the same light, test an existing side source across the surface. On a denim garment, diagonal folds and a shielded side light at the railing revealed the relief while keeping the boot shadow intact. Protect the seams and the shape of the bent leg. For a fold smaller than the [motion and focus blur](detail.md), work on broader tension lines first.
+
+**Different actions look synchronized.** Compare [individual silhouettes across the whole frame](field-checks.md#when-different-actions-still-look-alike). Check contact and balance through the motion after changing the gesture.
+
 ## Camera and motion
 
 **An off-center eye goes soft.** For an untilted [thin lens](https://pbr-book.org/4ed/Cameras_and_Film/Projective_Camera_Models), compare focus distance with `dot(eye_position − camera_position, unit_forward)`. A target 3 m across and 4 m forward belongs on the 4 m focus plane. A range calculation gives 5 m. Correct the focus driver if permitted and recheck the subject at both ends of the move.

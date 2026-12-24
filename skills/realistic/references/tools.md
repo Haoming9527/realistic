@@ -10,7 +10,7 @@ Run examples from the installed skill directory, or use the full path of the hel
 ## Make and verify a surface
 
 - [Build Blender materials](surfaces.md) from local color, roughness, wetness and height maps, or use a transmitting water boundary.
-- [Check a light path](lightpath.md) from a visible receiver back to the source, and see which objects block it.
+- [Check a light path](lightpath.md) from a visible receiver back to the source. [Measure whether its shadow shows up](lightpath.md#does-the-shadow-show-up-in-the-picture) in an existing frame.
 - [Find a missing highlight](glints.md) by tracing the reflected path to the face of a Blender area lamp.
 - [Measure the same regions in two existing frames](patches.md) to catch lost wear and changes outside a repair.
 

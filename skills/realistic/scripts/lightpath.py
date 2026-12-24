@@ -5,9 +5,127 @@ import argparse
 import json
 import math
 import re
+import struct
+import subprocess
 import sys
-from collections import Counter
+from collections import Counter, defaultdict
 from pathlib import Path
+from statistics import median
+
+DEFAULT_PAIR_RADIUS = 64
+
+
+def read_still(path, render):
+    """Decode a local, full-frame PNG without scaling or changing its orientation."""
+    width = max(1, render.resolution_x * render.resolution_percentage // 100)
+    height = max(1, render.resolution_y * render.resolution_percentage // 100)
+    area = width * height
+    path = Path(path)
+    if not path.is_file():
+        raise ValueError("Expected an existing local PNG still")
+    with path.open("rb", buffering=0) as stream:
+        header = stream.read(25)
+        if len(header) != 25 or not header.startswith(b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR"):
+            raise ValueError("Expected a PNG still")
+        if struct.unpack_from(">II", header, 16) != (width, height):
+            raise ValueError(
+                f"Expected a {width}x{height} PNG matching the render dimensions"
+            )
+        if area > 64_000_000:
+            raise ValueError("Use a PNG of at most 64 megapixels")
+        deep = header[24] == 16
+        pixel = struct.Struct(">4H" if deep else "4B")
+        stream.seek(0)
+        # Feed a single file descriptor so paths cannot denote protocols or sequences.
+        command = ["ffmpeg", "-nostdin", "-v", "error", "-xerror", "-noautorotate"]
+        command += ["-err_detect", "crccheck+explode", "-max_pixels", str(area)]
+        command += ["-f", "png_pipe", "-i", "pipe:0"]
+        command += ["-frames:v", "1", "-pix_fmt", "rgba64be" if deep else "rgba"]
+        command += ["-f", "rawvideo", "pipe:1"]
+        decoded = subprocess.run(
+            command, stdin=stream, capture_output=True, timeout=30, check=False
+        )
+    if decoded.returncode or decoded.stderr or len(decoded.stdout) != area * pixel.size:
+        raise ValueError("Could not decode the full PNG with ffmpeg")
+
+    def luma(x, y):
+        r, g, b, a = pixel.unpack_from(decoded.stdout, (y * width + x) * pixel.size)
+        if a != (65535 if deep else 255):
+            raise ValueError(
+                "Flatten transparent receiver pixels before measuring contrast"
+            )
+        return (2126 * r + 7152 * g + 722 * b) / (10000 * (257 if deep else 1))
+
+    return width, height, luma
+
+
+def surface_key(obj, point):
+    """Resolve the evaluated face material only on multi-material receivers."""
+    slots = obj.material_slots
+    if len(slots) <= 1:
+        return obj.name, obj.active_material
+    if obj.type != "MESH":
+        return None
+    hit, _, _, face = obj.closest_point_on_mesh(
+        obj.matrix_world.inverted_safe() @ point
+    )
+    if hit and 0 <= face < len(obj.data.polygons):
+        slot = obj.data.polygons[face].material_index
+        if 0 <= slot < len(slots):
+            return obj.name, slots[slot].material
+    return None
+
+
+def shadow_contrast(still, camera, blocked, full, radius):
+    """Pair each shadow sample with its nearest fully lit control in image space."""
+    from mathutils.kdtree import KDTree
+
+    width, height, luma = still
+    columns, rows = camera["grid"]
+    left, top, right, bottom = camera["region"]
+
+    def pixel(cell):
+        col, row = cell
+        x = int(width * (left + (col + 0.5) * (right - left) / columns))
+        y = int(height * (top + (row + 0.5) * (bottom - top) / rows))
+        return min(width - 1, x), min(height - 1, y), 0
+
+    deltas = []
+    for surface, cells in blocked.items():
+        controls = full.get(surface)
+        if not controls:
+            continue
+        tree = KDTree(len(controls))
+        for index, cell in enumerate(controls):
+            tree.insert(pixel(cell), index)
+        tree.balance()
+        for shadow in map(pixel, cells):
+            lit, _, distance = tree.find(shadow)
+            if 0 < distance <= radius:
+                deltas.append(luma(int(lit.x), int(lit.y)) - luma(*shadow[:2]))
+    report = {
+        "pair_radius_px": radius,
+        "pairs": len(deltas),
+        "units": "lit minus shadow, display luma (0-255)",
+        "median": None,
+        "p10": None,
+        "p90": None,
+    }
+    if not deltas:
+        if not blocked or not full:
+            report["note"] = "Need both fully blocked and fully lit receiver samples."
+        elif blocked.keys().isdisjoint(full):
+            report["note"] = (
+                "Lit and shadow samples fall on different objects or materials."
+            )
+        else:
+            report["note"] = "No distinct lit and shadow pixels within the radius."
+        return report
+    deltas.sort()
+    report["median"] = round(median(deltas), 4)
+    for p in (10, 90):
+        report[f"p{p}"] = round(deltas[math.ceil(p * len(deltas) / 100) - 1], 4)
+    return report
 
 
 def emitter_grid(lamp, size):
@@ -33,7 +151,17 @@ def emitter_grid(lamp, size):
 
 
 def inspect(
-    scene, graph, receiver, light, through=None, columns=96, region=None, *, area_grid=5
+    scene,
+    graph,
+    receiver,
+    light,
+    through=None,
+    columns=96,
+    region=None,
+    *,
+    area_grid=5,
+    image=None,
+    pair_radius=None,
 ):
     """Classify each first-hit receiver sample by its path to one light."""
     if __package__:
@@ -41,6 +169,13 @@ def inspect(
     else:
         import sightline
 
+    if pair_radius is not None:
+        if image is None:
+            raise ValueError("--pair-radius needs --image")
+        if not isinstance(pair_radius, int) or pair_radius < 1:
+            raise ValueError("Use a positive pixel radius")
+    else:
+        pair_radius = DEFAULT_PAIR_RADIUS
     lamp = scene.objects.get(light)
     if lamp is None or lamp.type != "LIGHT":
         raise ValueError("Expected the exact name of a light object in this scene")
@@ -65,6 +200,13 @@ def inspect(
     micron = 1e-6 / scene.unit_settings.scale_length
     counts = Counter()
     blockers = Counter()
+    still = read_still(image, scene.render) if image is not None else None
+    blocked, full = defaultdict(list), defaultdict(list)
+    cell = None
+
+    def remember(col, row):
+        nonlocal cell
+        cell = col, row
 
     def blocker(name, point, normal, epsilon, source):
         origin = point + normal * epsilon
@@ -130,6 +272,10 @@ def inspect(
             counts["partial" if opened < len(sources) else "full"] += 1
         counts["eligible_rays"] += eligible
         counts["open_rays"] += opened
+        if still and eligible == len(sources) and opened in (0, eligible):
+            key = surface_key(scene.objects[name].evaluated_get(graph), point)
+            if key is not None:
+                (full if opened else blocked)[key].append(cell)
 
     camera = sightline.inspect(
         scene,
@@ -139,8 +285,9 @@ def inspect(
         columns=columns,
         region=region,
         on_subject=sample,
+        on_subject_cell=remember if still else None,
     )
-    return {
+    result = {
         **{
             key: camera[key]
             for key in ("camera", "frame", "region", "grid", "rays", "main_surfaces")
@@ -160,6 +307,11 @@ def inspect(
         "open_rays": counts["open_rays"],
         "blockers": blockers.most_common(6),
     }
+    if still:
+        result["shadow_contrast"] = shadow_contrast(
+            still, camera, blocked, full, pair_radius
+        )
+    return result
 
 
 def main():
@@ -183,6 +335,17 @@ def main():
         help="odd grid width from 3 to 15 for an area lamp",
     )
     parser.add_argument("--min-lit", type=int, default=1)
+    parser.add_argument(
+        "--image",
+        metavar="PNG",
+        help="measure lit minus shadow display luma in an existing full-frame PNG aligned with this camera and frame",
+    )
+    parser.add_argument(
+        "--pair-radius",
+        type=int,
+        metavar="PX",
+        help=f"maximum distance to a fully lit sample in image pixels (default {DEFAULT_PAIR_RADIUS}, requires --image)",
+    )
     args = parser.parse_args(
         sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else None
     )
@@ -203,8 +366,16 @@ def main():
             args.columns,
             args.region,
             area_grid=args.area_grid,
+            image=args.image,
+            pair_radius=args.pair_radius,
         )
-    except (ImportError, ValueError, re.error) as error:
+    except (
+        ImportError,
+        OSError,
+        ValueError,
+        re.error,
+        subprocess.TimeoutExpired,
+    ) as error:
         parser.error(str(error))
     passed = result["lit"] >= args.min_lit
     print(json.dumps({**result, "passed": passed}, indent=2))

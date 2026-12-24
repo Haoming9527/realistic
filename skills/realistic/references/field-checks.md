@@ -58,6 +58,12 @@ The first two projected centers coincide in frame 1. Frame 2 separates them by 9
 
 The tool checks anchor visibility inside the frame bounds. It cannot infer occlusion, appearance, limb pose, or whether repetition is intentional. Check the named locations in the existing picture. If a pair is visible, vary the underlying stance, silhouette or use. Compare the same coordinates on the next permitted review. Use `null` for a known occluded anchor in that frame.
 
+## When different actions still look alike
+
+Two people on opposite sides of the frame can read as copies even when they follow different paths. Check the whole frame at the size it will be seen. Cover the colors mentally and look for the same negative spaces between elbow and waist, head and shoulder, and the free foot and ground. Repeat the check across the frame after changing one person. A new pose can match a different neighbor.
+
+Give each person a reason to move. In a rink scene, lowering one skater into a push distinguished them from the upright skater beside them, but echoed a second crouch across the rink. Having the adult guiding a child straighten and look down at their hands separated those outlines. Check the handhold over time and keep the blade paths fixed. Let a synchronized team move together when the story calls for it.
+
 ## Look for a repeated outline
 
 A row of plants can have thousands of unique branches and still repeat the same seven crown heights. Keep a formal planter's matches in scale and spacing. Change the pruning, direction of growth and order of the crowns when those should differ. Look for similar problems in rooflines or crowds.
