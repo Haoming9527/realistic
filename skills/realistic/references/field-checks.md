@@ -14,4 +14,30 @@ Use these checks where the same problem occurs. Let the current evidence decide 
 | Water pours like rigid rods | Fit the trajectory to nozzle velocity and gravity. Change cross-section and break up the falling sheet. Make the receiving surface respond to each impact. | Evaluate positions at release and impact numerically. Locate each surface disturbance at its impact time and point. Check it under the locked shutter in the chosen frames. |
 | A boot bends like a solid block | Keep the sole rigid. Blend cuff and upper around the ankle. Position stitching and laces against the actual surface at rest. | Measure cord clearance from the tongue as the shin turns. During contact sample the lowest support point after all modifiers, including the raised heel or blade. |
 
+## When a physical repair disappears on camera
+
+A cut in ice can exist in the mesh and remain invisible from a low, moving camera. In one 1920-pixel-wide shot a 4 mm mark projected to 0.19 px across at a specific blade position. The camera moved the point 10.57 px during exposure, with 0.36 px of that travel crossing the mark. The estimated defocus diameter was 1.03 px. Turning the same mark toward the lens increased its width to 0.58 px and the motion across it to 5.64 px.
+
+Use [detail.md](detail.md) to measure the actual orientation. Preserve the narrow cut. Look for material displaced on the loaded side, a wider polished trough or a spray of loose granules. Test whether the *group* of changes is legible under the same lighting. A clean white stripe in the color map is unlikely to read as a fine physical cut.
+
+In clothing, an elbow crease too fine to survive exposure can coexist with an obvious silhouette error. Check whether the mesh joins a sleeve directly to the waist. Verify seams at the rest pose, full bend and between keys. A [strain check](fabric.md) can distinguish a moving fold from a stretching texture. A low strain value alone cannot rule out self-intersection or a pinned arm.
+
 When a new defect recurs, save the smallest transferable check with its conditions, limits and a way to disprove the diagnosis. A change remains provisional until the next independent judgment. Keep production details and private assets out of shared examples.
+
+## Check lookalikes in camera space
+
+A crowd generator can enforce separation on the floor and still put identical outfits in neighboring pixels. Use the [camera track format](motion.md) with world anchors on heads, flag centers, window displays or props. Include enough samples to cover occlusions and turns. Override moving anchors at each sample. A separate JSON file assigns labels for visually distinctive shared traits, for example a particular pose or combination of hat and collar. Use the two anchors from the camera example to test the tool.
+
+```json
+{"post": ["striped-cap"], "spire": ["striped-cap"]}
+```
+
+Save as `tags.json`. Run from the installed skill directory.
+
+```sh
+python3 scripts/repeats.py walk.json tags.json --within-px 25
+```
+
+The first two projected centers coincide in frame 1. Frame 2 separates them by 9 pixels. The third frame separates them by 180. The tool reports one pair and two matching samples. Use `--max-depth-ratio 1.4` to narrow the search to similar apparent sizes for equally tall assets. Choose a search radius from their size on screen. The ten closest pairs appear by default. Use `--limit` to see more and `--fail-on-hit` to enforce a specific project rule.
+
+The tool checks anchor visibility inside the frame bounds. It cannot infer occlusion, appearance, limb pose, or whether repetition is intentional. Check the named locations in the existing picture. If a pair is visible, vary the underlying stance, silhouette or use. Compare the same coordinates on the next permitted review. Use `null` for a known occluded anchor in that frame.

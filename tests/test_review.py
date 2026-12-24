@@ -91,6 +91,45 @@ class Review(unittest.TestCase):
             return None
         return json.loads(result.stdout)
 
+    def test_reviewed_inputs_must_match_before_render(self):
+        stage = self.root / "sensitive location.blend"
+        stage.write_bytes(b"original")
+        grade = self.root / "look.py"
+        grade.write_bytes(b"grade")
+        sources = [
+            "--input",
+            "stage",
+            stage.name,
+            "--input",
+            "private-grade",
+            grade.name,
+        ]
+        self.cli("prepare", *self.frames, *sources, *sources, code=2)
+        self.cli("prepare", *self.frames, "--input", "empty", "missing", code=2)
+        self.cli("prepare", *self.frames, *sources)
+        self.cli("status", *sources, code=1)
+        self.assertNotIn(stage.name, self.log.read_text())
+        self.cli(
+            "record",
+            "--reviewer",
+            "one",
+            "--views",
+            "pass",
+            "pass",
+            "--overall",
+            "pass",
+        )
+        self.cli("status", code=2)
+        self.cli("status", *sources[:3], code=2)
+        self.assertEqual(
+            self.cli("status", *sources)["verified_inputs"], ["private-grade", "stage"]
+        )
+        self.assertNotIn("private-grade", json.dumps(self.cli("handoff")))
+        grade.write_bytes(b"later")
+        self.cli("status", *sources, code=2)
+        grade.write_bytes(b"grade")
+        self.assertEqual(self.cli("status", *sources)["state"], "approved")
+
     def test_packet_and_first_pass(self):
         picture(self.root / "third.png", seed=37)
         result = self.cli("prepare", *self.frames, "--frame", "127", "third.png")
@@ -171,10 +210,113 @@ class Review(unittest.TestCase):
         self.assertEqual(history["state"], "approved")
         self.assertEqual(history["round"], 2)
         self.assertEqual(history["frames"], {"A": 24, "B": 81})
-        self.assertEqual(history["rounds"][0]["findings"][0]["issue"], finding[-1])
+        self.assertEqual(
+            history["rounds"][0]["findings"],
+            [{"picture": "B", "issue": finding[-1]}],
+        )
+        self.assertNotIn("reason", history["rounds"][0])
         self.assertEqual(history["rounds"][1]["changes"], [change[-1]])
         self.assertNotIn("packet", json.dumps(history))
         self.assertNotIn("pixels", json.dumps(history))
+
+    def test_critique_preserves_order_and_distinguishes_proposals_from_changes(self):
+        self.cli("prepare", *self.frames)
+        critique = [
+            "--critique",
+            "B",
+            "Lower left, daylight shows beneath the rear tire.",
+            "The wheel carries weight but its shadow starts across a gap.",
+            "Adjust the hub height to meet the paving.",
+            "Check the existing close crop for a continuous contact shadow.",
+        ]
+        reason = "The missing tire contact makes the car look suspended."
+        short = ["--finding", "A", "Far railing lacks a support."]
+        self.cli(
+            "record",
+            "--reviewer",
+            "r01",
+            "--views",
+            "fail",
+            "fail",
+            "--overall",
+            "fail",
+            "--rationale",
+            reason,
+            *critique,
+            *short,
+            "--critique",
+            "A",
+            "Repeated dent by the gate.",
+            "A distinct mark repeats.",
+            "Vary the source patch.",
+            "Check the gate in the selected wide frame.",
+            "--finding",
+            "B",
+            "Left mirror shows blank sky.",
+            "--finding",
+            "A",
+            "Fence edge glows.",
+        )
+        failed = self.cli("handoff")["rounds"][0]
+        self.assertEqual(failed["reason"], reason)
+        self.assertEqual(failed["changes"], [])
+        self.assertEqual(len(failed["findings"]), 5)
+        self.assertEqual(
+            failed["findings"][0],
+            {
+                "picture": "B",
+                "issue": critique[2],
+                "explanation": critique[3],
+                "suggested_repair": critique[4],
+                "verification": critique[5],
+            },
+        )
+        self.assertEqual(failed["findings"][1], {"picture": "A", "issue": short[2]})
+        self.assertEqual(failed["findings"][2]["picture"], "A")
+        picture(self.root / "second.png", seed=180)
+        change = "Corrected the local road height beneath the rear tire."
+        self.cli("prepare", *self.frames, "--change", change)
+        passed = "Both wheels meet the paving and the gate reads as supported."
+        self.cli(
+            "record",
+            "--reviewer",
+            "r02",
+            "--views",
+            "pass",
+            "pass",
+            "--overall",
+            "pass",
+            "--reason",
+            passed,
+        )
+        handoff = self.cli("handoff")
+        self.assertEqual(handoff["state"], "approved")
+        before, after = handoff["rounds"]
+        self.assertEqual(before, failed)
+        self.assertEqual(after["reason"], passed)
+        self.assertEqual(after["findings"], [])
+        self.assertEqual(after["changes"], [change])
+
+    def test_incomplete_or_excessive_critique_keeps_round_pending(self):
+        self.cli("prepare", *self.frames)
+        initial = self.log.read_bytes()
+        fail = ["--views", "pass", "fail", "--overall", "fail"]
+        passed = ["--views", "pass", "pass", "--overall", "pass"]
+        critique = ["--critique", "B", "Gap", "Floats", "Align", "Check edge"]
+        cases = [
+            [*fail, *critique[:-1]],
+            [*fail, "--critique", "C", *critique[2:]],
+            [*fail, *critique, *(["--finding", "B", "Gap"] * 5)],
+            [*passed, *critique],
+            [*passed, "--reason", " "],
+            [*fail, *critique, "--rationale", ""],
+        ]
+        for index in range(2, len(critique)):
+            cases.append([*fail, *critique[:index], " ", *critique[index + 1 :]])
+        for flags in cases:
+            with self.subTest(flags=flags):
+                self.cli("record", "--reviewer", "r01", *flags, code=2)
+                self.assertEqual(self.log.read_bytes(), initial)
 
     def test_bad_packets(self):
         self.cli("status", code=2)

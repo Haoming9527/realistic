@@ -20,7 +20,22 @@ Pick **two or three representative frame numbers** in advance. Include the close
 
 ### Neutral reviewer brief
 
-> Independently inspect only the supplied pictures. Judge what you can actually see at normal size and native detail. For each picture and the set overall choose “genuine live-action footage” or “artificial CGI” on visual appearance. Be highly critical and specific about proportions, materials, lighting, evidence of use and overall photographic realism. If the set falls short, list only the three to five most decisive visible tells, each tied to a picture and location. If fewer are visible, report only those. Do not infer the source from filenames or surroundings. Do not read code or other files, make images, seek another opinion or propose a redesign.
+> Independently inspect only the supplied pictures at normal viewing size and native detail. For each picture and the set overall choose “genuine live-action footage” or “artificial CGI” on visual appearance. Be highly critical about proportions, materials, light, shadows, evidence of use and photographic realism. Give a brief reason for each verdict. If the set falls short, rank only the three to five most decisive visible tells. Report fewer if fewer are visible. For each finding identify the picture and exact location, describe the visible evidence, explain in detail why it breaks the illusion and what a camera would likely show there. Separate what you see from hypotheses about the cause. Suggest a specific physical correction that preserves the composition, and describe an observable check for the same view. If all pass, explain which difficult details look convincing and any limits of a still judgment. Do not infer the source from filenames or surroundings, read code or other files, change the pictures, create images or consult anyone else.
+
+**Review format.** Give a verdict and a short reason for each picture and the set. Then give one entry per issue, in order of impact.
+
+| Field | What to provide |
+| --- | --- |
+| Location and observation | Label, region and plainly visible detail. Mention its size or relation to a nearby landmark. |
+| Explanation | Compare it with the expected behavior of real objects or optics under this light. Say what is uncertain. |
+| Suggested repair | Name a specific mechanism and what should remain unchanged. Leave the choice of implementation to the builder. |
+| Verification | Predict what should be visible in the same view after correction. Use a measurement when helpful. |
+
+For example, a narrow bright line separating a loaded wheel from its own shadow suggests a support gap or excessive shadow bias. Check the evaluated tire against the surface first. If the geometry meets, check the shadow offset. Expect a continuous dark contact at the load point while the elevated fender retains a separate shadow. Keep this example out of the neutral review request.
+
+### Turn a review into a test
+
+Keep the reviewer’s explanation and proposal distinct from the actual fix. Before changing the scene, try to disprove the proposed cause with geometry, material values, movement or the existing picture. Record why you selected a different intervention if the evidence points elsewhere. After the next independent judgment, compare the same region with the prior round. A missing mention alone does not prove a fix. Repeated findings call for a changed method and a specific check. Update a project-local checklist with findings that generalize. Keep the next reviewer blind to that record.
 
 A blind judgment describes appearance. It cannot establish provenance. Identify rendered work as such.
 

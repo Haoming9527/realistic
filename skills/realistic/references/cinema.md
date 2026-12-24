@@ -28,7 +28,7 @@ Use one of the paths below. Aim for a world the camera could visit from any side
 
 For a cinematic build, deliver the editable scene alongside the movie and a concise review log. In Blender, pack permitted textures, preserve named objects and animation, bind shot markers, save the intended frame range, and reopen in a fresh process to check cameras, assets and settings. Supply external grade, simulation caches or build instructions where the scene alone cannot reproduce the result. State missing dependencies and any distribution limits.
 
-Record each round in plain language. Reuse existing frames for crops. Never count a self-check as the independent review.
+Record each round in plain language. Include the detailed evidence, explanation, suggested action and acceptance check from the reviewer. Then report the actual fix and any remaining uncertainty. Reuse existing frames for crops. Never count a self-check as the independent review.
 
 | Round and frames | Verdict per view and overall | Up to five visible findings and locations | Change and evidence in next review |
 | --- | --- | --- | --- |

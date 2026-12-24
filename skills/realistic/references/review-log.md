@@ -17,30 +17,38 @@ Give **one fresh independent reviewer** only the anonymous pictures and the [neu
 
 ## Record the actual decision
 
-The following commands illustrate a failure and a subsequent pass. Supply the reviewer's own verdicts and findings. Use a unique alias for each independent reviewer, list the views in A, B, C order, and include the set verdict.
+The following commands illustrate a failure and a subsequent pass. Record the reviewer's own judgment. Use a unique alias for each independent reviewer, list the views in A, B, C order, and include the set verdict. Use `--reason` or its alias `--rationale` to explain why the set passes or fails. This explanation is optional and separate from individual findings.
 
 ```sh
-python3 scripts/review.py record private/review.json --reviewer ash \
+python3 scripts/review.py record private/review.json --reviewer r01 \
   --views pass fail --overall fail \
-  --finding B "Lower left, daylight shows under the rear tire."
+  --reason "The rear wheel appears suspended despite convincing light and scale elsewhere." \
+  --critique B \
+    "Lower left, a bright gap separates the rear tire from the road." \
+    "The shadow starts beyond the gap, so the wheel appears to carry no weight." \
+    "Check the axle height against the local pavement and seat the tire." \
+    "In B at native size, check that the shadow meets the tire without a bright seam."
 python3 scripts/review.py status private/review.json
 ```
 
-For a failure use one `--finding PICTURE "location and issue"` for each of the strongest three to five tells, fewer if fewer were visible. At least one is required. An inconclusive view keeps the film on hold. Record it as a failure if the reviewer gave concrete findings. Otherwise keep the round open and seek clarification from that same reviewer.
+Use one `--critique` per finding. After the picture letter, quote each of four parts separately. Describe the location and visible observation, explain why it matters, propose a targeted repair, then specify an observable check. Keep proposed causes tentative when the pixels support several explanations. Use existing evidence or the next permitted stills for checks.
 
-Fix the cited causes. Prepare the next round with the same frame numbers, order and dimensions. Repeat `--change` as needed to record corrections and evidence. Reordering, renaming or recompressing any previous set of unchanged pixels cannot start a new round.
+Record the strongest three to five findings on a failure, fewer if fewer were visible. The short form `--finding B "Lower left, daylight shows under the rear tire."` remains available for earlier reviews. Both forms share a limit of one to five findings in total and preserve their order. Old logs work without conversion. An inconclusive view keeps the film on hold. Record it as a failure if the reviewer gave concrete findings. Otherwise keep the round open and seek clarification from that same reviewer.
+
+Investigate the cited causes and make the corrections. Prepare the next round with the same frame numbers, order and dimensions. Repeat `--change` for work actually completed and evidence of its effect. The log keeps the reviewer's suggested repair and proposed check with the original finding. Reordering, renaming or recompressing any previous set of unchanged pixels cannot start a new round.
 
 ```sh
 python3 scripts/review.py prepare private/review.json \
   --frame 24 round2/024.png --frame 81 round2/081.png \
-  --change "B lower left, aligned the rear axle with the road. The contact gap is gone."
+  --change "B lower left, corrected a depression in the road mesh. The contact gap is gone."
 ```
 
 Give the new anonymous copies to one fresh reviewer. Record a pass only if that reviewer passed every picture and the whole set.
 
 ```sh
-python3 scripts/review.py record private/review.json --reviewer elm \
-  --views pass pass --overall pass
+python3 scripts/review.py record private/review.json --reviewer r02 \
+  --views pass pass --overall pass \
+  --reason "Both views show weight on the tires. Contact shadows follow the road surface."
 python3 scripts/review.py status private/review.json
 python3 scripts/review.py handoff private/review.json > private/handoff.json
 ```
@@ -48,3 +56,18 @@ python3 scripts/review.py handoff private/review.json > private/handoff.json
 `status` exits 1 for `pending` or `needs_changes` and 0 for `approved`. Other commands exit 0 when successful, including a recorded failure. Invalid inputs or transitions exit 2. The handoff includes frame numbers, dimensions, rounds, findings and changes, omitting temporary paths and pixel hashes. Keep it with the producer until delivery. Remove temporary picture folders after review.
 
 Repeat after fixes with no fixed round limit. The first unanimous pass closes the log. Freeze the approved setup and render the complete film once. Record final playback and delivery checks separately.
+
+## Keep the reviewed files together
+
+When the scene is packed, add one `--input LABEL FILE` per important input at preparation. Include the stage and any separate camera, settings or finishing files that could change the pictures. Use the same labels for every later set. The examples below are for a fresh log. Record the actual verdict between the two commands.
+
+```sh
+python3 scripts/review.py prepare private/cut.json \
+  --frame 24 shot/024.png --frame 81 shot/081.png \
+  --input stage shot/set.blend --input grade shot/grade.py
+# After recording the independent verdict, run immediately before production.
+python3 scripts/review.py status private/cut.json \
+  --input stage shot/set.blend --input grade shot/grade.py
+```
+
+Proceed only on a zero exit from **status**. It requires all recorded inputs and matches file contents, so a moved file is fine. A missing or changed input returns 2. Restore the accepted files before proceeding. The private log stores labels and checksums. The handoff omits both. Unlisted dependencies and changes in the execution environment are outside this check. File checks cannot establish who produced or reviewed an image.

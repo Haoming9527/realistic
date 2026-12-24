@@ -139,6 +139,12 @@ def note(text):
     return text
 
 
+def review_text(value):
+    text = value.strip()
+    require(text, "Supply nonempty text for each part of the review")
+    return text
+
+
 def state(log):
     rounds = log["rounds"]
     require(
@@ -169,6 +175,25 @@ def save(path, log):
         os.replace(temp, path)
 
 
+def fingerprint(files):
+    """Hash explicitly supplied local files. Never open a path taken from a log."""
+    result = {}
+    for label, filename in files:
+        require(re.fullmatch(r"[A-Za-z0-9_.-]{1,64}", label), "Use a short input label")
+        require(label not in result, "Use distinct input labels")
+        path = Path(filename)
+        require(
+            path.is_file() and path.stat().st_size > 0,
+            f"Missing or empty input {label}",
+        )
+        digest = hashlib.sha256()
+        with path.open("rb") as stream:
+            for part in iter(lambda: stream.read(2**20), b""):
+                digest.update(part)
+        result[label] = digest.hexdigest()
+    return result
+
+
 def prepare(args, log):
     require(
         len(args.frame) in (2, 3),
@@ -185,6 +210,7 @@ def prepare(args, log):
     )
     frames = dict(zip("ABC", numbers))
     changes = [note(change) for change in args.change]
+    inputs = fingerprint(args.input)
     if log["rounds"]:
         require(
             state(log) == "needs_changes",
@@ -192,6 +218,8 @@ def prepare(args, log):
         )
         require(frames == log["frames"], "Keep the original frame numbers and order")
         require(changes, "Describe the corrections with --change")
+        previous = log["rounds"][-1].get("inputs", {})
+        require(previous.keys() <= inputs.keys(), "Keep the previous input labels")
     else:
         require(not changes, "Save changes for the round after a failure")
         log["frames"] = frames
@@ -210,9 +238,10 @@ def prepare(args, log):
             all(sorted(hashes) != sorted(r["pixels"]) for r in log["rounds"]),
             "This entire picture set has already been reviewed",
         )
-        log["rounds"].append(
-            {"packet": str(packet), "pixels": hashes, "changes": changes}
-        )
+        entry = {"packet": str(packet), "pixels": hashes, "changes": changes}
+        if inputs:
+            entry["inputs"] = inputs
+        log["rounds"].append(entry)
         save(args.log, log)
     except BaseException:
         shutil.rmtree(packet)
@@ -244,10 +273,25 @@ def record(args, log):
     else:
         require(1 <= len(args.finding) <= 5, "Record one to five concrete findings")
     findings = []
-    for label, issue in args.finding:
+    # Both flags append to one list so mixed reviews retain the critic's order.
+    for label, issue, *details in args.finding:
         require(label in log["frames"], "Tie each finding to A, B or C in this set")
-        findings.append({"picture": label, "issue": note(issue)})
-    log["rounds"][-1].update(
+        finding = {
+            "picture": label,
+            "issue": review_text(issue) if details else note(issue),
+        }
+        if details:
+            explanation, repair, verification = map(review_text, details)
+            finding.update(
+                explanation=explanation,
+                suggested_repair=repair,
+                verification=verification,
+            )
+        findings.append(finding)
+    entry = log["rounds"][-1]
+    if args.reason is not None:
+        entry["reason"] = review_text(args.reason)
+    entry.update(
         reviewer=alias,
         views=dict(zip(log["frames"], args.views)),
         overall=args.overall,
@@ -278,11 +322,24 @@ def run(args):
     }
     if args.action == "handoff":
         status["rounds"] = [
-            {k: v for k, v in entry.items() if k not in ("packet", "pixels")}
+            {k: v for k, v in entry.items() if k not in ("packet", "pixels", "inputs")}
             for entry in log["rounds"]
         ]
     elif state(log) == "pending":
         status["packet"] = log["rounds"][-1]["packet"]
+    if args.action == "status":
+        expected = log["rounds"][-1].get("inputs", {})
+        if expected or args.input:
+            require(
+                expected.keys() == {k for k, _ in args.input},
+                "Supply the same --input labels used to prepare this set",
+            )
+            found = fingerprint(args.input)
+            changed = [k for k in expected if expected[k] != found[k]]
+            require(
+                not changed, "Changed since review preparation: " + ", ".join(changed)
+            )
+            status["verified_inputs"] = sorted(found)
     return status
 
 
@@ -292,6 +349,15 @@ def main():
     for action in ("prepare", "record", "status", "handoff"):
         parser = commands.add_parser(action)
         parser.add_argument("log", type=Path)
+        if action in ("prepare", "status"):
+            parser.add_argument(
+                "--input",
+                nargs=2,
+                action="append",
+                default=[],
+                metavar=("LABEL", "FILE"),
+                help="match a stage, grade or settings file before production",
+            )
         if action == "prepare":
             parser.add_argument(
                 "--frame",
@@ -310,11 +376,25 @@ def main():
             )
             parser.add_argument("--overall", choices=("pass", "fail"), required=True)
             parser.add_argument(
+                "--reason",
+                "--rationale",
+                help="reviewer's explanation of the overall decision",
+            )
+            parser.add_argument(
+                "--critique",
+                nargs=5,
+                action="append",
+                dest="finding",
+                default=[],
+                metavar=("PICTURE", "OBSERVATION", "EXPLANATION", "REPAIR", "CHECK"),
+                help="record a located observation, consequence, suggested repair and verification",
+            )
+            parser.add_argument(
                 "--finding",
                 nargs=2,
                 action="append",
-                default=[],
                 metavar=("PICTURE", "ISSUE"),
+                help="record a short finding from an earlier or abbreviated review",
             )
     args = cli.parse_args()
     try:
