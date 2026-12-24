@@ -11,6 +11,8 @@ Choose the claim before collecting images. A pair of independent builds illustra
 
 ### Test an ordinary copyable prompt
 
+When you choose the subject, start with a moment someone could actually photograph. Check the implied time, weather, access, power and recent activity together. If the scene needs a backstory to explain why anything works, simplify it. Borrow one recognizable motif from the intended setting. A doorway at sunset can test masonry scale, occlusion, colored bounce and atmospheric depth in one ordinary view. Keep a deliberately fantastical brief when the user requests one.
+
 When the question is what happens with a short user prompt, give both sessions precisely that text. Let each decide tools, viewpoint, lighting and treatment within the request. Toggle the skill separately. Keep the user's exact wording available to copy. Do not silently add a starter scene, extra directions or a favorable example. Show both images even if the difference is slight. If the underlying tools differ, say so.
 
 A separate fixed-camera experiment can isolate decisions about materials. Label it separately, publish the shared technical constraints and distinguish the scene description from the full input. Treat a change of model or reasoning effort as a new pair. A single pair cannot attribute every visual difference to the skill.
@@ -28,3 +30,11 @@ Label the pair by the intervention, for example **“Before and after enabling i
 For a doorway flash, use [continuity.py](../scripts/continuity.py) on nearly coincident poses in each direction before and after the fix. Calibrate against unchanged and within-room pairs as in [experiments.md](experiments.md). A quiet crossing says little about the rest of the route.
 
 During [blind film review](blind-review.md), reuse only the selected stills. Skip extra captures, controls, comparison renders and reviewers.
+
+## Compare under a clock
+
+Before starting, tell **both** builders the wall-clock budget and the same absolute cutoff. Release the prompt to them together. Include scene building, asset access, render time, finishing and any review in each budget. If the user changes the limit, tell both immediately. Record the new end time, any interruption and whether GPU capacity was shared. Keep time separate from compute cost. An extra reviewer can consume tokens even when elapsed time is equal.
+
+Collect the last complete, decodable submission and matching scene from each session at the cutoff. Preserve checksums and timestamps. Keep a fallback image in case a late render never finishes. Disclose a fallback or missing output, and distinguish the reviewed candidate from any newer unreviewed revision. A timed comparison can show two unfinished pictures. A timeout never converts a failure into a pass.
+
+Compare framing and construction separately. If the reflections are prominent, inspect what produced them. A camera-hidden copy that appears only to reflection rays can disagree with the position or lettering of the visible sign. State such shortcuts alongside the visual evidence. Sampling, denoising and grading can also produce visible differences. Disclose those settings without retroactively harmonizing the images.

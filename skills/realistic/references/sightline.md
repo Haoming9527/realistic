@@ -13,6 +13,16 @@ blender -b scene.blend --python-exit-code 2 --python scripts/sightline.py -- \
 
 To test only the primary view, omit `--reflector`. Use `--through '^Clear cover'` for a pane that light can cross without meaningful distortion. The selectors are case-insensitive regular expressions on object names. Use `--min-direct 0` if only the reflected object belongs in frame. Increase the grid density for a narrow subject or a long lens.
 
+**Check a particular part of the picture.** A sign might reflect in the roof when the brief calls for the hood. Use a crop of the existing frame to choose a rectangle. Divide its left and right edges by the image width and its top and bottom edges by the height. Origin is at the upper left. Aim for a patch inside the intended surface. Sample only that rectangle without moving the camera.
+
+```sh
+blender -b scene.blend --python-exit-code 2 --python scripts/sightline.py -- \
+  --subject '^Neon' --reflector '^Body' --region .25 .49 .53 .62 \
+  --columns 120 --min-direct 0 --min-reflected 10
+```
+
+The grid now fills the region. The sign itself is outside this rectangle, so test direct visibility in a separate full-frame call. The field `reflected_sample_bounds` gives the minimum and maximum coordinates of successful sample centers in full-frame fractions. It is empty (`null`) when no path reaches the sign. Sparse points can span a wide area with very little coverage. Check the hit count and full-size picture too.
+
 For an existing build script, the same test can run just before rendering.
 
 ```python

@@ -17,13 +17,23 @@ For **every photorealistic photograph, film or explorable world**, even a one-se
 
 The reviewer must judge photographic plausibility for each view and overall, explain the strongest three to five visible problems or fewer, propose specific physical repairs and say how to verify each. Fix the causes, inspect the result and repeat with a new independent reviewer until all pass. No fixed round count. Stop on the first pass. Use the [review log](references/review-log.md) to strip identifying metadata, record criticism separately from fixes and verify the deliverable. Never pass off a geometric test, a score or elapsed effort as a visual verdict.
 
+## Make each attempt teach the next one
+
+Use the [improvement loop](references/learning.md) throughout the build. Check the project's prior findings first. Before adding detail, name what the viewer must see, where it belongs and what must stay intact. At normal viewing size, can you point to each requested effect without reading the prompt? Identify what draws attention away from it. Fix the framing or light path early, while it is cheap. Check the same area at native resolution for the cause.
+
+A blind reviewer judges realism. You also own fidelity to the brief. For each failure, predict a visible result and choose a control that protects earlier successes. Compare both on the next permitted round. Keep verified lessons local, withdraw regressions and change the method when a problem repeats. Never ask a reviewer to validate your theory. Avoid extra renders for bookkeeping.
+
 ## When the user asks for a Blender photograph
+
+For an explicit time limit, reserve time for the blind reviewer before choosing the output size. [Plan a timed still](references/photograph.md#when-the-user-sets-a-deadline) and keep a finished fallback. Treat a missing verdict as pending.
 
 Read [one photograph](references/photograph.md) before building. Use a real camera position, Cycles and scene-linear lighting with AgX when available. Choose one difficult surface and a source of light whose effect the viewer can trace. Study real examples. Prefer measured materials at known scale on the nearest surfaces. Build what is behind glass and below water. Give important objects names that [sightline.py](references/sightline.md) can select. A reflected ray can reach a window even if the water looks like black paint.
 
 Check the picture at small size and native detail. Point to each requested effect, test its physical cause and correct the most distracting shortcut. Before returning the photograph run the [single-picture review](references/review-log.md#one-photograph). Give the reviewer no hints about the brief or what changed.
 
 ## Choose the experience
+
+For an ordinary photograph, picture the minute before the shutter opens. Could the photographer stand there? Would the light, weather and activity coexist? Resolve contradictions in details you invent, preserve the user's intended fiction and ask only if a conflict changes the brief.
 
 Identify a place, moment, point of view, action, delivery format and one observable effect that will sell the scene. For example, the last tram has left and its red tail light slides along the wet edge of a platform. Decide what the viewer can approach, what moves and what changes the light. Fill ordinary gaps with a coherent choice. Clarify only consequential unknowns.
 

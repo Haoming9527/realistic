@@ -2,6 +2,14 @@
 
 Think like a location photographer before building the scene. A request for a photograph in Blender means the photograph is the rendered view of a real 3D set. Keep all visible construction and light paths in that set. Follow the requested tools even for reference and materials.
 
+## When the user sets a deadline
+
+Check the clock and decide how much time is left for a complete cycle of building, rendering, finishing and review. Save a coherent first candidate early enough to act on a critique. Choose a sustainable output resolution before the first review. On a close deadline, spend the pixels on the subject and the surfaces that tell the story.
+
+- Time a cheap composition render on the actual device. Separate scene loading from time spent sampling. Estimate the next sampling cost from the ratio of pixel counts and samples, then allow for competing jobs, noise reduction, file writes and independent review. Recheck the estimate after the first few samples. A render-time limit may exclude scene loading and finishing.
+- Inspect a dark patch and a bright reflection at full size. Colored points that cluster only around reflected light suggest unresolved samples. Fix light sampling or trade excess resolution for cleaner shading. Confirm the denoiser actually runs on the device. Inspect fine highlights and seams after denoising.
+- Keep each complete image with its matching scene, settings and finishing steps. Launch the reviewer as soon as the finished pixels are ready. Avoid replacing the submitted image while a verdict is pending. If time expires, identify the last reviewed version and the status of any newer one. Stop on time. An unfinished sample remains useful evidence.
+
 ## Find a moment worth photographing
 
 Keep the user's subject and conditions. Imagine the observer arriving in the middle of a small event. Pick one physical trace that explains what happened. A tide has just turned, the caretaker has opened one shutter, or a passenger has set down a heavy case and picked it up again. Leave out the person unless the brief calls for one. Keep the image quiet enough to see the trace.
@@ -13,6 +21,8 @@ Decide where an actual photographer could stand. Work out a camera height, dista
 Describe the source, the obstruction and the receiver in order. An opening clips a shaft of sunlight. The shadow changes direction where it crosses a step. A colored surface returns a weaker, softer tint into shade. Keep cool skylight in the shadow if it is open to the sky. A distant bright opening may lose some detail. Expose for the subject. Let some of the outer frame fall quiet or dark.
 
 Separate the state of neighboring materials. Where water reaches porous stone it darkens the pores. A deeper pool holds a coherent virtual image, broken at exposed high points. Polished metal returns a sharp edge while oxidized metal scatters it. Carry one of these differences through to the reflection or shadow. Check that an obstruction in one view actually permits the other light path.
+
+When one source should appear on two surfaces, test each path against the same source. A curved panel compresses and bends the image. A shallow pool reflects a virtual object below the street. Test a landmark such as the end of one letter on both surfaces and check that the pavement interrupts the wet reflection. Count rays reaching that landmark, then look at the actual contrast. A few successful hits on the roof leave a request for a hood reflection unsatisfied. Restrict the receiver to the requested region before accepting a result.
 
 ### Inspect the hardest surface from both sides
 

@@ -8,10 +8,19 @@ import sys
 from collections import Counter
 
 
-def inspect(scene, graph, subject, reflector=None, through=None, columns=96):
+def inspect(
+    scene, graph, subject, reflector=None, through=None, columns=96, region=None
+):
     """Trace a sparse grid. Selectors are regular expressions on object names."""
     if not 8 <= columns <= 512:
         raise ValueError("Use 8 to 512 columns")
+    if region is None:
+        region = (0.0, 0.0, 1.0, 1.0)
+    u0, v0, u1, v1 = region
+    if not (0 <= u0 < u1 <= 1 and 0 <= v0 < v1 <= 1):
+        raise ValueError(
+            "Expected a nonempty normalized rectangle, left top right bottom"
+        )
     camera = scene.camera
     if camera is None:
         raise ValueError("Select the active camera")
@@ -42,7 +51,10 @@ def inspect(scene, graph, subject, reflector=None, through=None, columns=96):
         * render.pixel_aspect_x
         / (render.resolution_y * render.pixel_aspect_y)
     )
-    rows = max(1, round(columns / aspect))
+    cell_rows = columns * (v1 - v0) / (aspect * (u1 - u0))
+    if cell_rows > 500000:
+        raise ValueError("Region too narrow for that grid")
+    rows = max(1, round(cell_rows))
     if rows * columns > 500000:
         raise ValueError("Choose fewer columns")
     rotation = camera.matrix_world.to_quaternion()
@@ -51,12 +63,15 @@ def inspect(scene, graph, subject, reflector=None, through=None, columns=96):
     xs, ys, _ = zip(*frame)
     left, right = min(xs), max(xs)
     bottom, top = min(ys), max(ys)
+    left, right = left + u0 * (right - left), left + u1 * (right - left)
+    top, bottom = top - v0 * (top - bottom), top - v1 * (top - bottom)
     epsilon = max(1.0e-6, data.clip_start * 0.0001)
     targets = patterns["subject"]
     mirrors = patterns.get("reflector", set())
     ignore = patterns.get("through", set())
     primary = Counter()
     secondary = Counter()
+    reflected_uv = []
 
     def first(origin, direction, limit, kind):
         for _ in range(48):
@@ -112,12 +127,25 @@ def inspect(scene, graph, subject, reflector=None, through=None, columns=96):
                 )
                 if follow is not None:
                     secondary[follow[0]] += 1
+                    if follow[0] in targets:
+                        reflected_uv.append(
+                            (
+                                u0 + (j + 0.5) * (u1 - u0) / columns,
+                                v0 + (i + 0.5) * (v1 - v0) / rows,
+                            )
+                        )
     direct = sum(primary[key] for key in targets)
     via = sum(primary[key] for key in mirrors)
     reflected = sum(secondary[key] for key in targets)
+    extent = None
+    if reflected_uv:
+        u, v = zip(*reflected_uv)
+        extent = [min(u), min(v), max(u), max(v)]
     return {
         "camera": camera.name,
         "frame": scene.frame_current,
+        "region": list(region),
+        "reflected_sample_bounds": extent,
         "grid": [columns, rows],
         "rays": columns * rows,
         "direct_hits": direct,
@@ -136,6 +164,13 @@ def main():
     parser.add_argument("--reflector")
     parser.add_argument("--through", help="treat these names as optically clear")
     parser.add_argument("--columns", type=int, default=96)
+    parser.add_argument(
+        "--region",
+        type=float,
+        nargs=4,
+        metavar=("LEFT", "TOP", "RIGHT", "BOTTOM"),
+        help="Normalized rectangle from the upper left. Sample the grid inside it.",
+    )
     parser.add_argument("--min-direct", type=int, default=1)
     parser.add_argument("--min-reflected", type=int)
     args = parser.parse_args(
@@ -158,6 +193,7 @@ def main():
             args.reflector,
             args.through,
             args.columns,
+            args.region,
         )
         minimum = (
             args.min_reflected

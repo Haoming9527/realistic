@@ -15,6 +15,7 @@ Start with [local planning](local.md) to estimate a render budget from observed 
 - [Scan a finished encode](delivery.md) for black frames, altered timing or an unexpected audio change.
 - [Line up picture, effects and audio](timing.md) on one timeline.
 - [Prepare anonymous stills and record one independent decision](review-log.md) per round.
+- [Test lessons from failed reviews](learning.md) using the same pictures.
 - [Design a fair comparison](comparison.md) from original outputs.
 
 ## Time a shoot

@@ -88,6 +88,7 @@ class InstalledSkill(unittest.TestCase):
             ("continuity.py", "--help"),
             ("receipts.py",),
             ("projection.py", "--help"),
+            ("lessons.py", "--help"),
             ("review.py", "--help"),
             ("delivery.py", "--help"),
             ("rail.py", "--help"),

@@ -50,11 +50,18 @@ def trace(**opts):
     return inspect(sc,graph,'pillar','mirror',columns=40,**opts)
 blocked=trace()
 clear=trace(through='wall')
+lower=trace(through='wall',region=[.3,.54,.7,.87])
+edge=trace(through='wall',region=[0.,0.,.05,1.])
+try:
+    trace(through='wall',region=[0.,.1,1.,.1])
+    raise AssertionError('Empty region accepted')
+except ValueError:
+    pass
 cam.data.type='ORTHO'
 ortho=trace(through='wall')
 bpy.data.objects['Mirror'].location.x=50
 lost=trace(through='wall')
-print('RESULT:',json.dumps([blocked,clear,ortho,lost]))
+print('RESULT:',json.dumps([blocked,clear,ortho,lost,lower,edge]))
 """
             )
             script = Path(tmp) / "test.py"
@@ -76,8 +83,8 @@ print('RESULT:',json.dumps([blocked,clear,ortho,lost]))
             )
             if answer.returncode:
                 raise RuntimeError(answer.stdout + answer.stderr)
-            cls.blocked, cls.clear, cls.ortho, cls.lost = json.loads(
-                answer.stdout.split("RESULT: ")[1].splitlines()[0]
+            cls.blocked, cls.clear, cls.ortho, cls.lost, cls.lower, cls.edge = (
+                json.loads(answer.stdout.split("RESULT: ")[1].splitlines()[0])
             )
 
     def test_obstructed(self):
@@ -96,6 +103,15 @@ print('RESULT:',json.dumps([blocked,clear,ortho,lost]))
     def test_mirror_missed(self):
         self.assertGreater(self.lost["direct_hits"], 0)
         self.assertEqual(self.lost["reflected_subject_hits"], 0)
+
+    def test_receiver_region(self):
+        self.assertEqual(self.lower["region"], [0.3, 0.54, 0.7, 0.87])
+        self.assertEqual(self.lower["grid"], [40, 22])
+        self.assertGreater(self.lower["reflected_subject_hits"], 0)
+        x0, y0, x1, y1 = self.lower["reflected_sample_bounds"]
+        self.assertTrue(0.3 < x0 <= x1 < 0.7 and 0.54 < y0 <= y1 < 0.87)
+        self.assertEqual(self.edge["reflected_subject_hits"], 0)
+        self.assertIsNone(self.edge["reflected_sample_bounds"])
 
 
 if __name__ == "__main__":
