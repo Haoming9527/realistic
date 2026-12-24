@@ -1,0 +1,20 @@
+# Where did the highlight go?
+
+A lamp may illuminate a wall while staying invisible in polished brass. Before changing the material, check whether the camera can see the lamp in the surface. Use this test for a Blender **area light** and a known patch of metal, water, glass or ice. For a luminous mesh or another visible object, use the [reflected sightline check](sightline.md).
+
+```sh
+blender -b scene.blend --disable-autoexec --python-exit-code 2 -P scripts/glints.py -- \
+  --surface '^Brass' --light 'Window panel' --columns 96
+```
+
+Use the exact light object name and a case-insensitive pattern for the surface. Add `--frame 42` for animation. For a narrow strip add `--region .4 .5 .6 .7` using the left, top, right and bottom of the patch in fractions of the full picture. Increase sampling if the source is small.
+
+- **No surface hits** means the first step is [checking what blocks the camera](blocking.md).
+- **No aligned paths** means none of the sampled ideal reflections reached the emitting side within the light's spread. Check the surface normals, emitter size and orientation. The script accounts for the finite shape of rectangular, square, disk and elliptical sources.
+- **Aligned, with few open paths.** Follow the named obstacles. A skate blade interrupting a reflected strip of light makes the contact legible. An unintended partition covering the entire window needs investigation. Only use `--through` for layers you can reasonably approximate as optically clear.
+- **Open paths, disabled source.** Inspect render visibility, power, color and glossy visibility. If a light was excluded to avoid double lighting, restore just the missing reflection where appropriate. Confirm that diffuse illumination and other materials stay unchanged.
+- **Open paths, enabled source.** Inspect the receiving shader, roughness, linked receivers, active light nodes, samples, optical blur and denoising on the next allowed picture.
+
+The script samples the active camera without rendering. It follows one ideal reflection about each geometric face normal, stopping at the lamp plane. It uses evaluated viewport geometry. It cannot establish brightness, see shader transparency, resolve light linking, or predict smooth shading, a normal map or a broad rough reflection. It reports a linked collection for manual verification. Scaled or sheared rigs and node-driven lights warrant a check in the actual renderer.
+
+`ready` requires an open aligned path and an enabled source. A miss exits 1 and invalid input exits 2. Keep visual approval separate. One successful ray through a meter-wide panel says little about a highlight that must be readable in motion.

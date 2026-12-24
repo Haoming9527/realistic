@@ -18,6 +18,7 @@ def inspect(
     region=None,
     on_subject=None,
     trace_blockers=False,
+    on_reflection=None,
 ):
     """Trace a sparse grid. The optional callback gets each direct hit's name, point and normal."""
     if not 8 <= columns <= 512:
@@ -145,6 +146,9 @@ def inspect(
                 )
                 if on_subject is not None:
                     on_subject(name, point, normal)
+                if on_reflection is not None:
+                    bounce = direction.reflect(normal.normalized())
+                    on_reflection(name, point, bounce, first)
             elif trace_blockers:
                 # Count the foreground only if this same line reaches the
                 # subject behind it, within the camera's far clip plane.

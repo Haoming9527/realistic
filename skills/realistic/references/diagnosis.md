@@ -13,6 +13,10 @@ Locate the offending pixels in the **finished view**. Name the surface you think
 
 ## Materials and light
 
+**A polished surface stays dull beside a bright lamp.** Check which source actually lights the surface and whether glossy rays can reach it. [Trace the reflection into the lamp](glints.md) before adjusting roughness. In one scene, the source lit the surroundings while a visibility flag removed it from the metal. Restoring the specular path and smoothing the rolled edge gave the instrument a narrow highlight. Preserve the original diffuse contribution.
+
+**A detail changes in the mesh but keeps repeating in the picture.** Identify the size of the repetition. Changing the spacing between individual light bulbs may leave the same bright bands across a whole tree. Inspect a few large groups at viewing size, then vary the physical attachment paths across those groups. Keep intended order, such as regularly spaced lamps along one strand. Recheck at the same exposure.
+
 **Brushed metal turns glossy after import.** Read a known texel before filtering or shader remapping. In [glTF](https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html#materials), green carries roughness and blue carries metalness. With unit factors, green byte 128 should give 0.502. A reading near 0.216 suggests accidental sRGB decoding. Bind the packed map as linear data and check both channels again.
 
 **A lamp loses its pool of light between engines.** A normalized [Blender point light](https://docs.blender.org/manual/en/latest/render/lights/light_object.html#power-of-lights) uses radiant watts. [Three.js PointLight](https://threejs.org/docs/pages/PointLight.html) takes intensity in candela. For a bulb rated at 800 lumens, set `light.power = 800` in Three.js. Test falloff separately in the shader math. For an unobstructed point source with no cutoff and equal incidence, doubling distance from 1 to 2 m should leave one quarter of the direct irradiance. If the ratio fails, inspect decay and range before changing exposure.

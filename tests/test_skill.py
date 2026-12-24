@@ -125,6 +125,7 @@ assert blocking.actor == 42
             ("surfaces.py",),
             ("patches.py", "--help"),
             ("lightpath.py", "--help"),
+            ("glints.py", "--help"),
             ("detail.py", "--help"),
             ("fabric.py", "--help"),
             ("techniques.py", "--list"),
