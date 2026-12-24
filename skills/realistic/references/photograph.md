@@ -26,7 +26,7 @@ For example, a user asks for a photo of a fishing shed after a storm. The view c
 
 ## Finish the picture
 
-For a new unconstrained still, inspect an inexpensive first render at small size. Name the first thing the eye sees, the first implausible detail and the strongest requirement still missing. Reframe when the main physical effect is cropped, tiny or hidden. Check the shadow direction against the actual blocker. Trace the reflection to its source. If it needs a higher lip or an obstruction, model it. Check fasteners against the thickness of what they hold and contact against the actual floor.
+For a new unconstrained still, inspect an inexpensive first render at small size. Name the first thing the eye sees, the first implausible detail and the strongest requirement still missing. Reframe when the main physical effect is cropped, tiny or hidden. Check the shadow direction against the actual blocker. Trace the reflection to its source. In Blender, [count the direct and reflected sightlines](sightline.md) and check the largest occluders in the report. If it needs a higher lip or an obstruction, model it. Check fasteners against the thickness of what they hold and contact against the actual floor.
 
 Inspect native detail in the selected frame. A procedural texture that follows the wrong axis or continues across independent parts can survive a thumbnail check. Give each material a physical scale, grain direction, varied finish and a specific cause for wear. If a mark vanishes at output size, [measure it](detail.md) before adding more noise. Place finer damage inside larger, physically motivated changes to the surface. A strong first image still deserves this inspection.
 

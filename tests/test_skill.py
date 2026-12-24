@@ -92,6 +92,9 @@ class InstalledSkill(unittest.TestCase):
             ("delivery.py", "--help"),
             ("rail.py", "--help"),
             ("repeats.py", "--help"),
+            ("sightline.py", "--help"),
+            ("detail.py", "--help"),
+            ("fabric.py", "--help"),
             ("techniques.py", "--list"),
         ):
             with self.subTest(script=script):

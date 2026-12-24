@@ -1,0 +1,38 @@
+# Check what the camera can actually see
+
+A complete modeled object can be invisible behind the set. A perfectly reflective surface can miss the object it was meant to reflect. Check both paths before spending samples on light.
+
+## From Blender
+
+Give the subject, the reflecting surface and any optically clear layer distinct object names. Save a working copy with the camera active. Use the installed skill directory as the working directory or pass the full path to the script. Run on a trusted scene.
+
+```sh
+blender -b scene.blend --python-exit-code 2 --python scripts/sightline.py -- \
+  --subject '^Lantern' --reflector '^Mirror' --columns 96
+```
+
+To test only the primary view, omit `--reflector`. Use `--through '^Clear cover'` for a pane that light can cross without meaningful distortion. The selectors are case-insensitive regular expressions on object names. Use `--min-direct 0` if only the reflected object belongs in frame. Increase the grid density for a narrow subject or a long lens.
+
+For an existing build script, the same test can run just before rendering.
+
+```python
+import sys
+import bpy
+sys.path.insert(0, "/path/to/installed/realistic/scripts")
+from sightline import inspect
+
+scene = bpy.context.scene
+graph = bpy.context.evaluated_depsgraph_get()
+report = inspect(scene, graph, subject="^Lantern", reflector="^Mirror")
+print(report)
+```
+
+## Act on the evidence
+
+- **Zero direct hits**. Inspect the most common first surfaces. Check for a wall across the view, a camera embedded in a prop, clipped near geometry or a target outside the field of view. Move an unconstrained camera into a plausible position. For a locked view repair the misplaced geometry.
+- **The reflector is in view but the subject is missing from it.** Imagine the virtual subject mirrored across the real surface. The line from the eye to that virtual subject must cross a visible reflective area. Check the surface height, blockers and reflected directions. Adjust only the parts the brief leaves open.
+- **Both counts are positive.** Check their size relative to the grid. A single ray may hit the corner of an object the viewer should easily recognize. Verify adequate coverage at delivery size. Confirm the material actually reveals the reflected object in the picture.
+
+The script samples a regular grid through the active camera and counts first hits. On the reflector it follows one perfect specular bounce about the geometric normal. Each required path defaults to one hit. Set project-specific floors with `--min-direct N` and `--min-reflected N`. Check the printed `passed` field. An unmet minimum exits 1. Invalid inputs stop the script.
+
+The test uses evaluated viewport geometry at the current time, with a full-frame perspective or orthographic camera. It ignores shaders, masked regions, transmittance, roughness, refraction, displacement at render time, compositing, blur and exposure. After 48 ignored layers it stops. A miss can be caused by sparse sampling. A geometric path does not prove that an image looks real. For [film review](blind-review.md), use this test without extra renders.

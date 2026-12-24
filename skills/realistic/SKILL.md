@@ -7,6 +7,12 @@ description: "Build and critique photoreal 3D worlds, rendered photographs and c
 
 Build a place that makes sense from the next viewpoint. Deliver the user's requested world, picture or film. Use the host project's engine, conventions and assets when suitable. Keep the workings out of the final picture.
 
+## When the user asks for a Blender photograph
+
+Start with [one photograph](references/photograph.md). Use Cycles and a scene-linear workflow with AgX when available. Put the camera inside the usable space. Before a costly render, use [sightline.py](references/sightline.md) to check the subject, especially if the request includes a reflection. Give important objects names the check can select. Build the physical sources, receiving surfaces and off-camera surroundings that the viewer will see indirectly.
+
+Inspect the actual picture at small size and native detail. Point to each requested effect in the pixels. If a wall hides the subject, a highlight replaces a reflection or a smooth primitive stands in for the focal material, correct the scene and inspect again. Return a full-size image and a working scene. Honor any stricter [film review](references/blind-review.md) or user limits.
+
 ## Choose the experience
 
 Identify a place, moment, point of view, action, delivery format and one observable effect that will sell the scene. For example, the last tram has left and its red tail light slides along the wet edge of a platform. Decide what the viewer can approach, what moves and what changes the light. Fill ordinary gaps with a coherent choice. Clarify only consequential unknowns.
