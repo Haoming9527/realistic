@@ -10,7 +10,7 @@ blender -b room.blend --disable-autoexec --python-exit-code 2 -P scripts/blockin
   --columns 64 --min-direct 20 --min-lit 12
 ```
 
-Use object name patterns for the subject and receiver. Use the exact name for a sun, point or spot light. The receiver defaults to the subject. Omit the light and receiver to check only the sightline. Counts are sample centers on this grid. Choose minima that represent the intended coverage, not a universal quality threshold.
+Use object name patterns for the subject and receiver. Use the exact name for a sun, point, spot or area light. For a large source, check [partial coverage and shadow edges](lightpath.md#broad-and-partly-hidden-lights). The receiver defaults to the subject. Omit the light and receiver to check only the sightline. Counts are sample centers on this grid. Choose minima that represent the intended coverage, not a universal quality threshold.
 
 ## Decide what to change
 

@@ -98,12 +98,32 @@ lamp.data.type = 'SPOT'
 lamp.data.spot_size = 2 * math.atan(.8 / 2)
 results['spot'] = trace()
 lamp.data.type = 'AREA'
+lamp.data.shape = 'RECTANGLE'
+lamp.data.size, lamp.data.size_y = 4., 2.
+results['panel_clear'] = trace()
+# At z=1, the right half of the lamp lies behind a screen. Its center
+# ray alone is a poor predictor of how much of the panel is visible.
+roof.location = (2,0,1)
+roof.scale.x = 2
+results['panel_half'] = trace()
+lamp.data.shape = 'ELLIPSE'
+results['ellipse'] = trace()
+lamp.data.shape = 'DISK'
+results['disk'] = trace()
+lamp.data.shape = 'SQUARE'
+lamp.data.size=1.
+results['panel_small'] = trace()
+results['panel_fine'] = trace(area_grid=7)
+lamp.rotation_euler.y = math.pi
+results['panel_turned'] = trace()
+lamp.rotation_euler.y = 0.
+roof.scale.x = 1
 try:
-    trace()
+    trace(area_grid=4)
 except ValueError as exc:
-    assert 'sun, point or spot' in str(exc)
+    assert 'area grid' in str(exc)
 else:
-    raise AssertionError('An area light cannot use this center-ray test')
+    raise AssertionError('The grid must include the emitter center')
 lamp.data.type = 'SUN'
 lamp.rotation_euler.y = math.pi / 4
 roof.location = (3, 0, 2)
@@ -148,6 +168,31 @@ print('PATHS', json.dumps(results))
             counts = ("lit", "blocked", "backfacing", "outside_cone")
             self.assertEqual(
                 sum(result[c] for c in counts), result["receiver_hits"], key
+            )
+
+    def test_area_penumbra(self):
+        panel = self.paths["panel_half"]
+        self.assertEqual(panel["source_samples"], 25)
+        self.assertEqual(panel["eligible_rays"], 1600)
+        self.assertEqual(panel["open_rays"], 800)
+        self.assertEqual(panel["blockers"], [["Canopy", 800]])
+        self.assertEqual(panel["partial"], 48)
+        self.assertEqual(panel["full"], 8)
+        self.assertEqual(panel["blocked"], 8)
+        self.assertEqual(self.paths["panel_clear"]["full"], 64)
+        self.assertEqual(self.paths["panel_turned"]["outside_cone"], 64)
+        self.assertEqual(self.paths["panel_small"]["partial"], 16)
+        self.assertEqual(self.paths["panel_fine"]["source_samples"], 49)
+
+    def test_curved_light_boundary(self):
+        for key in ("ellipse", "disk"):
+            paths = self.paths[key]
+            self.assertEqual(paths["source_samples"], 21)
+            self.assertEqual(paths["open_rays"], 64 * 21 // 2)
+            self.assertEqual(paths["full"] + paths["partial"], paths["lit"])
+            self.assertEqual(
+                paths["open_rays"] + sum(k for _, k in paths["blockers"]),
+                paths["eligible_rays"],
             )
 
     def test_cli(self):

@@ -105,6 +105,9 @@ def inspect(
                     "receiver",
                     "receiver_hits",
                     "lit",
+                    "full",
+                    "partial",
+                    "source_samples",
                     "outside_cone",
                     "backfacing",
                 )

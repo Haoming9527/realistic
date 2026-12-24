@@ -17,15 +17,29 @@ Use the exact light **object** name. The receiver is a case-insensitive regular 
 Compare `receiver_hits` with `rays` first. If the camera misses the receiver, check `main_surfaces`, framing and clipping with the [camera sightline check](sightline.md). Every visible receiver hit goes into exactly one group, in this order.
 
 - **`backfacing`** counts geometric normals facing away from the source or parallel to its rays. Check face winding and the source side.
-- **`outside_cone`** counts remaining points beyond a spotlight's outer angle. Check aim and beam width.
-- **`blocked`** counts remaining points intercepted before the source. `blockers` lists the six most frequent first obstacles with counts. A different part of the receiver itself can cast a shadow.
+- **`outside_cone`** counts remaining points outside a spot beam or the emitting side and spread of an area lamp. Check aim and beam width.
+- **`blocked`** counts receiver points with every eligible path intercepted. `blockers` lists the six most frequent first obstacles by shadow ray count. A different part of the receiver itself can cast a shadow.
 - **`lit`** counts the remaining open paths. Compare it with `receiver_hits` to estimate how much of the visible patch has a direct path. Try a second region that should stay in shadow.
 
 `passed` means the lit count met `--min-lit`, which defaults to one. A missed minimum exits 1. Set it to zero to collect counts regardless of coverage. Invalid input exits 2.
 
+## Broad and partly hidden lights
+
+A column can hide the center of a softbox while leaving both edges visible. For a Blender area light the helper samples across the emitting face. Run the same check with an area lamp and a tight region around the expected shadow.
+
+```sh
+blender -b scene.blend --disable-autoexec --python-exit-code 2 -P scripts/lightpath.py -- \
+  --receiver '^Floor' --light 'Softbox' --region .35 .71 .54 .81 \
+  --columns 32 --area-grid 5 --min-lit 0
+```
+
+A 5 × 5 grid tests 25 paths per receiver point for a square or rectangle and 21 inside a disk or ellipse. `lit` includes both `full` and `partial`. A partial sample sees some of the lamp, whether the rest is obstructed, outside the spread or behind the surface. `blocked` means there was an eligible direction but all eligible rays were obstructed. Check `open_rays` against `eligible_rays`. On a half-screened panel a test floor had 48 partially lit points, eight fully lit and eight fully blocked out of 64. A center-only test would miss the entire penumbra.
+
+The grid width is odd, 3–15, with 5 as the default. Cost grows with the square of that width. For a thin blocker narrow the region first, then check that counts stabilize with a finer source grid. Compare the same receiver under each key and fill light. A clear path from a second lamp can explain why the visible shadow stays faint.
+
 ## What the test assumes
 
-Sun rays are parallel and extend beyond the camera's far plane. Point and spot rays end at the source center. The test ignores sun angle, emitter radius, spot falloff, power, light linking, indirect light, materials and exposure. Even a zero-power lamp can have a clear path. Area lights are unsupported because a clear or blocked center can misrepresent a broad source.
+Sun rays are parallel and extend beyond the camera's far plane. Point and spot rays end at the source center. The test ignores sun angle, emitter radius, spot falloff, power, light linking, indirect light, materials and exposure. Even a zero-power lamp can have a clear path. Area samples measure geometric visibility and ignore the angular weighting of each ray. The counts cannot determine irradiance or shadow contrast.
 
 Both paths use evaluated viewport geometry for an uncropped perspective or orthographic camera. Objects hidden from rendering are skipped. Camera and shadow rays respect their respective object visibility flags. Glass and alpha textures count as solid. Use `--through '^Clear pane'` to skip named objects along **both** paths when straight transmission is a fair approximation. The helper omits refraction and absorption.
 

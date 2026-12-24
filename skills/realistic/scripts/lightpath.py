@@ -10,7 +10,31 @@ from collections import Counter
 from pathlib import Path
 
 
-def inspect(scene, graph, receiver, light, through=None, columns=96, region=None):
+def emitter_grid(lamp, size):
+    """World positions for an equal-area grid cut to the actual lamp shape."""
+    if size < 3 or size > 15 or size % 2 == 0:
+        raise ValueError("Use an odd area grid width between 3 and 15")
+    shape = lamp.data.shape
+    width = lamp.data.size
+    height = lamp.data.size_y if shape in {"RECTANGLE", "ELLIPSE"} else width
+    axes = lamp.matrix_world.col
+    u = axes[0].xyz * width
+    v = axes[1].xyz * height
+    if not u.cross(v).length_squared:
+        raise ValueError("The area light needs a nonzero emitting area")
+    center = lamp.matrix_world.translation
+    coords = [(j + 0.5) / size - 0.5 for j in range(size)]
+    return [
+        center + x * u + y * v
+        for x in coords
+        for y in coords
+        if shape not in {"DISK", "ELLIPSE"} or x * x + y * y < 0.25
+    ]
+
+
+def inspect(
+    scene, graph, receiver, light, through=None, columns=96, region=None, *, area_grid=5
+):
     """Classify each first-hit receiver sample by its path to one light."""
     if __package__:
         from . import sightline
@@ -22,8 +46,8 @@ def inspect(scene, graph, receiver, light, through=None, columns=96, region=None
         raise ValueError("Expected the exact name of a light object in this scene")
     lamp = lamp.evaluated_get(graph)
     kind = lamp.data.type
-    if kind not in {"SUN", "POINT", "SPOT"}:
-        raise ValueError("Use a sun, point or spot light")
+    if kind not in {"SUN", "POINT", "SPOT", "AREA"}:
+        raise ValueError("Use a sun, point, spot or area light")
     if lamp.hide_render:
         raise ValueError("Light is hidden from rendering")
     # Blender lights shine along local -Z. Trace back toward the source.
@@ -31,18 +55,23 @@ def inspect(scene, graph, receiver, light, through=None, columns=96, region=None
     if kind != "POINT" and not axis.length_squared:
         raise ValueError("The light's Z axis has zero length")
     center = lamp.matrix_world.translation
-    cutoff = math.cos(lamp.data.spot_size / 2) if kind == "SPOT" else None
+    sources = emitter_grid(lamp, area_grid) if kind == "AREA" else [center]
+    cutoff = None
+    if kind == "SPOT":
+        cutoff = math.cos(lamp.data.spot_size / 2)
+    if kind == "AREA":
+        cutoff = max(0, math.cos(lamp.data.spread / 2))
     clear = re.compile(through, re.IGNORECASE) if through else None
     micron = 1e-6 / scene.unit_settings.scale_length
     counts = Counter()
     blockers = Counter()
 
-    def blocker(name, point, normal, epsilon):
+    def blocker(name, point, normal, epsilon, source):
         origin = point + normal * epsilon
         direction = axis
         limit = math.inf
         if kind != "SUN":
-            direction = center - origin
+            direction = source - origin
             limit = direction.length - epsilon
             direction.normalize()
         for _ in range(48):
@@ -70,22 +99,37 @@ def inspect(scene, graph, receiver, light, through=None, columns=96, region=None
     def sample(name, point, normal):
         # Keep the offset representable at single-precision world coordinates.
         epsilon = max(micron, point.length * 1e-6)
-        direction = axis
-        if kind != "SUN":
-            direction = center - point
-            if direction.length <= 2 * epsilon:
-                raise ValueError("Light center coincides with a receiver sample")
-            direction.normalize()
-        if normal.dot(direction) <= 0:
-            counts["backfacing"] += 1
-        elif cutoff is not None and axis.dot(direction) < cutoff:
-            counts["outside_cone"] += 1
-        else:
-            obstacle = blocker(name, point, normal.normalized(), epsilon)
+        facing = eligible = opened = 0
+        normal = normal.normalized()
+        for source in sources:
+            direction = axis
+            if kind != "SUN":
+                direction = source - point
+                if direction.length <= 2 * epsilon:
+                    raise ValueError("Light sample coincides with a receiver sample")
+                direction.normalize()
+            if normal.dot(direction) <= 0:
+                continue
+            facing += 1
+            if cutoff is not None and axis.dot(direction) < cutoff:
+                continue
+            eligible += 1
+            obstacle = blocker(name, point, normal, epsilon, source)
             if obstacle is None:
-                counts["lit"] += 1
+                opened += 1
             else:
                 blockers[obstacle] += 1
+        if not facing:
+            counts["backfacing"] += 1
+        elif not eligible:
+            counts["outside_cone"] += 1
+        elif not opened:
+            counts["blocked"] += 1
+        else:
+            counts["lit"] += 1
+            counts["partial" if opened < len(sources) else "full"] += 1
+        counts["eligible_rays"] += eligible
+        counts["open_rays"] += opened
 
     camera = sightline.inspect(
         scene,
@@ -108,7 +152,12 @@ def inspect(scene, graph, receiver, light, through=None, columns=96, region=None
         "lit": counts["lit"],
         "backfacing": counts["backfacing"],
         "outside_cone": counts["outside_cone"],
-        "blocked": sum(blockers.values()),
+        "blocked": counts["blocked"],
+        "full": counts["full"],
+        "partial": counts["partial"],
+        "source_samples": len(sources),
+        "eligible_rays": counts["eligible_rays"],
+        "open_rays": counts["open_rays"],
         "blockers": blockers.most_common(6),
     }
 
@@ -126,6 +175,12 @@ def main():
         nargs=4,
         metavar=("LEFT", "TOP", "RIGHT", "BOTTOM"),
         help="Normalized rectangle measured from the upper left",
+    )
+    parser.add_argument(
+        "--area-grid",
+        type=int,
+        default=5,
+        help="odd grid width from 3 to 15 for an area lamp",
     )
     parser.add_argument("--min-lit", type=int, default=1)
     args = parser.parse_args(
@@ -147,6 +202,7 @@ def main():
             args.through,
             args.columns,
             args.region,
+            area_grid=args.area_grid,
         )
     except (ImportError, ValueError, re.error) as error:
         parser.error(str(error))

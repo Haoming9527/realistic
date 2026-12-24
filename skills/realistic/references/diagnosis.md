@@ -23,6 +23,10 @@ Locate the offending pixels in the **finished view**. Name the surface you think
 
 **A chair casts a detached shadow.** Measure the actual floor gap first. If the feet touch, compare their width with a directional shadow map’s texel size. A 40 m orthographic span across 1024 texels gives 39 mm per texel. Tighten the span around relevant casters and receivers if a leg is smaller than a texel. If well-resolved contacts still float, reduce excessive [normal bias](https://threejs.org/docs/pages/LightShadow.html). Check for both contact and self-shadow speckles at grazing angles.
 
+**Contact is dark yet the person still seems to float.** Separate the tiny interruption at the shoe, the larger cast shadow and the reflected body. On a glossy floor, [check which parts of the person can actually reflect](sightline.md) within the crop. A low lens may see only a boot and shin. Sample the same strip beneath the foot and on either side. Which lights can the leg block? A bright fill from the opposite side can erase a shadow. Try redirecting the permitted light before changing the floor. Keep the scattered light from scuffs and exposed grit. A foot off the ground is a useful control.
+
+**The camera or glove looks like skin.** Check the material at a hit on the actual prop. Height and proximity masks on a scanned person can also select the camera, glasses, or a hand beside the cheek. Split those surfaces by part before applying skin scattering. Recheck the grip and the nearby wrist together. When a person is incidental, a natural turn toward the subject often tells the story more clearly.
+
 ## Camera and motion
 
 **An off-center eye goes soft.** For an untilted [thin lens](https://pbr-book.org/4ed/Cameras_and_Film/Projective_Camera_Models), compare focus distance with `dot(eye_position − camera_position, unit_forward)`. A target 3 m across and 4 m forward belongs on the 4 m focus plane. A range calculation gives 5 m. Correct the focus driver if permitted and recheck the subject at both ends of the move.
