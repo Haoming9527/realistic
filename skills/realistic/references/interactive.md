@@ -21,6 +21,10 @@ Choose the split according to what changes. Use [look development](look.md) for 
 - **Changing viewpoint.** Keep shine and shadows out of base color. Use shader normals and roughness to distinguish intact glaze, chips and grout. Sample local reflection probes for broad gloss. A sharp reflection in still water may warrant a planar pass from a mirrored camera. Cull from each pass's viewpoint so an offscreen truss can still appear in water or cast a shadow.
 - **Display.** Preserve linear HDR values through lighting and apply one output transform. Test tone-mapped SDR and verify HDR output on supported hardware before claiming it. If the route crosses large brightness changes, meter the scene so a passing glint cannot darken the room. Adapt quickly into brightness and more slowly into shade.
 
+## Review the actual world
+
+Use [blind review](blind-review.md) on two or three repeatable views from the real application, including an approach and an off-axis view. Use exactly one fresh independent reviewer each round. Fix visible defects and repeat until the set passes. A still verdict cannot establish control response or temporal continuity.
+
 ## Check the walk in a real browser
 
 1. Walk with real controls. Look down, turn back, approach a bright opening and stray from the planned route. Watch for shimmer, exposure pumping and sliding shadows. Save the failing pose, facing direction and movement that revealed it.

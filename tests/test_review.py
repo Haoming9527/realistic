@@ -91,6 +91,63 @@ class Review(unittest.TestCase):
             return None
         return json.loads(result.stdout)
 
+    def test_photograph_needs_a_new_review_after_correction(self):
+        original = ["--still", "first.png"]
+        updated = ["--still", "second.png"]
+        self.cli("prepare", *original, *self.frames, code=2)
+        self.cli("prepare", *original, *updated, code=2)
+        packet = self.cli("prepare", *original)
+        self.assertEqual(packet["pictures"], ["A.png"])
+        copy = Path(packet["packet"]) / "A.png"
+        self.assertNotIn(b"private", copy.read_bytes())
+        self.assertEqual(self.cli("status", code=1)["state"], "pending")
+        fail = ["--reviewer", "fresh", "--views", "fail", "--overall", "fail"]
+        fault = [
+            "--critique",
+            "A",
+            "Bright line at bottom left.",
+            "Daylight under the tire breaks ground contact.",
+            "Check the gap between pavement and wheel.",
+            "Expect a dark contact patch at the load point.",
+        ]
+        self.cli("record", *fail, *fault, code=2)
+        reason = ["--reason", "The wheel appears to float."]
+        self.cli("record", *fail, *reason, "--finding", "A", "Gap", code=2)
+        self.cli("record", *fail, *reason, *fault)
+        self.assertEqual(
+            self.cli("status", *original, code=1)["state"], "needs_changes"
+        )
+        change = ["--change", "Restored contact at the tire."]
+        self.cli("prepare", *self.frames, *change, code=2)
+        self.cli("prepare", *original, *change, code=2)
+        self.cli("prepare", *updated, *change)
+        passed = [
+            "--views",
+            "pass",
+            "--overall",
+            "pass",
+            "--reason",
+            "Tire contact and material response are consistent.",
+        ]
+        self.cli("record", "--reviewer", "FRESH", *passed, code=2)
+        self.cli("record", "--reviewer", "another", *passed)
+        self.cli("status", code=2)
+        self.cli("status", *original, code=2)
+        self.assertTrue(self.cli("status", *updated)["verified_pixels"])
+        picture(self.root / "identical.png", seed=9, filtered=False)
+        verified = self.cli("status", "--still", "identical.png")
+        self.assertEqual(verified["state"], "approved")
+        self.assertEqual(verified["mode"], "still")
+        self.cli("prepare", *original, *change, code=2)
+        report = json.dumps(self.cli("handoff"))
+        self.assertNotIn("second.png", report)
+        self.assertIn("pavement", report)
+
+    def test_single_frame_is_never_a_sequence_review(self):
+        self.cli("prepare", *self.frames[:3], code=2)
+        self.cli("prepare", *self.frames)
+        self.cli("status", "--still", "first.png", code=2)
+
     def test_reviewed_inputs_must_match_before_render(self):
         stage = self.root / "sensitive location.blend"
         stage.write_bytes(b"original")

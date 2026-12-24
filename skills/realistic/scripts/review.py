@@ -195,23 +195,31 @@ def fingerprint(files):
 
 
 def prepare(args, log):
-    require(
-        len(args.frame) in (2, 3),
-        "Supply exactly two or three --frame NUMBER PNG pairs",
-    )
-    numbers = [int(n) for n, _ in args.frame]
+    if args.still is not None:
+        require(len(args.still) == 1, "Review one finished photograph at a time")
+        candidates = [(1, args.still[0])]
+        mode = "still"
+    else:
+        require(
+            len(args.frame) in (2, 3),
+            "Supply exactly two or three --frame NUMBER PNG pairs",
+        )
+        candidates = args.frame
+        mode = "sequence"
+    numbers = [int(n) for n, _ in candidates]
     require(
         min(numbers) > 0 and len(set(numbers)) == len(numbers),
         "Use distinct positive frame numbers",
     )
     require(
-        len({Path(path).resolve() for _, path in args.frame}) == len(numbers),
+        len({Path(path).resolve() for _, path in candidates}) == len(numbers),
         "Supply a separate PNG for each frame",
     )
     frames = dict(zip("ABC", numbers))
     changes = [note(change) for change in args.change]
     inputs = fingerprint(args.input)
     if log["rounds"]:
+        require(mode == log.get("mode", "sequence"), "Keep the original review mode")
         require(
             state(log) == "needs_changes",
             "Only a failed round can be followed by another",
@@ -222,11 +230,12 @@ def prepare(args, log):
         require(previous.keys() <= inputs.keys(), "Keep the previous input labels")
     else:
         require(not changes, "Save changes for the round after a failure")
+        log["mode"] = mode
         log["frames"] = frames
     hashes = []
     packet = Path(tempfile.mkdtemp(prefix="pictures-"))
     try:
-        for label, (_, path) in zip(frames, args.frame):
+        for label, (_, path) in zip(frames, candidates):
             size, digest, png = picture(path)
             require(
                 log.setdefault("size", size) == size,
@@ -265,6 +274,13 @@ def record(args, log):
     require(
         len(args.views) == len(log["frames"]), "Supply one verdict per picture in order"
     )
+    if log.get("mode") == "still":
+        require(args.reason is not None, "Record the rationale for this photograph")
+        require(
+            all(len(issue) == 5 for issue in args.finding),
+            "Use --critique for a photograph, with explanation, repair and check",
+        )
+        require(args.views == [args.overall], "The single verdict must agree")
     if args.overall == "pass":
         require(
             "fail" not in args.views and not args.finding,
@@ -320,6 +336,8 @@ def run(args):
         "frames": log["frames"],
         "size": log["size"],
     }
+    if log.get("mode") == "still":
+        status["mode"] = "still"
     if args.action == "handoff":
         status["rounds"] = [
             {k: v for k, v in entry.items() if k not in ("packet", "pixels", "inputs")}
@@ -328,6 +346,20 @@ def run(args):
     elif state(log) == "pending":
         status["packet"] = log["rounds"][-1]["packet"]
     if args.action == "status":
+        if log.get("mode") == "still":
+            if args.still is not None or status["state"] == "approved":
+                require(
+                    args.still and len(args.still) == 1,
+                    "Use --still PNG to verify the exact photograph for delivery",
+                )
+                size, digest, _ = picture(args.still[0])
+                require(
+                    size == log["size"] and [digest] == log["rounds"][-1]["pixels"],
+                    "The photograph differs from the reviewed pixels",
+                )
+                status["verified_pixels"] = True
+        else:
+            require(args.still is None, "Use --still only for a single photograph")
         expected = log["rounds"][-1].get("inputs", {})
         if expected or args.input:
             require(
@@ -359,14 +391,27 @@ def main():
                 help="match a stage, grade or settings file before production",
             )
         if action == "prepare":
-            parser.add_argument(
+            choices = parser.add_mutually_exclusive_group(required=True)
+            choices.add_argument(
                 "--frame",
                 nargs=2,
                 action="append",
-                required=True,
                 metavar=("NUMBER", "PNG"),
             )
+            choices.add_argument(
+                "--still",
+                action="append",
+                metavar="PNG",
+                help="one finished photograph",
+            )
             parser.add_argument("--change", action="append", default=[])
+        elif action == "status":
+            parser.add_argument(
+                "--still",
+                action="append",
+                metavar="PNG",
+                help="check the delivery image",
+            )
         elif action == "record":
             parser.add_argument(
                 "--reviewer", action="append", required=True, metavar="ALIAS"

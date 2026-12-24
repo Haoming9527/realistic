@@ -1,6 +1,6 @@
 # Trace a visible defect to its cause
 
-During [blind review](blind-review.md), use only the two or three selected production stills per round. Inspect numbers between rounds. No extra views, diagnostic renders or animation before a pass. Preserve any locked camera and focus choices.
+During [blind review](blind-review.md), use only the one finished photograph or the two or three selected production stills per round. Inspect numbers between rounds. No extra views, diagnostic renders or animation before a pass. Preserve any locked camera and focus choices.
 
 ## Materials and light
 

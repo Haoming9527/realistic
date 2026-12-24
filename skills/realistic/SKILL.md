@@ -7,17 +7,27 @@ description: "Build and critique photoreal 3D worlds, rendered photographs and c
 
 Build a place that makes sense from the next viewpoint. Deliver the user's requested world, picture or film. Use the host project's engine, conventions and assets when suitable. Keep the workings out of the final picture.
 
+## Independent review comes before delivery
+
+For **every photorealistic photograph, film or explorable world**, even a one-sentence prompt, follow [blind review](references/blind-review.md). In each round **spawn exactly one fresh blind-review sub-agent** with empty history. In Codex, use `fork_turns="none"` when available. Give it only anonymous pictures and the neutral brief. Never let the builder approve its own work. Follow explicit user limits on delegation and cost. If independent review is unavailable, disclose it, leave approval pending and identify the best available output as unreviewed.
+
+- **One photograph** gets one finished view, at delivery resolution. Review the actual final pixels, including any noise reduction or grade. Deliver the accepted picture unchanged and the editable scene.
+- **A film** gets only the same two or three representative production stills each round. No complete render until the first unanimous pass. Then render the entire film once.
+- **An interactive world** gets two or three actual captures along a repeatable route. Test movement and controls separately. Keep early builds available as work in progress.
+
+The reviewer must judge photographic plausibility for each view and overall, explain the strongest three to five visible problems or fewer, propose specific physical repairs and say how to verify each. Fix the causes, inspect the result and repeat with a new independent reviewer until all pass. No fixed round count. Stop on the first pass. Use the [review log](references/review-log.md) to strip identifying metadata, record criticism separately from fixes and verify the deliverable. Never pass off a geometric test, a score or elapsed effort as a visual verdict.
+
 ## When the user asks for a Blender photograph
 
-Start with [one photograph](references/photograph.md). Use Cycles and a scene-linear workflow with AgX when available. Put the camera inside the usable space. Before a costly render, use [sightline.py](references/sightline.md) to check the subject, especially if the request includes a reflection. Give important objects names the check can select. Build the physical sources, receiving surfaces and off-camera surroundings that the viewer will see indirectly.
+Read [one photograph](references/photograph.md) before building. Use a real camera position, Cycles and scene-linear lighting with AgX when available. Choose one difficult surface and a source of light whose effect the viewer can trace. Study real examples. Prefer measured materials at known scale on the nearest surfaces. Build what is behind glass and below water. Give important objects names that [sightline.py](references/sightline.md) can select. A reflected ray can reach a window even if the water looks like black paint.
 
-Inspect the actual picture at small size and native detail. Point to each requested effect in the pixels. If a wall hides the subject, a highlight replaces a reflection or a smooth primitive stands in for the focal material, correct the scene and inspect again. Return a full-size image and a working scene. Honor any stricter [film review](references/blind-review.md) or user limits.
+Check the picture at small size and native detail. Point to each requested effect, test its physical cause and correct the most distracting shortcut. Before returning the photograph run the [single-picture review](references/review-log.md#one-photograph). Give the reviewer no hints about the brief or what changed.
 
 ## Choose the experience
 
 Identify a place, moment, point of view, action, delivery format and one observable effect that will sell the scene. For example, the last tram has left and its red tail light slides along the wet edge of a platform. Decide what the viewer can approach, what moves and what changes the light. Fill ordinary gaps with a coherent choice. Clarify only consequential unknowns.
 
-- **A still** starts with [directing one photograph](references/photograph.md). Read it even for a short prompt. Choose a view that makes the requested light path and evidence of use visible together. For a rendered still, keep the result in the requested engine. Inspect the first build and correct its strongest visible defects before delivering it. Keep the editable scene.
+- **A still** starts with [directing one photograph](references/photograph.md). Read it even for a short prompt. Choose a view that makes the requested light path and evidence of use visible together. For a rendered still, keep the result in the requested engine. Preserve a copy of the accepted view and its editable scene.
 - **An explorable world** needs a working route promptly. Build one convincing space with movement, solid boundaries and correct eye height, share a working local view when possible, then extend the same world. Read [interactive.md](references/interactive.md).
 - **A film** needs a timed sequence, motion in the world and verified playback. Pick the shots before detailing the set. Read [film.md](references/film.md). For a live-action look, follow [the blind review](references/blind-review.md) before committing to animation.
 - **An existing scene** needs a baseline at the reported pose. Keep what works. Diagnose the first visible failure using [look development](references/look.md) before changing the renderer.
@@ -39,9 +49,9 @@ Use [reference.md](references/reference.md) before building. Honor engine and as
 
 For a stubborn defect, start with [a diagnostic test](references/diagnosis.md) or [production examples](references/field-checks.md). [Look up a technique](references/techniques.md) by symptom, name and medium. Choose one intervention with an expected result. Verify that result before keeping the change. Leave unsupported or competing methods off.
 
-## For live-action realism
+## For a live-action film
 
-Choose [a new build or an existing sequence](references/cinema.md). For a new film, start with metric blocking and timed camera motion. For an existing one, lock the subject, composition and camera pacing. Research real photographic cues. For each round render just two or three representative keyframes from the production pipeline at preview size. Give them to exactly one independent, highly critical sub-agent with no prior context or origin clues. Require a live-action or CGI verdict with reasons per view and overall. For the three to five strongest visible tells, request precise evidence, a detailed physical explanation, a targeted suggested repair and an observable check. Keep proposals separate from actual changes. Test the diagnosis, fix the cited causes and repeat with a fresh reviewer until the entire set passes, with no fixed round count. Stop at the first pass. Only then render the full film once. Follow [blind-review.md](references/blind-review.md) for the review prompt, limits and recovery. The optional [review log](references/review-log.md) prepares anonymous copies, tracks the decision and can verify the approved stage and grade before rendering. The stills-only rule takes precedence over any other test renders, including alternate views. Deliver the editable scene and a concise record of findings, changes and verification with a cinematic film.
+Choose [a new build or an existing sequence](references/cinema.md). For a new film, start with metric blocking and timed camera motion. For an existing one, lock the subject, composition and camera pacing. Research real photographic cues. [Review the same selected keyframes](references/blind-review.md) using the final materials, lighting, camera and display transform. This limit includes test renders and alternate views. Deliver the editable scene and a concise record of findings, repairs and verification with the film.
 
 ## Inspect and finish
 

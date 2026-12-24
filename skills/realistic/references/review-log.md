@@ -1,8 +1,38 @@
 # Keep a private review log
 
-This optional Python 3.9+ helper prepares anonymous copies of existing stills and records [the blind review](blind-review.md). It never renders, sends pictures or appoints reviewers. A fresh alias cannot prove independence or visual quality. Use one private log for the film, with one writer. Run the commands from the installed skill directory or use an absolute script path.
+This optional Python 3.9+ helper prepares anonymous copies of existing stills and records [the blind review](blind-review.md). It never renders, sends pictures or appoints reviewers. A fresh alias cannot prove independence or visual quality. Use one private log per photograph, film or route, with one writer. Run the commands from the installed skill directory or use an absolute script path.
 
-## Prepare the first set
+## One photograph
+
+Export a finished PNG in display-ready sRGB. Run these steps separately. Stop for an independent visual review between preparation and recording. The tool does not spawn an agent itself.
+
+```sh
+python3 scripts/review.py prepare private/photo.json --still finished.png
+```
+
+Spawn exactly one fresh blind-review sub-agent with only the anonymous A.png and the [photograph brief](blind-review.md#neutral-reviewer-brief). Use the actual verdict as both `--views` and `--overall`, and include the rationale. A failure requires detailed critique. For example, if the reviewer found an opaque puddle, the record could look like this.
+
+```sh
+python3 scripts/review.py record private/photo.json --reviewer photo01 \
+  --views fail --overall fail --reason "Shallow water looks like polished metal." \
+  --critique A "Lower left, the grout stops at the waterline." \
+  "Looking down through the shallow edge should reveal some of the bed." \
+  "Give the surface transmission and continue the tile underneath." \
+  "Look for submerged grout at the near edge and a window reflection beyond."
+```
+
+After repairing the scene, prepare the next finished image with the original dimensions and `--change`. Send the new anonymous copy to **one new independent sub-agent**. Keep the review loop going until a pass. Record the pass only when the reviewer gives it. Check the file immediately before delivery.
+
+```sh
+python3 scripts/review.py prepare private/photo.json --still repaired.png \
+  --change "Continued the grout below the water and used a transmitting surface."
+# Wait for the new reviewer and record the actual verdict and reason.
+python3 scripts/review.py status private/photo.json --still repaired.png
+```
+
+Only a zero exit from `status` with the proposed file verifies approval and identical RGB pixels. A renamed copy is fine. A resized, regraded or substituted picture will fail. Keep the reviewed PNG as the master if the user also needs a different encoding. The helper cannot prove a reviewer's identity or that the producer followed the procedure.
+
+## Prepare a film or interactive set
 
 Choose the same two or three production frame numbers for every round. Use only those stills. Export flattened, display-ready sRGB PNGs of equal size, with no text or overlays that identify the source. The helper accepts non-interlaced 8-bit or 16-bit RGB and opaque RGBA up to 64 megapixels. Apply any color profile or orientation before export. The copies retain pixels and omit profiles, metadata and original filenames.
 
@@ -55,7 +85,7 @@ python3 scripts/review.py handoff private/review.json > private/handoff.json
 
 `status` exits 1 for `pending` or `needs_changes` and 0 for `approved`. Other commands exit 0 when successful, including a recorded failure. Invalid inputs or transitions exit 2. The handoff includes frame numbers, dimensions, rounds, findings and changes, omitting temporary paths and pixel hashes. Keep it with the producer until delivery. Remove temporary picture folders after review.
 
-Repeat after fixes with no fixed round limit. The first unanimous pass closes the log. Freeze the approved setup and render the complete film once. Record final playback and delivery checks separately.
+Repeat after fixes with no fixed round limit. The first unanimous pass closes the log. For a film, freeze the approved setup and render the complete film once. Record final playback and delivery checks separately.
 
 ## Keep the reviewed files together
 

@@ -14,6 +14,14 @@ Describe the source, the obstruction and the receiver in order. An opening clips
 
 Separate the state of neighboring materials. Where water reaches porous stone it darkens the pores. A deeper pool holds a coherent virtual image, broken at exposed high points. Polished metal returns a sharp edge while oxidized metal scatters it. Carry one of these differences through to the reflection or shadow. Check that an obstruction in one view actually permits the other light path.
 
+### Inspect the hardest surface from both sides
+
+- **Glass.** Place an exterior with a horizon, plausible sky and some distant structure. Check that looking through the glass reveals depth and reflections return the correct room. Model the frame thickness, reveals, gaskets and sill that interrupt the light. Vary condensation and dirt with edges, airflow and drainage. Let a few highlights clip if the exposure demands it. A bright panel repeated from sill to lintel rarely explains an entire street.
+- **Water.** For a clear shallow layer, model the bed, the waterline and a separate transmitting dielectric interface. Start around IOR 1.33. Give the rays enough transmission bounces to reach the bed. Leave a readable submerged detail at the near edge and a coherent reflection at grazing angles. Use moving normals or geometry at a scale appropriate to the wind or disturbance. If silt is essential, indicate the change with depth and deposits. An opaque mirror hides both the distance and the submerged detail.
+- **Familiar surfaces.** Prioritize a measured or licensed scan for the largest close material when accessible. Keep color data separate from roughness and relief. Model the actual break at a missing piece, reveal its thickness, interrupt the edge highlight and put the fallen material where gravity would take it. Flat lines across every seam rarely resemble a structural crack.
+
+For each relevant item point to a visible boundary, name what the ray hits beyond it and predict what would change if that surface were removed. Check the exposed and shaded parts together. If a test counts successful rays but an observer could mistake one material for another, the construction still needs work.
+
 ## Give the subject an individual history
 
 Use construction to locate wear. Decide how the object is held together, what carries weight, which surfaces people touch and which stay sheltered. A restored patch may have a different grain direction or sheen. Ground the image with detail at three distances, from a recognizable silhouette through a working joint to one close surface clue. Let the rest recede naturally. Identical distress around every edge makes even a detailed surface look procedural.
@@ -30,4 +38,4 @@ For a new unconstrained still, inspect an inexpensive first render at small size
 
 Inspect native detail in the selected frame. A procedural texture that follows the wrong axis or continues across independent parts can survive a thumbnail check. Give each material a physical scale, grain direction, varied finish and a specific cause for wear. If a mark vanishes at output size, [measure it](detail.md) before adding more noise. Place finer damage inside larger, physically motivated changes to the surface. A strong first image still deserves this inspection.
 
-Correct the most consequential visible defects and inspect the result. For a still requested under [blind review](blind-review.md), follow that procedure throughout. For an ordinary still, use direct inspection and respect any stated limits. Verify the delivered image and reopen the scene when shipping it. Keep the source editable. A picture alone cannot establish what is behind the camera.
+Correct the most consequential visible defects. Once the composition is set, send the finished view through [blind review](blind-review.md) with exactly one independent sub-agent per round. Use a fresh reviewer after each repair. Verify the [accepted pixels](review-log.md#one-photograph) and reopen the scene before handing it over. Keep the source editable. A picture alone cannot establish what is behind the camera.
