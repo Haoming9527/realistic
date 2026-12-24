@@ -24,9 +24,10 @@ Before adding detail, picture the minute before the shutter opens. Could the pho
 
 ## Build what will show
 
-1. **Frame the cause and its effect.** At normal viewing size, point to the requested subject and effect without reading the prompt. If the reflection lands on the roof instead of the hood, change the permitted layout now. Test [the camera and its reflection](references/sightline.md) or [the path to a light](references/lightpath.md) when uncertain. A clear path can still produce an invisible highlight.
-2. **Spend detail where it survives.** [Estimate projected size and motion blur](references/detail.md). Build the silhouette, load-bearing joints and contact first. Give windows real depth and clear water a visible bed. Check near, middle and far forms for a sudden drop in construction quality. A detailed threshold can make a flat skyline more obvious.
-3. **Give one material the most attention.** Pick a boundary such as worn brass against patina, damp pores beside standing water or a sleeve pulling at a seam. Use [editable Blender shaders](references/surfaces.md) for physically scaled maps, wet coverage and water. Match roughness, relief and edge shape to the cause. Keep highlights out of base color. [Test the light](references/look.md) before grading.
+1. **Stage the action.** Separate what must be legible from incidental detail. Direct attention through a gesture, a shadow or a line of sight. If the setting is the subject, a visitor turning toward it can lead the eye. Keep any required expression, pose or action clearly visible.
+2. **Check the path before polishing.** Point to the requested effect at viewing size. In Blender, [locate what blocks the subject, reflection or light](references/blocking.md) on the rough set. If the camera misses a required detail, fix the permitted staging or opening and check again with the same camera. If an optional detail stays out of sight, leave it simple. A clear path can still produce an invisible highlight.
+3. **Spend detail where it survives.** [Estimate projected size and motion blur](references/detail.md). Build the silhouette, load-bearing joints and contact first. Give windows real depth and clear water a visible bed. Check near, middle and far forms for a sudden drop in construction quality.
+4. **Resolve one difficult material.** Pick a boundary such as patina against worn brass or damp pores beside standing water. Match roughness, relief and edge shape to the cause. Keep highlights out of base color. Use [editable Blender shaders](references/surfaces.md) or adapt the [window light example](references/starter.md) for a suitable tabletop brief. [Test the light](references/look.md) before grading.
 
 ## Review every photorealistic result
 

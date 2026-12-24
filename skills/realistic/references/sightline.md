@@ -28,12 +28,17 @@ For an existing build script, the same test can run just before rendering.
 ```python
 import sys
 import bpy
-sys.path.insert(0, "/path/to/installed/realistic/scripts")
-from sightline import inspect
+from pathlib import Path
+skill_dir = "/path/to/installed/realistic"
+sys.path.insert(0, str(Path(skill_dir).absolute().parent))
+try:
+    from realistic.scripts import sightline
+finally:
+    sys.path.pop(0)
 
 scene = bpy.context.scene
 graph = bpy.context.evaluated_depsgraph_get()
-report = inspect(scene, graph, subject="^Lantern", reflector="^Mirror")
+report = sightline.inspect(scene, graph, subject="^Lantern", reflector="^Mirror")
 print(report)
 ```
 

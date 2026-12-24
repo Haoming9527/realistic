@@ -82,6 +82,32 @@ class InstalledSkill(unittest.TestCase):
                     self.assertTrue(target.is_relative_to(self.root), href)
                     self.assertTrue(target.is_file(), href)
 
+    def test_import_keeps_project_modules_available(self):
+        # A shoot can have its own blocking.py for the performers.
+        with TemporaryDirectory() as folder:
+            Path(folder, "blocking.py").write_text("actor = 42", encoding="utf-8")
+            how = """
+import sys
+sys.path.insert(0, sys.argv[1])
+try:
+    from realistic.scripts import blocking as checker, surfaces
+finally:
+    sys.path.pop(0)
+import blocking
+assert hasattr(surfaces, 'scan')
+assert hasattr(checker, 'inspect')
+assert blocking.actor == 42
+"""
+            proc = subprocess.run(
+                [sys.executable, "-EBS", "-c", how, self.root.parent],
+                cwd=folder,
+                capture_output=True,
+                text=True,
+                timeout=10,
+                check=False,
+            )
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+
     def test_helpers_without_checkout_or_site_packages(self):
         for script, *args in (
             ("world.py", "plan", "--seconds", "1", "--fps", "24"),
@@ -93,6 +119,8 @@ class InstalledSkill(unittest.TestCase):
             ("delivery.py", "--help"),
             ("rail.py", "--help"),
             ("repeats.py", "--help"),
+            ("blocking.py", "--help"),
+            ("starter.py", "--help"),
             ("sightline.py", "--help"),
             ("surfaces.py",),
             ("patches.py", "--help"),

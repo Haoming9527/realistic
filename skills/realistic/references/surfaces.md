@@ -4,15 +4,18 @@ Use [surfaces.py](../scripts/surfaces.py) inside Blender 4.x. It creates editabl
 
 ## Paving with wet and dry areas
 
-In the Blender build script, add the installed skill's `scripts` directory to the module search path. Pass your actual filenames, lengths and material slot. The mask is black on sheltered stone, white at saturation and gray where moisture tapers off. It shares the texture coordinates. For a wetness pattern extending over many repeats, connect a separate world-space mask instead.
+Set `skill_dir` to the installed `realistic` folder. Use a qualified import and restore the search path so that the helper names cannot shadow your project modules. Pass your actual filenames, lengths and material slot. The mask is black on sheltered stone, white at saturation and gray where moisture tapers off. It shares the texture coordinates. For a wetness pattern extending over many repeats, connect a separate world-space mask instead.
 
 ```python
 import sys
 from pathlib import Path
 import bpy
 
-sys.path.insert(0, str(Path(skill_dir) / "scripts"))
-import surfaces
+sys.path.insert(0, str(Path(skill_dir).absolute().parent))
+try:
+    from realistic.scripts import surfaces
+finally:
+    sys.path.pop(0)
 
 p = Path(asset_dir)
 stone = surfaces.scan(

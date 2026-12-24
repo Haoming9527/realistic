@@ -14,6 +14,12 @@ Record each shot's inclusive first and last frames, camera position and target, 
 
 Block the camera in world units at final timing. Extend curves beyond cuts for shutter sampling. Use continuity in world speed and rotation rather than stopping the camera at every key. Focus on a real target. A moving shot can begin in motion. Track a stable landmark and check the speed of foreground edges in pixels per frame. Check collisions, horizon, roll, focus breathing, moving actors and strobing. Use motion samples around the correct instant. Never blur across a cut.
 
+## Direct the action
+
+Decide which way each person is looking and why. A skater passing a lit tree might turn to look up at it. When the subject is the place and the performance is yours to direct, that turn can guide the viewer to the main subject. If the brief needs a readable expression or a specific pose, keep it visible and resolve the likeness.
+
+When a change of staging is allowed, let the head lead the shoulders. Keep the weight on the supporting foot and check the action before and after the turn. To keep a face out of view, test sightlines from the moving lens to the eyes, nose and mouth throughout the shot, including entrances, reflections and the ends of the shutter interval. Avoid changing the lens or smearing the image to hide an unresolved detail.
+
 ## Pay for the right things
 
 Before committing a long render, test the actual executable and dependencies on one of the permitted frames. Verify device, denoiser and effective overrides separately. In Blender, inspect evaluated transforms, animation overrides, shutter, sample limit, adaptive threshold, passes and view transform at the frame. A device name in preferences alone proves little.

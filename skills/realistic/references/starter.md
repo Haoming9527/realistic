@@ -1,0 +1,44 @@
+# Window light in Blender
+
+Build a tabletop scene with an arched opening, plaster walls and a stone ledge. The included subject is a fluted ceramic vase with an olive sprig. Everything is editable. Try it to study light, contact and surface relief, or start with an empty ledge for a suitable new subject.
+
+## Make an editable set
+
+Use Blender 4 or later with Cycles and AgX. Start a fresh background process, without an existing project open. Choose a new file in an existing directory. Run from the installed skill directory, or use the full path of the script.
+
+```sh
+blender -b --factory-startup --python-exit-code 1 -P scripts/starter.py -- \
+  --output window.blend
+```
+
+The script builds and saves the scene without rendering. The geometry and material nodes are generated locally. No downloads, external texture files, add-ons or API keys are needed.
+
+For your own subject use a different output file.
+
+```sh
+blender -b --factory-startup --python-exit-code 1 -P scripts/starter.py -- \
+  --output ledge.blend --empty --elevation 23
+```
+
+The ledge is at Z = 0 in metres. Start near X = −0.083, Y = 0. Seat the object on its real contact surface. For scale, the supplied vase is about 16 cm across and 22 cm high. The camera, architecture and subject live in separate collections. The sun elevation defaults to 17 degrees and accepts 1 through 70. At a high angle, the opening may cut off the light entirely.
+
+## Read the light
+
+On the full example, [check the visible vase and its direct sunlight](blocking.md).
+
+```sh
+blender -b window.blend --disable-autoexec --python-exit-code 2 -P scripts/blocking.py -- \
+  --subject '^Vase' --light 'Afternoon sun' --columns 64 --min-direct 100 --min-lit 60
+```
+
+Read the ratio of lit to visible samples. Try the same probe on `'^Back wall'`. Some rays should meet the window surround or the objects on the ledge. Turn the sun upward and check which paths close. A ray count can test placement before sampling expensive indirect light.
+
+## Make the photograph
+
+```sh
+blender -b window.blend --disable-autoexec -o //window-light- -f 1
+```
+
+This writes `window-light-0001.png` next to the scene. Use a fresh prefix to preserve earlier versions. Sampling time depends on the device. Look for a cast shadow that describes the opening, the thin unglazed foot meeting its own shadow and highlights that change as the glaze pools in each groove. Check the leaf silhouettes where the sprig turns toward the light.
+
+For a finished photograph, [submit the single picture for independent review](blind-review.md). A user changing the subject, light or camera creates a new picture to judge. A film uses its own [two or three locked keyframes](film.md).

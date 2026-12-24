@@ -2,6 +2,11 @@
 
 Run examples from the installed skill directory, or use the full path of the helper with file arguments relative to your working directory. Python 3.9+ suffices for planning, receipts, technique lookup, projection and review logs. Image comparisons and media inspection also use local FFmpeg and ffprobe. These tools never install dependencies or contact a service.
 
+## Set up the shot
+
+- [Locate an obstruction](blocking.md) on the way to the subject or the light. Check the reflection in the same camera.
+- [Build a window light study](starter.md) in Blender. Keep the ledge empty or include a ceramic vase and a sprig.
+
 ## Make and verify a surface
 
 - [Build Blender materials](surfaces.md) from local color, roughness, wetness and height maps, or use a transmitting water boundary.

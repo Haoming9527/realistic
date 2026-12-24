@@ -1,2 +1,54 @@
 # realistic
-realistic skill
+
+An agent skill for building believable 3D scenes, still photographs, films and walkable places. It gives your coding agent a way to test what the camera sees, fix the physical cause of a problem and get a second opinion on the picture.
+
+## Install
+
+From your project folder, run
+
+```sh
+npx skills add Haoming9527/realistic
+```
+
+Select **realistic** and your agent. For a project-local Codex install, use
+
+```sh
+npx skills add Haoming9527/realistic --skill realistic -a codex
+```
+
+Open a new session in that project. In Codex, mention `$realistic` in your request.
+
+> $realistic Use Blender to photograph a rain-soaked tram stop at dusk. A passenger has just stepped under the shelter, leaving a short trail of wet footprints. The red tail lights of the departing tram reflect in a puddle.
+
+## What happens during a build
+
+1. **Place the camera.** Fix the scale, angle and action. For an existing film, keep the original framing, camera path and timing.
+2. **Trace the visible effect.** Can the puddle reflect the tail lights from this angle? Is a wall blocking the light that should reach the floor? [Check the paths](skills/realistic/references/blocking.md) before detailing the set.
+3. **Build the surfaces.** Dry pavement, damp pores and standing water each return light differently. [Build editable materials](skills/realistic/references/surfaces.md) at the scale the lens will resolve.
+4. **Get a blind critique.** Each round uses one fresh, independent sub-agent. It sees only the finished picture or pictures. It explains where the illusion breaks, suggests a physical fix and says how to check it.
+5. **Repair and check again.** Keep the strongest details intact. [Track what improved and what regressed](skills/realistic/references/learning.md). Stop on the first unanimous pass. There is no fixed round limit.
+
+For films, only two or three fixed stills are rendered per round. The complete sequence renders once after those views pass together. Motion, sound and encoding get separate checks. If independent review is unavailable or a budget runs out, approval stays pending and the full film stays on hold.
+
+## Try a small scene
+
+The [window light example](skills/realistic/references/starter.md) builds an editable Blender set from local scripts. A sprig casts its shadow on limewashed plaster. A ceramic vase catches the same sun in its fluted glaze. Remove the subject with `--empty` to light your own object.
+
+From a clone of this repository, build the scene and check the light without rendering a picture.
+
+```sh
+blender -b --factory-startup --python-exit-code 1 -P skills/realistic/scripts/starter.py -- --output window.blend
+blender -b window.blend --disable-autoexec --python-exit-code 2 -P skills/realistic/scripts/blocking.py -- --subject '^Vase' --light 'Afternoon sun'
+```
+
+Open `window.blend` or render the camera with `blender -b window.blend --disable-autoexec -o //window-light- -f 1`. If you used the installer, replace `skills/realistic` with the installed skill directory.
+
+## Requirements
+
+- A coding agent that supports skills. Blind review requires independent sub-agents with image input. Visual judgments can vary.
+- Blender 4+ with Cycles and AgX for the included set. The [interactive workflow](skills/realistic/references/interactive.md) also works with an existing browser renderer.
+- Python 3.9+ for the standalone helpers. Image and media checks use FFmpeg and ffprobe. The install command installs the skill only.
+
+[Skill instructions](skills/realistic/SKILL.md) · [Photographs](skills/realistic/references/photograph.md) · [Films](skills/realistic/references/film.md) · [Blind review](skills/realistic/references/blind-review.md) · [Tool guide](skills/realistic/references/tools.md)
+
+Run the offline tests from the repository root with `python3 -m unittest discover -s tests`. Check the summary for skipped tests if Blender or FFmpeg is missing.

@@ -17,6 +17,7 @@ def inspect(
     columns=96,
     region=None,
     on_subject=None,
+    trace_blockers=False,
 ):
     """Trace a sparse grid. The optional callback gets each direct hit's name, point and normal."""
     if not 8 <= columns <= 512:
@@ -78,9 +79,13 @@ def inspect(
     ignore = patterns.get("through", set())
     primary = Counter()
     secondary = Counter()
+    blockers = Counter()
+    direct_uv = []
     reflected_uv = []
+    unresolved = 0
 
-    def first(origin, direction, limit, kind):
+    def first(origin, direction, limit, kind, find_target=False):
+        nonlocal unresolved
         for _ in range(48):
             if limit <= epsilon:
                 return None
@@ -93,10 +98,14 @@ def inspect(
                 not obj.hide_render
                 and getattr(obj, kind, True)
                 and obj.name not in ignore
+                and (not find_target or obj.name in targets)
             ):
                 return obj.name, point, normal
             limit -= (point - origin).length + epsilon
             origin = point + direction * epsilon
+        if find_target:
+            unresolved += 1
+            return None
         raise ValueError("Too many ignored intersections on one ray")
 
     for i in range(rows):
@@ -127,8 +136,31 @@ def inspect(
                 continue
             name, point, normal = hit
             primary[name] += 1
-            if name in targets and on_subject is not None:
-                on_subject(name, point, normal)
+            if name in targets:
+                direct_uv.append(
+                    (
+                        u0 + (j + 0.5) * (u1 - u0) / columns,
+                        v0 + (i + 0.5) * (v1 - v0) / rows,
+                    )
+                )
+                if on_subject is not None:
+                    on_subject(name, point, normal)
+            elif trace_blockers:
+                # Count the foreground only if this same line reaches the
+                # subject behind it, within the camera's far clip plane.
+                step = max(epsilon, point.length * 1e-6)
+                remaining = fac * data.clip_end - (point - origin).length - step
+                if (
+                    first(
+                        point + direction * step,
+                        direction,
+                        remaining,
+                        "visible_camera",
+                        find_target=True,
+                    )
+                    is not None
+                ):
+                    blockers[name] += 1
             if name in mirrors:
                 bounce = direction.reflect(normal.normalized())
                 follow = first(
@@ -146,15 +178,28 @@ def inspect(
     direct = sum(primary[key] for key in targets)
     via = sum(primary[key] for key in mirrors)
     reflected = sum(secondary[key] for key in targets)
-    extent = None
-    if reflected_uv:
-        u, v = zip(*reflected_uv)
-        extent = [min(u), min(v), max(u), max(v)]
+
+    def bounds(samples):
+        if not samples:
+            return None
+        u, v = zip(*samples)
+        return [min(u), min(v), max(u), max(v)]
+
     return {
         "camera": camera.name,
         "frame": scene.frame_current,
         "region": list(region),
-        "reflected_sample_bounds": extent,
+        "reflected_sample_bounds": bounds(reflected_uv),
+        "direct_sample_bounds": bounds(direct_uv),
+        **(
+            {
+                "subject_blockers": blockers.most_common(6),
+                "blocked_subject_hits": sum(blockers.values()),
+                "unresolved_rays": unresolved,
+            }
+            if trace_blockers
+            else {}
+        ),
         "grid": [columns, rows],
         "rays": columns * rows,
         "direct_hits": direct,
