@@ -2,6 +2,15 @@
 
 During [blind review](blind-review.md), use only the one finished photograph or the two or three selected production stills per round. Inspect numbers between rounds. No extra views, diagnostic renders or animation before a pass. Preserve any locked camera and focus choices.
 
+## When the same complaint returns
+
+Locate the offending pixels in the **finished view**. Name the surface you think produced them, then try to prove yourself wrong before making another edit.
+
+1. [Trace a narrow region](sightline.md) around the defect and another nearby region with the same underlying material. If an unexpected object dominates the first region alone, inspect that object. For reflected light follow the second hit and check the lights visible to glossy rays.
+2. Check what the active shader and finish actually use. Follow the output connection upstream. For a masked operation, check the mask or pass index in the existing render. A material name in a script does not prove it contributed to the frame.
+3. If exposure spans several pixels of motion, repeat the geometric test across the shutter. Account for lens distortion when converting display pixels back to rays. A surface hit rate can help locate a contributor, but it cannot measure its brightness.
+4. Change the mechanism and [check the same areas](patches.md). For example, four bright arcs on a textured ice floor looked painted. Roughly 70% of sampled rays through the marks hit separate raised ridges, compared with 9% nearby. Adding finer texture to the floor left the ridges in front of it.
+
 ## Materials and light
 
 **Brushed metal turns glossy after import.** Read a known texel before filtering or shader remapping. In [glTF](https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html#materials), green carries roughness and blue carries metalness. With unit factors, green byte 128 should give 0.502. A reading near 0.216 suggests accidental sRGB decoding. Bind the packed map as linear data and check both channels again.
