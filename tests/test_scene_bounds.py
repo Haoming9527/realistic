@@ -59,6 +59,19 @@ class Bounds(unittest.TestCase):
         }
         path = self.folder / "plan.json"
         path.write_text(json.dumps(plan), encoding="utf-8")
+        # With npm development dependencies, also check the native exports
+        # against the exact schemas distributed in the skill.
+        if (ROOT / "node_modules/ajv").is_dir() and shutil.which("node"):
+            files = []
+            for index, sample in enumerate((before, lifted)):
+                output = self.folder / f"bounds-{index}.json"
+                output.write_text(json.dumps(sample), encoding="utf-8")
+                files.append(output)
+            for schema, inputs in (("geometry-checks", [path]), ("scene-bounds", files)):
+                subprocess.run(
+                    ["node", ROOT / "tools/validate.mjs", schema, *inputs],
+                    check=True, stdout=subprocess.DEVNULL, timeout=15,
+                )
         for capture, exit_code, gap in [(before, 0, 0), (lifted, 1, 0.02)]:
             check = subprocess.run(
                 [sys.executable, "-B", SCRIPTS / "geometry_check.py", "-", path],

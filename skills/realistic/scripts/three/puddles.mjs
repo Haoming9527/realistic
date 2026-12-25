@@ -1,20 +1,19 @@
-// A transparent XZ overlay for the WebGL Reflector addon. Keep the opaque floor below it.
-export function puddles(reflector, {
-  size = 1.5, coverage = 0.5, feather = 0.08, strength = 0.32, seed = 7
-} = {}) {
-  const m = reflector?.material;
-  if (!reflector?.isReflector || !m?.uniforms?.tDiffuse || !m.vertexShader.includes('varying vec4 vUv;') ||
-      m.uniforms.wetSize) throw new Error('Expected an unmodified Three.js WebGL Reflector');
-  if (![size, coverage, feather, strength, seed].every(Number.isFinite) ||
-      size <= 0 || feather <= 0 || feather > 0.5 || coverage < 0 || coverage > 1 ||
-      strength < 0 || strength > 1) throw new Error('Invalid puddle settings');
-  Object.assign(m.uniforms, {
-    wetSize: { value: size }, wetCoverage: { value: coverage }, wetFeather: { value: feather },
-    wetStrength: { value: strength }, wetSeed: { value: seed }
-  });
-  m.vertexShader = 'varying vec3 wetWorld;\n' + m.vertexShader.replace('void main() {',
-    'void main() { wetWorld = (modelMatrix * vec4(position, 1.0)).xyz;');
-  m.fragmentShader = /* glsl */`
+/** A transparent XZ overlay for the WebGL Reflector addon. Keep the opaque floor below it. */
+export function puddles(reflector, { size = 1.5, coverage = 0.5, feather = 0.08, strength = 0.32, seed = 7 } = {}) {
+    const m = reflector?.material;
+    if (!reflector?.isReflector || !m?.uniforms?.tDiffuse || !m.vertexShader.includes('varying vec4 vUv;') ||
+        m.uniforms.wetSize)
+        throw new Error('Expected an unmodified Three.js WebGL Reflector');
+    if (![size, coverage, feather, strength, seed].every(Number.isFinite) ||
+        size <= 0 || feather <= 0 || feather > 0.5 || coverage < 0 || coverage > 1 ||
+        strength < 0 || strength > 1)
+        throw new Error('Invalid puddle settings');
+    Object.assign(m.uniforms, {
+        wetSize: { value: size }, wetCoverage: { value: coverage }, wetFeather: { value: feather },
+        wetStrength: { value: strength }, wetSeed: { value: seed }
+    });
+    m.vertexShader = 'varying vec3 wetWorld;\n' + m.vertexShader.replace('void main() {', 'void main() { wetWorld = (modelMatrix * vec4(position, 1.0)).xyz;');
+    m.fragmentShader = /* glsl */ `
     varying vec3 wetWorld;
     uniform sampler2D tDiffuse;
     uniform vec3 color;
@@ -50,8 +49,8 @@ export function puddles(reflector, {
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
     }`;
-  m.transparent = true;
-  m.depthWrite = false;
-  m.needsUpdate = true;
-  return reflector;
+    m.transparent = true;
+    m.depthWrite = false;
+    m.needsUpdate = true;
+    return reflector;
 }

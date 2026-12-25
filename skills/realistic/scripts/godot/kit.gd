@@ -6,17 +6,92 @@ static func _up(direction: Vector3) -> Vector3:
 	return Vector3.FORWARD if absf(direction.normalized().y) > 0.999 else Vector3.UP
 
 
+static func _vertical_fov(focal_mm: float, gate_height_mm: float) -> float:
+	return rad_to_deg(2.0 * atan(0.5 * gate_height_mm / focal_mm))
+
+
 static func camera(parent: Node3D, eye: Vector3, target: Vector3,
 		focal_mm := 42.0, gate_height_mm := 20.25, far_m := 250.0) -> Camera3D:
 	assert(eye.distance_to(target) > 0.0001 and focal_mm > 0 and gate_height_mm > 0)
 	var view := Camera3D.new()
 	view.keep_aspect = Camera3D.KEEP_HEIGHT
-	view.fov = rad_to_deg(2.0 * atan(0.5 * gate_height_mm / focal_mm))
+	view.fov = _vertical_fov(focal_mm, gate_height_mm)
 	view.near = 0.05
 	view.far = far_m
 	parent.add_child(view)
 	view.look_at_from_position(eye, target, _up(target - eye))
 	view.make_current()
+	return view
+
+
+static func _number(value: Variant) -> bool:
+	return (value is int or value is float) and is_finite(value)
+
+
+static func _integer(value: Variant) -> bool:
+	# JSON.parse_string reads even whole numbers as floats.
+	return _number(value) and value == floorf(value)
+
+
+static func _track_vector(value: Variant) -> Vector3:
+	if value is not Array or value.size() != 3 or not value.all(_number):
+		return Vector3.INF
+	return Vector3(value[0], value[2], -value[1])
+
+
+static func _track_error(reason: String) -> Camera3D:
+	push_error("Camera track: " + reason)
+	return null
+
+
+## Add one exact projection.py pose in global metres. The viewport must match the
+## track's aspect ratio. Invalid inputs return null without changing the camera.
+static func camera_from_track(parent: Node3D, track: Variant, frame: Variant) -> Camera3D:
+	if not parent or not parent.is_inside_tree():
+		return _track_error("Parent must be in the scene tree.")
+	if track is not Dictionary or track.get("frames") is not Array or not _integer(frame) or frame < 0:
+		return _track_error("Expected a track and a nonnegative integer frame.")
+	var pose := {}
+	var previous := -1.0
+	for key in track.frames:
+		if key is not Dictionary or not _integer(key.get("frame")) or key.frame <= previous:
+			return _track_error("Use increasing nonnegative integer frame numbers.")
+		previous = key.frame
+		if key.frame == frame:
+			pose = key
+	if pose.is_empty():
+		return _track_error("Expected one exact frame.")
+
+	if _track_vector(pose.get("up", [0, 0, 1])) != Vector3.UP:
+		return _track_error("Only Z-up tracks without roll are supported.")
+	var eye := _track_vector(pose.get("eye"))
+	var target := _track_vector(pose.get("target"))
+	var direction := target - eye
+	if not is_finite(direction.length()) or direction.length() <= 0.0001:
+		return _track_error("Expected distinct finite eye and target coordinates.")
+	var forward := direction.normalized()
+	var right := forward.cross(Vector3.UP).normalized()
+	if right == Vector3.ZERO:
+		return _track_error("Sight line is parallel to up.")
+
+	var size = track.get("size")
+	if size is not Array or size.size() != 2 or not size.all(_integer) or size.min() <= 0:
+		return _track_error("Expected positive integer width and height.")
+	var viewport := parent.get_viewport().get_visible_rect().size
+	if viewport.y <= 0 or not is_equal_approx(viewport.x * size[1], viewport.y * size[0]):
+		return _track_error("Viewport aspect ratio must match the track.")
+	var sensor = track.get("sensor_width_mm")
+	var lens = pose.get("lens_mm")
+	if not _number(sensor) or sensor <= 0 or not _number(lens) or lens <= 0:
+		return _track_error("Expected positive sensor_width_mm and lens_mm.")
+	var gate_height: float = float(sensor) * size[1] / size[0]
+	var fov := _vertical_fov(lens, gate_height)
+	if fov < 1 or fov > 179:
+		return _track_error("Godot requires a vertical FOV between 1 and 179 degrees.")
+
+	var view := camera(parent, eye, target, lens, gate_height)
+	# Preserve the track horizon even on a steep shot, where camera() changes its default up.
+	view.global_basis = Basis(right, right.cross(forward), -forward)
 	return view
 
 

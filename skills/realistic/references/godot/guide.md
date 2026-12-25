@@ -61,6 +61,8 @@ Look at the final image at thumbnail size first. Can you tell two materials apar
 
 ## Set up a view
 
+For an existing Z-up camera track use [camera_from_track](../camera/director.md#godot-4) at an exact frame. For shared daylight or material values see [scene inputs](../scene/schemas.md).
+
 Copy [kit.gd](../../scripts/godot/kit.gd) to the project's resource root. Work in metres with Y up and cameras looking down local −Z. For a new daylight study, attach this script to the root Node3D of a furnished scene with a paved mesh called Ground. Run after the node enters the tree. Reuse existing cameras and lighting on a locked shot.
 
 ```gdscript

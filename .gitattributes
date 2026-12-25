@@ -4,3 +4,5 @@
 *.jpg binary
 *.webp binary
 *.woff2 binary
+skills/realistic/scripts/**/*.mjs linguist-generated=true
+skills/realistic/scripts/**/*.d.mts linguist-generated=true

@@ -1,0 +1,40 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Daylight direction and PBR materials",
+  "description": "Share the direction toward the sun and named base materials independently of engine-specific light power, exposure and shading.",
+  "type": "object",
+  "additionalProperties": false,
+  "minProperties": 1,
+  "properties": {
+    "toward_sun": {
+      "description": "Vector from the scene toward a sun above the horizon in Z-up coordinates.",
+      "type": "array", "minItems": 3, "maxItems": 3,
+      "items": [
+        { "type": "number" }, { "type": "number" },
+        { "type": "number", "exclusiveMinimum": 0 }
+      ],
+      "additionalItems": false
+    },
+    "materials": {
+      "type": "object", "minProperties": 1,
+      "propertyNames": { "pattern": "\\S" },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["base_color", "roughness", "metalness"],
+        "properties": {
+          "base_color": {
+            "description": "Linear sRGB reflectance, in red, green, blue order.",
+            "type": "array", "minItems": 3, "maxItems": 3,
+            "items": { "$ref": "#/definitions/fraction" }
+          },
+          "roughness": { "$ref": "#/definitions/fraction" },
+          "metalness": { "$ref": "#/definitions/fraction" }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "fraction": { "type": "number", "minimum": 0, "maximum": 1 }
+  }
+}

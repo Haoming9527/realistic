@@ -143,6 +143,24 @@ The [site importer](skills/realistic/references/scene/geography.md) and [adaptiv
 
 ## Tools and setup
 
+The [shared schemas](skills/realistic/references/scene/schemas.md) describe camera tracks, daylight and PBR materials, object bounds and geometry checks across all four engines. Blender and Three.js can play camera moves. Godot and Unreal can sample an exact frame.
+
+<details>
+<summary><strong>TypeScript and schema validation</strong></summary>
+
+Use the [Three.js helpers](skills/realistic/references/three/three-kit.md#typescript) directly in JavaScript. In TypeScript projects, copy the matching `.d.mts` file alongside each `.mjs` module. Both use the project's Three.js installation. No build step is needed to use the skill.
+
+To change a helper in a repository checkout, edit the [TypeScript source](src/), then rebuild and test with Node.js 18+.
+
+```sh
+npm ci
+npm run build
+npm test
+```
+
+Check a JSON file from the repository root with `npm run validate -- camera-track shot.json`. The other schema names are `scene-look`, `scene-bounds` and `geometry-checks`. The [Python tools](skills/realistic/references/scene/schemas.md) check values against the scene, including relationships that JSON Schema alone cannot verify.
+
+</details>
 <details>
 <summary><strong>Lighting, materials and camera tools</strong></summary>
 
@@ -151,7 +169,7 @@ The [site importer](skills/realistic/references/scene/geography.md) and [adaptiv
 | Light a Blender scene | [Sun, sky and window lights](skills/realistic/references/blender/blender-kit.md), [aimed fixtures, IES profiles and HDRI lighting](skills/realistic/references/blender/luminaires.md) |
 | Use supplied PBR textures | Connect color, packed roughness and metalness, and relief maps in [Blender](skills/realistic/references/blender/pbr-maps.md) or [Three.js](skills/realistic/references/three/pbr-maps.md) |
 | Build a Three.js world | [Light rigs, contact shading and weathering](skills/realistic/references/three/three-kit.md), [puddle reflections](skills/realistic/references/three/puddles.md), [one diffuse bounce between two planes](skills/realistic/references/three/bounce.md), [walking controls](skills/realistic/references/three/walk.md) and [framing checks](skills/realistic/references/three/framing.md) |
-| Match a move in both engines | [One camera track](skills/realistic/references/camera/director.md) with repeatable framing and a [check for sudden changes in screen velocity](skills/realistic/references/camera/motion.md#find-a-jolt-between-keys) using `--max-accel-px` |
+| Match framing across engines | [One camera track](skills/realistic/references/camera/director.md) with repeatable framing and a [check for sudden changes in screen velocity](skills/realistic/references/camera/motion.md#find-a-jolt-between-keys) using `--max-accel-px` |
 | Check a revision | [Capture real browser views](skills/realistic/references/three/browser-check.md) and [compare anonymized frames](skills/realistic/references/review/regression.md) |
 
 [Reproduce four visual tests](tests/visual/) to see what the lighting and surface tools change at fixed camera positions. These tests are separate from the gallery.

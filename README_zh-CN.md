@@ -149,6 +149,18 @@ Realistic 将你的描述转化为可编辑的 3D 场景和一组画面检查项
 
 ## 工具与本地示例
 
+[共享数据规范](skills/realistic/references/scene/schemas.md)涵盖四个引擎的相机轨迹、日光方向与 PBR 材质、物体边界和几何检查。Blender 和 Three.js 可以播放运镜，Godot 和 Unreal 可以读取指定帧的机位。
+
+<details>
+<summary><strong>TypeScript 与数据验证</strong></summary>
+
+JavaScript 项目可直接使用 [Three.js 辅助模块](skills/realistic/references/three/three-kit.md#typescript)。TypeScript 项目将配套的 `.d.mts` 文件复制到对应的 `.mjs` 模块旁即可。两者都使用项目中已有的 Three.js，使用技能无需编译。
+
+如需修改模块，请在仓库中编辑 [TypeScript 源码](src/)，用 Node.js 18 或更高版本依次运行 `npm ci`、`npm run build` 和 `npm test`。
+
+在仓库根目录运行 `npm run validate -- camera-track shot.json` 即可检查相机轨迹。其余规范名称为 `scene-look`、`scene-bounds` 和 `geometry-checks`。[Python 工具](skills/realistic/references/scene/schemas.md)还会验证物体间的关系等需要场景数据才能判断的条件。
+
+</details>
 <details>
 <summary><strong>灯光、材质与相机工具</strong></summary>
 

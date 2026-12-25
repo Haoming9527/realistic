@@ -50,6 +50,21 @@ class Projection(unittest.TestCase):
         self.assertEqual(report["passed"], code == 0)
         return report
 
+    def test_portable_camera_constraints_are_opt_in(self):
+        self.cli(track(pose(4), pose(5)), "--portable")
+        for data in [
+            track(pose(0), pose(2)),
+            track(pose(0), pose(1, cut=True)),
+            track(pose(0, up=[1, 0, 1])),
+            track(pose(0, target=[0, 0.00001, 1])),
+            track(pose(0, lens_mm=0.5)),
+            track(pose(0, lens_mm=2000)),
+            dict(track(pose(0)), sensor_width_mm=0.1),
+        ]:
+            with self.subTest(data=data):
+                self.cli(data)
+                self.cli(data, "--portable", code=2)
+
     def test_metric_parallax_and_focal_length(self):
         data = track(pose(0), pose(1, 0.02), pose(2, 0.02, lens_mm=72))
         first, second, third = self.cli(data)["frames"]

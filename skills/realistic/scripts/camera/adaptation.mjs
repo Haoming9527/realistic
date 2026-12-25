@@ -1,129 +1,122 @@
 // Match adaptation.py. Input is scene-linear sRGB before exposure and tone mapping.
 export function meter(rgb) {
-  const values = Array.from(rgb, ([r, g, b]) => {
-    if (![r, g, b].every(Number.isFinite)) throw new Error('Use finite RGB samples');
-    return Math.max(0, 0.2126 * r + 0.7152 * g + 0.0722 * b);
-  }).sort((a, b) => a - b);
-  if (!values.length) throw new Error('Meter a visible surface');
-  const i = Math.floor(values.length / 2);
-  return values.length % 2 ? values[i] : (values[i - 1] + values[i]) / 2;
+    const values = Array.from(rgb, ([r, g, b]) => {
+        if (![r, g, b].every(Number.isFinite))
+            throw new Error('Use finite RGB samples');
+        return Math.max(0, 0.2126 * r + 0.7152 * g + 0.0722 * b);
+    }).sort((a, b) => a - b);
+    if (!values.length)
+        throw new Error('Meter a visible surface');
+    const i = Math.floor(values.length / 2);
+    return values.length % 2 ? values[i] : (values[i - 1] + values[i]) / 2;
 }
-
 export class Response {
-  constructor({ reference = 0.18, limit = 2, close = 0.22, openUp = 0.95 } = {}) {
-    if (![reference, close, openUp].every((v) => Number.isFinite(v) && v > 0))
-      throw new Error('Choose a positive reference and response times');
-    if (!Number.isFinite(limit) || limit < 0 || limit > 10)
-      throw new Error('Exposure limit must be between 0 and 10 stops');
-    Object.assign(this, { reference, limit, close, openUp, ev: 0, phase: 0, gait: 0 });
-  }
-  step(luminance, dt, metres = 0) {
-    if (![luminance, dt, metres].every((v) => Number.isFinite(v) && v >= 0) || (!dt && metres))
-      throw new Error('Use nonnegative finite light, elapsed seconds and distance');
-    if (dt) {
-      const stops = luminance ? Math.log2(this.reference) - Math.log2(luminance) : this.limit;
-      const target = Math.max(-this.limit, Math.min(this.limit, stops));
-      const tau = target < this.ev ? this.close : this.openUp;
-      this.ev += (target - this.ev) * -Math.expm1(-dt / tau);
-      this.phase += (Math.PI * metres) / 0.75;
-      this.gait += (Math.min(1, metres / dt / 1.35) - this.gait) * -Math.expm1(-dt / 0.12);
+    constructor({ reference = 0.18, limit = 2, close = 0.22, openUp = 0.95 } = {}) {
+        if (![reference, close, openUp].every((v) => Number.isFinite(v) && v > 0))
+            throw new Error('Choose a positive reference and response times');
+        if (!Number.isFinite(limit) || limit < 0 || limit > 10)
+            throw new Error('Exposure limit must be between 0 and 10 stops');
+        Object.assign(this, { reference, limit, close, openUp, ev: 0, phase: 0, gait: 0 });
     }
-    return [this.ev, this.gait * 0.007 * Math.sin(this.phase), this.gait * 0.011 * Math.sin(2 * this.phase)];
-  }
+    step(luminance, dt, metres = 0) {
+        if (![luminance, dt, metres].every((v) => Number.isFinite(v) && v >= 0) || (!dt && metres))
+            throw new Error('Use nonnegative finite light, elapsed seconds and distance');
+        if (dt) {
+            const stops = luminance ? Math.log2(this.reference) - Math.log2(luminance) : this.limit;
+            const target = Math.max(-this.limit, Math.min(this.limit, stops));
+            const tau = target < this.ev ? this.close : this.openUp;
+            this.ev += (target - this.ev) * -Math.expm1(-dt / tau);
+            this.phase += (Math.PI * metres) / 0.75;
+            this.gait += (Math.min(1, metres / dt / 1.35) - this.gait) * -Math.expm1(-dt / 0.12);
+        }
+        return [this.ev, this.gait * 0.007 * Math.sin(this.phase), this.gait * 0.011 * Math.sin(2 * this.phase)];
+    }
 }
-
 // Synchronous draw. Optional thin-lens sample at a point on a unit disk.
 // Average multiple aperture samples in linear HDR before the display transform.
 export function withCamera(renderer, camera, state, draw, lens) {
-  const [ev, x, y] = state;
-  if (!camera.isPerspectiveCamera || ![ev, x, y].every(Number.isFinite))
-    throw new Error('Expected a perspective camera and a finite response');
-  let dx = 0,
-    dy = 0;
-  if (lens) {
-    const { focusM, fStop = 5.6, sensorMM = 36, u, v } = lens;
-    if (
-      ![focusM, fStop, sensorMM].every((n) => Number.isFinite(n) && n > 0) ||
-      ![u, v].every(Number.isFinite) ||
-      Math.hypot(u, v) > 1
-    )
-      throw new Error('Use a positive focus, f-number, sensor width and a unit disk sample');
-    const radius = (camera.projectionMatrix.elements[0] * sensorMM) / (4000 * fStop);
-    dx = u * radius;
-    dy = v * radius;
-  }
-  const exposure = renderer.toneMappingExposure;
-  const position = camera.position.clone();
-  const projection = camera.projectionMatrix.clone();
-  try {
-    renderer.toneMappingExposure = exposure * 2 ** ev;
-    camera.translateX(x + dx);
-    camera.translateY(y + dy);
+    const [ev, x, y] = state;
+    if (!camera.isPerspectiveCamera || ![ev, x, y].every(Number.isFinite))
+        throw new Error('Expected a perspective camera and a finite response');
+    let dx = 0, dy = 0;
     if (lens) {
-      const e = camera.projectionMatrix.elements;
-      e[8] -= (e[0] * dx) / lens.focusM;
-      e[9] -= (e[5] * dy) / lens.focusM;
-      camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
+        const { focusM, fStop = 5.6, sensorMM = 36, u, v } = lens;
+        if (![focusM, fStop, sensorMM].every((n) => Number.isFinite(n) && n > 0) ||
+            ![u, v].every(Number.isFinite) ||
+            Math.hypot(u, v) > 1)
+            throw new Error('Use a positive focus, f-number, sensor width and a unit disk sample');
+        const radius = (camera.projectionMatrix.elements[0] * sensorMM) / (4000 * fStop);
+        dx = u * radius;
+        dy = v * radius;
     }
-    camera.updateMatrixWorld();
-    return draw();
-  } finally {
-    renderer.toneMappingExposure = exposure;
-    camera.position.copy(position);
-    camera.projectionMatrix.copy(projection);
-    camera.projectionMatrixInverse.copy(projection).invert();
-    camera.updateMatrixWorld();
-  }
+    const exposure = renderer.toneMappingExposure;
+    const position = camera.position.clone();
+    const projection = camera.projectionMatrix.clone();
+    try {
+        renderer.toneMappingExposure = exposure * 2 ** ev;
+        camera.translateX(x + dx);
+        camera.translateY(y + dy);
+        if (lens) {
+            const e = camera.projectionMatrix.elements;
+            e[8] -= (e[0] * dx) / lens.focusM;
+            e[9] -= (e[5] * dy) / lens.focusM;
+            camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
+        }
+        camera.updateMatrixWorld();
+        return draw();
+    }
+    finally {
+        renderer.toneMappingExposure = exposure;
+        camera.position.copy(position);
+        camera.projectionMatrix.copy(projection);
+        camera.projectionMatrixInverse.copy(projection).invert();
+        camera.updateMatrixWorld();
+    }
 }
-
 // Consume a reduced, scene-linear RGBA FloatType render target at a low cadence.
 // Let a single read finish before starting another. Keep the last reading meanwhile.
 export async function readMeter(T, renderer, target) {
-  const { width, height, texture } = target;
-  if (
-    !target.isWebGLRenderTarget ||
-    texture.type !== T.FloatType ||
-    texture.format !== T.RGBAFormat ||
-    texture.colorSpace === T.SRGBColorSpace ||
-    width * height > 4096 ||
-    width * height < 1
-  )
-    throw new Error('Supply a small linear RGBA FloatType target of at most 4096 pixels');
-  const pixels = new Float32Array(width * height * 4);
-  await renderer.readRenderTargetPixelsAsync(target, 0, 0, width, height, pixels);
-  const samples = [];
-  for (let i = 0; i < pixels.length; i += 4) {
-    if (pixels[i + 3] > 0) samples.push(pixels.subarray(i, i + 3));
-  }
-  return meter(samples);
+    const { width, height, texture } = target;
+    if (!target.isWebGLRenderTarget ||
+        texture.type !== T.FloatType ||
+        texture.format !== T.RGBAFormat ||
+        texture.colorSpace === T.SRGBColorSpace ||
+        width * height > 4096 ||
+        width * height < 1)
+        throw new Error('Supply a small linear RGBA FloatType target of at most 4096 pixels');
+    const pixels = new Float32Array(width * height * 4);
+    await renderer.readRenderTargetPixelsAsync(target, 0, 0, width, height, pixels);
+    const samples = [];
+    for (let i = 0; i < pixels.length; i += 4) {
+        if (pixels[i + 3] > 0)
+            samples.push(pixels.subarray(i, i + 3));
+    }
+    return meter(samples);
 }
-
 // Fullscreen, square pixels. Apply once to a linear texture before the display transform.
 export function lensFalloff(T, texture, aspect, cornerStops = 0) {
-  if (
-    !Number.isFinite(cornerStops) ||
-    cornerStops < 0 ||
-    cornerStops > 4 ||
-    !Number.isFinite(aspect) ||
-    aspect <= 0
-  ) {
-    throw new Error('Supply a positive width/height and 0 to 4 stops of falloff');
-  }
-  return new T.ShaderMaterial({
-    depthTest: false,
-    depthWrite: false,
-    uniforms: {
-      source: { value: texture },
-      aspect: { value: aspect },
-      coefficient: { value: 2 ** (cornerStops / 2) - 1 },
-    },
-    vertexShader: `
+    if (!Number.isFinite(cornerStops) ||
+        cornerStops < 0 ||
+        cornerStops > 4 ||
+        !Number.isFinite(aspect) ||
+        aspect <= 0) {
+        throw new Error('Supply a positive width/height and 0 to 4 stops of falloff');
+    }
+    return new T.ShaderMaterial({
+        depthTest: false,
+        depthWrite: false,
+        uniforms: {
+            source: { value: texture },
+            aspect: { value: aspect },
+            coefficient: { value: 2 ** (cornerStops / 2) - 1 },
+        },
+        vertexShader: `
       varying vec2 screenUV;
       void main() {
         screenUV = uv;
         gl_Position = vec4(position.xy, 0., 1.);
       }`,
-    fragmentShader: `
+        fragmentShader: `
       varying vec2 screenUV;
       uniform sampler2D source;
       uniform float aspect;
@@ -137,5 +130,5 @@ export function lensFalloff(T, texture, aspect, cornerStops = 0) {
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`,
-  });
+    });
 }

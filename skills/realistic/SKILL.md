@@ -26,6 +26,8 @@ Use the supplied view first. Otherwise choose [photographic evidence or a planni
 
 Use these selectively in Blender, Three.js, Godot or Unreal. Start with the most consequential uncertainty. With an open brief, choose the composition and visual language freely.
 
+When passing data between tools or engines, use the [shared schemas](references/scene/schemas.md) for camera tracks, daylight and materials, measured bounds and geometry checks. Verify axes, units and framing before rendering.
+
 - **What draws the eye?** Decide what a viewer notices first and what they discover next. If the light feels wrong, [compare color and separation](references/scene/art-direction.md) across corresponding areas of the reference and the existing view. Preserve intentional departures.
 - **How deep is it?** When rebuilding a real subject, [recover landmarks](references/scene/reconstruction.md) from calibrated photos or a measured plane. Check an unused view. With an unknown lens or scale, work from proportions and mark assumptions.
 - **Does it fit?** Before shading, [measure the actual scene](references/scene/geometry-check.md) where contact, clearance, alignment or size matters. Declare only intended relationships. A levitating object may need a gap.
@@ -45,7 +47,7 @@ Respect an existing project's layout. For a new project run `python3 "$R/scripts
 - **Three.js** · Start with the [lighting and surface module](references/three/three-kit.md). [Use supplied PBR maps](references/three/pbr-maps.md) at the measured scale. Keep scene construction callable separately from the browser so you can check visibility in Node. See [Build a Three.js view](#build-a-threejs-view).
 - **Godot 4** · Open the [Godot guide](references/godot/guide.md) before building. For new work copy [kit.gd](scripts/godot/kit.gd) into the project. Use its rounded geometry, batched structural members, scaled finishes and reflection test where they fit. Verify the chosen renderer in a drawn frame. Check what the brightest surface actually reflects and where the subject touches its support.
 - **Unreal Engine 5** · Use [Unreal Editor staging](references/unreal/guide.md) in a copy of the level. Confirm unit conversion, material slots, sightlines and a lit viewport capture. Keep packaged behavior in the project.
-- **Camera moves** · [Plan a track](references/camera/director.md) for Blender or Three.js, or preserve the existing move. When crossing lighting zones, [adapt exposure and tie motion to distance](references/camera/adaptation.md). Lock exposure for physical tests.
+- **Camera moves** · [Plan a track](references/camera/director.md) for Blender or Three.js, sample exact poses in Godot or Unreal, or preserve the existing move. When crossing lighting zones, [adapt exposure and tie motion to distance](references/camera/adaptation.md). Lock exposure for physical tests.
 
 For repairs, preserve what already works. For new scenes, choose the forms and light that best express the idea. Only optimize repetition when it serves the design or a measured performance need.
 
@@ -61,7 +63,7 @@ On the first permitted view, describe the scene at phone size without rereading 
 
 ## Build a Three.js view
 
-Copy the relevant modules from `$R/scripts/three/` into the project. Use its Three.js version. Test [browser capture](references/three/browser-check.md) with the first space. If unavailable, keep the geometry checks and report visual review pending.
+Copy the relevant `.mjs` modules from `$R/scripts/three/` into the project. In TypeScript, include the matching `.d.mts` files and [check the types](references/three/three-kit.md#typescript) before rendering. Use the project's Three.js version. Test [browser capture](references/three/browser-check.md) with the first space. If unavailable, keep the geometry checks and report visual review pending.
 
 - Use [frameSubjects](references/three/framing.md) for framing and [inspectJoints](references/three/framing.md#check-the-visible-connection) for contacts. Test important views at the delivery aspect ratio.
 - Align sky, reflection environment and direct light. For continuous overcast use `cloudCover: 1` with gentle tonal variation. For one patch [bake a diffuse bounce](references/three/bounce.md). For small static sets use [multi-bounce lightmaps and local probes](references/three/hybrid.md). For UV-mapped architecture [bake indirect light with Cycles](references/blender/bake-indirect.md). Keep direct light and specular reflections live.

@@ -89,13 +89,39 @@ def project(pose, size, sensor, anchors):
     return points
 
 
-def load(path):
+def load(path, *, portable=False):
     if path == "-":
         data = json.load(sys.stdin, object_pairs_hook=unique_keys)
     else:
         with open(path, encoding="utf-8") as stream:
             data = json.load(stream, object_pairs_hook=unique_keys)
-    return validate(data)
+    result = validate(data)
+    if portable:
+        check_portable(data)
+    return result
+
+
+def check_portable(track):
+    """Check the common subset of the four adapters after normal validation."""
+    width, height = track["size"]
+    sensor = track["sensor_width_mm"]
+    if sensor < 1:
+        raise ValueError("Blender needs at least 1 mm of sensor width")
+    first = track["frames"][0]["frame"]
+    for i, pose in enumerate(track["frames"]):
+        frame = pose["frame"]
+        if frame != first + i or (i and pose.get("cut")):
+            raise ValueError(f"Frame {frame}. Use consecutive frames and split shots at cuts")
+        if pose.get("up", [0, 0, 1]) != [0, 0, 1]:
+            raise ValueError(f"Frame {frame}. Godot and Unreal require an unrolled Z-up pose")
+        lens = pose["lens_mm"]
+        if lens < 1:
+            raise ValueError(f"Frame {frame}. Blender needs at least 1 mm focal length")
+        fov = math.degrees(2 * math.atan(sensor * height / width / (2 * lens)))
+        if not 1 <= fov <= 179:
+            raise ValueError(f"Frame {frame}. Godot needs a vertical FOV of 1 to 179 degrees")
+        if math.dist(pose["eye"], pose["target"]) <= 0.0001:
+            raise ValueError(f"Frame {frame}. Move the target farther from the eye for Godot")
 
 
 def validate(data):
@@ -168,7 +194,7 @@ def acceleration_issue(frame, name, incoming, outgoing, accel, limit):
 
 
 def measure(args):
-    size, frames = load(args.track)
+    size, frames = load(args.track, portable=getattr(args, "portable", False))
     baseline = {}
     if args.baseline:
         original_size, baseline = load(args.baseline)
@@ -241,6 +267,10 @@ def measure(args):
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("track", help="JSON camera samples, or - for stdin")
+    cli.add_argument(
+        "--portable", action="store_true",
+        help="check the shared Blender, Three.js, Godot and Unreal camera constraints",
+    )
     cli.add_argument("--baseline", help="original camera samples in the same format")
     cli.add_argument("--max-step-px", type=float, help="limit travel per uncut frame")
     cli.add_argument(

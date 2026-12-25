@@ -16,6 +16,8 @@ Check the returned actor references against the expected map. Look for the inten
 
 ## Frame a native preview
 
+For an existing Z-up camera track use [Shot.from_track](../camera/director.md#unreal-engine-5) at an exact frame. For shared daylight or material values see [scene inputs](../scene/schemas.md).
+
 Use meters in UE axes, +X forward, +Y right and +Z up. The helper converts to UE centimeters and sets the horizontal filmback in millimeters. For an imported [camera track](../camera/director.md), use `Shot.from_track(track, frame)` on a recorded Z-up pose. Match the set and all anchor conversions with `from_blender((x, y, z))`, which returns `(y, x, z)`. Check a real landmark to catch double conversion from an importer. Preserve an existing Cine Camera Actor and Sequencer timing for locked shots.
 
 **Native smoke test.** In a fresh lit test level, place a standard one-meter cube at UE location (0, 0, 50) cm, with floor at zero. Select just the cube. Use an unlocked viewport with Exact Camera View enabled. Stop any active camera pilot and pause Sequencer. Run the following in the editor Python console or a script using its persistent interpreter. Supply the absolute skill path and an unused writable output path.

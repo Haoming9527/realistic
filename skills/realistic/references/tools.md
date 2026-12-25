@@ -4,6 +4,8 @@ Run the examples from your project folder. Export `R` as the absolute path to th
 
 ## Choose an engine
 
+Use the [shared scene schemas](scene/schemas.md) to move a camera pose, daylight direction, material settings or measured geometry between tools.
+
 - [Blender](blender/blender-kit.md) · use editable daylight, window lights, materials and paving.
 - [Three.js](three/three-kit.md) · set up environment lighting and surface response, [bake indirect light](three/bounce.md), [walk a scene](three/walk.md), [check every subject in frame](three/framing.md) and [capture browser evidence](three/browser-check.md).
 - [Godot 4](godot/guide.md) · light a native scene and capture a repeatable viewport.

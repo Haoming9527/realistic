@@ -2,6 +2,20 @@
 
 Copy [kit.mjs](../../scripts/three/kit.mjs) beside the application entry point. Pass the project's existing Three.js namespace. The module needs no loader or texture downloads. It targets WebGLRenderer, standard materials, metres, Y up and UV-mapped geometry. Tested with Three.js r180.
 
+## TypeScript
+
+Use the same `.mjs` import in JavaScript and TypeScript. For typed projects copy the matching declaration next to each module, for example [kit.d.mts](../../scripts/three/kit.d.mts) beside `kit.mjs`. Keep the original names. Use the project's matching Three.js types and an ESM-aware resolver such as NodeNext or Bundler. The published helpers already contain executable JavaScript.
+
+```ts
+import { surface, type SurfaceOptions } from './kit.mjs';
+import * as T from 'three';
+
+const finish = { kind: 'brass', roughness: 0.32 } satisfies SurfaceOptions;
+const material = surface(T, finish);
+```
+
+Run the project's type check before rendering. Type checking catches unknown options and malformed tuples. Check numeric ranges and actual geometry at runtime. For inputs from other engines, check the [shared schemas](../scene/schemas.md) before passing values to the scene.
+
 ## Start with the light path
 
 Choose a preset by the source of the light. Set the direction from the subject **toward** the light. Match a real opening and keep the shot's brightest feature in the right place. Use one rig at a time. Save a baseline view before replacing existing lights or an HDR environment.
