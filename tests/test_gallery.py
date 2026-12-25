@@ -52,12 +52,15 @@ class Gallery(unittest.TestCase):
         find_chrome = runpy.run_path(str(helper))["find_chrome"]
         with sync_playwright() as playwright:
             browser = playwright.chromium.launch(
-                executable_path=find_chrome(os.getenv("REALISTIC_CHROME"))
+                executable_path=find_chrome(os.getenv("REALISTIC_CHROME")),
+                args=["--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
             )
             for width in (375, 1440):
                 with self.subTest(width=width):
                     self.check_viewport(browser, width)
             self.check_install_links(browser)
+            self.check_static_mountain(browser)
+            self.check_valley_mist(browser)
             self.check_scroll(browser)
             browser.close()
 
@@ -93,6 +96,75 @@ class Gallery(unittest.TestCase):
                 self.assertEqual(page.url, URL)
             page.close()
 
+    def check_static_mountain(self, browser):
+        page = browser.new_page(reduced_motion="reduce")
+        page.route("**/*", serve)
+        page.goto(URL)
+        page.evaluate("document.querySelector('.vista img').decode()")
+        self.assertTrue(page.evaluate("""() => document.querySelector('.opening img').currentSrc ===
+            document.querySelector('.vista img').currentSrc"""))
+        for width, height in [(568, 320), (844, 390), (390, 844), (1366, 820), (1920, 800)]:
+            with self.subTest(static_view=(width, height)):
+                page.set_viewport_size({"width": width, "height": height})
+                page.evaluate("document.getElementById('mountains').scrollIntoView()")
+                self.assertTrue(page.locator(".terrain-credit").evaluate("""credit =>
+                  credit.getBoundingClientRect().bottom <= credit.closest(".stage").getBoundingClientRect().bottom
+                """))
+                # Recover the visible part of the original landscape under object-fit: cover.
+                box = page.locator(".vista img").evaluate("""img => {
+                  const {width, height} = img.getBoundingClientRect();
+                  const [x, y] = getComputedStyle(img).objectPosition.split(" ").map(parseFloat);
+                  const zoom = Math.max(width/img.naturalWidth, height/img.naturalHeight);
+                  const left = x/100 * (img.naturalWidth - width/zoom);
+                  const top = y/100 * (img.naturalHeight - height/zoom);
+                  return [left, top, left+width/zoom, top+height/zoom];
+                }""")
+                # Include the full solar disk and the summit below it.
+                self.assertLess(box[0], 988)
+                self.assertLess(box[1], 539)
+                self.assertGreater(box[2], 1128)
+                self.assertGreater(box[3], 650)
+        page.close()
+
+    def check_valley_mist(self, browser):
+        from io import BytesIO
+
+        from PIL import Image, ImageChops
+
+        page = browser.new_page(viewport={"width": 1080, "height": 800})
+        page.set_default_timeout(5000)
+        page.route("**/*", serve)
+        page.goto(URL + "#mountains")
+        page.evaluate("document.querySelector('.vista img').decode()")
+        page.evaluate("document.getElementById('mountains').scrollIntoView()")
+        air = page.locator(".vista canvas.vista-air")
+        self.assertEqual(air.get_attribute("aria-hidden"), "true")
+        self.assertTrue(air.evaluate("""c =>
+            c.tabIndex < 0 && getComputedStyle(c).pointerEvents === 'none'"""))
+
+        def valley():
+            # Clear of the caption and links in both mountain crops.
+            clip = {"x": 520, "y": 560, "width": 256, "height": 108}
+            return Image.open(BytesIO(page.screenshot(clip=clip))).convert("RGB")
+
+        def difference():
+            # Let Chromium present the new layout before sampling.
+            page.evaluate("new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))")
+            before = valley()
+            page.wait_for_timeout(1200)
+            return ImageChops.difference(before, valley())
+
+        air.wait_for(state="visible")
+        # Ignore single-level rounding differences from compositing.
+        self.assertGreater(sum(difference().convert("L").histogram()[2:]), 100)
+
+        page.emulate_media(reduced_motion="reduce")
+        page.wait_for_selector("html:not(.travel)")
+        page.evaluate("document.getElementById('mountains').scrollIntoView()")
+        self.assertTrue(air.is_hidden())
+        self.assertIsNone(difference().getbbox())
+        page.close()
+
     def check_scroll(self, browser):
         install_command = "npx skills add Haoming9527/realistic"
         for width, height in [(390, 844), (1366, 820)]:
@@ -111,6 +183,16 @@ class Gallery(unittest.TestCase):
             self.assertLessEqual(rect["y"] + rect["height"], height)
             quick.click()
             self.assertEqual(page.evaluate("window.lastCopy"), install_command)
+            # A jump to the mountain marker should finish the reveal at the scroll destination.
+            state = page.evaluate("""async () => {
+              document.getElementById('mountains').scrollIntoView();
+              await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
+              const caption = document.querySelector('.prologue');
+              return [getComputedStyle(document.querySelector('.hero-art')).visibility,
+                getComputedStyle(document.querySelector('.vista')).clipPath,
+                getComputedStyle(caption).opacity, caption.inert];
+            }""")
+            self.assertEqual(state, ["hidden", "none", "1", False])
             # Evaluate the painted opening at fixed positions in both directions.
             # Resize recalculates from the exact scroll offset without wheel easing.
             page.evaluate("document.querySelector('.vista img').decode()")
@@ -126,24 +208,27 @@ class Gallery(unittest.TestCase):
                 const aperture = door.getBoundingClientRect(), box = img.getBoundingClientRect();
                 const x = aperture.left, y = aperture.top, s = aperture.width;
                 const coverage = Math.min(
-                  Math.max(0,x+.284*s)-box.left, box.right-Math.min(innerWidth,x+.710*s),
-                  Math.max(0,y+.213*s)-box.top, box.bottom-Math.min(innerHeight,y+.757*s));
+                  Math.max(0,x+355*s/1254)-box.left, box.right-Math.min(innerWidth,x+891*s/1254),
+                  Math.max(0,y+266*s/1254)-box.top, box.bottom-Math.min(innerHeight,y+950*s/1254));
                 results.push([img.currentSrc, getComputedStyle(img.parentElement).opacity,
                   box.x+box.width*1022.5/1920,box.y+box.height*574/1460,box.width,coverage,
                   Number(getComputedStyle(img).opacity),
                   Math.abs(box.x+box.width*1022.5/1920 - (x+s*670/1254)),
-                  Math.abs(box.y+box.height*573.5/1460 - (y+s*670/1254))]);
+                  Math.abs(box.y+box.height*573.5/1460 - (y+s*670/1254)),
+                  Number(getComputedStyle(img.parentElement, '::after').opacity)]);
               }
               return results;
             }""")
             self.assertEqual(len({s[0] for s in samples}), 1)
             self.assertTrue(all(s[1] == "1" and s[5] >= -1 for s in samples))
-            self.assertEqual(samples[0][6], 0)
-            self.assertEqual(samples[5][6], 1)
-            for s in samples:
-                if s[6] < 1:
-                    self.assertLess(max(s[7:]), 1)
+            self.assertTrue(all(s[6] == 1 for s in samples))
+            self.assertGreater(samples[0][9], 0)
+            self.assertEqual(samples[40][9], 0)
+            for s in samples[:5]:
+                self.assertLess(max(s[7:9]), 1)
+                self.assertEqual(s[2:5], samples[0][2:5])
             for i in range(40):
+                self.assertLessEqual(samples[i + 1][9], samples[i][9])
                 self.assertEqual(samples[i], samples[-i - 1])
                 self.assertGreaterEqual(samples[i + 1][4], samples[i][4] - 0.1)
                 self.assertLess(abs(samples[i + 1][3] - samples[i][3]), height * 0.05)
@@ -325,6 +410,15 @@ class Gallery(unittest.TestCase):
         check(scenes[-1])
         page.locator("#frames").scroll_into_view_if_needed()
         rect = page.locator("#frames").bounding_box()
+        # Grabbing off-center should preserve the offset even for tiny movements.
+        divider = page.locator(".divider")
+        start = divider.bounding_box()["x"]
+        middle = rect["y"] + rect["height"] / 2
+        page.mouse.move(start + 14, middle)
+        page.mouse.down()
+        page.mouse.move(start + 16, middle)
+        page.mouse.up()
+        self.assertAlmostEqual(divider.bounding_box()["x"], start + 2, delta=1)
         x = rect["x"] + rect["width"] * 0.85
         y = rect["y"] + rect["height"] * 0.21
         page.mouse.move(x, y)
@@ -343,13 +437,13 @@ class Gallery(unittest.TestCase):
         session = page.context.new_cdp_session(page)
         rect = page.locator("#frames").bounding_box()
 
-        def touch(kind, fraction=None):
+        def touch(kind, fraction=None, vertical=0.25):
             points = []
             if fraction is not None:
                 points.append(
                     {
                         "x": rect["x"] + rect["width"] * fraction,
-                        "y": rect["y"] + rect["height"] / 4,
+                        "y": rect["y"] + rect["height"] * vertical,
                     }
                 )
             session.send("Input.dispatchTouchEvent", {"type": kind, "touchPoints": points})
@@ -359,6 +453,12 @@ class Gallery(unittest.TestCase):
             touch("touchMove", i / 10)
         touch("touchEnd")
         self.assertAlmostEqual(int(page.locator("#reveal").input_value()), 10, delta=2)
+        # A diagonal start on the handle must not hand the gesture to page scroll.
+        touch("touchStart", 0.9, 0.5)
+        touch("touchMove", 0.89, 0.7)
+        touch("touchMove", 0.6, 0.75)
+        touch("touchEnd")
+        self.assertAlmostEqual(int(page.locator("#reveal").input_value()), 40, delta=2)
         for value in ("100", "0"):
             page.locator(f'[data-position="{value}"]').tap()
             self.assertEqual(page.locator("#reveal").input_value(), value)

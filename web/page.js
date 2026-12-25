@@ -61,12 +61,16 @@
   const ends = [...pair.querySelectorAll("[data-position]")];
   const frames = find("frames");
 
+  let split = 50;
   function show(amount) {
     // A right-to-left range reveals the right-hand image as the divider moves left.
-    reveal.value = amount;
+    // Keep pixel-level drag precision while retaining whole-percent keyboard steps.
+    split = Math.max(0, Math.min(100, 100 - amount));
+    pair.style.setProperty("--split", split + "%");
+    const single = split === 0 || split === 100;
+    pair.classList.toggle("single", single);
+    reveal.value = single ? 100 - split : Math.max(1, Math.min(99, Math.round(amount)));
     const value = reveal.valueAsNumber;
-    pair.style.setProperty("--split", (100 - value) + "%");
-    pair.classList.toggle("single", value === 0 || value === 100);
     ends.forEach(button => button.setAttribute("aria-pressed", button.dataset.position === reveal.value));
     const description = value === 0 ? ends[0].textContent :
       value === 100 ? ends[1].textContent : value + "% " + ends[1].textContent;
@@ -165,6 +169,8 @@
   const front = document.querySelector(".front .wrap");
   const caption = document.querySelector(".prologue");
   const range = vista.querySelector("img");
+  const air = vista.querySelector(".vista-air");
+  const mistRow = 875;
   const journey = document.querySelector(".journey");
   const clamp = x => Math.min(1, Math.max(0, x));
   const smooth = x => x * x * (3 - 2 * x);
@@ -179,7 +185,7 @@
       ? 534 + Math.min(width * .94, 660) / 1.65 : 670);
     root.classList.toggle("travel", moving);
     root.classList.toggle("chapters", pinned);
-    for (const node of [front, poster, vista, range, caption]) node.removeAttribute("style");
+    for (const node of [front, poster, vista, range, air, caption]) node.removeAttribute("style");
     front.inert = false;
     caption.inert = false;
     const box = poster.getBoundingClientRect();
@@ -189,6 +195,13 @@
       size: box.width, x: box.left + box.width / 2, y: box.top - scene.top + box.height / 2,
       length: night.offsetHeight - scene.height, step: find("demo").offsetTop,
     };
+    if (!moving) {
+      // Locate the mist in the static object-fit: cover crop once per resize.
+      const h = vista.offsetHeight;
+      const scale = Math.max(width / 1920, h / 1460);
+      const y = parseFloat(getComputedStyle(range).objectPosition.split(" ")[1]) / 100;
+      route.mistHeight = h - (h - 1460 * scale) * y - mistRow * scale;
+    }
     if (frame) cancelAnimationFrame(frame);
     previous = -1;
     update();
@@ -198,10 +211,9 @@
     if (progress === previous) return;
     previous = progress;
     const {width, height, x, y, size} = route;
-    // The printed arch and the surveyed crest share the same landmarks.
-    // Reveal the surface detail while they coincide, before moving the lens.
-    const reveal = smooth(clamp(progress / .12));
-    range.style.opacity = reveal;
+    // The same opaque terrain stays in the doorway throughout the move.
+    // Only the warm air between the viewer and the mountain clears.
+    vista.style.setProperty("--haze", .30 * (1 - smooth(clamp(progress / .52))));
     const travel = Math.max(0, progress - .12);
     const move = smooth(clamp(travel / .65));
     const dx = (width / 2 - x) * move, dy = (height / 2 - y) * move;
@@ -211,9 +223,9 @@
     poster.style.visibility = progress >= .86 ? "hidden" : "visible";
 
     // The inner rim is centered 4px to the left of the 1254px artwork center.
-    const left = x + dx - .216 * side, top = y + dy - .287 * side;
-    const right = width - left - .426 * side, bottom = height - top - .544 * side;
-    const radius = .213 * side;
+    const left = x + dx - 272 * side / 1254, top = y + dy - 361 * side / 1254;
+    const right = width - left - 536 * side / 1254, bottom = height - top - 684 * side / 1254;
+    const radius = 268 * side / 1254;
     vista.style.clipPath = progress >= .86 ? "none" :
       'inset(' + [top, right, bottom, left].join('px ') + 'px round ' + radius + 'px ' + radius + 'px 0 0)';
 
@@ -233,12 +245,16 @@
     // Keep the bottom edge covered as the near rim crosses the viewport.
     const cy = Math.max(targetY, height / 2 - Math.max(0, bottom) - 729 * zoom);
     range.style.transform = 'translate(' + cx + 'px,' + cy + 'px) scale(' + zoom + ')';
-    const leaving = smooth(clamp(progress / .23)), arriving = smooth(clamp((progress - .7) / .25));
+    air.style.transform = range.style.transform;
+    // The mist only needs a GPU frame when the opening reaches the valley.
+    const mistTop = height / 2 + cy + (mistRow - 730) * zoom;
+    air.toggleAttribute("data-obscured", mistTop >= height - Math.max(0, bottom));
+    const leaving = smooth(clamp(progress / .23)), arriving = smooth(clamp((progress - .77) / .20));
     front.style.opacity = 1 - leaving;
     front.style.transform = 'translateY(' + -36 * leaving + 'px)';
     if (front.inert !== (leaving === 1)) front.inert = leaving === 1;
     caption.style.opacity = arriving;
-    caption.style.transform = 'translateY(' + 40 * (1 - arriving) + 'px)';
+    caption.style.transform = 'translateY(' + 18 * (1 - arriving) + 'px)';
     if (caption.inert !== (arriving === 0)) caption.inert = arriving === 0;
   }
 
@@ -247,9 +263,9 @@
     const offset = -journey.getBoundingClientRect().top;
     if (route.moving) {
       const target = clamp(-night.getBoundingClientRect().top / route.length);
-      // Damp wheel steps independently of display refresh. Leave native page
-      // scroll, anchors and vertical touch gestures under browser control.
-      const interpolate = previous >= 0 && Number.isFinite(time) && offset < -innerHeight * .96;
+      // Damp wheel steps only before #mountains. The marker is one stage
+      // above the gallery, with up to a pixel of scroll rounding.
+      const interpolate = previous >= 0 && Number.isFinite(time) && offset < -route.height - 1;
       const dt = Math.min(32, (time - lastTime) || 16);
       const delta = target - previous;
       if (interpolate && Math.abs(delta) > .0002) {
@@ -257,6 +273,9 @@
         frame = requestAnimationFrame(update);
       } else enter(target);
       lastTime = time;
+    } else {
+      const mistTop = -offset - route.mistHeight;
+      air.toggleAttribute("data-obscured", route.mistHeight <= 0 || mistTop >= innerHeight);
     }
     if (!route.pinned || offset < -innerHeight) return;
     const chapter = Math.round(clamp(offset / (route.step * (scenes.length - 1))) * (scenes.length - 1));
@@ -307,15 +326,19 @@
     if (!frame) frame = requestAnimationFrame(update);
   }, {passive: true});
 
-  // Track the entire image, even when a drag continues past its edges.
+  // Grab the handle without snapping its center to the edge of a fingertip.
+  let grabOffset = 0;
   function scrub(event) {
     const bounds = frames.getBoundingClientRect();
-    show(100 * (bounds.right - event.clientX) / bounds.width);
+    show(100 * (bounds.right - event.clientX + grabOffset) / bounds.width);
   }
   frames.addEventListener("pointerdown", event => {
     if (!event.isPrimary || event.button !== 0) return;
     frames.setPointerCapture(event.pointerId);
-    if (event.pointerType === "mouse") scrub(event);
+    const bounds = frames.getBoundingClientRect();
+    grabOffset = event.target.closest(".divider")
+      ? event.clientX - (bounds.left + bounds.width * split / 100) : 0;
+    if (event.pointerType !== "touch") scrub(event);
   });
   for (const type of ["pointermove", "pointerup"]) {
     frames.addEventListener(type, event => {
