@@ -73,6 +73,8 @@ class Gallery(unittest.TestCase):
             )
             engine = "blender" if scene == "demo" else "threejs"
             label = "station" if scene == "demo" else scene
+            if scene in ("hangar", "pier"):
+                label += "-v2"
             record = f"benchmarks/{engine}/2026-12-25-{label}"
             self.assertEqual(
                 page.locator(".protocol > a").get_attribute("href"),
@@ -110,7 +112,7 @@ class Gallery(unittest.TestCase):
                 )
                 if scene == "hangar":
                     branch = side.removesuffix("-realistic")
-                    root = SITE / "threejs" / "hangar" / branch
+                    root = SITE / "threejs" / "hangar-v2" / branch
                     fileset = arm["site_sha256"]
                     self.assertIn("index.html", fileset)
                     self.assertIn("LICENSE", fileset)
@@ -126,7 +128,7 @@ class Gallery(unittest.TestCase):
                 self.assertEqual(
                     links,
                     [
-                        URL + "threejs/hangar/" + side + "/"
+                        URL + "threejs/hangar-v2/" + side + "/"
                         for side in ("without", "with")
                     ],
                 )

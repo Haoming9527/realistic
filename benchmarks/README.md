@@ -3,7 +3,7 @@
 | Renderer | What to compare | Runs |
 | --- | --- | --- |
 | [Blender](blender/) | Independently composed stills | [The 6:18 departure](blender/2026-12-25-station/) |
-| [Three.js](threejs/) | Opening views | [First flight](threejs/2026-12-25-hangar/) · [Pottery studio](threejs/2026-12-25-studio/) · [Harbor](threejs/2026-12-25-pier/) |
+| [Three.js](threejs/) | Opening views | [First flight](threejs/2026-12-25-hangar-v2/) · [Pottery studio](threejs/2026-12-25-studio/) · [Harbor](threejs/2026-12-25-pier-v2/) |
 
 ## How to compare
 

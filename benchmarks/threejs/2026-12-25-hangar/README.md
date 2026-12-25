@@ -1,6 +1,6 @@
 # First flight
 
-[Compare on the site](https://haoming9527.github.io/realistic/#hangar) · [Copy the exact prompt](prompt.txt) · [Run record](run.json)
+[Latest pair](../2026-12-25-hangar-v2/) · [Copy the exact prompt](prompt.txt) · [Run record](run.json)
 
 > Use Three.js to create a realistic 3D scene of a vintage silver propeller plane in an open hangar after rain, with morning sunlight catching its rivets and its red nose reflected in a puddle.
 

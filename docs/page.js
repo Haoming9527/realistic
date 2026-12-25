@@ -75,9 +75,9 @@
     },
     hangar: {
       prompt: "Use Three.js to create a realistic 3D scene of a vintage silver propeller plane in an open hangar after rain, with morning sunlight catching its rivets and its red nose reflected in a puddle.",
-      files: ["media/gallery/hangar/without.webp", "media/gallery/hangar/with.webp"],
-      alt: ["Without the skill. A red-striped silver plane beside drums and an open hangar door, reflected in a broken puddle.", "With Realistic. A silver plane with a red cowling and framed canopy reflected beneath hangar windows."],
-      record: "threejs/2026-12-25-hangar",
+      files: ["media/gallery/hangar-v2/without.webp", "media/gallery/hangar-v2/with.webp"],
+      alt: ["Without the skill. A silver plane with a red cowling, a mountain view through the open door and a puddle in the foreground.", "With Realistic. A low view of the propeller and silver wings reflected in rainwater beside a yellow floor marking."],
+      record: "threejs/2026-12-25-hangar-v2",
     },
     studio: {
       prompt: "Use Three.js to create a realistic sunlit pottery studio with a teal glazed jug, terracotta vessels and brushes on a worn workbench beside a divided window.",
@@ -87,9 +87,9 @@
     },
     pier: {
       prompt: "Use Three.js to model a realistic working harbor on an overcast morning with an iron mooring bollard, coiled rope and a fishing boat beyond the wet quay, using only 3D geometry and procedural materials.",
-      files: ["media/gallery/pier/without.webp", "media/gallery/pier/with.webp"],
-      alt: ["Without the skill. A rope loops around an iron bollard, with a blue fishing boat and cranes in mist.", "With Realistic. A rusted bollard and coiled rope in front of a red fishing boat and a row of warehouses."],
-      record: "threejs/2026-12-25-pier",
+      files: ["media/gallery/pier-v2/without.webp", "media/gallery/pier-v2/with.webp"],
+      alt: ["Without the skill. A rope around an iron bollard and a turquoise fishing boat in front of misty cranes.", "With Realistic. A textured rope coil beside a wet iron bollard, with orange floats reflected below a blue fishing boat."],
+      record: "threejs/2026-12-25-pier-v2",
     },
   };
   let generation = 0;

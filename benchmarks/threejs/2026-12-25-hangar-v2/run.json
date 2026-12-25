@@ -1,0 +1,78 @@
+{
+  "prompt": "Use Three.js to create a realistic 3D scene of a vintage silver propeller plane in an open hangar after rain, with morning sunlight catching its rivets and its red nose reflected in a puddle.",
+  "model": "gpt-6.3-astra",
+  "effort": "low",
+  "runs": {
+    "without-realistic": {
+      "inputs": [
+        "text"
+      ],
+      "skill_revision": null,
+      "status": "completed",
+      "source_sha256": "a2ef10c51c0fd27b7ff104f302df07ff3cd3695ae033dbef33b965d8e3bfefe8",
+      "size": [
+        1280,
+        720
+      ],
+      "webp_sha256": "88b7a1a3e262595f9bb241c91b7213b96653dc2b94d81f5cf6d10390ab104ba7",
+      "events_sha256": "38f0c085d2a62047f510f97790c488a1a6c49a2f2bf28d1958cff033e7047b80",
+      "capture": {
+        "device": "ANGLE (NVIDIA Corporation, NVIDIA GB10/PCIe, OpenGL 4.5.0)",
+        "buffer": [
+          1280,
+          720
+        ],
+        "contextLost": false,
+        "browser": "159.0.8154.112",
+        "css_viewport": [
+          1280,
+          720
+        ],
+        "dpr": 1,
+        "entry": "Silverwing.html",
+        "settle_ms": 2500,
+        "asset_count": 1
+      },
+      "site_sha256": {
+        "index.html": "4ecd0859ca4bec5aadef679db825e5f6f028a3cb624824b5e92ce4abe1e7d1f2",
+        "LICENSE": "bfe119ea4fd413f5f7ca3fcd63adb0c4a073ed39daa2fe7d3e6b769e21272601"
+      }
+    },
+    "with-realistic": {
+      "inputs": [
+        "text",
+        "skill"
+      ],
+      "skill_revision": "dceffe2b355b185a0815411f326a934330324655",
+      "status": "completed",
+      "source_sha256": "937d0ca524ce67f529c7dd16d276fdf259e783da3f5e974d70f7b917a835f6e2",
+      "size": [
+        1280,
+        720
+      ],
+      "webp_sha256": "c8183f2c5e8bc4c9fa3acb00922fe00202239dfe775067198dbfed5aa9c5bb91",
+      "events_sha256": "d47b26339fd350ab6f37ca81b08312116a47b43037b45c0cae0d9a4a4fd2037f",
+      "capture": {
+        "device": "ANGLE (NVIDIA Corporation, NVIDIA GB10/PCIe, OpenGL 4.5.0)",
+        "buffer": [
+          1280,
+          720
+        ],
+        "contextLost": false,
+        "browser": "159.0.8154.112",
+        "css_viewport": [
+          1280,
+          720
+        ],
+        "dpr": 1,
+        "entry": "First-Light.html",
+        "settle_ms": 2500,
+        "asset_count": 1
+      },
+      "site_sha256": {
+        "index.html": "6500d4dbe73a3bf48924c40cfaf82fb1c8f9172f0d1c571e5094681a7019c43d",
+        "LICENSE": "bfe119ea4fd413f5f7ca3fcd63adb0c4a073ed39daa2fe7d3e6b769e21272601"
+      }
+    }
+  }
+}

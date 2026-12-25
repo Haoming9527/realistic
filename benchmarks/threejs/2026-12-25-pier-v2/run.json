@@ -1,0 +1,70 @@
+{
+  "prompt": "Use Three.js to model a realistic working harbor on an overcast morning with an iron mooring bollard, coiled rope and a fishing boat beyond the wet quay, using only 3D geometry and procedural materials.",
+  "model": "gpt-6.3-astra",
+  "effort": "low",
+  "runs": {
+    "without-realistic": {
+      "inputs": [
+        "text"
+      ],
+      "skill_revision": null,
+      "status": "completed",
+      "source_sha256": "b963251a8e6fe4c915237b3a814188e25cfa786c20da1b1ca6467b6b7fca8c5b",
+      "size": [
+        1280,
+        720
+      ],
+      "webp_sha256": "17026babc43b81f558a283172d3327f1323e40f59aeb42dc74cf8efe4f84a7e2",
+      "events_sha256": "49ae69a681a4e93b9fe2bb47af2824986d869ab9b868c4be00e73883ab7ee0df",
+      "capture": {
+        "device": "ANGLE (NVIDIA Corporation, NVIDIA GB10/PCIe, OpenGL 4.5.0)",
+        "buffer": [
+          1280,
+          720
+        ],
+        "contextLost": false,
+        "browser": "159.0.8154.112",
+        "css_viewport": [
+          1280,
+          720
+        ],
+        "dpr": 1,
+        "entry": "harbor.html",
+        "settle_ms": 2500,
+        "asset_count": 1
+      }
+    },
+    "with-realistic": {
+      "inputs": [
+        "text",
+        "skill"
+      ],
+      "skill_revision": "dceffe2b355b185a0815411f326a934330324655",
+      "status": "completed",
+      "source_sha256": "61961d2ec89c908335f83eec509e55dc85b24293e0fd279e3dc445181497acc4",
+      "size": [
+        1280,
+        720
+      ],
+      "webp_sha256": "48dbebb52b49942f96048ed3aaed964e8156e88bc0383aa7ee1ea1b565302579",
+      "events_sha256": "79d75be2a695ff6af7b4dd7e12cf5be735f6f7934d32a20fc8373866884c1151",
+      "capture": {
+        "device": "ANGLE (NVIDIA Corporation, NVIDIA GB10/PCIe, OpenGL 4.5.0)",
+        "buffer": [
+          1440,
+          900
+        ],
+        "contextLost": false,
+        "browser": "159.0.8154.112",
+        "css_viewport": [
+          1280,
+          720
+        ],
+        "dpr": 1,
+        "entry": "deliverables/Harbor.html",
+        "settle_ms": 2500,
+        "asset_count": 1
+      }
+    }
+  }
+}
