@@ -37,6 +37,20 @@ A 5 × 5 grid tests 25 paths per receiver point for a square or rectangle and 21
 
 The grid width is odd, 3–15, with 5 as the default. Cost grows with the square of that width. For a thin blocker narrow the region first, then check that counts stabilize with a finer source grid. Compare the same receiver under each key and fill light. A clear path from a second lamp can explain why the visible shadow stays faint.
 
+## Will a fine shadow survive?
+
+A single ray through the middle of the Sun can hit a thin rod while most of the Sun remains visible around it. Check this before spending time on fine detail. With a Blender Sun selected by name, sample its angular diameter over a small part of the frame.
+
+```sh
+blender -b room.blend --disable-autoexec --python-exit-code 2 -P scripts/lightpath.py -- \
+  --receiver '^Floor' --light 'Sun' --region .43 .73 .55 .81 \
+  --columns 32 --sun-grid 9 --min-lit 0
+```
+
+The default `--sun-grid 1` follows the center. An odd width from 3 to 15 samples a disk across the light's Angle setting. A zero angle always gives one direction. Check `blocked`, `partial` and `full` across the intended shadow. In a geometry test a 2 mm strip cast a fully blocked core 5 cm from the floor. At 2 m under the same 0.53° source those points saw most of the Sun. Both positions blocked the center ray.
+
+When a critical detail casts only a partial shadow, check how much of the source remains open. A narrow strip may need finer sampling in both the camera and the source. Try the part nearest the receiver or choose a larger existing silhouette. Preserve physical scale and the brief's lighting. Check the next allowed picture for fill light, blur and actual contrast. Avoid sharpening a shadow by drawing it on the receiver.
+
 ## Does the shadow show up in the picture?
 
 Use a PNG you already have. Add `--image` to the ray check. Keep the exact scene, camera, frame, crop and render dimensions. Use an opaque SDR picture before any distortion, stabilization or resizing that moves pixels. FFmpeg must be available. This step does not render anything.
@@ -55,7 +69,7 @@ For two skaters under different lights, 373 pairs under one skate gave a median 
 
 ## What the test assumes
 
-Sun rays are parallel and extend beyond the camera's far plane. Point and spot rays end at the source center. The test ignores sun angle, emitter radius, spot falloff, power, light linking, indirect light, materials and exposure. Even a zero-power lamp can have a clear path. Area samples measure geometric visibility and ignore the angular weighting of each ray. The counts cannot determine irradiance or shadow contrast.
+Each sampled sun direction is constant across the set and extends beyond the camera's far plane. Point and spot rays end at the source center. The test ignores point and spot radius, spot falloff, power, light linking, indirect light, materials and exposure. Even a zero-power lamp can have a clear path. The counts describe geometric visibility. They cannot determine irradiance or shadow contrast.
 
 Both paths use evaluated viewport geometry for an uncropped perspective or orthographic camera. Objects hidden from rendering are skipped. Camera and shadow rays respect their respective object visibility flags. Glass and alpha textures count as solid. Use `--through '^Clear pane'` to skip named objects along **both** paths when straight transmission is a fair approximation. The helper omits refraction and absorption.
 

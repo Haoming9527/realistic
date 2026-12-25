@@ -201,6 +201,32 @@ def emitter_grid(lamp, size):
     ]
 
 
+def sun_directions(axis, angle, size):
+    """Map a disk grid to equal solid angles around the direction to a Sun."""
+    if not isinstance(size, int) or not 1 <= size <= 15 or size % 2 == 0:
+        raise ValueError("Use an odd sun grid width between 1 and 15")
+    if size == 1 or angle == 0:
+        return [axis]
+    if not 0 < angle <= math.tau + 1e-6:
+        raise ValueError("Invalid Sun angle")
+    u = axis.orthogonal().normalized()
+    v = axis.cross(u).normalized()
+    # Blender's angle is the full angular diameter. For radius r on
+    # the unit disk, 1 - cos(theta) = r² * (1 - cos(angle / 2)).
+    cap = 2 * math.sin(angle / 4) ** 2
+    coords = [(2 * j + 1 - size) / size for j in range(size)]
+    directions = []
+    for x in coords:
+        for y in coords:
+            radius2 = x * x + y * y
+            if radius2 >= 1:
+                continue
+            h = cap * radius2
+            tangent = (x * u + y * v) * math.sqrt(cap * (2 - h))
+            directions.append((axis * (1 - h) + tangent).normalized())
+    return directions
+
+
 def inspect(
     scene,
     graph,
@@ -211,6 +237,7 @@ def inspect(
     region=None,
     *,
     area_grid=5,
+    sun_grid=1,
     image=None,
     pair_radius=None,
 ):
@@ -235,7 +262,14 @@ def inspect(
     if kind != "POINT" and not axis.length_squared:
         raise ValueError("The light's Z axis has zero length")
     center = lamp.matrix_world.translation
-    sources = emitter_grid(lamp, area_grid) if kind == "AREA" else [center]
+    if kind != "SUN" and sun_grid != 1:
+        raise ValueError("--sun-grid needs a Sun light")
+    if kind == "AREA":
+        sources = emitter_grid(lamp, area_grid)
+    elif kind == "SUN":
+        sources = sun_directions(axis, lamp.data.angle, sun_grid)
+    else:
+        sources = [center]
     cutoff = None
     if kind == "SPOT":
         cutoff = math.cos(lamp.data.spot_size / 2)
@@ -255,7 +289,7 @@ def inspect(
 
     def blocker(name, point, normal, epsilon, source):
         origin = point + normal * epsilon
-        direction = axis
+        direction = source
         limit = math.inf
         if kind != "SUN":
             direction = source - origin
@@ -289,7 +323,7 @@ def inspect(
         facing = eligible = opened = 0
         normal = normal.normalized()
         for source in sources:
-            direction = axis
+            direction = source
             if kind != "SUN":
                 direction = source - point
                 if direction.length <= 2 * epsilon:
@@ -352,6 +386,8 @@ def inspect(
         "open_rays": counts["open_rays"],
         "blockers": blockers.most_common(6),
     }
+    if kind == "SUN" and sun_grid > 1:
+        result["sun_diameter_degrees"] = math.degrees(lamp.data.angle)
     if still:
         result["shadow_contrast"] = shadow_contrast(
             still, camera, blocked, full, pair_radius
@@ -378,6 +414,12 @@ def main():
         type=int,
         default=5,
         help="odd grid width from 3 to 15 for an area lamp",
+    )
+    parser.add_argument(
+        "--sun-grid",
+        type=int,
+        default=1,
+        help="odd grid width from 1 to 15 across the Sun's angle (default center only)",
     )
     parser.add_argument("--min-lit", type=int, default=1)
     parser.add_argument(
@@ -411,6 +453,7 @@ def main():
             args.columns,
             args.region,
             area_grid=args.area_grid,
+            sun_grid=args.sun_grid,
             image=args.image,
             pair_radius=args.pair_radius,
         )

@@ -1,6 +1,7 @@
 """Trace a synthetic set in headless Blender without rendering any images."""
 
 import json
+import math
 import shutil
 import subprocess
 import unittest
@@ -66,6 +67,26 @@ def trace(**opts):
     return inspect(scene, graph, '^tile', 'Key', columns=8, **opts)
 
 results = dict(sun=trace(), right=trace(region=[.5, 0, 1, 1]))
+saved_angle = lamp.data.angle
+lamp.data.angle = math.radians(0.53)
+# A 2 mm strip between camera and floor shadows one column of grid
+# centers. From 2 m it cannot hide the whole sun. At 5 cm it can.
+lamp.rotation_euler.y = 0
+roof.visible_camera = False
+roof.location = (.25, 0, 2)
+roof.scale.x = .001
+results['thin_center'] = trace()
+results['thin_far'] = trace(sun_grid=9)
+roof.location.z = .05
+results['thin_near'] = trace(sun_grid=9)
+roof.location.z = 2
+lamp.data.angle = 0
+results['point_sun'] = trace(sun_grid=9)
+lamp.data.angle = saved_angle
+lamp.rotation_euler.y = math.pi / 4
+roof.visible_camera = True
+roof.location.x = 3
+roof.scale.x = 1
 results['clear'] = trace(through='^canopy')
 roof.visible_shadow = False
 results['disabled'] = trace()
@@ -183,6 +204,62 @@ print('PATHS', json.dumps(results))
         self.assertEqual(self.paths["panel_turned"]["outside_cone"], 64)
         self.assertEqual(self.paths["panel_small"]["partial"], 16)
         self.assertEqual(self.paths["panel_fine"]["source_samples"], 49)
+
+    def test_sun_angle_separates_thin_shadows_from_blocked_ones(self):
+        central = self.paths["thin_center"]
+        far, near = self.paths["thin_far"], self.paths["thin_near"]
+        self.assertEqual(central["blocked"], 8)
+        self.assertEqual(far["blocked"], 0)
+        self.assertEqual(far["partial"], 8)
+        self.assertEqual(far["full"], 56)
+        self.assertAlmostEqual(far["sun_diameter_degrees"], 0.53)
+        self.assertEqual(far["source_samples"], 69)
+        self.assertEqual(far["eligible_rays"], 64 * 69)
+        # Compare to the area fraction of a thin strip across a circular
+        # disk. The orientation of the finite grid can vary with Blender.
+        radius = 2 * math.tan(math.radians(0.53) / 2)
+        t = 0.001 / radius
+        fraction = 2 * (math.asin(t) + t * math.sqrt(1 - t * t)) / math.pi
+        occluded = far["eligible_rays"] - far["open_rays"]
+        self.assertEqual(far["blockers"], [["Canopy", occluded]])
+        self.assertAlmostEqual(occluded / (8 * 69), fraction, delta=0.05)
+        self.assertEqual(near["blocked"], 8)
+        self.assertEqual(near["partial"], 0)
+        self.assertEqual(near["open_rays"], 56 * 69)
+        self.assertEqual(self.paths["point_sun"]["blocked"], 8)
+        self.assertEqual(self.paths["point_sun"]["source_samples"], 1)
+
+    def test_sun_disk_cli(self):
+        for setup, width, expected in (
+            ("", 5, 0),
+            ("", 4, 2),
+            ("lamp.data.type = 'POINT'", 5, 2),
+        ):
+            result = blender(
+                setup,
+                "-t",
+                "1",
+                "-P",
+                str(SCRIPT),
+                "--",
+                "--light",
+                "Key",
+                "--receiver",
+                "floor",
+                "--columns",
+                "8",
+                "--sun-grid",
+                str(width),
+            )
+            output = result.stdout + result.stderr
+            self.assertEqual(result.returncode, expected, output)
+            if expected:
+                self.assertIn("sun", output.lower())
+                self.assertNotIn("Traceback", output)
+            else:
+                record = json.JSONDecoder().raw_decode(output[output.index("{") :])[0]
+                self.assertEqual(record["source_samples"], 21)
+                self.assertEqual(record["blocked"], 32)
 
     def test_curved_light_boundary(self):
         for key in ("ellipse", "disk"):
