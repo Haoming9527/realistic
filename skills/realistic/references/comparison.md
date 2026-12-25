@@ -19,6 +19,10 @@ For a permitted A/B evaluation, keep the person or agent judging the comparison 
 
 ### Test an ordinary copyable prompt
 
+Decide whether the question concerns an ordinary session or a directed production. For an ordinary session, give a fresh agent only the exact user request. Keep the control free of this skill and its advice. Enable the skill in the other session through the host. If an explicit invocation is necessary, disclose it. Do not add instructions to recruit helpers, seek a critique, spend longer or use a specific technique. Let the agent decide. Record spontaneous tool and helper use.
+
+If a shared production brief directs either team beyond the visible request, show that extra text with the result. Label it a directed comparison. Equal permission to spend time or recruit helpers can lead to very different actual costs. Check the model and effort of each contributor against the run records before naming a setting. Treat an earlier image with unknown or different settings as a separate reference.
+
 Check whether the skill already includes the chosen scene, its composition or a worked solution. Such a pair can demonstrate a feature. For evidence of transfer choose a new setting and a different combination of materials or actions. Freeze that choice before seeing either picture. Keep the test prompt out of the installed skill.
 
 When you choose the subject, start with a moment someone could actually photograph. Check the implied time, weather, access, power and recent activity together. If the scene needs a backstory to explain why anything works, simplify it. Borrow one recognizable motif from the intended setting. A doorway at sunset can test masonry scale, occlusion, colored bounce and atmospheric depth in one ordinary view. Keep a deliberately fantastical brief when the user requests one.

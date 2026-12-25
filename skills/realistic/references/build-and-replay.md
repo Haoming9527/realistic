@@ -38,7 +38,15 @@ bpy.context.view_layer.update()
 
 ## When a still has no guided denoiser
 
-If the build reports no OpenImageDenoise, disable unsupported Cycles denoising before rendering. Preserve the unfiltered frame. For an opaque, already developed RGB8 still with visible noise and a tight deadline, try one conservative patch-based filter on a copy. With FFmpeg available this takes no additional scene render.
+If Blender lacks Open Image Denoise, disable unsupported Cycles denoising. For a new Blender 4.x still with a trusted OIDN 2 development package, [save color, albedo and normals in the same render](cpu-still.md). Reuse those aligned passes for the CPU finish. This avoids rebuilding the scene when only the finish needs a correction.
+
+For a noisy, already developed RGB8 still, preserve the original and choose one filter. With NumPy and Pillow, the [edge-aware filter](../scripts/clean_still.py) protects narrow strokes and rejects strong color changes. Start at half strength to retain isolated glints. Full strength can remove single-pixel highlights.
+
+```sh
+python3 "$R/scripts/clean_still.py" raw.png clean.png --strength 0.5
+```
+
+With only FFmpeg available, try a conservative patch filter.
 
 ```sh
 ffmpeg -v error -nostdin -n -threads 1 -filter_threads 2 -i raw.png -vf "format=gbrp,nlmeans=s=5:p=5:r=13,format=rgb24" -frames:v 1 -threads 1 -update 1 clean.png

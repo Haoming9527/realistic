@@ -26,7 +26,7 @@ Set `R` to the absolute directory containing this SKILL.md and export it. In an 
 blender -b --factory-startup --disable-autoexec -t 1 --python-exit-code 2 -P "$R/scripts/preflight.py"
 ```
 
-For new offline work, [set up the camera, daylight and optional finishing nodes](references/build-and-replay.md#set-up-a-new-blender-shot) with `daylight.py` and `develop.py` when appropriate. Preserve locked settings. If a still has no supported denoiser, [check an inexpensive fallback](references/build-and-replay.md#when-a-still-has-no-guided-denoiser).
+For new offline work, [set up the camera, daylight and optional finishing nodes](references/build-and-replay.md#set-up-a-new-blender-shot). Preserve locked settings. If Blender lacks a working denoiser, [save guides in the planned still render](references/cpu-still.md) when a local CPU worker is available. For a finished PNG, [protect fine edges while reducing noise](references/build-and-replay.md#when-a-still-has-no-guided-denoiser).
 
 - **Light placement** · [Predict the cast shadow, aim sunlight or frame a reflection](references/staging.md) before rendering.
 - **Contact** · [Separate a real gap from an occluded join](references/assembly.md#can-the-camera-see-the-join).

@@ -45,6 +45,7 @@ class InstalledSkill(unittest.TestCase):
                 if path.suffix not in {
                     ".md",
                     ".py",
+                    ".cpp",
                     ".yaml",
                     ".yml",
                     ".json",
@@ -68,6 +69,7 @@ class InstalledSkill(unittest.TestCase):
                             {
                                 "registry.khronos.org",
                                 "docs.blender.org",
+                                "www.openimagedenoise.org",
                                 "threejs.org",
                                 "pbr-book.org",
                                 "www.openstreetmap.org",
