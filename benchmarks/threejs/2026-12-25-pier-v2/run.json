@@ -9,29 +9,40 @@
       ],
       "skill_revision": null,
       "status": "completed",
-      "source_sha256": "b963251a8e6fe4c915237b3a814188e25cfa786c20da1b1ca6467b6b7fca8c5b",
+      "source_sha256": "4221b64e261c9d18e40b1e6c95fdc4ffde5da65530ae0fdec8fac3e3b379f999",
       "size": [
-        1280,
-        720
+        1440,
+        900
       ],
-      "webp_sha256": "17026babc43b81f558a283172d3327f1323e40f59aeb42dc74cf8efe4f84a7e2",
+      "webp_sha256": "6e4059d6e21e36a14ba8334a763a5c195131ec3f8e1f3bcdccab2b974aa2a01d",
       "events_sha256": "49ae69a681a4e93b9fe2bb47af2824986d869ab9b868c4be00e73883ab7ee0df",
       "capture": {
         "device": "ANGLE (NVIDIA Corporation, NVIDIA GB10/PCIe, OpenGL 4.5.0)",
         "buffer": [
-          1280,
-          720
+          1440,
+          900
         ],
         "contextLost": false,
         "browser": "159.0.8154.112",
         "css_viewport": [
-          1280,
-          720
+          1440,
+          900
         ],
         "dpr": 1,
         "entry": "harbor.html",
         "settle_ms": 2500,
-        "asset_count": 1
+        "asset_count": 1,
+        "canvas_rect": [
+          0,
+          0,
+          1440,
+          900
+        ],
+        "canvas_size": [
+          1440,
+          900
+        ],
+        "entry_sha256": "adfcd065feb4633a0d4d01850c61d01654978939cd15e6fb98a97bcc7a5191c6"
       }
     },
     "with-realistic": {
@@ -41,12 +52,12 @@
       ],
       "skill_revision": "dceffe2b355b185a0815411f326a934330324655",
       "status": "completed",
-      "source_sha256": "61961d2ec89c908335f83eec509e55dc85b24293e0fd279e3dc445181497acc4",
+      "source_sha256": "64e3f78353ea66cc75332ffb5f157f1a07cf5812e18cd35967ff19d4c1a166c3",
       "size": [
-        1280,
-        720
+        1440,
+        900
       ],
-      "webp_sha256": "48dbebb52b49942f96048ed3aaed964e8156e88bc0383aa7ee1ea1b565302579",
+      "webp_sha256": "117567ec1c88b5d3b0581e9cf57550930b163b29afae07f6a399f646ed6a4624",
       "events_sha256": "79d75be2a695ff6af7b4dd7e12cf5be735f6f7934d32a20fc8373866884c1151",
       "capture": {
         "device": "ANGLE (NVIDIA Corporation, NVIDIA GB10/PCIe, OpenGL 4.5.0)",
@@ -57,14 +68,26 @@
         "contextLost": false,
         "browser": "159.0.8154.112",
         "css_viewport": [
-          1280,
-          720
+          1440,
+          900
         ],
         "dpr": 1,
         "entry": "deliverables/Harbor.html",
         "settle_ms": 2500,
-        "asset_count": 1
+        "asset_count": 1,
+        "canvas_rect": [
+          0,
+          0,
+          1440,
+          900
+        ],
+        "canvas_size": [
+          1440,
+          900
+        ],
+        "entry_sha256": "a1e130b6896673c41da7aac89f46ecd9d579bbba48b5d037f6543d1722146ad4"
       }
     }
-  }
+  },
+  "recaptured_on": "2026-12-26"
 }

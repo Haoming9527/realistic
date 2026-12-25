@@ -13,7 +13,7 @@
 
 Open two fresh Codex sessions in separate projects on one machine. Use GPT-6.3 Astra Low for both. Select Realistic only in the second and send the same line from `prompt.txt` to each. Each session chooses its own camera and tools.
 
-The gallery shows one completed pair per prompt. Three.js opening views were captured in Chrome at 1280 × 720, DPR 1, after the first WebGL draw and a 2.5-second pause. The WebP images preserve the source RGB pixels. Each run record identifies the skill revision and file hashes.
+The gallery shows one completed pair per prompt. We captured both [Harbor](threejs/2026-12-25-pier-v2/) opening views in Chrome at 1440 × 900, DPR 1, after the first WebGL draw and a 2.5-second pause. The WebP images preserve the source RGB pixels. Each run record identifies the skill revision and file hashes.
 
 [Rendering tests](../tests/visual/) check individual tools separately.
 

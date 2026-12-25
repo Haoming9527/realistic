@@ -25,6 +25,20 @@ def serve(route):
 
 
 class PublishedBenchmarks(unittest.TestCase):
+    def test_harbor_fills_the_same_viewport(self):
+        record = SITE.parent / "benchmarks/threejs/2026-12-25-pier-v2/run.json"
+        runs = json.loads(record.read_text(encoding="utf-8"))["runs"]
+        size = runs["without-realistic"]["size"]
+        for side in ("without-realistic", "with-realistic"):
+            with self.subTest(side=side):
+                run = runs[side]
+                capture = run["capture"]
+                self.assertEqual(capture["dpr"], 1)
+                self.assertEqual(run["size"], size)
+                self.assertEqual(capture["canvas_rect"], [0, 0, *size])
+                for field in ("buffer", "css_viewport", "canvas_size"):
+                    self.assertEqual(capture[field], size, field)
+
     def test_only_gallery_runs_are_published(self):
         script = (SITE / "page.js").read_text(encoding="utf-8")
         records = set(re.findall(r'record: "([^"]+)"', script))
@@ -367,8 +381,15 @@ class Gallery(unittest.TestCase):
                     path + "thumb.webp",
                 )
             self.assertEqual(page.locator("#test-type").inner_text().upper(), "GPT-6.3 ASTRA LOW")
+            if scene == "pier":
+                frame = page.locator("#frames").bounding_box()
+                sizes = page.locator("#frames img").evaluate_all(
+                    "imgs => imgs.map(img => [img.naturalWidth, img.naturalHeight])"
+                )
+                self.assertEqual(sizes, [[1440, 900], [1440, 900]])
+                self.assertAlmostEqual(frame["height"], frame["width"] * 900 / 1440, delta=1)
             for side, url in zip(("without-realistic", "with-realistic"), files):
-                image = SITE / url.removeprefix(URL)
+                image = SITE / urlsplit(url.removeprefix(URL)).path
                 if scene == "demo":
                     item = json.loads((folder / side / "input.json").read_text(encoding="utf-8"))
                     self.assertEqual(item["input"][0]["text"], text)

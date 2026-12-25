@@ -114,7 +114,7 @@
     },
     pier: {
       prompt: "Use Three.js to model a realistic working harbor on an overcast morning with an iron mooring bollard, coiled rope and a fishing boat beyond the wet quay, using only 3D geometry and procedural materials.",
-      files: ["media/gallery/pier-v2/without.webp", "media/gallery/pier-v2/with.webp"],
+      files: ["media/gallery/pier-v2/without.webp?v=2", "media/gallery/pier-v2/with.webp?v=2"],
       alt: ["Without the skill. A rope around an iron bollard and a turquoise fishing boat in front of misty cranes.", "With Realistic. A textured rope coil beside a wet iron bollard, with orange floats reflected below a blue fishing boat."],
       record: "threejs/2026-12-25-pier-v2",
     },
