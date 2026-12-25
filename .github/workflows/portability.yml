@@ -28,6 +28,6 @@ jobs:
       - name: Show the actual host
         run: python -c "import platform; print(platform.system(), platform.machine())"
       - name: Install test dependencies
-        run: python -m pip install --only-binary=:all: Pillow numpy laspy
+        run: python -m pip install --only-binary=":all:" Pillow numpy laspy
       - name: Test the package and standalone helpers
         run: python -B -m unittest discover -s tests -v
