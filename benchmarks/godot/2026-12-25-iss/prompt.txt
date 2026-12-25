@@ -1,0 +1,1 @@
+Use Godot 4.5 with only native 3D geometry and procedural materials to photograph the International Space Station from an approaching spacecraft at sunrise, its golden solar arrays, long truss and connected modules lit by grazing sunlight above the blue rim and cloud bands of Earth. Save the 1280 × 720 opening view as view.png.

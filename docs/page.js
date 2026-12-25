@@ -102,11 +102,11 @@
       alt: ["Without the skill. A Boeing 747-400 with service platforms beside its nose and an open engine lit by amber work lamps.", "With Realistic. A low view of the Boeing 747-400, with exposed engine piping and pools of amber light reflected on the hangar floor."],
       record: "unreal/2026-12-25-night-shift",
     },
-    orbit: {
-      prompt: "Use Godot 4.5 with only native 3D geometry and procedural materials to render a realistic giant orbital station above the glowing blue edge of Earth at sunrise, saving the 1280 × 720 opening view as view.png.",
-      files: ["media/gallery/orbit/without.webp", "media/gallery/orbit/with.webp"],
-      alt: ["Without the skill. A blue steel ring with open trusses above the curve of Earth at sunrise.", "With Realistic. A sunlit orbital station with rows of lit windows and dark solar panels above swirling clouds."],
-      record: "godot/2026-12-25-orbit",
+    iss: {
+      prompt: "Use Godot 4.5 with only native 3D geometry and procedural materials to photograph the International Space Station from an approaching spacecraft at sunrise, its golden solar arrays, long truss and connected modules lit by grazing sunlight above the blue rim and cloud bands of Earth. Save the 1280 × 720 opening view as view.png.",
+      files: ["media/gallery/iss/without.webp", "media/gallery/iss/with.webp"],
+      alt: ["Without the skill. The International Space Station’s golden solar arrays flank white modules above Earth’s blue rim.", "With Realistic. The sun rises to the left of the International Space Station as the truss casts shadows across the right solar array."],
+      record: "godot/2026-12-25-iss",
     },
     pier: {
       prompt: "Use Three.js to model a realistic working harbor on an overcast morning with an iron mooring bollard, coiled rope and a fishing boat beyond the wet quay, using only 3D geometry and procedural materials.",
@@ -154,7 +154,7 @@
     settings.href = "https://github.com/Haoming9527/realistic/tree/main/benchmarks/" + item.record;
     show(50);
     pair.removeAttribute("aria-busy");
-    find("status").textContent = tab.innerText;
+    find("status").textContent = tab.getAttribute("aria-label") || tab.innerText;
   }
 
   const root = document.documentElement;
@@ -266,7 +266,7 @@
 
   function fromURL() {
     const id = location.hash === "#threejs" ? "pier"
-      : location.hash === "#studio" ? "orbit" : location.hash.slice(1);
+      : ["#studio", "#orbit"].includes(location.hash) ? "iss" : location.hash.slice(1);
     if (Object.hasOwn(gallery, id)) select(id);
     else if (!route.pinned && !requested) select("pier");
   }

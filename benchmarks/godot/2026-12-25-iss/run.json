@@ -1,0 +1,52 @@
+{
+  "prompt": "Use Godot 4.5 with only native 3D geometry and procedural materials to photograph the International Space Station from an approaching spacecraft at sunrise, its golden solar arrays, long truss and connected modules lit by grazing sunlight above the blue rim and cloud bands of Earth. Save the 1280 × 720 opening view as view.png.",
+  "model": "gpt-6.3-astra",
+  "effort": "low",
+  "engine": "Godot 4.5.1",
+  "platform": "Linux ARM64",
+  "runs": {
+    "without-realistic": {
+      "inputs": [
+        "text"
+      ],
+      "skill_revision": null,
+      "status": "completed",
+      "size": [
+        1280,
+        720
+      ],
+      "renderer": "Godot Compatibility, OpenGL, Mesa llvmpipe",
+      "viewport_size": [
+        1280,
+        720
+      ],
+      "downsampling": null,
+      "source_sha256": "06c69bc92ee5adacbd5802024bddceaa38c97fdc127dc8e59a27a0ee9d062f7f",
+      "webp_sha256": "7027653682b06d9f340d6f1a4fd039c5afe3237463c9b6eb428a62c03fa14de3",
+      "events_sha256": "72184764329eb0e3169868ddc307ccc2fcc59709f2756d31060461ff69d3f4ae",
+      "public_events_sha256": "e157d7e2daac98316a081e7253c017bacb8a1a641040295d5b3282fef0a1712d"
+    },
+    "with-realistic": {
+      "inputs": [
+        "text",
+        "skill"
+      ],
+      "skill_revision": "052dceec254b70627e027e2f9cf49352f841f0d9",
+      "status": "completed",
+      "size": [
+        1280,
+        720
+      ],
+      "renderer": "Godot Compatibility, OpenGL, Mesa llvmpipe",
+      "viewport_size": [
+        2560,
+        1440
+      ],
+      "downsampling": "Godot Lanczos",
+      "source_sha256": "124691cabad76d743c786389e2ae31cda7419aa6ba8f087dbbab449a26ba048a",
+      "webp_sha256": "7c1ac9fe1b76269626964ff9ae4173a3fe280dd24d691f1f1d877e23a5a66ce1",
+      "events_sha256": "00b1fc5af211a4d00b674983ac1ad5f4611a76df76c7e9eb679110af13d22ebc",
+      "public_events_sha256": "9f61156275d4e3587f003777da64d42a64963c0cece9e07c3c6c0fe0ce0c786f"
+    }
+  }
+}

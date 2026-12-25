@@ -130,8 +130,9 @@ class Gallery(unittest.TestCase):
             page.mouse.wheel(0, int(1.45 * height))
             page.wait_for_function("document.querySelector('.vista').style.clipPath === 'none'")
             page.locator(".prologue .pill").click()
-            for scene in ("pier", "demo", "hangar", "orbit", "hangar", "demo", "pier"):
-                page.evaluate("id => document.getElementById(id).scrollIntoView()", scene)
+            for anchor in ("pier", "demo", "hangar", "iss", "orbit", "studio", "hangar", "demo", "pier"):
+                scene = "iss" if anchor in ("orbit", "studio") else anchor
+                page.evaluate("id => document.getElementById(id).scrollIntoView()", anchor)
                 page.wait_for_selector(f'[data-scene="{scene}"][aria-pressed="true"]')
                 page.wait_for_function("!document.querySelector('#pair').hasAttribute('aria-busy')")
                 rect = page.locator(".demo").bounding_box()
@@ -232,7 +233,7 @@ class Gallery(unittest.TestCase):
             self.assertEqual(len(files), 2)
             self.assertEqual(page.locator(".extra > *").count(), 1)
             self.assertTrue(page.get_by_role("link", name="Benchmark details", exact=True).is_visible())
-            engine = {"demo": "blender", "orbit": "godot", "hangar": "unreal"}.get(scene, "threejs")
+            engine = {"demo": "blender", "iss": "godot", "hangar": "unreal"}.get(scene, "threejs")
             expected_label = {"blender": "Blender", "godot": "Godot 4.5", "threejs": "Three.js", "unreal": "Unreal Engine"}
             self.assertEqual(page.locator("#engine").text_content(), expected_label[engine])
             label = {"demo": "station", "hangar": "night-shift", "pier": "pier-v2"}.get(scene, scene)
@@ -244,14 +245,19 @@ class Gallery(unittest.TestCase):
             folder = SITE.parent / record
             text = (folder / "prompt.txt").read_text(encoding="utf-8").strip()
             self.assertEqual(page.locator("#shared").inner_text(), text)
-            if scene == "hangar":
-                self.assertEqual(page.locator("#pair-title").text_content(), "Night Shift")
-                self.assertIn("Boeing 747-400", text)
-                self.assertIn("direct 1280 × 720 capture of the native 3D viewport", text)
-                path = "media/gallery/night-shift/"
+            if scene in ("hangar", "iss"):
+                if scene == "hangar":
+                    self.assertEqual(page.locator("#pair-title").text_content(), "Night Shift")
+                    self.assertIn("Boeing 747-400", text)
+                    self.assertIn("direct 1280 × 720 capture of the native 3D viewport", text)
+                else:
+                    self.assertEqual(page.locator("#pair-title").text_content(), "ISS")
+                    self.assertIn("International Space Station", text)
+                    self.assertIn("International Space Station", page.locator("#status").text_content())
+                path = f"media/gallery/{label}/"
                 self.assertEqual(files, [URL + path + name for name in ("without.webp", "with.webp")])
                 self.assertEqual(
-                    page.locator('[data-scene="hangar"] img').get_attribute("src"),
+                    page.locator(f'[data-scene="{scene}"] img').get_attribute("src"),
                     path + "thumb.webp",
                 )
             self.assertEqual(page.locator("#test-type").inner_text().upper(), "GPT-6.3 ASTRA LOW")
@@ -282,12 +288,13 @@ class Gallery(unittest.TestCase):
             self.assertEqual(page.locator("#reveal").count(), 1)
             self.assertEqual(page.evaluate("document.body.scrollWidth"), width)
 
-        check("orbit")
+        check("iss")  # Old #orbit links open the ISS comparison.
         scenes = page.locator("[data-scene]").evaluate_all("tabs => tabs.map(t=>t.dataset.scene)")
         self.assertEqual(len(scenes), len(set(scenes)))
-        self.assertEqual(scenes, ["pier", "demo", "hangar", "orbit"])
+        self.assertEqual(scenes, ["pier", "demo", "hangar", "iss"])
         for scene in scenes:
             page.locator(f'[data-scene="{scene}"]').click()
+            self.assertEqual(page.url, URL + "#" + scene)
             check(scene)
         page.go_back()
         check("hangar")

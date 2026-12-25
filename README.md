@@ -33,7 +33,7 @@ To target one agent directly, append `--skill realistic -a codex`, `--skill real
 
 ## Benchmarks
 
-Same prompt, same model. Only the right side uses Realistic. Start with the station. Look at the steam above the engine, the light inside the carriage and the reflections on the wet platform.
+Same prompt, same model. Only the right side uses Realistic. Start with the railway station. Look at the steam above the engine, the light inside the carriage and the reflections on the wet platform.
 
 | Without the skill | With Realistic |
 | :---: | :---: |
@@ -43,17 +43,8 @@ Same prompt, same model. Only the right side uses Realistic. Start with the stat
 | [**Harbor ↗**](https://haoming9527.github.io/realistic/#pier) | Three.js |
 | [![Boeing 747-400 beside service platforms](docs/media/gallery/night-shift/without.webp)](https://haoming9527.github.io/realistic/#hangar) | [![Amber work lamps inside the open engine cowling](docs/media/gallery/night-shift/with.webp)](https://haoming9527.github.io/realistic/#hangar) |
 | [**Night Shift ↗**](https://haoming9527.github.io/realistic/#hangar) | Unreal Engine 5 |
-
-<details>
-<summary><strong>Orbit · Godot 4</strong></summary>
-
-| Without the skill | With Realistic |
-| :---: | :---: |
-| [![Blue orbital ring above Earth](docs/media/gallery/orbit/without.webp)](https://haoming9527.github.io/realistic/#orbit) | [![Sunlit solar panels above Earth’s clouds](docs/media/gallery/orbit/with.webp)](https://haoming9527.github.io/realistic/#orbit) |
-
-[Compare Orbit ↗](https://haoming9527.github.io/realistic/#orbit) · [Run details](benchmarks/godot/2026-12-25-orbit/)
-
-</details>
+| [![International Space Station with golden solar arrays above Earth’s blue horizon](docs/media/gallery/iss/without.webp)](https://haoming9527.github.io/realistic/#iss) | [![Sunrise behind the ISS with the truss casting shadows across the solar arrays](docs/media/gallery/iss/with.webp)](https://haoming9527.github.io/realistic/#iss) |
+| [**ISS at sunrise ↗**](https://haoming9527.github.io/realistic/#iss) | Godot 4 |
 
 [Drag the divider ↗](https://haoming9527.github.io/realistic/#demo) · [How we ran the comparisons](benchmarks/#how-to-compare) · [Download the logs](https://github.com/Haoming9527/realistic/releases/download/logs-v1/logs.zip)
 

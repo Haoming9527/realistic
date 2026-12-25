@@ -1,6 +1,6 @@
-# Orbit · Godot 4.5.1
+# Orbit · Godot 4.5.1 · Archived
 
-[Compare on the site](https://haoming9527.github.io/realistic/#orbit) · [Shared prompt](prompt.txt) · [Run record](run.json) · [Download benchmark logs](https://github.com/Haoming9527/realistic/releases/download/logs-v1/logs.zip)
+[Shared prompt](prompt.txt) · [Run record](run.json) · [Download benchmark logs](https://github.com/Haoming9527/realistic/releases/download/logs-v1/logs.zip) · [International Space Station benchmark](../2026-12-25-iss/)
 
 > Use Godot 4.5 with only native 3D geometry and procedural materials to render a realistic giant orbital station above the glowing blue edge of Earth at sunrise, saving the 1280 × 720 opening view as view.png.
 

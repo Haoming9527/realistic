@@ -7,9 +7,9 @@
 | [Blender](blender/) | Independently composed stills | [The 6:18 departure](blender/2026-12-25-station/) |
 | [Three.js](threejs/) | Opening views | [Harbor](threejs/2026-12-25-pier-v2/) |
 | [Unreal Engine](unreal/2026-12-25-night-shift/) | Native viewport captures | [Night Shift · Boeing 747-400](unreal/2026-12-25-night-shift/) |
-| [Godot](godot/2026-12-25-orbit/) | Native 3D stills | [Orbit](godot/2026-12-25-orbit/) |
+| [Godot](godot/2026-12-25-iss/) | Native 3D stills | [International Space Station](godot/2026-12-25-iss/) |
 
-Earlier comparisons · [First flight in Unreal](unreal/2026-12-25-hangar/) · [First flight in Three.js](threejs/2026-12-25-hangar-v2/) · [Pottery studio in Godot](godot/2026-12-25-studio/) · [Pottery studio in Three.js](threejs/2026-12-25-studio/)
+Earlier comparisons · [Orbit in Godot](godot/2026-12-25-orbit/) · [First flight in Unreal](unreal/2026-12-25-hangar/) · [First flight in Three.js](threejs/2026-12-25-hangar-v2/) · [Pottery studio in Godot](godot/2026-12-25-studio/) · [Pottery studio in Three.js](threejs/2026-12-25-studio/)
 
 ## How to compare
 
