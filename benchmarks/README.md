@@ -1,19 +1,17 @@
 # Realistic benchmarks
 
-Each agent comparison starts with two fresh Codex sessions and one short prompt. The first session runs without Realistic. Select the skill separately in the second. Keep the text identical and let each session decide how to build the scene and whether to recruit helpers.
-
 | Renderer | What to compare | Runs |
 | --- | --- | --- |
 | [Blender](blender/) | Independently composed stills | [The 6:18 departure](blender/2026-12-25-station/) |
 | [Three.js](threejs/) | Opening views | [First flight](threejs/2026-12-25-hangar/) · [Pottery studio](threejs/2026-12-25-studio/) · [Harbor](threejs/2026-12-25-pier/) |
 
-## Reading the logs
+## How to compare
 
-Each run has a dated folder. Start with the exact text in `prompt.txt`. The run records identify the primary model, effort, skill revision and images. The Blender station uses an earlier revision. The studio and harbor share a revision. First flight uses the updated skill with the new project layout and lighting tools.
+Open two fresh Codex sessions in separate projects on one machine. Use GPT-6.3 Astra Low for both. Select Realistic only in the second and send the same line from `prompt.txt` to each. Each session chooses its own camera and tools.
 
-Compare the complete pictures at the same width before looking at details. An independent judge can prefer either result or call a tie. A single pair illustrates what happened on that prompt. It cannot predict a win rate, a typical cost or the outcome of a new session.
+The gallery shows one completed pair per prompt. Three.js opening views were captured in Chrome at 1280 × 720, DPR 1, after the first WebGL draw and a 2.5-second pause. The WebP images preserve the source RGB pixels. Each run record identifies the skill revision and file hashes.
 
-The additional Blender arcade and telescope runs stopped before both sessions had recorded completion. Their drafts are excluded. Machine-specific files and session logs stay out of Git. The [rendering fixtures](../tests/visual/) exercise individual helpers and are separate from these agent runs.
+The gallery excludes interrupted runs, including two extra Blender scenes. For the harbor, the final shared prompt specified 3D geometry and procedural materials. [Rendering tests](../tests/visual/) check individual tools separately.
 
 ## Recording future runs
 
@@ -24,6 +22,8 @@ python3 record.py RUN/prompt.txt /path/to/first RUN/without-realistic
 python3 record.py RUN/prompt.txt /path/to/second RUN/with-realistic --realistic
 ```
 
-Each command starts a persistent Codex session with workspace write access. The private `local/capture/` folder stores the exact thread and turn requests, their responses, native thread, turn and item notifications, and a separate readable transcript. The recorder skips standalone reasoning events and unrelated account and setup traffic. Only the primary turn can finish the recording. Keep these files private. They can contain commands, paths and sensitive output. Review and redact any extracts before sharing.
+Each command starts a Codex session with workspace write access and archives that chat after completion. Use `--keep-open` to leave it in the sidebar.
+
+The private `local/capture/` folder stores the exact thread and turn requests, their responses, native thread, turn and item notifications, and a separate readable transcript. The recorder skips standalone reasoning events and unrelated account and setup traffic. Only the primary turn can finish the recording. Keep these files private. They can contain commands, paths and sensitive output. Review and redact any extracts before sharing.
 
 With both private recordings available, run `python3 verify_pair.py RUN`. It checks the saved request and response for each thread and requires exactly one matching user message and a completed primary turn. The printed hashes identify the recorded files. They do not prove which software generated a picture. The older Blender station run has [its own verifier](blender/2026-12-25-station/verify.py).

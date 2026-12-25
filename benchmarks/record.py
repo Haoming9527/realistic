@@ -4,10 +4,11 @@ import argparse
 import json
 import os
 import subprocess
+import sys
 from pathlib import Path
 
 
-def run(server, folder, workspace, prompt, model, assisted):
+def run(server, folder, workspace, prompt, model, assisted, *, archive=True):
     folder.mkdir(mode=0o700, parents=True, exist_ok=False)
     with (
         (folder / "events.jsonl").open("xb", buffering=0) as events,
@@ -44,6 +45,8 @@ def run(server, folder, workspace, prompt, model, assisted):
                     if request in (3, 4):
                         events.write(line)
                     return msg["result"]
+                if request == 5:
+                    continue
                 if (
                     method.startswith(("thread/", "turn/", "item/"))
                     and "reasoning" not in method.lower()
@@ -105,6 +108,15 @@ def run(server, folder, workspace, prompt, model, assisted):
             {"threadId": root, "model": model, "effort": "low", "input": inputs},
         )
         receive(root=root, turn=result["turn"]["id"])
+        # Archive only our own completed benchmark. Preserve its original log boundary.
+        if archive:
+            try:
+                call(5, "thread/archive", {"threadId": root})
+            except (OSError, RuntimeError, ValueError, KeyError):
+                print(
+                    "Recording complete. Could not confirm chat archival.",
+                    file=sys.stderr,
+                )
 
 
 if __name__ == "__main__":
@@ -113,6 +125,11 @@ if __name__ == "__main__":
     parser.add_argument("workspace", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--realistic", action="store_true")
+    parser.add_argument(
+        "--keep-open",
+        action="store_true",
+        help="Keep the completed chat in the sidebar",
+    )
     parser.add_argument("--model", default="gpt-6.3-astra")
     args = parser.parse_args()
     prompt = args.prompt.read_text().removesuffix("\n")
@@ -131,6 +148,14 @@ if __name__ == "__main__":
         stdout=subprocess.PIPE,
     ) as server:
         try:
-            run(server, folder, workspace, prompt, args.model, args.realistic)
+            run(
+                server,
+                folder,
+                workspace,
+                prompt,
+                args.model,
+                args.realistic,
+                archive=not args.keep_open,
+            )
         finally:
             server.terminate()
