@@ -1,12 +1,12 @@
 # Check a finished export
 
-Run [delivery.py](../../scripts/media/delivery.py) from the installed skill directory with Python 3.9+, FFmpeg and ffprobe. It reads existing local files with one video stream. It creates no new media.
+Run [delivery.py](../../scripts/media/delivery.py) from your project folder with Python 3.9+, FFmpeg and ffprobe. It reads existing local files with one video stream. It creates no new media.
 
 ## Find black flashes
 
 ```sh
-python3 scripts/media/delivery.py final.mp4
-python3 scripts/media/delivery.py final.mp4 --allow-black 1 6 --allow-black 475 480
+python3 "$R/scripts/media/delivery.py" final.mp4
+python3 "$R/scripts/media/delivery.py" final.mp4 --allow-black 1 6 --allow-black 475 480
 ```
 
 Scan once without exceptions. Inspect every flagged passage and its neighbors at playback speed. For a 480-frame edit with approved fades, the second command allows black only in the first and last six frames. Allowed passages stay in the report. Frame numbers start at one and include both ends. Times in seconds mark the presentation starts of the first and last flagged pictures.
@@ -16,8 +16,8 @@ By default a single picture qualifies when at least 98% of its pixels fall below
 ## Check a derivative against its master
 
 ```sh
-python3 scripts/media/delivery.py web.mp4 --master final.mp4 --audio copy
-python3 scripts/media/delivery.py archive.mkv --master final.mkv --audio pcm
+python3 "$R/scripts/media/delivery.py" web.mp4 --master final.mp4 --audio copy
+python3 "$R/scripts/media/delivery.py" archive.mkv --master final.mkv --audio pcm
 ```
 
 The first file gets the black scan. Use `--master` for the same edit at the same cadence, including a resize. The check compares decoded frame counts and absolute presentation times in order. It also compares video stream durations if both are available. A null `duration_delta_s` means the last frame's end was unverified. The default tolerance is zero. If a container rounds to milliseconds, allow a measured rounding error such as `--pts-tolerance 1/2000` seconds. Matching times alone cannot detect substituted pictures.

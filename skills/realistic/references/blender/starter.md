@@ -4,10 +4,10 @@ Build a tabletop scene with an arched opening, plaster walls and a stone ledge. 
 
 ## Make an editable set
 
-Use Blender 4 or later with Cycles and AgX. Start a fresh background process, without an existing project open. Choose a new file in an existing directory. Run from the installed skill directory, or use the full path of the script.
+Use Blender 4 or later with Cycles and AgX. Start a fresh background process, without an existing project open. Run from your project folder and choose a new filename for each scene.
 
 ```sh
-blender -b --factory-startup --python-exit-code 1 -P scripts/starter.py -- \
+blender -b --factory-startup --python-exit-code 1 -P "$R/scripts/starter.py" -- \
   --output window.blend
 ```
 
@@ -16,7 +16,7 @@ The script builds and saves the scene without rendering. The geometry and materi
 For your own subject use a different output file.
 
 ```sh
-blender -b --factory-startup --python-exit-code 1 -P scripts/starter.py -- \
+blender -b --factory-startup --python-exit-code 1 -P "$R/scripts/starter.py" -- \
   --output ledge.blend --empty --elevation 23
 ```
 
@@ -27,7 +27,7 @@ The ledge is at Z = 0 in metres. Start near X = −0.083, Y = 0. Seat the object
 On the full example, [check the visible vase and its direct sunlight](blocking.md).
 
 ```sh
-blender -b window.blend --disable-autoexec --python-exit-code 2 -P scripts/blocking.py -- \
+blender -b window.blend --disable-autoexec --python-exit-code 2 -P "$R/scripts/blocking.py" -- \
   --subject '^Vase' --light 'Afternoon sun' --columns 64 --min-direct 100 --min-lit 60
 ```
 

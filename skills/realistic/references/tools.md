@@ -1,6 +1,6 @@
 # Local tools
 
-Run examples from the installed skill directory, or use the full path of the helper with file arguments relative to your working directory. Python 3.9+ suffices for planning, receipts, technique lookup, projection and review logs. Image comparisons and media inspection also use local FFmpeg and ffprobe. These tools never install dependencies or contact a service.
+Run the examples from your project folder. Export `R` as the absolute path to the installed folder containing SKILL.md. Input and output paths are relative to your project unless specified otherwise. Python 3.9+ suffices for planning, receipts, technique lookup, projection and review logs. Image comparisons and media inspection also use local FFmpeg and ffprobe. These tools never install dependencies or contact a service.
 
 ## Choose an engine
 
@@ -46,8 +46,8 @@ Start with [local planning](workflow/local.md) to estimate a render budget from 
 ## Time a shoot
 
 ```sh
-python3 scripts/world.py plan --seconds 20 --fps 24 --ends 120 216 312 480 --rate 48000
-python3 scripts/world.py plan --seconds 1001/100 --fps 24000/1001 --cold 5 --warm 1.3 1.5 1.8 --batch 60
+python3 "$R/scripts/world.py" plan --seconds 20 --fps 24 --ends 120 216 312 480 --rate 48000
+python3 "$R/scripts/world.py" plan --seconds 1001/100 --fps 24000/1001 --cold 5 --warm 1.3 1.5 1.8 --batch 60
 ```
 
 Shot ends are 1-based, inclusive. Audio offsets count from zero. Exact decimals or rational values avoid rounding away a frame. For fractional rates, choose a duration that lands on a frame boundary. Use the optional projection only with observed seconds per frame. Cold includes setup and the first completed picture of each batch. The range uses min/max warm timings, assumes fixed batch size across the timeline and excludes any unmeasured finishing work.
@@ -55,7 +55,7 @@ Shot ends are 1-based, inclusive. Audio offsets count from zero. Exact decimals 
 ## Measure the controlled intervention
 
 ```sh
-python3 scripts/world.py compare blue.png red.png --receiver 10 30 80 60 --control 120 30 80 60 --expect red --threshold 3
+python3 "$R/scripts/world.py" compare blue.png red.png --receiver 10 30 80 60 --control 120 30 80 60 --expect red --threshold 3
 ```
 
 Use registered, lossless SDR stills at identical exposure. Each rectangle is x, y, width, height in pixels from the top left. Pick a matte patch in shade and a separate, unaffected control away from edges. Read the two raw deltas before interpreting their difference. A red test measures the change in red minus the mean change in green and blue after subtracting the control's change. A brighter/darker test uses a signed weighted change in displayed RGB. Set the threshold above the measured noise floor of a no-change pair. This is a screen-space diagnostic, not a radiometer. Expect exit 1 for a missed signal and 2 for invalid input. Omit `--expect` to report only.
@@ -63,7 +63,7 @@ Use registered, lossless SDR stills at identical exposure. Each rectangle is x, 
 ## Check a final film
 
 ```sh
-python3 scripts/world.py verify final.mp4 --seconds 20 --fps 24 --size 1920 1080 --audio --rate 48000 --channels 2
+python3 "$R/scripts/world.py" verify final.mp4 --seconds 20 --fps 24 --size 1920 1080 --audio --rate 48000 --channels 2
 ```
 
 For a constant-rate movie with a zero-based timeline, one video and optionally one audio stream. Reads every video frame's size and presentation time, decodes the mix and compares the stream duration with the nearest sample clock. Requires explicit duration metadata on the audio stream. Reports any extra AAC tail padding separately. Omit `--audio` for an optional mix. Success checks timing and decoding. Still inspect the picture and listen to the sound for cuts, drift and clipping.
@@ -90,12 +90,12 @@ Map logical names to all input files. Validators must return a boolean after che
 After the single final render, check for stutter in the decoded film or one fixed region. This uses FFmpeg and FFprobe. No new render is required.
 
 ```sh
-python3 scripts/world.py cadence film.mp4
-python3 scripts/world.py cadence film.mp4 --region 160 110 300 420 --threshold 0.25 --minimum 3
+python3 "$R/scripts/world.py" cadence film.mp4
+python3 "$R/scripts/world.py" cadence film.mp4 --region 160 110 300 420 --threshold 0.25 --minimum 3
 ```
 
 The region is x, y, width, height in coded pixels from the top left. Frame numbers are one-based. Times come from the actual presentation timestamps of the first and last pictures in a run. The minimum includes the first picture. Each pair in a run changes by at most the threshold, measured as mean absolute 8-bit luma difference on a grid downsampled to at most 64 pixels on its longer side. The default threshold is 0.15 and the minimum is two frames. A threshold of zero still compares downsampled luma. Intentional holds and still regions can match. Camera motion, grain or compression can mask frozen elements. Inspect flagged passages at speed before drawing a conclusion. Use `verify` for timestamps, frame counts and the soundtrack.
 
 ## Check a doorway in both directions
 
-Use [experiments.md](scene/experiments.md) to set up a reproducible browser test. Run `python3 scripts/media/continuity.py --help` from the installed skill. This helper compares existing pictures. Keep new control captures outside a film review with a stills-only limit.
+Use [experiments.md](scene/experiments.md) to set up a reproducible browser test. Run `python3 "$R/scripts/media/continuity.py" --help` for usage. This helper compares existing pictures. Keep new control captures outside a film review with a stills-only limit.

@@ -19,11 +19,11 @@ At 24 fps, hold to frame 7, slide 30 cm to the right over one second and settle 
 }
 ```
 
-Run from the installed skill directory.
+Run from the project folder containing `pass-post.json`.
 
 ```sh
-python3 scripts/rail.py pass-post.json > poses.json
-python3 scripts/projection.py poses.json --max-step-px 10 > framing.json
+python3 "$R/scripts/rail.py" pass-post.json > poses.json
+python3 "$R/scripts/projection.py" poses.json --max-step-px 10 > framing.json
 ```
 
 Both landmarks cross the center at frame 19. The post travels 150 pixels left and the spire travels 15. Check that the post clears the spire on the intended beat in the scene. Projection measures the two points and cannot see the width of the post. Save the sparse keys, playback rate and this check together as a reusable move.

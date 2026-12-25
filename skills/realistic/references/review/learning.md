@@ -19,7 +19,7 @@ Compare the same region in the existing pictures, even if reviewers used differe
 If bright beads persist after reducing gloss, follow the mesh along the edge. Does each bead sit on a peak? Where the reference shows a continuous fold, replace those peaks with a [connected lip](../scene/construction.md#shape-the-subject). Check that the light now follows the fold. If the profile already fits, [trace what the camera sees](../workflow/diagnosis.md#when-the-same-complaint-returns) before rebuilding.
 
 ```sh
-python3 scripts/lessons.py trace private/review.json --view A --terms leaf leaves vein veins
+python3 "$R/scripts/lessons.py" trace private/review.json --view A --terms leaf leaves vein veins
 ```
 
 This read-only search matches any listed whole word in observations for one view. It counts matching rounds and prints the most recent three. Use `--limit 10` for more history. It skips guesses and proposed fixes. A following verdict covers the entire view. A match can refer to a different object, and silence about one defect cannot prove a repair.
@@ -39,8 +39,8 @@ When maintaining the skill itself, add the smallest general correction to the re
 Use brief notes for routine work. For recurring issues, [lessons.py](../../scripts/lessons.py) stores predictions and evidence alongside a private [review log](review-log.md). It has one writer and no network access. List prior hypotheses before planning work. Empty results mean there are no recorded lessons.
 
 ```sh
-python3 scripts/lessons.py list private/lessons.json
-python3 scripts/lessons.py propose private/lessons.json sleeve-seam \
+python3 "$R/scripts/lessons.py" list private/lessons.json
+python3 "$R/scripts/lessons.py" propose private/lessons.json sleeve-seam \
   --log private/review.json --round 1 --finding 1 \
   --hypothesis "A fused sleeve is pulling the coat hem toward the wrist." \
   --expected "The hand separates from the hip during the reach." \
@@ -50,7 +50,7 @@ python3 scripts/lessons.py propose private/lessons.json sleeve-seam \
 After the next round has a verdict, enter what actually happened. The example below illustrates the syntax. Use your own observations.
 
 ```sh
-python3 scripts/lessons.py test private/lessons.json sleeve-seam \
+python3 "$R/scripts/lessons.py" test private/lessons.json sleeve-seam \
   --log private/review.json --round 2 --result improved \
   --change "Split the sleeve and sew an insert into the armhole." \
   --evidence "A gap is visible at the hand. The triangular flap is gone." \

@@ -4,10 +4,10 @@ A complete modeled object can be invisible behind the set. A perfectly reflectiv
 
 ## From Blender
 
-Give the subject, the reflecting surface and any optically clear layer distinct object names. Save a working copy with the camera active. Use the installed skill directory as the working directory or pass the full path to the script. Run on a trusted scene.
+Give the subject, the reflecting surface and any optically clear layer distinct object names. Save a working copy with the camera active. Run from your project folder with a trusted scene.
 
 ```sh
-blender -b scene.blend --python-exit-code 2 --python scripts/sightline.py -- \
+blender -b scene.blend --python-exit-code 2 --python3 "$R/scripts/sightline.py" -- \
   --subject '^Lantern' --reflector '^Mirror' --columns 96
 ```
 
@@ -16,7 +16,7 @@ To test only the primary view, omit `--reflector`. Use `--through '^Clear cover'
 **Check a particular part of the picture.** A sign might reflect in the roof when the brief calls for the hood. Use a crop of the existing frame to choose a rectangle. Divide its left and right edges by the image width and its top and bottom edges by the height. Origin is at the upper left. Aim for a patch inside the intended surface. Sample only that rectangle without moving the camera.
 
 ```sh
-blender -b scene.blend --python-exit-code 2 --python scripts/sightline.py -- \
+blender -b scene.blend --python-exit-code 2 --python3 "$R/scripts/sightline.py" -- \
   --subject '^Neon' --reflector '^Body' --region .25 .49 .53 .62 \
   --columns 120 --min-direct 0 --min-reflected 10
 ```
@@ -26,11 +26,11 @@ The grid now fills the region. The sign itself is outside this rectangle, so tes
 For an existing build script, the same test can run just before rendering.
 
 ```python
+import os
 import sys
 import bpy
 from pathlib import Path
-skill_dir = "/path/to/installed/realistic"
-sys.path.insert(0, str(Path(skill_dir).absolute().parent))
+sys.path.insert(0, str(Path(os.environ["R"]).absolute().parent))
 try:
     from realistic.scripts import sightline
 finally:
@@ -55,7 +55,7 @@ Use [the assembly example](../scene/assembly.md#can-the-camera-see-the-join) wit
 A wet footpath can reflect a shoe toward the camera while the shoe barely shows in the finished frame. Use an existing opaque SDR PNG from that camera and frame. Keep its full render dimensions and original pixel positions. The check uses FFmpeg and accepts up to 64 megapixels. It checks dimensions only. A different frame, crop, stabilization or lens distortion can put the samples in the wrong place.
 
 ```sh
-blender -b scene.blend --disable-autoexec --python-exit-code 2 -P scripts/sightline.py -- \
+blender -b scene.blend --disable-autoexec --python-exit-code 2 -P "$R/scripts/sightline.py" -- \
   --subject '^Shoe' --reflector '^Wet path' --frame 42 --min-direct 0 \
   --region .30 .65 .70 .95 --columns 96 --image 0042.png --pair-radius 24
 ```
@@ -73,7 +73,7 @@ A value near zero can accompany a faint return, a color difference at equal brig
 An object can reflect correctly while its supporting surface is hard to recognize. For adjacent objects with different names, trace the meeting edge in an existing full-frame PNG. In this example the subject is the water itself. Choose the rectangle from the saved picture. Use the same camera, region and grid across revisions.
 
 ```sh
-blender -b lane.blend --disable-autoexec --python-exit-code 2 -P scripts/sightline.py -- \
+blender -b lane.blend --disable-autoexec --python-exit-code 2 -P "$R/scripts/sightline.py" -- \
   --subject '^Water' --beside '^Stone' --region .05 .6 .95 .98 \
   --columns 120 --image lane.png
 ```

@@ -14,10 +14,10 @@ Measure a short groove, painted stripe or seam on its supporting surface. Use th
 }
 ```
 
-Run [detail.py](../../scripts/detail.py) from the installed skill directory.
+Run [detail.py](../../scripts/detail.py) from the project folder containing `stroke.json`.
 
 ```sh
-python3 scripts/detail.py stroke.json --width-mm 4 --normal 0 0 1 --focus-m 2.5 --f-stop 4
+python3 "$R/scripts/detail.py" stroke.json --width-mm 4 --normal 0 0 1 --focus-m 2.5 --f-stop 4
 ```
 
 The 4 mm score projects to **0.40 px** across at this grazing angle. Its center moves **1.98 px** across the line during exposure. Defocus adds a blur circle about **1.98 px** in diameter. Each blur is about five times the apparent width. Try focusing on the surface and shortening the exposure separately. If the view is editable, check a steeper angle. Preserve the physical width when it matters.

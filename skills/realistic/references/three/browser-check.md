@@ -2,13 +2,13 @@
 
 Run [browser_check.py](../../scripts/three/browser_check.py) on a trusted, built WebGL2 site. Use Python 3.9+, Pillow, Playwright 1.48+ and Chrome or Chromium. The script maps a dedicated static directory into a fresh browser context. No development server or listening port is needed. Bundle dependencies locally. Requests outside the build, hidden files, symlinks and WebSockets are blocked. Keep secrets and captures outside that directory.
 
-From the skill root, replace `SITE` with the build directory and `ROUND` with a new private output directory.
+From your project folder, replace `SITE` with the build directory and `ROUND` with a new private output directory.
 
 ```sh
-python scripts/three/browser_check.py SITE ROUND --view / --view key:w:800 --view drag:360:0
+python3 "$R/scripts/three/browser_check.py" SITE ROUND --view / --view key:w:800 --view drag:360:0
 ```
 
-If using uv with a local dependency cache, replace `python` with `uv run --offline --with playwright --with pillow python`. Set `--chrome PATH` for a specific executable. Browser startup may still be unavailable in a restricted host. Report the limitation and move capture to a permitted browser environment. Never substitute generated artwork, static analysis or a WebGL mock for a working preview.
+If using uv with a local dependency cache, replace `python3` with `uv run --offline --with playwright --with pillow python`. Set `--chrome PATH` for a specific executable. Browser startup may still be unavailable in a restricted host. Report the limitation and move capture to a permitted browser environment. Never substitute generated artwork, static analysis or a WebGL mock for a working preview.
 
 ## Choose two or three views
 
@@ -16,7 +16,7 @@ If using uv with a local dependency cache, replace `python` with `uv run --offli
 - For repeatable views, expose development camera poses in the scene and pass their actual URLs. Lock the seed, time of day, exposure and moving elements. Verify that the site handles the parameter. Select views where a defect would be obvious, including one off-axis view. Remove debug controls before shipping.
 
 ```sh
-python scripts/three/browser_check.py SITE ROUND --view '/?camera=door' --view '/?camera=side' --settle 900 --gpu require
+python3 "$R/scripts/three/browser_check.py" SITE ROUND --view '/?camera=door' --view '/?camera=side' --settle 900 --gpu require
 ```
 
 The default viewport is 1280 × 720 at DPR 1. Adjust `--width`, `--height` or the delay in milliseconds after first draw or input with `--settle`. Use `--gpu require` to require a recognized GPU device or family in the renderer string. Software drivers such as Lavapipe and SwiftShader fail this check. Masked names and unfamiliar devices stay unknown even if acceleration may be available. Use `--gpu software` only for trusted builds when checking compatibility. Record the actual renderer. Lower resolution or software runs cannot establish target-device performance.

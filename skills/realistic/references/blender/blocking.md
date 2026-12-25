@@ -2,10 +2,10 @@
 
 Use this on an editable Blender set before refining fine surfaces. Name the required subject and the place where light should land. When both are meant to be visible, ask where each path stops. A foreground screen can hide a jug while an awning outside the frame shadows the counter.
 
-Run from the installed skill directory, or give the full script path. The check uses the active camera, changes no geometry and makes no pictures.
+Run from the project folder containing `room.blend`. The check uses the active camera, changes no geometry and makes no pictures.
 
 ```sh
-blender -b room.blend --disable-autoexec --python-exit-code 2 -P scripts/blocking.py -- \
+blender -b room.blend --disable-autoexec --python-exit-code 2 -P "$R/scripts/blocking.py" -- \
   --subject '^Jug' --receiver '^Counter' --light 'Window sun' \
   --columns 64 --min-direct 20 --min-lit 12
 ```

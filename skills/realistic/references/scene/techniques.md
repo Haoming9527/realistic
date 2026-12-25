@@ -3,10 +3,10 @@
 Start from one observable failure or a needed effect. Read only the most relevant results. Use the engine the scene actually runs on. A name in this index does not mean a specific build, GPU or browser supports the feature.
 
 ```sh
-python3 scripts/techniques.py --list
-python3 scripts/techniques.py "foot placement" --mode offline
-python3 scripts/techniques.py "wall light leak" --mode interactive --limit 2
-python3 scripts/techniques.py "Cloud Shadows" --json
+python3 "$R/scripts/techniques.py" --list
+python3 "$R/scripts/techniques.py" "foot placement" --mode offline
+python3 "$R/scripts/techniques.py" "wall light leak" --mode interactive --limit 2
+python3 "$R/scripts/techniques.py" "Cloud Shadows" --json
 ```
 
 The offline search matches terms, abbreviations, symptoms and test language. For a single family pass an exact heading, for example `--category Water`. Results are leads. Favor a direct match to the evidence. If a search misses, try a shorter term or browse the relevant file. Each tab-separated row gives the family, related names, applicable medium, symptom, intervention and check.

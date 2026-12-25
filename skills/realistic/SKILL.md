@@ -11,9 +11,9 @@ For a new prompt, design the scene around its own subject and light. For an exac
 
 ## Keep each project together
 
-Resolve `R` to the absolute directory containing this SKILL.md from the host's skill location. In a POSIX shell, export it for commands and Blender scripts. Resolve bundled paths from there even when the working directory changes. Keep outputs outside the installed skill.
+Set `R` to the absolute directory containing this SKILL.md. Export it in a POSIX shell so Blender can read it too. Run examples from your project folder and keep outputs there. The examples use `python3`. Substitute your virtual environment’s Python or your platform’s Python 3 launcher as needed.
 
-Respect an existing project's layout. For a new project run `python3 "$R/scripts/project.py" my-scene` with a name based on the brief, or [create the folders](scripts/project.py) with the host's file tools. Keep editable files in `source/`, inputs and credits in `assets/`, intermediate images in `previews/`, private review records in `reviews/` and portable final files in `deliverables/`. Keep previews and review notes out of the published site. Check packed assets or relative paths from the delivery folder.
+Respect an existing project's layout. For a new project run `python3 "$R/scripts/project.py" my-scene` with a name based on the brief, or [create the folders](scripts/project.py) with the host's file tools. Then enter the new project folder. Keep editable files in `source/`, inputs and credits in `assets/`, intermediate images in `previews/`, private review records in `reviews/` and portable final files in `deliverables/`. Keep previews and review notes out of the published site. Check packed assets or relative paths from the delivery folder.
 
 ## Use the installed tools early
 

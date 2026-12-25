@@ -2,10 +2,10 @@
 
 Suppose a patch of sun should cross the floor beside a door. An open doorway can admit sunlight onto floorboards that the camera cannot see. Sample the part of the frame where the patch belongs, then trace from each visible floor sample back to the sun. An offscreen awning can block these rays.
 
-Run this from the installed skill directory on a trusted Blender scene. The check uses the active camera and makes no pictures.
+Run from your project folder with a trusted Blender scene. The check uses the active camera and makes no pictures.
 
 ```sh
-blender -b scene.blend --python-exit-code 2 --python scripts/lightpath.py -- \
+blender -b scene.blend --python-exit-code 2 --python3 "$R/scripts/lightpath.py" -- \
   --receiver '^Floor' --light 'Afternoon sun' --frame 42 \
   --region .25 .45 .80 .90 --columns 64 --min-lit 10
 ```
@@ -28,7 +28,7 @@ Compare `receiver_hits` with `rays` first. If the camera misses the receiver, ch
 A column can hide the center of a softbox while leaving both edges visible. For a Blender area light the helper samples across the emitting face. Run the same check with an area lamp and a tight region around the expected shadow.
 
 ```sh
-blender -b scene.blend --disable-autoexec --python-exit-code 2 -P scripts/lightpath.py -- \
+blender -b scene.blend --disable-autoexec --python-exit-code 2 -P "$R/scripts/lightpath.py" -- \
   --receiver '^Floor' --light 'Softbox' --region .35 .71 .54 .81 \
   --columns 32 --area-grid 5 --min-lit 0
 ```
@@ -42,7 +42,7 @@ The grid width is odd, 3–15, with 5 as the default. Cost grows with the square
 A single ray through the middle of the Sun can hit a thin rod while most of the Sun remains visible around it. Check this before spending time on fine detail. With a Blender Sun selected by name, sample its angular diameter over a small part of the frame.
 
 ```sh
-blender -b room.blend --disable-autoexec --python-exit-code 2 -P scripts/lightpath.py -- \
+blender -b room.blend --disable-autoexec --python-exit-code 2 -P "$R/scripts/lightpath.py" -- \
   --receiver '^Floor' --light 'Sun' --region .43 .73 .55 .81 \
   --columns 32 --sun-grid 9 --min-lit 0
 ```
@@ -56,7 +56,7 @@ When a critical detail casts only a partial shadow, check how much of the source
 Use a PNG you already have. Add `--image` to the ray check. Keep the exact scene, camera, frame, crop and render dimensions. Use an opaque SDR picture before any distortion, stabilization or resizing that moves pixels. FFmpeg must be available. This step does not render anything.
 
 ```sh
-blender -b scene.blend --disable-autoexec --python-exit-code 2 -P scripts/lightpath.py -- \
+blender -b scene.blend --disable-autoexec --python-exit-code 2 -P "$R/scripts/lightpath.py" -- \
   --receiver '^Floor' --light 'Softbox' --frame 42 --region .35 .71 .54 .81 \
   --columns 72 --area-grid 5 --image 0042.png --pair-radius 30
 ```

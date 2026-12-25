@@ -30,7 +30,7 @@ Export evaluated camera poses and named landmarks in metres. Save this example a
 }
 ```
 
-Run `python3 scripts/projection.py walk.json --max-step-px 10` from the skill directory. Coordinates start at the top left, increasing right and down. The post moves 10 px left and the spire 1 px left on frame 2. The cut starts a new shot and resets travel. Override individual `anchors` inside a frame for moving subjects. A missing point can be marked `null`.
+Run `python3 "$R/scripts/projection.py" walk.json --max-step-px 10` from the project folder containing `walk.json`. Coordinates start at the top left, increasing right and down. The post moves 10 px left and the spire 1 px left on frame 2. The cut starts a new shot and resets travel. Override individual `anchors` inside a frame for moving subjects. A missing point can be marked `null`.
 
 For a locked edit, add `--baseline original.json --max-drift-px 1` with the original input at matching size, frames and cuts. Set limits from the intended move. Sparse keys give average displacement per frame between samples. A step limit requires every frame within each shot. Exit 1 flags missing or unprojectable points and exceeded limits. Exit 2 means invalid input. Offscreen points retain coordinates. The [helper](../../scripts/projection.py) cannot detect occlusion or assess appearance.
 

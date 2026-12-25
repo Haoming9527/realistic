@@ -76,6 +76,14 @@ class InstalledSkill(unittest.TestCase):
                 )
                 if path.suffix != ".md":
                     continue
+                # Examples run in the project, even if the installation path has spaces.
+                for command, script in re.findall(
+                    r'(\bpython3?|--python|-P)\s+(\S*scripts/[\w./-]+\.py"?)', text
+                ):
+                    self.assertNotEqual(command, "python")
+                    self.assertRegex(script, r'^"\$R/scripts/[\w./-]+\.py"$')
+                    target = self.root / script.removeprefix('"$R/').removesuffix('"')
+                    self.assertTrue(target.is_file(), script)
                 for href in LINK.findall(text):
                     url = urlsplit(href)
                     if url.scheme == "https":

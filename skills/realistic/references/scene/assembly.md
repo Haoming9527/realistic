@@ -9,7 +9,7 @@ Follow the load from the subject into its support. A convincing connection usual
 If the connection looks wrong, choose a point where two **surfaces** should meet. For a chair on a floor, use the front of a foot at floor height. In a trusted Blender scene, substitute the mesh names and world coordinates.
 
 ```sh
-blender -b --disable-autoexec room.blend --python-exit-code 2 -P scripts/sightline.py -- \
+blender -b --disable-autoexec room.blend --python-exit-code 2 -P "$R/scripts/sightline.py" -- \
   --subject '^Front foot' --beside '^Floor' --joint 0.32 -0.18 0 --columns 48 --min-direct 0
 ```
 

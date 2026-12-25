@@ -3,7 +3,7 @@
 A lamp may illuminate a wall while staying invisible in polished brass. Before changing the material, check whether the camera can see the lamp in the surface. Use this test for a Blender **area light** and a known patch of metal, water, glass or ice. For a luminous mesh or another visible object, use the [reflected sightline check](sightline.md).
 
 ```sh
-blender -b scene.blend --disable-autoexec --python-exit-code 2 -P scripts/glints.py -- \
+blender -b scene.blend --disable-autoexec --python-exit-code 2 -P "$R/scripts/glints.py" -- \
   --surface '^Brass' --light 'Window panel' --columns 96
 ```
 

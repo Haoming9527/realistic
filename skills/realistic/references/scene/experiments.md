@@ -6,10 +6,10 @@ Use these captures for interactive worlds or unrestricted still work. **For a fi
 
 Choose a sunlit matte donor outside the camera frustum, a shaded neutral receiver facing it, and a similar control behind a divider. Check the sun can reach the donor and the receiver can see it. Keep both sampled patches away from edges, reflections, clipping and direct light.
 
-Lock camera, lights, exposure, white balance, seed and display transform. Disable bloom, grain and adaptation. Save a lossless SDR baseline. Change only the donor's diffuse color from muted blue to red at similar linear luminance. Recompute the affected transport, including any bake or cached probes. From the installed skill directory run the following with measured rectangles in pixels from the top left.
+Lock camera, lights, exposure, white balance, seed and display transform. Disable bloom, grain and adaptation. Save a lossless SDR baseline. Change only the donor's diffuse color from muted blue to red at similar linear luminance. Recompute the affected transport, including any bake or cached probes. Run from your project folder. Measure the rectangles in pixels from the top left.
 
 ```sh
-python3 scripts/world.py compare blue.png red.png \
+python3 "$R/scripts/world.py" compare blue.png red.png \
   --receiver 10 30 80 60 --control 120 30 80 60 --expect red --threshold 3
 ```
 
@@ -24,9 +24,9 @@ Save the doorway plane, direction of approach, eye height, lens and bad pose in 
 3. Measure identical-pose repeats and an equal step wholly inside one room. Use both controls to set tolerances for noise and legitimate parallax. Start in report mode, then save calibrated limits alongside the pose. Run again after fixing the cause.
 
 ```sh
-python3 scripts/media/continuity.py repeat-a.png repeat-b.png
-python3 scripts/media/continuity.py inside-a.png inside-b.png --threshold 3
-python3 scripts/media/continuity.py enter-a.png enter-b.png \
+python3 "$R/scripts/media/continuity.py" repeat-a.png repeat-b.png
+python3 "$R/scripts/media/continuity.py" inside-a.png inside-b.png --threshold 3
+python3 "$R/scripts/media/continuity.py" enter-a.png enter-b.png \
   --reverse leave-a.png leave-b.png --threshold 3 \
   --max-fraction 0.001 --max-tile-pixels 12
 ```

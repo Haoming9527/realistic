@@ -18,10 +18,10 @@ Follow [blind review](../review/blind-review.md). Render only the same two or th
 
 ## Read a render log
 
-Read elapsed wall time from process launch to each completed picture. Suppose one process logs completions at 8, 10 and 13 seconds. The first picture takes 8 seconds including startup. The next two take 2 and 3 seconds. Run this example from the skill directory.
+Read elapsed wall time from process launch to each completed picture. Suppose one process logs completions at 8, 10 and 13 seconds. The first picture takes 8 seconds including startup. The next two take 2 and 3 seconds. Run this example from your project folder.
 
 ```sh
-python3 scripts/world.py plan --seconds 10 --fps 24 --cold 8 --warm 2 3 --batch 60
+python3 "$R/scripts/world.py" plan --seconds 10 --fps 24 --cold 8 --warm 2 3 --batch 60
 ```
 
 Four batches of 60 give four first pictures and 236 warm frames. The projected 504–740 seconds exclude mixing, encoding and playback. Replace the example timings with observations from the same device, scene and settings. Set `--batch` to frames per process. With only preview timings, leave final cost unknown and update from the production log as it grows.

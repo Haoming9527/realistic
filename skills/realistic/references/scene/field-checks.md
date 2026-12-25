@@ -48,10 +48,10 @@ A crowd generator can enforce separation on the floor and still put identical ou
 {"post": ["striped-cap"], "spire": ["striped-cap"]}
 ```
 
-Save as `tags.json`. Run from the installed skill directory.
+Save as `tags.json` beside `walk.json` in your project folder.
 
 ```sh
-python3 scripts/repeats.py walk.json tags.json --within-px 25
+python3 "$R/scripts/repeats.py" walk.json tags.json --within-px 25
 ```
 
 The first two projected centers coincide in frame 1. Frame 2 separates them by 9 pixels. The third frame separates them by 180. The tool reports one pair and two matching samples. Use `--max-depth-ratio 1.4` to narrow the search to similar apparent sizes for equally tall assets. Choose a search radius from their size on screen. The ten closest pairs appear by default. Use `--limit` to see more and `--fail-on-hit` to enforce a specific project rule.
@@ -73,7 +73,7 @@ A row of plants can have thousands of unique branches and still repeat the same 
 In Blender, compare the two **upper edges** from the working camera. Give both groups a common name prefix or a regular expression that selects both. Use [camera rectangles](../blender/sightline.md) in the same left-to-right order as the picture. Match the span of each row, allow for perspective and leave space above both. Use the actual frame, object names and rectangles from the shot.
 
 ```sh
-blender -b scene.blend --disable-autoexec --python-exit-code 2 -P scripts/outlines.py -- \
+blender -b scene.blend --disable-autoexec --python-exit-code 2 -P "$R/scripts/outlines.py" -- \
   --frame 42 --subject '^(Shrub|Hedge)' --columns 120 \
   --first .12 .42 .28 .57 --second .69 .45 .83 .61
 ```

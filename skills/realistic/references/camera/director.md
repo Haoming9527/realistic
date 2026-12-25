@@ -4,11 +4,11 @@ For a new shot, choose a small change in viewpoint that reveals something about 
 
 ## Make a track
 
-From the skill root, generate a five-second move at 24 fps, easing in and out at a constant radius. The offset is in metres. This example starts five metres from the subject in plan and turns 18 degrees around its vertical axis.
+From your project folder, generate a five-second move at 24 fps, easing in and out at a constant radius. The offset is in metres. This example starts five metres from the subject in plan and turns 18 degrees around its vertical axis.
 
 ```sh
-python3 scripts/director.py --eye 0 -5 1.6 --target 0 0 1 --frames 120 --degrees 18 > shot.json
-python3 scripts/projection.py shot.json > framing.json
+python3 "$R/scripts/director.py" --eye 0 -5 1.6 --target 0 0 1 --frames 120 --degrees 18 > shot.json
+python3 "$R/scripts/projection.py" shot.json > framing.json
 ```
 
 The target stays centred. Add a named foreground point and a background point to the JSON `anchors` to measure their [relative travel](motion.md). Check collisions on the actual set. For a custom path, generate `shot.json` with `rail.py` instead. Keep each shot separate across cuts.

@@ -2,10 +2,10 @@
 
 Use two existing, aligned stills of the **same frame**. Hold the camera, exposure, lighting, focus, grade, sampling and noise seed fixed. Pick a target around the broad mark you meant to soften and a separate control around fine wear you want to keep. Avoid silhouettes and cast shadow edges that could dominate both measurements.
 
-Run [patches.py](../../scripts/patches.py) from the installed skill directory. Replace the example rectangles with yours.
+Run [patches.py](../../scripts/patches.py) from your project folder. Replace the example rectangles with yours.
 
 ```sh
-python3 scripts/patches.py before.png after.png \
+python3 "$R/scripts/patches.py" before.png after.png \
   --patch mark 120 180 360 320 --patch wear 400 180 640 320 \
   --radius 4 --downsample 1
 ```
