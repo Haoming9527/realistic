@@ -151,6 +151,15 @@ class PairRecords(unittest.TestCase):
             self.write(**kwargs)
             self.run_cli()
 
+    def test_browser_access_must_match(self):
+        def allow(request, _events):
+            request["sandboxPolicy"] = {"type": "workspaceWrite", "networkAccess": True}
+
+        self.write(change=allow)
+        self.run_cli()
+        self.write(False, change=allow)
+        self.run_cli(True)
+
     def test_only_primary_completion_counts(self):
         for change in [
             lambda q, e: e.pop(),

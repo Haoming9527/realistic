@@ -8,7 +8,9 @@ import sys
 from pathlib import Path
 
 
-def run(server, folder, workspace, prompt, model, assisted, *, archive=True):
+def run(
+    server, folder, workspace, prompt, model, assisted, *, archive=True, network=False
+):
     folder.mkdir(mode=0o700, parents=True, exist_ok=False)
     with (
         (folder / "events.jsonl").open("xb", buffering=0) as events,
@@ -102,11 +104,10 @@ def run(server, folder, workspace, prompt, model, assisted, *, archive=True):
             raise RuntimeError("Unexpected model")
         root = info["thread"]["id"]
         transcript.write(f"# {root}\n\n{prompt}\n")
-        result = call(
-            4,
-            "turn/start",
-            {"threadId": root, "model": model, "effort": "low", "input": inputs},
-        )
+        turn = {"threadId": root, "model": model, "effort": "low", "input": inputs}
+        if network:
+            turn["sandboxPolicy"] = {"type": "workspaceWrite", "networkAccess": True}
+        result = call(4, "turn/start", turn)
         receive(root=root, turn=result["turn"]["id"])
         # Archive only our own completed benchmark. Preserve its original log boundary.
         if archive:
@@ -129,6 +130,11 @@ if __name__ == "__main__":
         "--keep-open",
         action="store_true",
         help="Keep the completed chat in the sidebar",
+    )
+    parser.add_argument(
+        "--network",
+        action="store_true",
+        help="Enable network access for this workspace-write turn, including browser sockets",
     )
     parser.add_argument("--model", default="gpt-6.3-astra")
     args = parser.parse_args()
@@ -156,6 +162,7 @@ if __name__ == "__main__":
                 args.model,
                 args.realistic,
                 archive=not args.keep_open,
+                network=args.network,
             )
         finally:
             server.terminate()

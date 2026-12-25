@@ -81,18 +81,26 @@ def check_run(folder, prompt, assisted):
         ],
         "expected one matching completed primary turn",
     )
-    return root, digest.hexdigest()
+    access = (
+        setup.get("sandbox"),
+        setup.get("approvalPolicy"),
+        turn.get("sandboxPolicy"),
+        turn.get("approvalPolicy"),
+    )
+    return root, digest.hexdigest(), access
 
 
 def verify(pair):
     prompt = (pair / "prompt.txt").read_text(encoding="utf-8").removesuffix("\n")
     require(prompt.strip() and prompt.splitlines() == [prompt], "single-line prompt")
-    threads, hashes = set(), {}
+    threads, hashes, policies = set(), {}, []
     for side in SIDES:
-        root, hashes[side] = check_run(
+        root, hashes[side], access = check_run(
             pair / side / "local/capture", prompt, side == SIDES[1]
         )
         threads.add(root)
+        policies.append(access)
+    require(policies[0] == policies[1], "matching sandbox and approval settings")
     require(len(threads) == 2, "distinct primary sessions")
     record = pair / "run.json"
     if record.exists():

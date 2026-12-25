@@ -14,7 +14,7 @@ run = runpy.run_path(str(RECORDER))["run"]
 
 
 class Archive(unittest.TestCase):
-    def record(self, *, archive=True, status="completed", refused=False):
+    def record(self, *, archive=True, status="completed", refused=False, network=False):
         child = {"threadId": "helper", "turn": {"id": "child", "status": "completed"}}
         root = {"threadId": "root", "turn": {"id": "job", "status": status}}
         rows = [
@@ -35,7 +35,16 @@ class Archive(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stderr(self.log):
             target = Path(tmp) / "capture"
             try:
-                run(server, target, tmp, "Prompt.", "test", False, archive=archive)
+                run(
+                    server,
+                    target,
+                    tmp,
+                    "Prompt.",
+                    "test",
+                    False,
+                    archive=archive,
+                    network=network,
+                )
             finally:
                 self.requests = [
                     json.loads(line) for line in server.stdin.getvalue().splitlines()
@@ -55,6 +64,15 @@ class Archive(unittest.TestCase):
     def test_error_does_not_discard_a_valid_recording(self):
         self.assertEqual(self.record(), self.record(refused=True))
         self.assertIn("Could not confirm", self.log.getvalue())
+
+    def test_network_is_opt_in_for_the_turn(self):
+        self.record()
+        self.assertNotIn("sandboxPolicy", self.requests[-2]["params"])
+        self.record(network=True)
+        self.assertEqual(
+            self.requests[-2]["params"]["sandboxPolicy"],
+            {"type": "workspaceWrite", "networkAccess": True},
+        )
 
     def test_interrupted_root_stays_open(self):
         with self.assertRaisesRegex(RuntimeError, "Incomplete"):
