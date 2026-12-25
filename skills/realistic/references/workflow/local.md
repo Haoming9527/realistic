@@ -14,7 +14,7 @@ Suppose a finished still takes 45 seconds from launch to save, review takes 30 s
 
 **Continuous shot.** Keep tracing if it fits the measured budget. Otherwise consider a local raster renderer with [hybrid lighting](../scene/look.md). In a station, cache diffuse bounce from the fixed skylight. Compute the train’s moving shadow, headlight spill and wet rail reflections as it passes. Exclude those contributions from the cache. Keep real geometry where the camera can see around a column.
 
-Follow [blind review](../review/blind-review.md). Render only the same two or three key stills per round. Send just those images to one fresh independent critic with no history. Fix failures and repeat until the first pass, then render the full film **once**. No benchmark frames or draft movies.
+Follow [blind review](../review/blind-review.md). Render only the same two or three key stills per round. Send just those images to one fresh independent critic with no history. Render the full film **once** after the first full pass or, if you [ask for human review](../review/blind-review.md#ask-for-human-review), after the user accepts those stills. No benchmark frames or draft movies.
 
 ## Read a render log
 

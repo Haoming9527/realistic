@@ -16,7 +16,7 @@ Use one of the paths below. Aim for a world the camera could visit from any side
 1. Keep the source editable and preserve the original edit. Record resolution, frame rate, frame range, cuts, camera transforms at subframes, focal length, horizon, focus, subject positions, light direction and any intentional softness. For video alone, track several depths and persistent silhouettes. Report an approximate match when the original camera data are unavailable.
 2. Select the same two or three revealing instants for every comparison. Tie each defect to a place and a cause. If the figure appears to float, check sole height, weight transfer, bounce and the contact shadow. If the facade appears to glow uniformly, trace an actual window from room to pane to reflected receiver. Keep story, staging, camera and pace locked.
 3. Correct geometry, surface response, light transport and exposure in that order when those causes apply. A different lens, fog, crushed shadows, heavy grain or a new crop can hide a failure. Keep details visible enough for the reviewer to judge. Where an established shot is intentional, preserve it.
-4. Check the same frame numbers and compare projected landmarks against the baseline. Confirm the edit and camera transforms numerically. Use [blind-review.md](../review/blind-review.md) until the first independent pass. A reject calls for an actual visual correction. Repeated findings call for replacing the failing method.
+4. Check the same frame numbers and compare projected landmarks against the baseline. Confirm the edit and camera transforms numerically. Run [blind review](../review/blind-review.md) on each revision. If further work is needed, make a visible correction. Repeated findings call for replacing the failing method.
 
 ## Camera and display checks
 
@@ -34,4 +34,4 @@ Record each round in plain language. Include the detailed evidence, explanation,
 | --- | --- | --- | --- |
 | Example, 24 and 168 | A passes, B fails. Set fails. | B, lower left. A hard white strip replaces the railing reflection. | Model the actual fixture behind the glass. Check the broken reflected edge on B in the next round. |
 
-Include the first passing round, final scene revision, render count and technical verification. If no pass was obtained, state that the full movie is on hold. Keep private paths, secrets and unlicensed references out of a shared log.
+Include the first passing round if any, final scene revision, render count and technical verification. Record [user acceptance](../review/blind-review.md#ask-for-human-review) separately from the blind verdict. While approval or a user decision is pending, state that the full movie is on hold. Keep private paths, secrets and unlicensed references out of a shared log.

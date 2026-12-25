@@ -102,9 +102,11 @@ my-scene/
 2. **Place the light.** [Predict where a shadow lands](skills/realistic/references/blender/staging.md) before spending samples. For the workshop shot, [check the whole move](skills/realistic/references/blender/staging.md#test-a-moving-camera). A tool rack can hide the shadow halfway through even when both endpoints work.
 3. **Give surfaces different responses.** [Expose steel under worn paint](skills/realistic/references/blender/surfaces.md#worn-paint-on-a-moving-handle) and keep dust in the recesses as the object turns. For the tram stop, follow a reflection across a submerged joint and [check where it breaks](skills/realistic/references/blender/sightline.md#does-the-boundary-read) at the water's edge.
 4. **Get a blind critique.** Each round uses one fresh, independent sub-agent. It sees only the finished pictures and a neutral question. [One command](skills/realistic/references/review/review-log.md#get-the-neutral-question) prepares both. The reviewer explains where the illusion breaks, suggests a physical fix and says how to check it.
-5. **Repair and check again.** Keep the strongest details intact. [Track what improved and what regressed](skills/realistic/references/review/learning.md). Stop on the first pass across all views. There is no fixed round limit.
+5. **Choose when to finish.** After each blind review, your agent can [show you the preview](skills/realistic/references/review/blind-review.md#ask-for-human-review) when it looks ready. Accept it to stop, or ask for changes. The agent [checks the repair](skills/realistic/references/review/learning.md) and gets a fresh blind critique. Your decision and the critique are recorded separately.
 
-Photographs and films share the same geometry, materials and light checks. A photograph gets one finished image per review round. For films, only two or three fixed stills are rendered per round. The complete sequence renders once after those views pass together. Motion, sound and encoding get separate checks. If independent review is unavailable or a budget runs out, approval stays pending and the full film stays on hold.
+By default, refinement ends on the first full blind pass. If the agent asks you to decide, it waits for your reply. There is no fixed round limit.
+
+A photograph gets one finished image per round. Films use two or three fixed stills. Once the set passes or you accept it, the full sequence renders once. Motion, sound and encoding get separate checks.
 
 ## Check the setup without rendering
 

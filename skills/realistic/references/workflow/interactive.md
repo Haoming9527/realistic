@@ -26,7 +26,7 @@ Choose the split according to what changes. Use [look development](../scene/look
 
 ## Review the actual world
 
-Use [blind review](../review/blind-review.md) on two or three repeatable views from the real application, including an approach and an off-axis view. Use exactly one fresh independent reviewer each round. Fix visible defects and repeat until the set passes. A still verdict cannot establish control response or temporal continuity.
+Use [blind review](../review/blind-review.md) on two or three repeatable views from the real application, including an approach and an off-axis view. Use exactly one fresh independent reviewer each round. By default, fix visible defects and repeat until all views and the set pass. If you [ask the user to review those views](../review/blind-review.md#ask-for-human-review), wait for their decision. Even after acceptance, check controls and continuity in motion.
 
 ## Check the walk in a real browser
 

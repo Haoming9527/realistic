@@ -32,4 +32,6 @@ Restore the delivery settings. Save the editable scene and one complete image. F
 python3 "$R/scripts/review.py" prepare private/photo.json --still finished.png --brief
 ```
 
-Send only the returned `brief` and anonymous picture to one fresh independent reviewer. [Record the actual verdict](../review/review-log.md#one-photograph). On failure, spend the next repair on the strongest visible cause first, then address the remaining findings. Keep the composition. Compare the repaired region and one successful detail in the same view. Stop at the first pass, verify those exact pixels and reopen the scene before handoff.
+Send only the returned `brief` and anonymous picture to one fresh independent reviewer. [Record the actual verdict](../review/review-log.md#one-photograph). By default, stop at the first pass. If the picture meets the brief, you may [show that exact image to the user](../review/blind-review.md#ask-for-human-review) even after a CGI verdict. If you ask, wait for their decision.
+
+For requested changes, target the user's concern. For other repairs, address the strongest visible cause first, then the remaining findings. Keep the composition. Compare the repaired region and one successful detail in the same view. Send the revision for one fresh blind review. Verify the accepted pixels and reopen the scene before handoff.

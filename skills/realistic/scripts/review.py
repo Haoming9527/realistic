@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prepare anonymous stills and keep a private, single-writer blind review log."""
+"""Keep blind judgments and optional user decisions separate in a private review log."""
 
 import argparse
 import hashlib
@@ -18,6 +18,7 @@ SCHEMA = "realistic-review-v1"
 LABEL = re.compile(r"[A-Za-z0-9_.-]{1,64}")
 DIGEST = re.compile("[0-9a-f]{64}")
 DETAILS = ("explanation", "suggested_repair", "verification")
+READY = ("approved", "accepted")
 
 
 def require(condition, message):
@@ -182,6 +183,25 @@ def validate_verdict(entry, frames, still):
             note(finding["issue"])  # Older sequence logs allow a short finding.
 
 
+def round_state(entry):
+    """A user may accept a failed preview or request changes to a passing one."""
+    if "human" not in entry:
+        return "approved" if entry["overall"] == "pass" else "needs_changes"
+    human = entry["human"]
+    require(
+        isinstance(human, dict) and human.keys() <= {"decision", "feedback"},
+        "Invalid human review",
+    )
+    decision = human.get("decision")
+    require(decision in ("pending", "accept", "revise"), "Invalid user decision")
+    if "feedback" in human:
+        require(decision != "pending", "Feedback requires a user decision")
+        note(human["feedback"])
+    if decision == "pending":
+        return "awaiting_human"
+    return "accepted" if decision == "accept" else "needs_changes"
+
+
 def state(log):
     """Validate the private history, without opening any path stored in it."""
     require(isinstance(log, dict) and log.get("schema") == SCHEMA, "Invalid review log")
@@ -233,7 +253,7 @@ def state(log):
             require(digest not in rejected, f"View {label} repeats a failed picture")
         require(
             isinstance(changes, list) and bool(changes) == bool(i),
-            "Describe corrections only in rounds after a failure",
+            "Describe changes for each revision after the first round",
         )
         for change in changes:
             note(change)
@@ -250,24 +270,31 @@ def state(log):
         if "overall" not in entry:
             require(
                 i == len(rounds) - 1
-                and not {"views", "reviewer", "reason", "findings"}.intersection(entry),
+                and not {
+                    "views",
+                    "reviewer",
+                    "reason",
+                    "findings",
+                    "human",
+                }.intersection(entry),
                 "Only the last round may be pending and its verdict must be empty",
             )
             review_text(entry["packet"])
             return "pending"
-        require(
-            i == len(rounds) - 1 or entry["overall"] == "fail",
-            "An earlier round is already approved",
-        )
         alias = entry["reviewer"]
         require(LABEL.fullmatch(alias), "Use a short reviewer alias")
         require(alias.casefold() not in reviewers, "Use a fresh independent reviewer")
         reviewers.add(alias.casefold())
         validate_verdict(entry, frames, still)
+        current = round_state(entry)
+        require(
+            i == len(rounds) - 1 or current == "needs_changes",
+            "An earlier round is already approved or awaiting the user",
+        )
         rejected.update(
             d for k, d in zip(frames, pixels) if entry["views"][k] == "fail"
         )
-    return "approved" if rounds[-1]["overall"] == "pass" else "needs_changes"
+    return current
 
 
 def save(path, log):
@@ -328,14 +355,14 @@ def prepare(args, log):
         require(mode == log.get("mode", "sequence"), "Keep the original review mode")
         require(
             state(log) == "needs_changes",
-            "Only a failed round can be followed by another",
+            "Only a round that needs changes can be followed by another",
         )
         require(frames == log["frames"], "Keep the original frame numbers and order")
         require(changes, "Describe the corrections with --change")
         previous = log["rounds"][-1].get("inputs", {})
         require(previous.keys() <= inputs.keys(), "Keep the previous input labels")
     else:
-        require(not changes, "Save changes for the round after a failure")
+        require(not changes, "Save changes for a revision")
         log["mode"] = mode
         log["frames"] = frames
     hashes = []
@@ -443,6 +470,27 @@ def record(args, log):
     )
 
 
+def human_review(args, log):
+    """Log a request or an explicit reply. The host shows the pictures and asks."""
+    current = state(log)
+    require(current != "pending", "Record the blind review first")
+    entry = log["rounds"][-1]
+    if args.action == "ask":
+        require("human" not in entry, "This round already has a human review")
+        check_copies(args.packet, log)
+        entry["human"] = {"decision": "pending"}
+        return
+    require(args.round == len(log["rounds"]), "The reply is for a different round")
+    require(
+        "human" not in entry or current == "awaiting_human",
+        "A user decision is already recorded for this round",
+    )
+    response = {"decision": args.decision}
+    if args.feedback is not None:
+        response["feedback"] = note(args.feedback)
+    entry["human"] = response
+
+
 def run(args):
     if args.log.exists():
         log = json.loads(args.log.read_text(encoding="utf-8"))
@@ -459,8 +507,10 @@ def run(args):
         return checked_brief(args.packet, log)
     if args.action == "record":
         record(args, log)
+    if args.action in ("ask", "human"):
+        human_review(args, log)
     current = state(log)
-    if args.action == "record":
+    if args.action in ("record", "ask", "human"):
         save(args.log, log)
     status = {
         "state": current,
@@ -470,6 +520,13 @@ def run(args):
     }
     if log.get("mode") == "still":
         status["mode"] = "still"
+    last = log["rounds"][-1]
+    if "human" in last:
+        status["blind_verdict"] = last["overall"]
+        status["human_decision"] = last["human"]["decision"]
+    if args.action == "ask":
+        status["pictures"] = [f"{label}.png" for label in log["frames"]]
+        status["question"] = "Use this version or make changes?"
     if args.action == "handoff":
         status["rounds"] = [
             {k: v for k, v in entry.items() if k not in ("packet", "pixels", "inputs")}
@@ -479,7 +536,7 @@ def run(args):
         status["packet"] = log["rounds"][-1]["packet"]
     if args.action == "status":
         if log.get("mode") == "still":
-            if args.still is not None or status["state"] == "approved":
+            if args.still is not None or current in READY:
                 require(
                     args.still and len(args.still) == 1,
                     "Use --still PNG to verify the exact photograph for delivery",
@@ -510,14 +567,14 @@ def run(args):
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     commands = cli.add_subparsers(dest="action", required=True)
-    for action in ("prepare", "brief", "record", "status", "handoff"):
+    for action in ("prepare", "brief", "record", "ask", "human", "status", "handoff"):
         parser = commands.add_parser(action)
         parser.add_argument("log", type=Path)
-        if action in ("brief", "record"):
+        if action in ("brief", "record", "ask"):
             parser.add_argument(
                 "--packet",
                 type=Path,
-                required=action == "brief",
+                required=action != "record",
                 help="check the anonymous folder returned by prepare",
             )
         if action in ("prepare", "status"):
@@ -548,6 +605,19 @@ def main():
                 "--brief",
                 action="store_true",
                 help="verify the anonymous copies and include the neutral reviewer question",
+            )
+        elif action == "human":
+            parser.add_argument(
+                "--round", type=int, required=True, help="reviewed round the user saw"
+            )
+            parser.add_argument(
+                "--decision",
+                choices=("accept", "revise"),
+                required=True,
+                help="only record an explicit user reply",
+            )
+            parser.add_argument(
+                "--feedback", help="short description of the requested changes"
             )
         elif action == "status":
             parser.add_argument(
@@ -589,7 +659,7 @@ def main():
     try:
         result = run(args)
         print(json.dumps(result, indent=2, ensure_ascii=False))
-        return int(args.action == "status" and result["state"] != "approved")
+        return int(args.action == "status" and result["state"] not in READY)
     except (
         OSError,
         ValueError,

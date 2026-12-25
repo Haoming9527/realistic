@@ -28,7 +28,7 @@ At playback size check what reads first. At native size follow contact, reflecte
 python3 "$R/scripts/review.py" prepare private/review.json --frame 24 near.png --frame 81 wide.png --brief
 ```
 
-Substitute your locked numbers. Send only the returned question and anonymous pictures to one fresh independent reviewer. [Record the actual decision](../review/review-log.md#record-the-actual-decision). Repair and repeat on the same frames until all views and the set pass together. Also verify every requested effect yourself. Report any user exception and its scope.
+Substitute your locked numbers. Send only the returned question and anonymous pictures to one fresh independent reviewer. [Record the actual decision](../review/review-log.md#record-the-actual-decision). Verify every requested effect yourself. By default, repair and repeat on the same frames until all views and the set pass together. If you [ask for human review](../review/blind-review.md#ask-for-human-review), wait for the user's decision. Explicit acceptance of those stills ends refinement. Report any user exception and its scope.
 
 ## Render once and check playback
 

@@ -6,7 +6,7 @@ Work on an editable copy. Lock the camera, crop, timing, focus and grade unless 
 
 Try the smallest physical correction that addresses the evidence. A floating chair may have a gap, a hidden foot or a washed-out shadow. [Check the join](../scene/assembly.md#can-the-camera-see-the-join), then the light. Lower the chair only for a measured gap. If only one render is allowed, reserve it for the corrected result and report the review outcome.
 
-During [blind review](../review/blind-review.md), use only the one finished photograph or the two or three selected production stills per round. Inspect numbers between rounds. No extra views, diagnostic renders or animation before a pass.
+During [blind review](../review/blind-review.md), use only the one finished photograph or the two or three selected production stills per round. Inspect numbers between rounds. No extra views, diagnostic renders or animation while approval or a [user decision](../review/blind-review.md#ask-for-human-review) is pending.
 
 ## When the same complaint returns
 

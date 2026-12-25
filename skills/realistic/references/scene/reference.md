@@ -16,6 +16,16 @@ For a specific site, establish the year, side of the building and viewing direct
 
 Align sources in [local metric coordinates](construction.md). Check a landmark you left out of the fit. Record source, date, permitted use and uncertainty for each important dimension. Resolve conflicting years or surfaces before combining measurements. If access is limited, label what you inferred.
 
+## Build terrain from a survey
+
+For large landforms, check whether a bare-earth height grid resolves the ridges, drainage and saddles visible in the shot. Estimate how many pixels one sample covers at the nearest and farthest surfaces. Check units, coordinate system, tile edges, north direction, missing values and vertical jumps. Preserve the original grid and record any deliberate changes to the geography.
+
+A height grid has only one elevation per location. Where adjacent samples span a cliff, look for vertical streaks. Model ledges and use surface detail in world space on the steep faces. When using an aligned aerial image, extract evidence for material boundaries such as ice or sediment. Remove the original illumination before relighting. Check where deposits terminate against exposed rock.
+
+Test the boundaries of any smoothing or displacement filter before rendering. Raise one edge of a flat test grid and check that the far edge stays flat. Wrapping a real survey can pull distant peaks into a cliff as long stripes. Supply neighboring tiles or extend the boundary locally. Wrap only intentionally repeating surfaces.
+
+For a reveal through a window or doorway, measure the skyline and light source in the original opening. Keep those landmarks aligned while surface detail appears. Check the wider view for repeated shapes, cut edges and empty areas. Inspect the narrowest crop too. A landmark visible at both edges on desktop can disappear entirely on a phone.
+
 ## Match a prop from two views
 
 Align front and side orthographic outlines of a chair at the floor and centerline. Scale both by its known 800 mm height. A front width of 400 mm and side depth of 480 mm give width/height and depth/height ratios of 0.50 and 0.60. A model at 0.55 and 0.60 is 40 mm too wide. Preserve its depth. Reserve the seat height as an independent check. A modeled seat at 430 mm sits 20 mm below a measured 450 mm seat.
@@ -30,6 +40,8 @@ Use the concept for composition and atmosphere. Let measured evidence override i
 
 ## Compare the model with the target
 
-Place the concept beside the actual 3D output at the intended pose and crop. Check projected landmarks and overlaps first. A post at 30% is about 154 pixels right of its target in a 1920-pixel image. If the beacon disappears, check rail height and sightline. Then compare light direction, shadow depth and highlights. Record the discrepancy, cause and correction. Pixel similarity alone cannot establish realism.
+Place the target beside the 3D output at the intended pose and crop. Compare silhouettes, object counts and overlaps. Measure landmark positions as fractions of the frame. A post at 30% is about 154 pixels right of its 22% target in a 1920-pixel image. If the beacon disappears, check rail height and sightline.
 
-For one unrestricted photograph you can use a cheap framing preview before committing to the finished view. During [blind review](../review/blind-review.md), use one finished view per still round. For film work use only the same two or three representative stills per round, including any diagnostic renders. Use numerical projections to investigate other viewpoints. Keep references and notes away from the one fresh independent reviewer. Repeat after corrections without a fixed round limit and stop at the first full pass.
+Compare light direction, the extent of the lit area and the pattern of color, light and dark. Inspect matching crops of a defining transition, such as the edge of a cast shadow. Record what matches, discrepancies and corrections separately from the photographic verdict. Recheck after repairs.
+
+For one unrestricted photograph you can use a cheap framing preview before committing to the finished view. During [blind review](../review/blind-review.md), use one finished view per still round. For film work use only the same two or three representative stills per round, including any diagnostic renders. Use numerical projections to investigate other viewpoints. Keep references and notes away from the one fresh independent reviewer. After each verdict, follow the [human review and stopping rules](../review/blind-review.md#ask-for-human-review).

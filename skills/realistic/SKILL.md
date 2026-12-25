@@ -68,11 +68,15 @@ For new offline work, [set up the camera, daylight and optional finishing nodes]
 
 ## Review the actual pictures
 
+When matching a specific image, [check and record fidelity](references/scene/reference.md#compare-the-model-with-the-target) on the same finished views. Protect the defining cues during repairs.
+
 **Spawn exactly one fresh independent blind-review sub-agent per finished round.** Use [the host's isolated review option](references/review/blind-review.md#run-one-independent-review) with empty history. Send only anonymous pictures and the [neutral brief](references/review/blind-review.md#neutral-reviewer-brief). Use the [one-step preparation](references/review/review-log.md#get-the-neutral-question) if helpful. Compare the reviewer's unprompted description with the required place, action and lighting. Resolve any mismatch in the scene without coaching the reviewer. Keep a preference between versions separate from the judgment that a camera could have captured the result.
 
 Record the verdict per view and overall. For each of the three to five strongest faults, fewer if fewer exist, require a location, evidence, explanation, suggested repair and visible check. Start with what changes the whole picture. Fix local faults locally. Compare the repaired area and the strongest original cue at the same size. Restore any lost cue before accepting the fix. If a fault returns, [test another cause](references/review/learning.md#when-feedback-repeats).
 
-**Repeat until the first pass across all views and the set. No fixed round limit.** Never seek a new verdict on unchanged pictures. Respect user limits. Report blocked or unfinished review. Self-review cannot grant approval.
+**After each blind verdict, decide whether to [ask for human review](references/review/blind-review.md#ask-for-human-review).** When confident the result meets the brief, you may show the exact preview and ask whether to use it, even if the critic still sees CGI. Pause refinement while waiting. Explicit acceptance ends the loop immediately for that version. Keep the blind verdict intact.
+
+If the user wants changes, turn their feedback and the critique into a targeted repair. Verify the improvement and run one fresh blind review. Otherwise stop on the first complete blind pass when no user decision is pending. No fixed round limit. Respect user limits. Never retry unchanged pictures or grant yourself approval.
 
 Deliver approved stills unchanged. For a requested film, render once after approval and [verify playback](references/workflow/delivery.md). Include source, credits, evidence and limits. For repeatability [save and verify a recipe](references/blender/build-and-replay.md#save-a-recipe). Only for requested comparisons, [choose the claim](references/review/comparison.md) and [mask paired views for scoring](references/review/regression.md).
 

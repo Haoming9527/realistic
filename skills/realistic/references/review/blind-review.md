@@ -30,7 +30,18 @@ For film and interactive views use the following version.
 
 > Independently inspect only the supplied pictures. Before looking for flaws, describe the apparent place, conditions and activity without guessing the creator. At normal viewing size, say what you notice first, what establishes scale and light and which cue to preserve across the set. Then check native detail. For each picture and the set overall choose “genuine live-action footage” or “artificial CGI” on visual appearance. Be highly critical about proportions, materials, light, shadows, evidence of use and photographic realism. Give a brief reason for each verdict. If a view is inconclusive, say why. If the set falls short, rank only the three to five most decisive visible tells. Report fewer if fewer are visible. For each finding identify the picture and exact location, describe the visible evidence, explain in detail why it breaks the illusion and what a camera would likely show there. Separate what you see from hypotheses about the cause. Suggest a specific physical correction that preserves the composition, and describe an observable check for the same view. If all pass, explain which difficult details look convincing and any limits of a still judgment. Do not infer the source from filenames or surroundings, read code or other files, change the pictures, create images or consult anyone else.
 
-**Review format.** Record the judgment per picture and overall. Retain the ranked findings with locations, observations, explanations, repairs and visible checks. Ask the same reviewer to clarify missing evidence. Any synthetic view, inconclusive response or unavailable independent review leaves approval pending. Self-review cannot grant a pass.
+**Review format.** Record the judgment per picture and overall. Retain the ranked findings with locations, observations, explanations, repairs and visible checks. Ask the same reviewer to clarify missing evidence. An inconclusive response or unavailable independent review leaves the round pending. A synthetic view fails the blind review. Self-review cannot grant a pass.
+
+## Ask for human review
+
+After each completed blind review, check the brief and the actual pictures. If the subject, framing, lighting and requested effects hold up at delivery size and the remaining issues are a judgment call, you may invite the user to decide. This is especially useful when another repair risks losing a detail they like. If the user wants autonomous work, continue without prompting.
+
+Show exactly the reviewed picture or full set. Name the strongest remaining concern in one sentence. Ask “Use this version or make changes?” Give an easy way to describe changes. [Record the request](review-log.md#record-a-human-decision) and pause further renders, reviews and delivery. Silence or an unclear reply leaves it pending.
+
+- **Use this version.** Stop refinement immediately. A clear unsolicited acceptance of the current version counts too. Preserve the original blind verdict and record user acceptance separately. Skip further reviews of these pixels.
+- **Make changes.** Even after a blind pass, use the user's direction to choose the next correction. Preserve what they liked. Define the visible improvement, repair the cause and compare the same area before and after. Submit the revised set to one fresh blind reviewer. Keep user feedback out of the blind packet.
+
+Without a request for human review or changes, a complete blind pass ends refinement by default. Avoid asking again about unchanged work. If the user requires personal sign-off, wait for it.
 
 ## Repair and verify
 
@@ -38,8 +49,8 @@ Check the most consequential diagnosis first. A bright line under a loaded wheel
 
 Address all reported issues. Record what changed and why. Compare the same area and one protected detail against the previous picture. A missing mention cannot prove a repair. If a flaw returns, [test a different cause](learning.md#when-feedback-repeats).
 
-Repeat with changed pictures and a fresh independent reviewer until the first complete pass. **No fixed round limit.** Never resubmit an unchanged set for another opinion. Honor user limits and report unfinished work. A verdict describes appearance only. Identify rendered work accurately.
+Reconsider the decision after every new verdict. **No fixed round limit.** Never resubmit an unchanged set for another opinion. Honor user limits and report unfinished work. A verdict describes appearance only. Identify rendered work accurately.
 
-## After a pass
+## After approval
 
 Confirm brief fidelity and freeze the accepted settings. A visible revision needs a new review. Deliver the [approved photograph](review-log.md#one-photograph) unchanged. For a world [check the route](../workflow/interactive.md) in the release build. For a film render **one complete sequence**, recover only missing or invalid frames and [check motion, image and sound](../workflow/film.md). Keep the full film on hold until approval unless the user explicitly requests an exception.

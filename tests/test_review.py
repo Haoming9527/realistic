@@ -143,6 +143,83 @@ class Review(unittest.TestCase):
         self.assertNotIn("second.png", report)
         self.assertIn("pavement", report)
 
+    def test_human_acceptance_preserves_failure_and_checks_delivery(self):
+        still = ["--still", "first.png"]
+        stage = self.root / "scene.blend"
+        stage.write_bytes(b"original")
+        source = ["--input", "stage", stage.name]
+        folder = self.cli("prepare", *still, *source)["packet"]
+        accept = ["--round", "1", "--decision", "accept"]
+        self.cli("ask", "--packet", folder, code=2)
+        self.cli("human", *accept, code=2)
+        fail = ["--reviewer", "r1", "--views", "fail", "--overall", "fail"]
+        critique = [
+            "--critique",
+            "A",
+            "Gap under post.",
+            "No contact shadow.",
+            "Lower the post.",
+            "Check contact with the road.",
+        ]
+        self.cli("record", *fail, "--reason", "The post appears suspended.", *critique)
+        request = self.cli("ask", "--packet", folder)
+        self.assertEqual(request["pictures"], ["A.png"])
+        self.assertEqual(request["round"], 1)
+        self.assertTrue(request["question"])
+        self.cli("ask", "--packet", folder, code=2)
+        self.assertEqual(self.cli("status", *source, code=1)["state"], "awaiting_human")
+        change = ["--still", "second.png", *source, "--change", "Lowered the post."]
+        self.cli("prepare", *change, code=2)
+        self.cli("human", *accept)
+        self.cli("human", "--round", "1", "--decision", "revise", code=2)
+        self.cli("prepare", *change, code=2)
+        entry = self.cli("handoff")["rounds"][0]
+        self.assertEqual(entry["overall"], "fail")
+        self.assertEqual(entry["human"]["decision"], "accept")
+        self.cli("status", *source, code=2)
+        self.cli("status", "--still", "second.png", *source, code=2)
+        self.cli("status", *still, code=2)
+        verified = self.cli("status", *still, *source)
+        self.assertEqual(verified["state"], "accepted")
+        self.assertEqual(verified["blind_verdict"], "fail")
+        self.assertTrue(verified["verified_pixels"])
+        self.assertEqual(verified["verified_inputs"], ["stage"])
+        stage.write_bytes(b"changed")
+        self.cli("status", *still, *source, code=2)
+
+    def test_human_revision_after_pass_needs_new_pixels_and_reviewer(self):
+        folder = self.cli("prepare", *self.frames)["packet"]
+        passed = ["--views", "pass", "pass", "--overall", "pass"]
+        self.cli("record", "--reviewer", "r1", *passed)
+        photo = Path(folder) / "A.png"
+        clean = photo.read_bytes()
+        photo.write_bytes((self.root / "first.png").read_bytes())
+        self.cli("ask", "--packet", folder, code=2)
+        self.assertEqual(self.cli("status")["state"], "approved")
+        photo.write_bytes(clean)
+        self.cli("ask", "--packet", folder)
+        self.assertEqual(self.cli("status", code=1)["state"], "awaiting_human")
+        feedback = "Warm the window light."
+        revise = ["--round", "1", "--decision", "revise", "--feedback", feedback]
+        self.cli("human", *revise)
+        self.cli("human", *revise, code=2)
+        self.assertEqual(self.cli("status", code=1)["state"], "needs_changes")
+        change = ["--change", "Warmed the window light."]
+        self.cli("prepare", *self.frames, *change, code=2)
+        picture(self.root / "first.png", seed=42)
+        self.cli("prepare", *self.frames, *change)
+        self.cli("record", "--reviewer", "r1", *passed, code=2)
+        self.cli("record", "--reviewer", "r2", *passed)
+        self.cli("ask", "--packet", folder, code=2)
+        self.cli("human", "--round", "1", "--decision", "accept", code=2)
+        self.cli("human", "--round", "2", "--decision", "accept")
+        self.assertEqual(self.cli("status")["state"], "accepted")
+        first, second = self.cli("handoff")["rounds"]
+        self.assertEqual(first["overall"], "pass")
+        self.assertEqual(first["human"]["decision"], "revise")
+        self.assertEqual(first["human"]["feedback"], feedback)
+        self.assertEqual(second["human"]["decision"], "accept")
+
     def test_single_frame_is_never_a_sequence_review(self):
         self.cli("prepare", *self.frames[:3], code=2)
         self.cli("prepare", *self.frames)

@@ -20,6 +20,6 @@ Compare **numeric transforms only**. Evaluate frames 46–50 in order, reopen th
 
 ## Finish
 
-Follow [blind review](../review/blind-review.md). Render only the same two or three representative stills per round, then give just those images to exactly one fresh independent blind reviewer. Correct failures and repeat until the first pass. Render the full film once. No other renders.
+Follow [blind review](../review/blind-review.md). Render only the same two or three representative stills per round, then give just those images to exactly one fresh independent blind reviewer. If you [ask for human review](../review/blind-review.md#ask-for-human-review), wait for the user's decision. Render the full film once after approval. No other renders.
 
 Play the encoded film at full speed with sound. For early and late cues record `decoded onset − target sample`. A constant offset suggests a track shift. Growing error suggests a clock mismatch. Fix mix or mux errors from cached pictures. Hand off the sheet, seed, cache revision and playback findings, including unresolved visual defects.

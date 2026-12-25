@@ -62,7 +62,7 @@ python3 "$R/scripts/review.py" record private/review.json --reviewer r01 \
   "The contact shadow should meet the tire without a bright seam."
 ```
 
-Add `--packet "$PACKET"` to `record` to verify the copies again. Investigate any mismatch. Repair every failed view. A passing view may stay unchanged. If all passed individually but the set failed, change at least one. Renaming, reordering or recompressing unchanged pixels cannot clear a failure.
+Add `--packet "$PACKET"` to `record` to verify the copies again. Investigate any mismatch. Decide whether to [invite the user to review](#record-a-human-decision) before starting another round. When revising, repair every failed view. A passing view may stay unchanged. If all passed individually but the set failed, change at least one. Renaming, reordering or recompressing unchanged pixels cannot clear a failure.
 
 ```sh
 python3 "$R/scripts/review.py" prepare private/review.json --brief \
@@ -79,7 +79,34 @@ python3 "$R/scripts/review.py" status private/review.json
 python3 "$R/scripts/review.py" handoff private/review.json > private/handoff.json
 ```
 
-`status` exits 0 for approved, 1 for pending or needs changes. Other commands exit 0 on success, including recording a failure. Invalid inputs or transitions exit 2. The first unanimous pass closes the log. The handoff omits temporary paths and pixel hashes. Remove temporary copies after review. File checks cannot prove reviewer identity or honesty.
+## Record a human decision
+
+After recording either blind verdict, [offer human review](blind-review.md#ask-for-human-review) when appropriate. Use the current log and the exact packet from that round. This example uses a film. For a still use its photo log throughout.
+
+```sh
+python3 "$R/scripts/review.py" ask private/review.json --packet "$PACKET"
+```
+
+`ask` verifies the pictures and marks the round `awaiting_human`. The helper does not contact the user. Show the listed pictures in chat, relay any outstanding concern briefly and ask the returned question. Pause until they reply. Use the returned round number in place of `2` below. If the user has already explicitly decided on this exact version, skip `ask` and record their decision directly.
+
+Only if the user accepts the version, run
+
+```sh
+python3 "$R/scripts/review.py" human private/review.json --round 2 --decision accept
+```
+
+This ends refinement as `accepted` and preserves the blind verdict, even a failure. Verify delivery with `status`, including `--still` for a photograph and any tracked inputs. A later visual edit needs its own review.
+
+If the user requests changes, record that outcome instead. Summarize only relevant feedback, without personal details. The summary appears in the handoff.
+
+```sh
+python3 "$R/scripts/review.py" human private/review.json --round 2 --decision revise \
+  --feedback "Keep the reflection and soften the overhead light."
+```
+
+This returns `needs_changes` even after a blind pass. Make the repair, check the protected detail, then use `prepare` with changed pictures and `--change`. Give a fresh reviewer only the new anonymous packet and neutral question.
+
+`status` exits 0 for `approved` by blind review or `accepted` by the user. It exits 1 for `pending`, `awaiting_human` or `needs_changes`. Other commands exit 0 on success, including recording a failure. Invalid inputs or transitions exit 2. The handoff omits temporary paths and pixel hashes. Remove temporary copies after review. The log cannot authenticate a reviewer or user response.
 
 ## Keep the reviewed files together
 
