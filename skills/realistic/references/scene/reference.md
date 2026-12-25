@@ -34,13 +34,31 @@ With reliable object masks, count chair pixels inside the same fixed box in each
 
 ## Set the target before building
 
-**For a new world without a supplied target, establish a visual reference first.** Use a written shot plan or photographs for renderer-specific work. When permitted and useful, generate a concept image for planning. A simple object study or repair can start directly from the reference. For a concept specify aspect ratio, eye height, lens or field of view, foreground edge, subject, distant landmark, weather and light direction. Inspect the image, label it as a concept and save it with its prompt. For Blender-only or no-generation work, use a real photograph or written shot description and keep generated images out of the materials.
+Start with the supplied view or original shot. Otherwise choose a photograph, a written shot plan or, when permitted and useful, a generated planning concept. For a concept specify aspect ratio, eye height, lens or field of view, foreground edge, subject, distant landmark, weather and light direction. Inspect the image, label it as a concept and save it with its prompt. For Blender-only or no-generation work, use a real photograph or written shot description and keep generated images out of the materials.
 
 Use the concept for composition and atmosphere. Let measured evidence override invented geometry. Save the intended camera pose, crop, time, exposure and scene seed with a few observable anchors. For example, a fictional ferry shelter might have posts 3 m apart, the nearest post at 22% of frame width from the left, and a distant beacon just visible above the handrail. A wet sill reflects the sky while sheltered concrete stays matte.
 
+## Measure framing error
+
+Before detailing, name a few precise points across the crop, such as the near post's top corner, a rail joint and the tip of the beacon. Save their intended positions as `target.json`. Use delivery dimensions and fractions `[x / width, y / height]` from the top left, increasing right and down.
+
+```json
+{"size":[1920,1080],"anchors":{"post":[0.22,0.18],"joint":[0.55,0.64],"beacon":[0.78,0.4]}}
+```
+
+Project the same points from the blockout. Save `actual.json` in the same format at the same crop and aspect ratio. Keep offscreen coordinates unclamped and mark unavailable points `null`. Choose a tolerance based on measurement uncertainty and the clearance the shot needs.
+
+```sh
+python3 "$R/scripts/reference_fit.py" target.json actual.json --max-error-px 8
+```
+
+With a [camera track](../camera/motion.md#measure-framing-without-rendering), replace `actual.json` with the track input and add `--frame 1` to select a sample. The [checker](../../scripts/reference_fit.py) reports actual minus target in delivery pixels. A post at 30% instead of 22% yields a horizontal `delta_px` of +153.6. If only the post drifts, check its placement. If everything shifts together, check the crop and camera export. Preserve locked cameras.
+
+Exit 1 flags missing, behind-camera or offscreen points and distances beyond tolerance. Exit 2 means invalid input. Projection alone cannot detect occlusion. Check that the beacon clears the rail in the permitted view.
+
 ## Compare the model with the target
 
-Place the target beside the 3D output at the intended pose and crop. Compare silhouettes, object counts and overlaps. Measure landmark positions as fractions of the frame. A post at 30% is about 154 pixels right of its 22% target in a 1920-pixel image. If the beacon disappears, check rail height and sightline.
+Place the target beside the 3D output at the intended pose and crop. Compare silhouettes, object counts and overlaps. Recheck landmark positions after repairs.
 
 Compare light direction, the extent of the lit area and the pattern of color, light and dark. Inspect matching crops of a defining transition, such as the edge of a cast shadow. Record what matches, discrepancies and corrections separately from the photographic verdict. Recheck after repairs.
 

@@ -13,6 +13,6 @@
     "skills/realistic/SKILL.md",
     "skills/realistic/agents/openai.yaml",
     "skills/realistic/references/**/*.{md,tsv}",
-    "skills/realistic/scripts/**/*.{py,cpp,mjs}"
+    "skills/realistic/scripts/**/*.{py,cpp,mjs,gd}"
   ]
 }

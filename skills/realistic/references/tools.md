@@ -6,6 +6,11 @@ Run the examples from your project folder. Export `R` as the absolute path to th
 
 - [Blender](blender/blender-kit.md) · use editable daylight, window lights, materials and paving.
 - [Three.js](three/three-kit.md) · set up environment lighting and surface response, [bake indirect light](three/bounce.md), [walk a scene](three/walk.md), [check every subject in frame](three/framing.md) and [capture browser evidence](three/browser-check.md).
+- [Godot 4](godot/guide.md) · light a native scene and capture a repeatable viewport.
+- [Unreal Engine 5](unreal/guide.md) · stage a Cine Camera Actor and inspect a shot in the editor.
+- [Static illumination](three/hybrid.md) · compute diffuse transport and probes in Three.js or [export Cycles lightmaps](blender/bake-indirect.md).
+- [Physical checks](scene/validation.md) · select and measure controlled changes in captured views.
+- [Location](scene/geography.md) · align site data for Blender and Three.js.
 - [Shared camera](camera/director.md) · sample the same shot in Cycles and Three.js.
 - [Regression studies](review/regression.md) · collect anonymous paired judgments when comparing alternatives.
 

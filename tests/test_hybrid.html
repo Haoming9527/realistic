@@ -1,0 +1,26 @@
+<!doctype html>
+<style>*{margin:0}</style>
+<script type="module">
+import * as T from './lib/three.module.js';
+import { bakeHybrid, probeMaterial } from './hybrid.mjs';
+const scene = new T.Scene(), camera = new T.OrthographicCamera(-2, 2, 1, -1, .1, 10);
+camera.position.z = 4;
+const renderer = new T.WebGLRenderer();
+renderer.setSize(256,128);
+document.body.appendChild(renderer.domElement);
+const lamp = new T.Mesh(new T.PlaneGeometry(6, 3), new T.MeshStandardMaterial());
+lamp.position.z = 2;
+lamp.rotation.y = Math.PI;
+const staticWall = new T.Mesh(new T.PlaneGeometry(1.8, 1.8), new T.MeshStandardMaterial());
+staticWall.position.x = -1;
+const ball = new T.Mesh(new T.SphereGeometry(.85, 32, 20), new T.MeshStandardMaterial());
+ball.position.x = 1;
+const bake = bakeHybrid(T, {
+  surfaces: [{mesh: lamp, emission: location.search === '?red' ? 0xff0000 : 0x0000ff},
+    {mesh: staticWall, size: 8}], probes: [ball.position], samples: 64
+});
+staticWall.material.lightMap = bake.maps.get(staticWall);
+ball.material = probeMaterial(T, ball.material, bake.sample(ball.position));
+scene.add(staticWall, ball);
+renderer.render(scene, camera);
+</script>

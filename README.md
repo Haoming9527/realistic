@@ -31,6 +31,17 @@ Choose **realistic** and your agent, or use the command for a specific host.
 
 Each installation uses the same [skill folder](skills/realistic/). The [installation tests](tests/integration/) check the installed files for all three hosts and native discovery in Codex and Claude Code. Independent visual review requires a host that can start a fresh reviewer with image input.
 
+## Choose a renderer
+
+| Renderer | Tools in the skill |
+| --- | --- |
+| [Blender](skills/realistic/references/blender/blender-kit.md) | Cycles scenes, camera moves, materials and [indirect light export](skills/realistic/references/blender/bake-indirect.md) |
+| [Three.js](skills/realistic/references/three/hybrid.md) | Multi-bounce lighting for static sets, local probes, reflections and browser capture |
+| [Godot 4](skills/realistic/references/godot/guide.md) | GDScript camera and lighting setup, surface controls and repeatable viewport captures |
+| [Unreal Engine 5](skills/realistic/references/unreal/guide.md) | Editor Python camera staging, visibility and material checks, and a native capture procedure |
+
+Use your own engine installation. The [site importer](skills/realistic/references/scene/geography.md) and [adaptive camera](skills/realistic/references/camera/adaptation.md) target Blender and Three.js. The [image checks](skills/realistic/references/scene/validation.md) can use captures from any renderer. See the individual guides for requirements and test coverage.
+
 ## Try a brief
 
 Invoke the skill in your host, then give it a prompt like this.
