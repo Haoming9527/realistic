@@ -27,6 +27,40 @@ def verify_side(key, entry, prompt):
         json.loads(line)
         for line in (folder / "events.jsonl").read_text(encoding="utf-8").splitlines()
     ]
+    from diagnostics import extract
+
+    records = list(
+        map(json.loads, (folder / "codex-diagnostics.jsonl").read_text().splitlines())
+    )
+    private = folder / "local/native/codex-diagnostics.jsonl"
+    if private.exists():
+        check(records == list(extract(private)), f"{key} private export differs")
+    samples = [
+        r["feedback_log_body"]
+        for r in records
+        if r["target"] == "codex_core::session::turn"
+    ]
+    check(
+        len({s.split("}")[0] for s in samples}) == (9 if key == "with" else 1),
+        f"{key} thread count",
+    )
+    check(
+        all(
+            "model=gpt-6.3-astra codex.turn.reasoning_effort=low" in s for s in samples
+        ),
+        f"{key} model or effort",
+    )
+    last = records[-1]
+    check("turn/completed" in last["feedback_log_body"], f"{key} completion")
+    check(
+        abs(
+            last["ts"]
+            + last["ts_nanos"] / 1e9
+            - datetime.fromisoformat(events[-1]["utc"]).timestamp()
+        )
+        < 1,
+        f"{key} completion time",
+    )
     text_hash = hashlib.sha256(prompt.encode()).hexdigest()
     items = [{"type": "text", "text": prompt, "text_elements": []}]
     if key == "with":

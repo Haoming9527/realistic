@@ -2,7 +2,7 @@
 
 **[Read the timestamped Codex messages](messages.md)**
 
-[Original image](Departure.png) · [Input](input.json) · [Raw event metadata](events.jsonl) · [Blender settings](settings.json) · [Result](result.json)
+[Original image](Departure.png) · [Input](input.json) · [Codex diagnostics](codex-diagnostics.jsonl) · [Filtered events](events.jsonl) · [Blender settings](settings.json) · [Result](result.json)
 
 The baseline completed in **5m 09s**. Its only input was one text item. It worked alone, inspected its own images and requested no independent production review.
 

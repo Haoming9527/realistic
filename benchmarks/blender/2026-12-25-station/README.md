@@ -55,8 +55,16 @@ Both sessions ran in Codex CLI 0.177.4 through the app server on a shared 20-cor
 
 Each folder preserves the submitted PNG, input, renderer settings, event log and result. The public input omits session IDs and expresses the skill path relative to the second workspace. The text hash covers UTF-8 bytes without the final line ending. The image hash covers the complete PNG. The project hash identifies the original editable file kept locally.
 
-Event times are UTC receipt times. The initial logger grouped early helper messages under `session` and treated a luggage helper’s completion as a turn ending. We continued observing the same two primary sessions with separate worker labels. Some queued events therefore have nearly identical receipt times. No additional prompt was sent. Each main session’s final `end` event determines the elapsed time. The `mentions_` fields indicate words present in a command, which can also be an inspection or a failed attempt.
+Event times are UTC receipt times. The initial logger grouped early helper messages under `session` and treated a luggage helper’s completion as a turn ending. We continued observing the same two primary sessions with separate worker labels. Some queued events therefore have nearly identical receipt times. No additional prompt was sent. Each main session’s final `end` event determines the elapsed time.
 
-Run `python3 verify.py` from this folder to check the prompt, run settings, timestamps, reviewer counts and original PNGs without rendering.
+### Recovered Codex records
+
+[Without Realistic](without-realistic/codex-diagnostics.jsonl) · [With Realistic](with-realistic/codex-diagnostics.jsonl)
+
+Codex's local diagnostics database retained 990 rows for the first app-server process and 2,622 for the second. We matched the processes by their distinct working directories. The private exports preserve all retained columns. [The extraction script](diagnostics.py) selects final sampling records and surviving completion notifications, omits private columns, masks identifiers and hashes each corresponding private JSONL line including its newline.
+
+These records show Astra Low, one thread in the first process and nine in the second. The last completion in each agrees with the recorder's finish time. Some early records are missing. The sessions were ephemeral and no full Codex session files were found. The prompt and skill selection come from the runner's saved inputs. The diagnostics alone cannot verify the prompt, skill selection or image origin. The hashes allow comparison with local files. They provide no independent signature.
+
+Run `python3 verify.py` from this folder to check the prompt, settings, completion times, reviewer counts and original PNGs without rendering.
 
 </details>
