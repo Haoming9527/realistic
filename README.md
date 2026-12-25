@@ -2,7 +2,7 @@
 
 An agent skill for building believable 3D photographs, films and walkable places. It helps your agent shape the subject, put light where the camera can see it and check the result with an independent reviewer.
 
-[Explore the moving camera demo](https://haoming9527.github.io/realistic/#demo) · [Read the skill](skills/realistic/SKILL.md)
+[Compare two Blender stations](https://haoming9527.github.io/realistic/#demo) · [Read the skill](skills/realistic/SKILL.md)
 
 ## Install
 
@@ -31,6 +31,21 @@ For an existing scene, attach the source and describe what needs to change.
 > $realistic The chair in this Blender scene looks like it floats. Fix the contact with the floor. Keep the camera and the pattern of sunlight on the wall.
 
 The skill checks whether the meshes meet, what the camera actually sees and whether light explains the contact. [Try the geometry check](skills/realistic/references/assembly.md#can-the-camera-see-the-join) without rendering.
+
+## One brief, two stations
+
+Two fresh GPT-6.3 Astra Low sessions got the same prompt and eight minutes each. Click either full frame for the original pixels.
+
+> Use Blender to photograph a vast 1930s railway station at sunrise. Steam drifts above a locomotive under a glass roof. A brass clock reads 6:18. Two worn suitcases sit on the wet platform between the trains.
+
+| Without the skill · Grove | With Realistic · Bay |
+| --- | --- |
+| [![Green locomotive with brightly backlit steam](docs/media/without.png)](docs/media/without.png) | [![Black steam engine reflected in the wet station platform](docs/media/with.png)](docs/media/with.png) |
+| Solo · 29 mm · up to 32 samples | Three construction helpers and two blind reviews · 22.7 mm · up to 22 samples |
+
+A separate blind judge gave Bay a slight realism edge for wheel contact and wet reflections. Grove matched the brief more closely and won the overall preference for its lighting and sense of place. Both still looked like CGI. Bay received the skill 50 seconds into the shared window. [Read the conditions and results](docs/comparison.txt) or [switch between the images](https://haoming9527.github.io/realistic/#demo).
+
+For large spaces, [share dimensions and split up the build](skills/realistic/references/large-scenes.md). The installed mesh helpers make editable parts, link them to separate collections and batch repeated pieces.
 
 ## What happens during a build
 

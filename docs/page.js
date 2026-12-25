@@ -32,39 +32,39 @@
     });
   }
 
-  const play = find("play");
-  const frame = find("frame");
-  let pending = 0;
-  function stop() {
-    cancelAnimationFrame(pending);
-    pending = 0;
-    play.classList.remove("playing");
-    play.setAttribute("aria-label", "Play camera move");
+  const photos = [...document.querySelectorAll("[data-pair]")];
+  const picks = [...document.querySelectorAll("[data-pick]")];
+  const viewer = find("inspection");
+  let active = 0;
+  function choose(index) {
+    active = index;
+    const picture = photos[index].querySelector("img");
+    find("large").src = picture.src;
+    find("large").alt = picture.alt;
+    find("original").href = photos[index].href;
+    find("selection").textContent = (index + 1) + " / 2  ·  " + picks[index].textContent;
+    picks.forEach((button, i) => button.setAttribute("aria-pressed", i === index));
   }
-  function go(value) {
-    frame.value = value;
-    frame.dispatchEvent(new Event("input"));
-  }
-  frame.addEventListener("input", event => {
-    if (event.isTrusted) stop();
-    frame.setAttribute("aria-valuetext", "Frame " + frame.value + " of 73");
-    const pct = (Number(frame.value) - 1) / 72 * 100;
-    frame.style.setProperty("--progress", pct + "%");
+  photos.forEach((photo, index) => {
+    photo.addEventListener("click", event => {
+      if (!viewer.showModal || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      choose(index);
+      viewer.showModal();
+    });
+    picks[index].addEventListener("click", () => choose(index));
   });
-  frame.addEventListener("pointerdown", stop);
-  play.addEventListener("click", () => {
-    if (pending) return stop();
-    const first = frame.valueAsNumber === 73 || frame.valueAsNumber === 37 ? 1 : frame.valueAsNumber;
-    const start = performance.now();
-    play.classList.add("playing");
-    play.setAttribute("aria-label", "Pause camera move");
-    function advance(time) {
-      const value = Math.min(73, first + Math.floor(Math.max(0, time - start) * .024));
-      if (value !== frame.valueAsNumber) go(value);
-      if (value === 73) stop();
-      else pending = requestAnimationFrame(advance);
+  find("dismiss").addEventListener("click", () => viewer.close());
+  viewer.addEventListener("click", event => {
+    if (event.target !== viewer) return;
+    const box = viewer.getBoundingClientRect();
+    if (event.clientX < box.left || event.clientX > box.right ||
+        event.clientY < box.top || event.clientY > box.bottom) viewer.close();
+  });
+  viewer.addEventListener("keydown", event => {
+    if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+      event.preventDefault();
+      choose(1 - active);
     }
-    pending = requestAnimationFrame(advance);
   });
-  document.addEventListener("visibilitychange", () => { if (document.hidden) stop(); });
 })();

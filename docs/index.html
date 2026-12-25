@@ -4,21 +4,21 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#041d31">
-  <meta name="description" content="Realistic is an agent skill for making stills, films and walkable 3D spaces. Explore a moving camera test, copy a prompt and install the skill.">
+  <meta name="description" content="Realistic is an agent skill for making stills, films and walkable 3D spaces. Explore a railway station at sunrise, copy a prompt and install the skill.">
   <meta property="og:title" content="Realistic · A skill for 3D worlds">
-  <meta property="og:description" content="Build a scene in Blender or a browser. Check what the lens sees as the camera moves.">
-  <meta property="og:image" content="https://haoming9527.github.io/realistic/media/arch.png">
+  <meta property="og:description" content="Two Blender renders from the same prompt, with and without the Realistic skill. Try the shared prompt.">
+  <meta property="og:image" content="https://haoming9527.github.io/realistic/media/with.png">
   <title>Realistic · A skill for 3D worlds</title>
   <link rel="icon" type="image/png" href="media/mark.png">
   <link rel="preload" as="font" type="font/woff2" href="fonts/Instrument-Regular.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="fonts/Instrument-Italic.woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
   <script src="page.js" defer></script>
-  <script src="shadow.js" defer></script>
 </head>
 <body>
   <svg width="0" height="0" aria-hidden="true" class="sprites">
     <symbol id="arch" viewBox="0 0 32 32"><path d="M4 28V14a12 12 0 0 1 24 0v14M10 28V14a6 6 0 0 1 12 0v14M1 28h30"/></symbol>
+    <symbol id="expand" viewBox="0 0 24 24"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6"/></symbol>
     <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16H3V5q0-2 2-2h11v1"/></symbol>
     <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 20 19 5M5 5h14v14"/></symbol>
     <symbol id="tick" viewBox="0 0 24 24"><path d="m3 13 6 6L21 5"/></symbol>
@@ -31,7 +31,7 @@
           <header>
             <a class="brand" href="#top" aria-label="Realistic home"><svg aria-hidden="true"><use href="#arch"/></svg>Realistic</a>
             <nav aria-label="Main">
-              <a href="#demo">Demo</a><a href="#workflow">Workflow</a>
+              <a href="#demo">Compare</a><a href="#workflow">Workflow</a>
               <a href="https://github.com/Haoming9527/realistic">GitHub <svg aria-hidden="true"><use href="#arrow"/></svg></a>
             </nav>
           </header>
@@ -48,34 +48,58 @@
         </div>
       </div>
     </div>
-    <section class="wrap demo" id="demo" aria-labelledby="title-test">
-      <div class="rule"><span>01 &nbsp;/&nbsp; Camera test</span><span>Blender &nbsp;·&nbsp; 40 mm &nbsp;·&nbsp; 24 fps</span></div>
+    <section class="wrap demo" id="demo" aria-labelledby="pair-title">
+      <div class="rule">
+        <span>01 &nbsp;/&nbsp; Same prompt</span>
+        <span>GPT-6.3 Astra Low &nbsp; · &nbsp; 8 min each</span>
+      </div>
       <div class="lead">
-        <h2 id="title-test">The missing <em>shadow.</em></h2>
-        <p>The first and last frames look clear. Halfway through the move, a post hides the bracket’s shadow. Moving the post 77.1 cm restores the view without changing the camera or sun.</p>
+        <h2 id="pair-title">One brief. <em>Two stations.</em></h2>
+        <p>Two agents built the station from scratch in Blender. Tap either image to switch between the full views.</p>
       </div>
-      <div class="plates">
+      <div class="pair">
         <figure>
-          <svg class="projection" id="before-plot" viewBox="0 0 640 360" role="img" aria-label="Original position of the post, which hides some of the projected shadow during the move"></svg>
-          <figcaption><strong>Original layout</strong><span><b id="before-num">15</b> / 51 visible</span></figcaption>
+          <figcaption><strong>Without the skill</strong><span>01</span></figcaption>
+          <a href="media/without.png" data-pair="0" aria-label="Open station without the skill">
+            <img src="media/without.png" alt="Grove’s station without the skill. Sun shines through steam above a green locomotive and two leather cases." width="1280" height="800">
+            <svg aria-hidden="true"><use href="#expand"/></svg>
+          </a>
         </figure>
         <figure>
-          <svg class="projection" id="after-plot" viewBox="0 0 640 360" role="img" aria-label="Corrected position of the post, with all sampled points visible"></svg>
-          <figcaption><strong>Post moved</strong><span><b id="after-num">51</b> / 51 visible</span></figcaption>
+          <figcaption><strong>With Realistic</strong><span>02</span></figcaption>
+          <a href="media/with.png" data-pair="1" aria-label="Open station made with Realistic">
+            <img src="media/with.png" alt="Bay’s station with Realistic. A black steam engine, brass clock and worn cases frame a long wet platform." width="1280" height="800">
+            <svg aria-hidden="true"><use href="#expand"/></svg>
+          </a>
         </figure>
       </div>
-      <div class="scrub">
-        <button type="button" id="play" aria-label="Play camera move">
-          <svg viewBox="0 0 20 20" aria-hidden="true"><path class="play" d="M5 2l12 8-12 8Z"/><path class="pause" d="M4 2h4v16H4zM12 2h4v16h-4z"/></svg>
-        </button>
-        <input type="range" id="frame" aria-label="Camera frame" min="1" max="73" value="37" step="1">
-        <label for="frame">Frame <b id="frame-num">37</b> / 73</label>
+      <div class="brief">
+        <div>
+          <span>Shared prompt</span>
+          <button type="button" data-target="shared">Copy prompt <svg aria-hidden="true"><use href="#copy"/></svg></button>
+        </div>
+        <p id="shared">Use Blender to photograph a vast 1930s railway station at sunrise. Steam drifts above a locomotive under a glass roof. A brass clock reads 6:18. Two worn suitcases sit on the wet platform between the trains.</p>
       </div>
-      <div class="caption">
-        <p>Geometry check · Each dot marks a point sampled on the projected shadow. Both diagrams use the same Blender scene. Visibility alone can’t tell you how real the picture looks.</p>
-        <a class="detail" href="https://github.com/Haoming9527/realistic/blob/main/skills/realistic/references/staging.md#test-a-moving-camera">Try the check <svg aria-hidden="true"><use href="#arrow"/></svg></a>
-      </div>
-      <noscript>Enable JavaScript to scrub the diagrams. At frame 37 the move exposed 36 more sample points.</noscript>
+      <details class="protocol">
+        <summary>How we ran the comparison</summary>
+        <p>Each session had eight minutes to plan, build, render and review. Both had seven CPU threads, Blender 4.0.2, Cycles, AgX and up to 32 samples at 1280 × 800. They could choose their own camera, materials, lighting and finishing.</p>
+        <p id="replica">Grove worked alone and rendered at up to 32 samples. Bay used three construction helpers, two blind reviews and up to 22 samples for the final image. Bay received the skill 50 seconds late.</p>
+        <p>A separate blind judge gave the second image a slight edge for realism and preferred the first overall. Both looked computer-generated at full size. This was one pair of independent builds.</p>
+        <a href="comparison.txt" class="detail">Read the run notes <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+      </details>
+      <dialog id="inspection" aria-label="Compare the two station renders">
+        <div class="inspection-head">
+          <div role="group" aria-label="Choose a station">
+            <button type="button" data-pick="0" aria-pressed="true">Without the skill</button>
+            <button type="button" data-pick="1" aria-pressed="false">With Realistic</button>
+          </div>
+          <button type="button" id="dismiss" aria-label="Close comparison" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14m0-14L5 19"/></svg></button>
+        </div>
+        <figure>
+          <img id="large" alt="" width="1280" height="800">
+          <figcaption><span id="selection" aria-live="polite"></span><a href="media/without.png" class="detail" id="original">Original PNG <svg aria-hidden="true"><use href="#arrow"/></svg></a></figcaption>
+        </figure>
+      </dialog>
     </section>
     <section class="guide" id="workflow" aria-labelledby="title-guide">
       <div class="wrap">
@@ -83,15 +107,15 @@
         <div class="methods">
           <div>
             <h2 id="title-guide">Behind <em>the shot.</em></h2>
-            <p>Start with a prompt in Codex. Keep the scene, cameras and materials editable as the work develops.</p>
+            <p>Install the skill and open your project in a new Codex session. Add $realistic to the prompt to use it.</p>
             <div class="sample">
               <div class="sampleTop"><span>Try in Codex</span><button type="button" data-target="prompt">Copy prompt <svg aria-hidden="true"><use href="#copy"/></svg></button></div>
-              <p id="prompt">$realistic Use Blender to photograph a bicycle workshop at sunrise. A wheel casts spoke shadows across a worn wooden floor.</p>
+              <p id="prompt">$realistic Use Blender to photograph a vast 1930s railway station at sunrise. Steam drifts above a locomotive under a glass roof. A brass clock reads 6:18. Two worn suitcases sit on the wet platform between the trains.</p>
             </div>
           </div>
           <ol>
-            <li><h3>Build the subject first</h3><p>Establish scale, support and shape. Follow a highlight across the rounded rim of a wheel before adding scratches to the paint.</p></li>
-            <li><h3>Check the light path</h3><p>Trace the sunlight through the window. Check where the shadow lands and whether the camera sees it as it moves.</p></li>
+            <li><h3>Build the subject first</h3><p>Establish scale, support and shape. Place the trains and luggage in the first layout. Check the gap between the engine and the platform from eye level.</p></li>
+            <li><h3>Check the light path</h3><p>Trace rays from the lens to the stone and back up toward the roof. Check which arches are visible in the reflection.</p></li>
             <li><h3>Ask a fresh reviewer</h3><p>One independent agent sees only the anonymous picture or two to three locked film frames. It explains the strongest visible flaws, suggests repairs and says how to verify them.</p></li>
             <li><h3>Check the repair</h3><p>Revisit each issue in the same view. After a pass, deliver the photograph or render the film once and check playback. If a budget runs out, report the unresolved issues.</p></li>
           </ol>

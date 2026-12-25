@@ -1,0 +1,25 @@
+Realistic   /   Station comparison
+December 25, 2026   ·   GPT-6.3 Astra Low   ·   One pair
+
+Use Blender to photograph a vast 1930s railway station at sunrise. Steam drifts above a locomotive under a glass roof. A brass clock reads 6:18. Two worn suitcases sit on the wet platform between the trains.
+
+01   WITHOUT THE SKILL   /   GROVE
+Grove worked alone with no installed skill or outside assets. It used a 29 mm lens, a mist pass, volumetric steam, glow, a custom noise filter and color grading. An initial failed setup produced an empty preview. Four corrected previews and a full-size fallback preceded the final 32-sample render. The selected render took 102.58 seconds. The builder finished in 7 minutes 38 seconds.
+
+02   WITH REALISTIC   /   BAY
+Bay used Realistic revision 568959e, three construction helpers and two sequential independent reviewers. The builder began with the shared brief. The skill files were missing at launch and supplied 50 seconds into the same eight-minute window. Bay used a 22.7 mm lens, procedural assets and a custom finishing filter.
+
+Two previews preceded a 24-sample first candidate. The first critic flagged wheel contact, glare, glass, steam and highlight noise. Bay changed lighting, wheel finishes, glazing and the steam. The 32-sample repair render stopped at sample 17. The builder used 22 samples to finish and review the revised scene in time. That render took 65.79 seconds. The builder finished in 7 minutes 40 seconds. Both round reviewers judged their respective versions CGI.
+
+SHARED CONDITIONS
+Two fresh sessions worked simultaneously on the same computer from 02:50 to 02:58 UTC, including planning, asset creation, rendering and review. Each had access to up to three construction helpers and one independent critic at a time, seven CPU threads, Blender 4.0.2, Cycles, AgX, a maximum of 32 samples and an opaque RGB 1280 × 800 PNG. No starting scene, generated images or shared assets. Both chose their own camera and finishing. Each delivered its last complete submission. We verified the settings, reopened the packed projects and checked the anonymous copies against the original pixels. The posted PNGs use those unmodified pixels. Both scenes use adaptive sampling. Elapsed time and sample counts do not measure total agent cost.
+
+INDEPENDENT COMPARISON
+A separate judge saw anonymous images and the same brief. It gave Bay a slight edge for photographic plausibility. The visible running gear and track ground the engine, and the platform reflects both headlights and carriage windows. Speckling remains on metal and wet surfaces.
+
+Grove had a moderate advantage on the brief and a slight advantage overall. The layered roof, platform signs, benches, readable clock and backlit steam help establish the time and place. The train appears to float in the dark space beneath the front buffer beam.
+
+Neither image passed as a genuine camera photograph. The different lenses, samples and helper use matter. These are two attempts on one prompt. They cannot establish a general advantage or a speedup.
+
+Skill revision
+https://github.com/Haoming9527/realistic/tree/568959e932a2a5ccbb39bf6feef447631469ab99/skills/realistic
