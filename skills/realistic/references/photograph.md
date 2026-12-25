@@ -8,6 +8,7 @@ Build the subject, its support, a light and the geometry that receives or blocks
 
 | What must read | Before spending samples | In the picture |
 | --- | --- | --- |
+| Place and scale | Frame a familiar object beside the subject, such as shears on a tailor's bench. | Can you still recognize the handles and estimate the subject's size after cropping and defocus? |
 | Weight | [Check the joint](assembly.md#can-the-camera-see-the-join) under load and from the lens. | Follow a short contact shadow into the support. |
 | Light through a gap | [Project both ends and the middle](staging.md) onto the real receiver. | Locate the distinctive outline inside the lit patch, clear of other shadows. |
 | Reflection | [Trace through the finite opening](blocking.md) to the reflected object. | Follow a recognizable edge to where the surface changes. |

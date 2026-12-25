@@ -7,6 +7,8 @@ description: "Build or repair photorealistic 3D scenes, Blender still photograph
 
 Honor the requested medium, assets, camera and timing. Keep editable source in the project. On a deadline [reserve time for a real repair and review](references/local.md#leave-time-for-a-repair). Open only the section you need.
 
+For a **large environment**, [split the build early](references/large-scenes.md). Lock one camera, share dimensions and use the mesh helpers to assemble separate parts in parallel when permitted.
+
 ## Make the first picture count
 
 1. **Name what the viewer must see.** In one sentence place the subject, the requested action or light effect and one detail to preserve. Use the supplied target or [photographs](references/reference.md) for dimensions, light and wear. For a new world, make a concept first when permitted. Keep Blender-only work in Blender.

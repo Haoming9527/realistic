@@ -4,9 +4,9 @@ The goal is to change what the builder does on the next attempt. Never change th
 
 ## During a build
 
-1. **Before rendering, decide what the eye should find.** Write one sentence naming the main event and the visible evidence. Include where it should occur and one thing the frame must preserve. Use the simplest test that could disprove your idea. Begin each new shot by checking whether this project has seen a similar failure before.
-2. **Inspect the actual image at viewing size first.** Without zooming in, describe the first thing you see. Where is the strongest competing highlight, pattern or silhouette? Identify each requested effect by pointing to evidence. A plausible material and a hit count leave open whether the viewer can see it. Check at native size for the cause. For a film, only inspect the two or three allowed stills.
-3. **Check the brief and the control before submission.** In the existing view, locate each requested object, action and light effect. Compare the previous failure and one protected detail at the same size, using [patches](patches.md) when useful. Correct missing requirements before declaring a still finished. For a locked film, send the permitted set through its one independent review even when a required detail is missing. Track the omission separately. Never leak your diagnosis to the reviewer or make extra views.
+1. **Before rendering**, check for similar failures in the project. Name the main event, its visible evidence, location and one detail to preserve. Choose the simplest test that could disprove your idea.
+2. **At viewing size**, name what catches your eye first. Locate each requested object, action and light effect. Check competing highlights, patterns and silhouettes. Inspect the cause at native size. For film, use only the two or three allowed stills.
+3. **Before submission**, compare the previous failure and protected detail at the same size, using [patches](patches.md) when useful. Correct omissions before declaring a photograph finished. For a locked film, submit the permitted set for its one independent review even if something is missing. Track omissions privately. Never leak your diagnosis or make extra views.
 4. **Convert the strongest failure to a prediction.** Record the observation, an alternative explanation, one repair, a change to look for in the same location, and a nearby or related feature that must remain intact. Repair the other ranked issues as well. Keep an earlier version safe. If a previous fix failed, change the underlying approach.
 5. **Record what happened after independent review.** Compare the verdict with your observations of both areas. A repeated complaint, a new defect elsewhere or an unchanged visual result can disprove the idea. Silence from the next reviewer is insufficient evidence. Revert regressions or supersede the repair. Keep working until the first full pass or a user constraint ends the attempt. Never render an extra view for this record.
 
@@ -14,7 +14,9 @@ A realism verdict concerns the images the reviewer saw. Brief compliance is a se
 
 ## When feedback repeats
 
-Trace the affected view before making another change. Read the earlier observation, the actual changes made for the following round and that view’s verdict. Use the existing pictures to check whether the same defect returned. Keep these notes out of the reviewer’s context.
+Compare the same region in the existing pictures, even if reviewers used different words. Read the earlier observation, actual repair and subsequent verdict privately. What shape survived the repair?
+
+If bright beads persist after reducing gloss, follow the mesh along the edge. Does each bead sit on a peak? Where the reference shows a continuous fold, replace those peaks with a [connected lip](construction.md#shape-the-subject). Check that the light now follows the fold. If the profile already fits, [trace what the camera sees](diagnosis.md#when-the-same-complaint-returns) before rebuilding.
 
 ```sh
 python3 scripts/lessons.py trace private/review.json --view A --terms leaf leaves vein veins
@@ -22,7 +24,7 @@ python3 scripts/lessons.py trace private/review.json --view A --terms leaf leave
 
 This read-only search matches any listed whole word in observations for one view. It counts matching rounds and prints the most recent three. Use `--limit 10` for more history. It skips guesses and proposed fixes. A following verdict covers the entire view. A match can refer to a different object, and silence about one defect cannot prove a repair.
 
-If successive repairs alternate between two complaints, separate the physical causes. For example, a leaf can look folded even with visible veins. Making the veins brighter can turn the leaf into a herringbone pattern. Follow the highlight from stem to tip. If it stays on one flat half, curve the blade and roll its edge. Keep the central vein readable and let finer branches soften with distance. Protect a leaf that already catches the right light. For a glazed pot, check where reflections turn across the ridges before adding more colored specks. A flat dot and a recessed pit can be the same color.
+If two complaints alternate, separate their causes. Brightening veins on a folded leaf can create a herringbone pattern. Follow the highlight from stem to tip. If it stays on one flat half, curve the blade and roll its edge. Keep the central vein readable and let finer branches soften with distance. Protect a leaf that already catches the right light.
 
 ## Carry useful lessons forward
 

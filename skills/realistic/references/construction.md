@@ -2,10 +2,12 @@
 
 ## Shape the subject
 
-Trace the outline in a real reference. Mark the widest point, one change of direction and a characteristic gap or overlap. Build through those landmarks. Check the proportions and negative space from the working lens. Then follow one cross-section through the feature the viewer will recognize.
+Trace the outline in the reference. Match the widest point, a turn and a characteristic gap or overlap from the working lens. Build one recognizable feature in cross-section before repeating it.
 
-- **An intact object** has a construction method. A pressed metal tray turns up into a rolled lip with a return underneath. A flat slab with a round bevel misses the hollow edge. Follow where a window highlight narrows and changes direction.
+- **A rolled rim** turns back underneath. A bevel on a slab misses the hollow edge of a pressed tray. Follow where a window highlight narrows and turns.
 - **A broken edge** exposes volume. Cut a wedge from a porcelain skirt, connect both sides with fracture faces and continue the sheltered glaze underneath. Give the exposed ceramic its own [roughness and fine relief](surfaces.md). A flush stain on intact glaze needs no missing volume.
+- **A tear** changes section along its length. Where a skin lifts from a porous core, trace the lip out to its tip and back along its underside. Join that profile to flatter sections where the tear closes. Span a few cavities with thin webs attached on both sides. A height field can deepen a trench but cannot bridge air. Look for a narrow lit edge over separate pockets of shadow.
+- **Imprints** follow the material. Press grooves into the surface before deforming it. Let them spread under tension, flatten under load and end at a tear. Preserve even spacing on a rigid molded part.
 - **A deposit** builds up where the environment allows. Pack silt on the sheltered side of a paddle's spine and taper it toward the blade. Keep part of the varnish visible. If the ridge would catch the light or change the outline, shape it in the mesh.
 
 For Blender examples, see the turned profile in [ceramic.py](../scripts/window_study/ceramic.py) or the changing sections in [sprig.py](../scripts/window_study/sprig.py). Adapt the construction to your subject. When a feature disappears, check [size, defocus and motion](detail.md) before adding more subdivisions.
