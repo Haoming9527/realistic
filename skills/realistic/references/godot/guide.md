@@ -2,6 +2,40 @@
 
 Use the project's renderer and import settings. Save the source scene, scripts, textures and import overrides together with `project.godot`. Work on a copy for material or camera comparisons. The helpers target Godot 4.5 and were exercised with Compatibility. Test Forward+ or Mobile separately on the deployment device.
 
+## Start with the surfaces the camera will resolve
+
+For a new scene copy [kit.gd](../../scripts/godot/kit.gd) into the project. Choose the largest visible surface, one light-catching contour and a joint that carries weight. Make each respond to the same physical light. If you have a supplied asset with authored maps or a working rig, keep it.
+
+- **Light.** Pick a direction from the visible source. Trace one shadow and the matching highlight. For a backlit object, keep the facing side darker and color its fill from a nearby surface. Indoors, build the opening and the wall opposite it, even behind the camera. Use a local, bounded bounce approximation if a bake is unavailable. Avoid flooding an enclosed space with sky fill.
+- **Shape.** Set dimensions in the mesh, leave node scale at one. Use real bevels where the highlight should wrap, recesses with visible sidewalls, and hardware at load points. Break up repeated silhouettes at a functional joint. When framing is free, let a near object overlap the middle distance without hiding that joint.
+- **Material.** Work from the largest physical cause down. A wear track crosses many small scratches. Use a mask or separate surface for that track. Keep directional patterns aligned to how each part was made. Give glass and metals something specific to reflect. Leave smooth surfaces smooth.
+- **Scale.** At depth d, a vertical feature of height h occupies roughly h × viewport height / (2 × d × tan(vertical FOV / 2)) pixels. Combine subpixel grids into filtered maps. Spend geometry on resolved contours, contacts and gaps.
+
+### Replace a flat primitive
+
+Example for a machined panel. The same functions work separately on other meshes. Adjust dimensions and finish to the subject.
+
+```gdscript
+const Kit = preload("res://kit.gd")
+
+func panel() -> void:
+    var part := MeshInstance3D.new()
+    part.mesh = Kit.rounded_box(Vector3(0.8, 0.18, 0.04), 0.004)
+    part.material_override = Kit.finish(Color("998573"), 0.34, 0.85,
+        Vector3(0.45, 0.035, 0.12), 0.09, 0.18, 42)
+    add_child(part)
+```
+
+`rounded_box(size_m, radius_m, steps)` preserves the outside dimensions. Use a radius below half the shortest dimension. Reuse the mesh for identical parts. The UVs span each face independently.
+
+`finish(tint, roughness, metalness, tile_m, variation, relief, seed)` builds seamless mipmapped roughness and normal textures. A longer tile axis stretches the pattern in that local direction. Use near-equal axes on granular surfaces. Variation is the maximum roughness offset. Relief controls normal strength, without changing the silhouette. Create each material once and share it. Supply actual maps for identifiable grain, lettering and large marks.
+
+For a static interior with a working probe backend call `Kit.room_probe(self, room_center, room_size)` after furnishing it. Use a world-space center in free space, an axis-aligned room and a parent at unit scale. Allow the probe to finish drawing. Check a reflected opening against the actual wall. If absent, check the renderer and capture layers. With no local probe support, use a suitable environment or a supported reflection technique. Avoid painting highlights into the base color.
+
+### Review the cause
+
+Look at the final image at thumbnail size first. Can you tell two materials apart without their color? At full size, trace a highlight over a corner, a contact into its shadow and one repeated feature into the distance. Keep the camera fixed through repairs. If the same issue survives a blind review, change its physical cause before further polish. Repeated geometry may need a different profile, a reflection may need a missing wall, and a flat surface may need directional light. Record what remained unresolved when requesting human review.
+
 ## Set up a view
 
 Copy [kit.gd](../../scripts/godot/kit.gd) to the project's resource root. Work in metres with Y up and cameras looking down local −Z. For a new daylight study, attach this script to the root Node3D of a furnished scene with a paved mesh called Ground. Run after the node enters the tree. Reuse existing cameras and lighting on a locked shot.

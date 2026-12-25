@@ -48,6 +48,32 @@ SETTINGS = {
 }
 
 
+SETTINGS["brushed"] = SETTINGS["gallery"].replace(
+    'geometry(base, Vector3(0, 0.225, 0), Kit.surface(Color("80543a"), 0.7))',
+    """
+    var form := Kit.rounded_box(base.size, 0.065)
+    assert(form.get_aabb().size.is_equal_approx(base.size))
+    var arrays := form.surface_get_arrays(0)
+    var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+    var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+    var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+    for i in range(0, indices.size(), 3):
+        var a := points[indices[i]]
+        var b := points[indices[i+1]]
+        var c := points[indices[i+2]]
+        assert((c-a).cross(b-a).dot(normals[indices[i]]) > 0.0)
+    var metal := Kit.finish(Color("c58954"), 0.34, 0.65, Vector3(1.4, 0.08, 0.3))
+    assert(metal.normal_texture.get_image().has_mipmaps())
+    assert(metal.roughness_texture.get_image().get_pixel(8, 2) != metal.roughness_texture.get_image().get_pixel(49, 77))
+    geometry(form, Vector3(0, 0.225, 0), metal)
+    Kit.room_probe(self, Vector3(0,1,0), Vector3(6,4,6))
+    """
+)
+SETTINGS["stone"] = SETTINGS["terrace"].replace(
+    'Kit.surface(Color("b6aba2"), 0.8)',
+    'Kit.finish(Color("b6aba2"), 0.8, 0.0, Vector3.ONE * 1.35, 0.14, 2.0)'
+)
+
 SETTINGS["reverse"] = SETTINGS["terrace"].replace("Vector3(-1, 1, 0)", "Vector3(1, 1, 0)")
 
 
@@ -111,6 +137,9 @@ class GodotFrames(unittest.TestCase):
             digests.append(digest)
         self.assertEqual(digests[0], digests[2])
         self.assertNotEqual(digests[0], digests[1])
+        for scene, original in [("stone", 0), ("brushed", 1)]:
+            self.assertNotIn("ERROR:", shoot(scene, scene + ".png"))
+            self.assertNotEqual(hashlib.sha256((self.project / (scene + ".png")).read_bytes()).hexdigest(), digests[original])
         self.assertIn("unused output", shoot("gallery", "a.png", 2))
         self.assertIn("blank", shoot("empty", "empty.png", 2))
         self.assertFalse((self.project / "empty.png").exists())

@@ -75,3 +75,84 @@ static func surface(tint: Color, roughness: float, metalness := 0.0,
 		mat.normal_enabled = true
 		mat.normal_texture = normal
 	return mat
+
+
+## Closed rounded cuboid in metres. Share the returned mesh across repeated parts.
+static func rounded_box(size_m: Vector3, radius_m: float, steps := 3) -> ArrayMesh:
+	assert(radius_m > 0.0 and radius_m * 2.0 < size_m[size_m.min_axis_index()])
+	assert(steps >= 1 and steps <= 16)
+	var half_size := size_m * 0.5
+	var core := half_size - Vector3.ONE * radius_m
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var width := 2 * (steps + 1)
+	var base := 0
+	for axis in 3:
+		var u := (axis + 1) % 3
+		var v := (axis + 2) % 3
+		for side in [-1.0, 1.0]:
+			for j in width:
+				for i in width:
+					var p := Vector3.ZERO
+					p[axis] = half_size[axis] * side
+					p[u] = _edge_sample(i, steps, core[u], radius_m) * side
+					p[v] = _edge_sample(j, steps, core[v], radius_m)
+					var q := p.clamp(-core, core)
+					var n := (p - q).normalized()
+					st.set_normal(n)
+					st.set_uv(Vector2(0.5 + side * p[u] / size_m[u], 0.5 - p[v] / size_m[v]))
+					st.add_vertex(q + radius_m * n)
+					if i > 0 and j > 0:
+						var k := base + j * width + i
+						for index in [k-width-1, k-1, k, k-width-1, k, k-width]:
+							st.add_index(index)
+			base += width * width
+	st.generate_tangents()
+	return st.commit()
+
+
+static func _edge_sample(i: int, steps: int, core: float, r: float) -> float:
+	if i <= steps:
+		return -core - r * float(steps - i) / steps
+	return core + r * float(i - steps - 1) / steps
+
+
+## Generate one tile in object space. Reuse its textures for a material family.
+## pitch_m is the physical tile size per axis on an unscaled mesh.
+static func finish(tint: Color, rough: float, metal: float, pitch_m: Vector3,
+		variation := 0.12, relief := 0.5, pattern_seed := 17) -> StandardMaterial3D:
+	assert(pitch_m[pitch_m.min_axis_index()] > 0.0 and variation >= 0.0 and variation <= 1.0)
+	assert(rough >= 0.0 and rough <= 1.0 and metal >= 0.0 and metal <= 1.0 and relief >= 0.0)
+	var noise := FastNoiseLite.new()
+	noise.seed = pattern_seed
+	noise.frequency = 0.035
+	noise.fractal_octaves = 5
+	var height := noise.get_seamless_image(256, 256)
+	var rough_map := Image.create(256, 256, false, Image.FORMAT_L8)
+	for y in 256:
+		for x in 256:
+			var r := clampf(rough + (height.get_pixel(x, y).r * 2.0 - 1.0) * variation, 0.0, 1.0)
+			rough_map.set_pixel(x, y, Color(r, r, r))
+	rough_map.generate_mipmaps()
+	var result := surface(tint, 1.0, metal, Vector2.ONE, null, ImageTexture.create_from_image(rough_map))
+	result.uv1_triplanar = true
+	result.uv1_scale = Vector3.ONE / pitch_m
+	if relief > 0.0:
+		height.bump_map_to_normal_map(relief)
+		height.generate_mipmaps()
+		result.normal_enabled = true
+		result.normal_texture = ImageTexture.create_from_image(height)
+	return result
+
+
+## Fit one static capture to a room. Call after building its visible surroundings.
+static func room_probe(parent: Node3D, center: Vector3, size_m: Vector3) -> ReflectionProbe:
+	assert(size_m[size_m.min_axis_index()] > 0.0)
+	var probe := ReflectionProbe.new()
+	probe.size = size_m
+	probe.box_projection = true
+	probe.update_mode = ReflectionProbe.UPDATE_ONCE
+	probe.enable_shadows = true
+	parent.add_child(probe)
+	probe.global_position = center
+	return probe
