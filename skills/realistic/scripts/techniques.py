@@ -173,7 +173,7 @@ def main(argv=None):
                 )
                 print(row["symptom"], row["action"], row["check"], sep="\n")
     if args.json:
-        print(json.dumps(result, indent=2, sort_keys=True, ensure_ascii=False))
+        print(json.dumps(result, indent=2, sort_keys=True))
     if not result:
         print("No match. Try a shorter query or --list.", file=sys.stderr)
         return 1
@@ -181,4 +181,7 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
+    # Redirected output on Windows may use a legacy system encoding.
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(errors="backslashreplace")
     raise SystemExit(main())

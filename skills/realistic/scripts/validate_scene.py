@@ -93,7 +93,10 @@ def plan(cues):
 
 def path(root, name):
     require(isinstance(name, str) and name.strip(), "Supply a capture path")
-    return (root / name).resolve(strict=True)
+    try:
+        return (root / name).resolve(strict=True)
+    except FileNotFoundError as exc:
+        raise ValueError(f"Missing capture: {name}") from exc
 
 
 def check_rect(rect):
@@ -245,14 +248,14 @@ def main():
     try:
         if planning:
             brief = (
-                args.prompt_file.read_text(encoding="utf-8")
+                args.prompt_file.read_text(encoding="utf-8-sig")
                 if args.prompt_file
                 else args.brief
             )
             print(json.dumps(plan(args.plan or infer(brief)), indent=2))
             return 0
         spec = json.loads(
-            args.manifest.read_text(encoding="utf-8"), object_pairs_hook=unique_keys
+            args.manifest.read_text(encoding="utf-8-sig"), object_pairs_hook=unique_keys
         )
         result = run(spec, args.manifest.parent)
         print(json.dumps(result, indent=2))

@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import runpy
 import subprocess
 import sys
 import unittest
@@ -137,6 +138,14 @@ class Recipe(unittest.TestCase):
             data["files"][1]["path"] = path
             self.manifest.write_text(json.dumps(data), encoding="utf-8")
             self.invoke("verify", bad=True)
+
+    def test_windows_device_names_are_rejected_before_access_on_every_host(self):
+        local_file = runpy.run_path(str(SCRIPT))["local_file"]
+        for name in ("NUL.exr", "assets/AuX.png", "COM1/project.blend", "lpt2"):
+            with self.subTest(name=name), self.assertRaisesRegex(ValueError, "Invalid relative"):
+                local_file(self.bundle, name)
+        (self.bundle / "auxiliary.txt").touch()
+        self.assertTrue(local_file(self.bundle, "auxiliary.txt").is_file())
 
     def test_reject_symlinks(self):
         try:

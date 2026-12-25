@@ -1,6 +1,7 @@
 """Check the shipped vocabulary and sample natural-language diagnoses."""
 
 import json
+import os
 import subprocess
 import sys
 import unittest
@@ -16,6 +17,17 @@ class TechniqueSearch(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.entries = techniques.read_index()
+
+    def test_legacy_stdout_encoding(self):
+        for options in ([], ["--json"]):
+            out = subprocess.check_output(
+                [sys.executable, "-BS", SCRIPTS / "techniques.py", "Camera Lag", *options],
+                env={**os.environ, "PYTHONIOENCODING": "cp1252"},
+                encoding="cp1252", timeout=10,
+            )
+            self.assertIn("Camera Lag", out)
+            if options:
+                self.assertIn("−", json.loads(out)[0]["action"])
 
     def test_terms(self):
         # Sorted category/term pairs keep both cloud-shadow applications.

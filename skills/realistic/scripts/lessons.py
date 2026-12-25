@@ -281,7 +281,7 @@ def main():
             for k in ("change", "evidence", "control"):
                 s.add_argument("--" + k, required=True)
     try:
-        print(json.dumps(run(p.parse_args()), indent=2, ensure_ascii=False))
+        print(json.dumps(run(p.parse_args()), indent=2))
     except (OSError, TypeError, KeyError, IndexError, ValueError) as e:
         print("Cannot update lessons:", e, file=sys.stderr)
         return 2

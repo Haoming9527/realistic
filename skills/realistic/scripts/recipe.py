@@ -7,9 +7,11 @@ trusted recipe. It cannot establish completeness or guarantee identical renders.
 import argparse
 import hashlib
 import json
+import ntpath
 import re
+import stat
 import sys
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 
 SCHEMA = "realistic-recipe-v1"
 MANIFEST = "recipe.json"
@@ -21,17 +23,34 @@ def is_text(value):
     return isinstance(value, str) and bool(value.strip().encode("utf-8"))
 
 
+def redirected(path):
+    try:
+        info = path.lstat()
+    except FileNotFoundError:
+        return False
+    return stat.S_ISLNK(info.st_mode) or bool(
+        getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT
+    )
+
+
+def reserved(part):
+    # Validate on the producing host, even when it permits Windows device names.
+    if hasattr(ntpath, "isreserved"):
+        return ntpath.isreserved(part)
+    return PureWindowsPath(part).is_reserved()
+
+
 def local_file(bundle, name):
     if not is_text(name) or re.search(r'[\x00-\x1f<>:"\\|?*]', name):
         raise ValueError("Use relative filenames with forward slashes")
     path = bundle
     for part in name.split("/"):
         # Excludes '.', '..', empty components and Windows trailing dots/spaces.
-        if not part or part.endswith((".", " ")):
+        if not part or part.endswith((".", " ")) or reserved(part):
             raise ValueError(f"Invalid relative path: {name!r}")
         path /= part
-        if path.is_symlink():
-            raise ValueError(f"Symlink in path: {name!r}")
+        if redirected(path):
+            raise ValueError(f"Linked entry in path: {name!r}")
     if not path.is_file():
         raise ValueError(f"Missing or non-regular file: {name!r}")
     return path
@@ -95,7 +114,7 @@ def validate(data):
 
 def create(args):
     target = args.bundle / MANIFEST
-    if target.is_symlink() or target.exists():
+    if redirected(target) or target.exists():
         raise ValueError(f"{MANIFEST} already exists")
     prompt = local_file(args.bundle, args.prompt).read_bytes().decode("utf-8")
     files = inventory(args.bundle, [("prompt", args.prompt), *args.file])
@@ -175,8 +194,8 @@ def main():
     add.add_argument("--notes", help="Settings, environment or replay limitations")
     args = cli.parse_args()
     try:
-        if args.bundle.is_symlink() or not args.bundle.is_dir():
-            raise ValueError("Choose a local directory without a symlink")
+        if redirected(args.bundle) or not args.bundle.is_dir():
+            raise ValueError("Choose a local directory without a symlink or junction")
         if args.action == "create":
             print(json.dumps({"created": create(args)}))
         else:

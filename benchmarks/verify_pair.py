@@ -91,7 +91,7 @@ def check_run(folder, prompt, assisted):
 
 
 def verify(pair):
-    prompt = (pair / "prompt.txt").read_text(encoding="utf-8").removesuffix("\n")
+    prompt = (pair / "prompt.txt").read_text(encoding="utf-8-sig").removesuffix("\n")
     require(prompt.strip() and prompt.splitlines() == [prompt], "single-line prompt")
     threads, hashes, policies = set(), {}, []
     for side in SIDES:

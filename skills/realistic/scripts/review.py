@@ -658,7 +658,7 @@ def main():
     args = cli.parse_args()
     try:
         result = run(args)
-        print(json.dumps(result, indent=2, ensure_ascii=False))
+        print(json.dumps(result, indent=2))
         return int(args.action == "status" and result["state"] not in READY)
     except (
         OSError,

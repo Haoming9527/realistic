@@ -174,6 +174,11 @@ class PairRecords(unittest.TestCase):
         self.write().write_text("PRIVATE malformed data")
         self.run_cli()
 
+    def test_windows_prompt_matches_recorded_input(self):
+        self.write()
+        (self.root / "prompt.txt").write_bytes((PROMPT + "\r\n").encode("utf-8-sig"))
+        self.assertEqual(self.run_cli(True)["prompt_sha256"], hashlib.sha256(PROMPT.encode()).hexdigest())
+
     def test_prompt_newline(self):
         self.write()
         (self.root / "prompt.txt").write_text(PROMPT + "\n\n")

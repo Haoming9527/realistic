@@ -134,9 +134,14 @@ class SceneChecks(unittest.TestCase):
         self.image("exit2", 80, 81)
         self.assertTrue(self.evaluate(scene)["passed"])
 
+    def test_utf8_bom_manifest(self):
+        plan = self.invoke("--plan", "window")
+        (self.root / "plan.json").write_bytes(json.dumps(plan).encode("utf-8-sig"))
+        self.assertIn("Missing capture: lighting-a.png", self.invoke("plan.json", code=2))
+
     def test_invalid_or_missing_data_never_pass(self):
         scene = self.invoke("--plan", "window", "mirror")
-        self.assertIn("No such file", self.evaluate(scene, code=2))
+        self.assertIn("Missing capture: lighting-a.png", self.evaluate(scene, code=2))
         del scene["captures"]["reflection"]
         self.assertIn("Missing fields", self.evaluate(scene, code=2))
         scene["cues"] = ["window"]
