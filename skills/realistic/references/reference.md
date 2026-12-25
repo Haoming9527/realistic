@@ -4,9 +4,9 @@ For an existing shot, keep its subject, framing, camera path and timing locked. 
 
 ## Find evidence for what the camera sees
 
-Research real photographs before modeling. Inspect a view near the intended eye position, an oblique or reverse view that explains depth, and a close view of the surface that matters most. For an invented place, study comparable construction, climate and use. Trace one light source through the scene to a shadow, reflection or patch of reflected color.
+Start with the user's references. One clear photograph may establish both scale and light for a simple object. Look up another view when it resolves an uncertainty. A reverse angle can reveal the support behind a ledge. A close view can settle the contour of a rim. Trace one light source to a shadow, reflection or patch of reflected color.
 
-For a specific site, establish the year, side of the building and viewing direction. Choose data to answer a question.
+For a specific site, establish the year, side of the building and viewing direction. Verify one dimension and a second viewpoint. For an invented place, study comparable construction, climate and use.
 
 | Question | Evidence to use |
 | --- | --- |
@@ -18,7 +18,7 @@ Align sources in [local metric coordinates](construction.md). Check a landmark y
 
 ## Set the target before building
 
-**For a new world without a supplied target, generate one concept image by default** when available and permitted. Specify aspect ratio, eye height, lens or field of view, foreground edge, subject, distant landmark, weather and light direction. Inspect the image, label it as a concept and save it with its prompt. If generation is unavailable or excluded, use a suitable photograph or written shot description.
+**For a new world without a supplied target, generate one concept image by default** when available and permitted. A simple object study or repair can start directly from the reference. For a concept specify aspect ratio, eye height, lens or field of view, foreground edge, subject, distant landmark, weather and light direction. Inspect the image, label it as a concept and save it with its prompt. For Blender-only or no-generation work, use a real photograph or written shot description and keep generated images out of the materials.
 
 Use the concept for composition and atmosphere. Let measured evidence override invented geometry. Save the intended camera pose, crop, time, exposure and scene seed with a few observable anchors. For example, a fictional ferry shelter might have posts 3 m apart, the nearest post at 22% of frame width from the left, and a distant beacon just visible above the handrail. A wet sill reflects the sky while sheltered concrete stays matte.
 

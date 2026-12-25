@@ -4,7 +4,19 @@ This optional Python 3.9+ helper prepares anonymous copies of existing stills an
 
 ## Get the neutral question
 
-After either `prepare` command below, set `PACKET` to the random folder printed by the command. Supply the log you used. The following example assumes a film.
+For a new round, add `--brief` to `prepare` to make anonymous copies, verify their pixels and return the right question in one step. Choose one command for your medium.
+
+```sh
+python3 scripts/review.py prepare private/photo.json --still finished.png --brief
+```
+
+```sh
+python3 scripts/review.py prepare private/review.json --frame 24 near.png --frame 81 wide.png --brief
+```
+
+Use the returned `packet` directory to locate the files named in `pictures`. Spawn exactly one fresh independent agent with empty history. Send only the `brief` and the anonymous pictures. Preparation leaves the verdict pending. After a failed round, add `--change` with the actual repair and keep the same log. The first-round examples below are alternatives. If you already prepared a packet, continue with the decision for that round.
+
+To check an existing pending packet again, set `PACKET` to the random folder printed by the command. Supply the log you used. The following example assumes a film.
 
 ```sh
 python3 scripts/review.py brief private/review.json --packet "$PACKET"

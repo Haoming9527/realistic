@@ -42,6 +42,14 @@ report = sightline.inspect(scene, graph, subject="^Lantern", reflector="^Mirror"
 print(report)
 ```
 
+## A joint at a known point
+
+Use [the assembly example](assembly.md#can-the-camera-see-the-join) with `--joint X Y Z` and `--beside` to examine one intended contact. Supply world coordinates in Blender units. Use separate, narrowly named mesh groups for the object and its support. This replaces `--region`. Here `--columns` sets the side length of a square in output pixels, with one ray per pixel center. The square clips to the picture edges. A point outside the camera frustum produces an input error. To measure the same visible boundary in an existing full-size PNG, add `--image`.
+
+- **Fit.** Use individual meshes. The check rejects selected dependency graph instances because the same name can identify several placements. For each group, `joint` reports a nearby evaluated mesh point and `offset_bu` from the proposed point. It uses local closest points transformed to world space. With nonuniform scale or shear these are upper bounds. Neither offset measures penetration, load or the signed distance between the two meshes.
+- **Visibility.** `center_px` is measured from the top left. `visible_samples` counts first hits on the selected object inside the patch. `others_in_view` lists up to six more objects in that group. A hit can land on any part of an object within the square. A foreground piece can hide the exact joint.
+- **Decision.** Compare both results. Two parts separated in depth can share a screen edge. Two touching parts can hide behind a rail. `passed` still reports only the requested direct and reflected counts. Check the picture before deciding to move or rebuild anything.
+
 ## Does the reflection show up in the picture?
 
 A wet footpath can reflect a shoe toward the camera while the shoe barely shows in the finished frame. Use an existing opaque SDR PNG from that camera and frame. Keep its full render dimensions and original pixel positions. The check uses FFmpeg and accepts up to 64 megapixels. It checks dimensions only. A different frame, crop, stabilization or lens distortion can put the samples in the wrong place.

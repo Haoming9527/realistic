@@ -1,27 +1,27 @@
 # Direct one photograph
 
-## Pick the picture before building the set
+## Make the first view count
 
-One sentence is enough. Where is the camera, what draws the eye, and what visible detail explains the moment? For a quiet workshop at opening time, the wheel and its long shadow can carry the shot. Keep the bright strip beneath the shutter from stealing attention. Let the rest of the shop fall into softer light.
+Picture the finished frame in one sentence. Choose a familiar dimension, the camera height and distance, and the strongest light. A simple object can carry a photograph through shape and light alone. For a narrative scene, show one specific consequence of what happened. Keep the brief intact.
 
-Compare [real photographs](reference.md) under similar light. Assign each a specific job. Use one to place the horizon and judge the size of the subject. Use a close view for the rim profile, spoke attachments and shape of the rubber at the floor. For a locked shot preserve the camera. For a new one, choose height and distance for the overlap, then lens and crop.
+Use the supplied reference or a comparable photograph. Read the horizon, overlaps, brightest area and shadow direction. One image can answer several questions. For a new view, position the lens for the overlap, then choose focal length for the crop. Preserve a locked view.
 
-## Solve the hard part first
+Build the subject, its support, the light source and the surfaces that receive or block that light. Use physical dimensions. In Blender prefer Cycles with AgX and keep geometry and materials editable. An [empty window set](starter.md) is available for tabletop subjects when it suits the brief.
 
-Build only the receiver, light, main silhouette and anything that blocks or reflects them. Use real dimensions, Cycles, scene-linear light and AgX when available. Keep sources and receivers editable.
+| If the shot depends on | Make this visible first |
+| --- | --- |
+| An object with weight | A bearing face, overlap or short shadow where it meets the support. If it floats, [separate fit from visibility](assembly.md#can-the-camera-see-the-join). |
+| Sun through an opening | Land the [cast shadow](staging.md) on an illuminated surface. Keep competing highlights away from the subject. |
+| A mirror or puddle | [Check the sightline](blocking.md) through the actual boundary. Let reflected detail change at an exposed edge. |
 
-| What has to read? | How to stage it | What could fool you? |
-| --- | --- | --- |
-| Sun shining through an opening | [Work back from the desired shadow](staging.md#land-a-wheels-shadow-on-the-floor) through the hub to the shutter. Check the ray clears the opening. | A dark wheel shape in existing shade is invisible. Put the shadow on sunlit floor and keep the tire contact readable. |
-| A subject visible only in a mirror | [Place both sides of the gap](staging.md#frame-a-doorway-in-a-mirror) from the reflected sightlines. Check the finite glass. | A ray reaches the subject but the frame clips its identifying feature. |
-| Standing water after rain | Sink part of the paving beneath one [water level](surfaces.md#standing-water-needs-a-bed). | Glossy stone also reflects. Find a submerged joint and an exposed edge in the same view. |
+## Spend one preview well
 
-Use an inexpensive framing preview for an unconstrained still. At viewing size identify the main event and its cause without the prompt. Compare large bright and dark shapes with the chosen reference. Fix a missing event or a competing highlight now. Repeat an exploratory preview only when it answers a new question. For [film](film.md) count every test within the same two or three selected stills.
+For an unrestricted still with uncertain framing, use one inexpensive preview. In a fresh background process try a third of each dimension and 8 samples. Keep the camera, light and display transform fixed. [Example command](starter.md#optional-framing-preview). Skip this for a one-render limit, films and locked review sets.
 
-## Spend the remaining detail where the eye lands
+At ordinary size, what reads first? Can you point to each required effect? Resolve empty silhouettes, missing supports or competing light before dressing the set. Another preview needs a new question that the saved pixels or geometry cannot answer.
 
-Connect supports and build silhouettes before surface texture. [Estimate the pixels](detail.md) across a seam or groove. Model breaks that interrupt the outline or highlight. Align wear with actual use. A clean arc beside the door can explain a dusty threshold better than scattered objects. Keep the quiet side of the frame quiet.
+## Finish the picture
 
-At native resolution inspect contacts, repeated patterns and denoised highlights. After each fix compare the same part of the picture and a protected detail. Check [a boundary](sightline.md#does-the-boundary-read) if smoothing erased the material transition.
+Model edges that change the outline or catch a highlight. Match [surface scale](surfaces.md) to the real object. Keep shine out of base color. Put abrasion where a hand touches, water below a leak, dust beyond reach. Leave undisturbed surfaces quiet.
 
-Reserve review time up front. Save a complete scene and image early when a deadline applies. For every finished round spawn **exactly one fresh independent blind sub-agent** with empty history. Give only the anonymous delivery image and [neutral brief](blind-review.md#neutral-reviewer-brief). Repair and repeat with the same view until the first pass or a user constraint stops work. No fixed round limit. Preserve failures. If review is unavailable leave approval pending. After approval [verify the pixels](review-log.md#one-photograph), reopen the editable scene and deliver both unchanged.
+Return to delivery settings. Save the scene and one complete image. Check the whole composition and then native detail. Use [one fresh blind reviewer](blind-review.md#neutral-reviewer-brief) per finished round. Check that the repair preserves what already worked. Keep the view stable until the first pass or a user constraint stops work. [Verify the approved pixels](review-log.md#one-photograph) and reopen the scene before handoff.

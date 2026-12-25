@@ -33,10 +33,22 @@ blender -b window.blend --disable-autoexec --python-exit-code 2 -P scripts/block
 
 Read the ratio of lit to visible samples. Try the same probe on `'^Back wall'`. Some rays should meet the window surround or the objects on the ledge. Turn the sun upward and check which paths close. A ray count can test placement before sampling expensive indirect light.
 
+## Optional framing preview
+
+Use this only when an extra framing preview is allowed for a single photograph. Skip it during film review and when the user allows one render. Start from a saved copy in a fresh process. Keep the same light, lens, crop and view transform. Choose a new output prefix.
+
+```sh
+blender -b --disable-autoexec window.blend --python-exit-code 2 \
+  --python-expr "import bpy; s=bpy.context.scene; s.render.resolution_percentage=33; s.cycles.samples=8; s.cycles.use_adaptive_sampling=False" \
+  -o //framing- -f 1
+```
+
+On the included set this produces a 594 × 396 framing check with at most 8 samples per pixel. Use it for silhouette, overlap and broad light. Fine surface noise and small highlights need the full picture. These overrides disappear when Blender exits. For other Cycles scenes, keep a lower existing sample count or resolution and check for compositor outputs before running.
+
 ## Make the photograph
 
 ```sh
-blender -b window.blend --disable-autoexec -o //window-light- -f 1
+blender -b --disable-autoexec window.blend -o //window-light- -f 1
 ```
 
 This writes `window-light-0001.png` next to the scene. Use a fresh prefix to preserve earlier versions. Sampling time depends on the device. Look for a cast shadow that describes the opening, the thin unglazed foot meeting its own shadow and highlights that change as the glaze pools in each groove. Check the leaf silhouettes where the sprig turns toward the light.

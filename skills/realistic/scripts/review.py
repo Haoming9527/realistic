@@ -354,11 +354,14 @@ def prepare(args, log):
             entry["inputs"] = inputs
         log["rounds"].append(entry)
         state(log)
+        result = {"packet": str(packet), "pictures": [f"{key}.png" for key in frames]}
+        if args.brief:
+            result.update(checked_brief(packet, log))
         save(args.log, log)
     except BaseException:
         shutil.rmtree(packet)
         raise
-    return {"packet": str(packet), "pictures": [f"{key}.png" for key in frames]}
+    return result
 
 
 def check_copies(folder, log):
@@ -387,10 +390,10 @@ def check_copies(folder, log):
     return labels
 
 
-def brief(args, log):
+def checked_brief(packet, log):
     """Return the matching question and labels without any production context."""
     require(state(log) == "pending", "Only a pending round needs a reviewer")
-    pictures = check_copies(args.packet, log)
+    pictures = check_copies(packet, log)
     # The same questions are used for manual and scripted reviews.
     guide = Path(__file__).resolve().parents[1] / "references" / "blind-review.md"
     text = guide.read_text(encoding="utf-8")
@@ -448,7 +451,7 @@ def run(args):
     if args.action == "prepare":
         return prepare(args, log)
     if args.action == "brief":
-        return brief(args, log)
+        return checked_brief(args.packet, log)
     if args.action == "record":
         record(args, log)
     current = state(log)
@@ -536,6 +539,11 @@ def main():
                 help="one finished photograph",
             )
             parser.add_argument("--change", action="append", default=[])
+            parser.add_argument(
+                "--brief",
+                action="store_true",
+                help="verify the anonymous copies and include the neutral reviewer question",
+            )
         elif action == "status":
             parser.add_argument(
                 "--still",

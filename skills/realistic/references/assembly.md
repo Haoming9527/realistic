@@ -2,6 +2,27 @@
 
 Use this when a join floats, a sliding panel clips or a moving character pulls clothing out of shape. These checks use geometry and require no render.
 
+## Can the camera see the join?
+
+Follow the load from the subject into its support. A convincing connection usually has a readable bearing face, an overlap or a short shadow. Look for the same evidence in the first permitted picture.
+
+If the connection looks wrong, choose a point where two **surfaces** should meet. For a chair on a floor, use the front of a foot at floor height. In a trusted Blender scene, substitute the mesh names and world coordinates.
+
+```sh
+blender -b --disable-autoexec room.blend --python-exit-code 2 -P scripts/sightline.py -- \
+  --subject '^Front foot' --beside '^Floor' --joint 0.32 -0.18 0 --columns 48 --min-direct 0
+```
+
+The [camera check](sightline.md) aims at this world point and reports how close each mesh comes to it and how much of each object is visible nearby. Use the results to choose a repair.
+
+| Evidence | Next move |
+| --- | --- |
+| A surface misses the chosen point | Check the coordinates, evaluated pose, scale and intended clearance. Measure along the contact normal before moving anything. |
+| Both surfaces reach the point, but one is hidden | Inspect the nearest visible surfaces in the report. Show a plausible edge, bearing plate or fixing from the locked camera when appropriate. |
+| Both are visible, yet the subject looks weightless | Inspect the [contact shadow](lightpath.md#does-the-shadow-show-up-in-the-picture), local bounce and [detail width](detail.md). A wider cast shadow can remain visible when the tiny contact blurs away. |
+
+Check an intentional clearance as a control. A swinging panel needs room to travel. Preserve the gap at its free edge while giving the hinge a credible attachment.
+
 ## Plan the assembly
 
 From [matched references](reference.md), record each part's dimensions, attachment, pivot or travel, and intended clearance. Calibrate front and side views to the same known dimension. Mark inferred depths and generated proportions as estimates. Check the assembled size against a measurement left out of the fit.

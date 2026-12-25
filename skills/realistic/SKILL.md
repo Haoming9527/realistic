@@ -1,39 +1,31 @@
 ---
 name: realistic
-description: "Build, repair and independently review photorealistic 3D scenes, Blender photographs, cinematic films and interactive worlds. Use when a render looks artificial, a real place must be reconstructed, or the user wants a realistic camera move, material, lighting change or walkable environment in Blender, Three.js or an existing renderer. Keep ordinary photos, flat artwork and UI tasks in their requested medium."
+description: "Build or repair photorealistic 3D scenes, Blender photographs, cinematic films and walkable worlds. Use for realistic lighting, materials, camera moves, real locations, CGI cleanup and independent visual review in Blender, Three.js or an existing renderer. Keep ordinary photo edits, flat artwork and UI in their requested medium."
 ---
 
 # Realistic
 
-Deliver the requested photograph, film or place with editable source. Keep the user's engine, framing, timing, asset and cost constraints. Read one route and the relevant part of [blind review](references/blind-review.md). Start building. Open a helper only for a specific problem.
+Work on the requested scene immediately. Keep the user's engine, assets, budget, camera and timing constraints. Save editable source. Open only the route you need.
 
-## Direct the shot
+- **[Photograph](references/photograph.md)** — establish the view, subject and light. One finished picture per round.
+- **[Repair](references/diagnosis.md)** — preserve the original shot. Locate the visible fault before changing anything. Use the review rules for the requested medium.
+- **[Film](references/film.md)** — lock two or three representative frame numbers. Render only those stills per round, including all diagnostics. No animation drafts.
+- **[Interactive](references/interactive.md)** — build one navigable space. Capture two or three repeatable views in the application. Test movement separately.
 
-| Request | First decision |
-| --- | --- |
-| [Blender photograph](references/photograph.md) | Choose where the photographer stands and what catches the eye first. |
-| [Film](references/film.md) | Block the timed moves or [preserve the existing shots](references/cinema.md). Lock two or three representative frame numbers. |
-| [Walkable world](references/interactive.md) | Make one space convincing on approach, at arm's length and on the return walk. |
-| Repair | Keep the strongest part of the supplied frame. [Trace the weakest visible detail](references/diagnosis.md) to the actual object, material or light. |
+## Before adding detail
 
-Choose [a real reference](references/reference.md) for the light and one for construction. For a named place verify a dimension and another viewpoint. For a new world without a target, generate a concept first when permitted. A Blender-only or no-generation brief excludes generated concepts and textures.
+Use the supplied target or [photographic evidence](references/reference.md) for scale and light. For a new world without a target, make a concept first if permitted. Blender-only work stays in Blender.
 
-**Work backward from one visible event.** Picture what happened a minute earlier. Name the easiest way to misread the shot and the cue that rules it out. A red reflection can be wet stone. A reflection that bridges a joint and breaks on an exposed corner reveals a puddle. Reserve space for that cue in the frame.
+1. **Frame the request.** Identify the single detail that makes the shot unmistakable. Reserve room for it. [Place a critical shadow or reflection](references/staging.md) before building the surrounds.
+2. **Show weight and light.** Trace the subject to its support and the light to the surface it reaches. Make the connection visible at viewing size. [Check a hidden joint](references/assembly.md#can-the-camera-see-the-join) before moving anything.
+3. **Check the brief.** Locate every requested effect in the allowed view. Preserve one successful detail while repairing the weakest one. Open [tools](references/tools.md) only to answer a specific question.
 
-1. **Stage it before dressing it.** For a critical reflection or cast shadow, [solve the placement from the camera](references/staging.md). [Check for obstructions](references/blocking.md) on the rough set. Look for the event at normal viewing size in the first permitted picture.
-2. **Match the reference.** Compare the main silhouette, where the light ends and which surfaces remain quiet. Build supports, contact and one [material transition](references/surfaces.md) at the [scale the lens resolves](references/detail.md). Give wear a cause. Keep shine out of base color. Cut details that compete with the subject.
-3. **Protect the brief.** Check each requested effect in the delivered framing. Recheck the cue and one nearby detail after repairs. If a change hides the cue, keep the better parts and revise the cause. Use [existing pixels](references/patches.md) or [a surface boundary](references/sightline.md#does-the-boundary-read) when uncertain.
+## Independent review
 
-## Review the finished pictures
+**Spawn exactly one fresh independent blind-review sub-agent per finished round**, with empty history (`fork_turns="none"` in Codex). Send only anonymous pictures and the [neutral brief](references/blind-review.md#neutral-reviewer-brief). Keep instructions, sources and prior results private. [Prepare copies and the brief together](references/review-log.md#get-the-neutral-question) with `review.py prepare --brief` if useful.
 
-**Spawn exactly one fresh independent blind-review sub-agent per round.** Use empty history (in Codex, `fork_turns="none"`). Give it only anonymous images and the [neutral brief](references/blind-review.md#neutral-reviewer-brief). Keep the request, engine, references and prior verdicts private. The builder checks fidelity separately.
+Require a verdict for each view and overall. For CGI, request the three to five strongest tells, fewer if fewer exist. Each needs a location, evidence, physical explanation, specific correction and visible check.
 
-- **Photograph** — one finished frame at delivery resolution per round. Deliver approved pixels unchanged.
-- **Film** — only the same two or three stills per round, including diagnostics. No animation drafts. Render the full film once after all views and the set pass together.
-- **Interactive** — two or three repeatable captures. Check movement, thresholds and controls separately.
+**Repair and repeat until every view and the set pass together. No fixed round limit.** [Record what changed](references/learning.md). When a flaw returns, test a different cause. Never seek another verdict on identical pictures. Stop at the first pass. Honor user limits. Report interrupted or unavailable review honestly. Measurements and self-review cannot grant approval.
 
-Require a live-action or CGI verdict for each view and overall. Get the three to five strongest tells, fewer if fewer exist. For each require location, visible evidence, detailed explanation, physical repair and a verification step.
-
-**Repair and repeat until the first full pass. No fixed round limit.** [Record findings and changes](references/learning.md). If a finding returns, check prior attempts and change the underlying approach. Never resubmit unchanged images. Metrics cannot grant approval. Respect explicit user limits. If independent review is unavailable or interrupted, report the actual status and unresolved issues. Hold full film rendering pending approval.
-
-Return the artifact first, with source, credits, checks, review history and limits. [Verify the encoded film](references/delivery.md). For an explicit comparison, [set fair conditions](references/comparison.md) before starting. [Tools](references/tools.md) and [techniques](references/techniques.md) are available by symptom.
+Deliver the approved photograph unchanged. Render the full film once after approval and [check the encode](references/delivery.md). Include source, credits, checks, verdicts and limits. Run [comparisons](references/comparison.md) only when requested.

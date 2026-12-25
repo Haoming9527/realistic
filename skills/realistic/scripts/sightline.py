@@ -3,12 +3,81 @@
 
 import argparse
 import json
+import math
 import re
 import subprocess
 import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 from statistics import median
+
+
+def joint_window(scene, camera, point, size):
+    """Center a pixel grid on a proposed contact, without moving the lens."""
+    from bpy_extras.object_utils import world_to_camera_view
+    from mathutils import Vector
+
+    if len(point) != 3 or not all(math.isfinite(x) for x in point):
+        raise ValueError("Use three finite world coordinates for --joint")
+    u, v, depth = world_to_camera_view(scene, camera, Vector(point))
+    if not camera.data.clip_start <= depth <= camera.data.clip_end:
+        raise ValueError("Joint is behind the camera or outside its clipping range")
+    if not (0 <= u <= 1 and 0 <= v <= 1):
+        raise ValueError("Joint is outside the frame. Check its world coordinates.")
+    render = scene.render
+    w = max(1, render.resolution_x * render.resolution_percentage // 100)
+    h = max(1, render.resolution_y * render.resolution_percentage // 100)
+    x, y = u * w, (1 - v) * h
+    left, top = round(x - size / 2), round(y - size / 2)
+    right, bottom = min(w, left + size), min(h, top + size)
+    left, top = max(0, left), max(0, top)
+    return (
+        (left / w, top / h, right / w, bottom / h),
+        right - left,
+        bottom - top,
+        {
+            "world": list(point),
+            "center_px": [x, y],
+            "clipped": size > min(right - left, bottom - top),
+        },
+    )
+
+
+def joint_surface(scene, graph, names, joint, visible):
+    """Find a nearby point on the evaluated mesh and report its visibility in the patch."""
+    from mathutils import Vector
+
+    target = Vector(joint)
+    best = None
+    for name in sorted(names):
+        obj = scene.objects[name].evaluated_get(graph)
+        if obj.type != "MESH" or obj.hide_render or not obj.data.polygons:
+            continue
+        matrix = obj.matrix_world
+        try:
+            local = matrix.inverted() @ target
+        except ValueError:
+            continue
+        found, position, _, _ = obj.closest_point_on_mesh(local)
+        if not found:
+            continue
+        world = matrix @ position
+        distance = (target - world).length
+        if best is None or distance < best["offset_bu"]:
+            best = {
+                "object": name,
+                "point": list(world),
+                "offset_bu": distance,
+                "visible_samples": visible[name],
+            }
+    if best is None:
+        raise ValueError("Each side of --joint needs an evaluable, render-enabled mesh")
+    best["others_in_view"] = [
+        [name, count]
+        for name, count in visible.most_common()
+        if name in names and name != best["object"]
+    ][:6]
+    return best
 
 
 def boundary(camera, cells, neighbor, still=None):
@@ -91,10 +160,13 @@ def inspect(
     image=None,
     pair_radius=None,
     beside=None,
+    joint=None,
 ):
     """Trace a sparse grid and optionally check reflections or a visible boundary."""
     if not 8 <= columns <= 512:
         raise ValueError("Use 8 to 512 columns")
+    if joint is not None and (region is not None or not beside):
+        raise ValueError("--joint needs --beside and replaces --region")
     if region is None:
         region = (0.0, 0.0, 1.0, 1.0)
     u0, v0, u1, v1 = region
@@ -128,15 +200,27 @@ def inspect(
             raise ValueError("Selectors overlap")
         patterns[label] = matched
     render = scene.render
-    aspect = (
-        render.resolution_x
-        * render.pixel_aspect_x
-        / (render.resolution_y * render.pixel_aspect_y)
-    )
-    cell_rows = columns * (v1 - v0) / (aspect * (u1 - u0))
-    if cell_rows > 500000:
-        raise ValueError("Region too narrow for that grid")
-    rows = max(1, round(cell_rows))
+    if joint is not None:
+        selected = patterns["subject"] | patterns["beside"]
+        if any(
+            item.is_instance and item.object.name in selected
+            for item in graph.object_instances
+        ):
+            raise ValueError(
+                "Use uninstanced meshes for --joint to identify each occurrence"
+            )
+        region, columns, rows, contact = joint_window(scene, camera, joint, columns)
+        u0, v0, u1, v1 = region
+    else:
+        aspect = (
+            render.resolution_x
+            * render.pixel_aspect_x
+            / (render.resolution_y * render.pixel_aspect_y)
+        )
+        cell_rows = columns * (v1 - v0) / (aspect * (u1 - u0))
+        if cell_rows > 500000:
+            raise ValueError("Region too narrow for that grid")
+        rows = max(1, round(cell_rows))
     if rows * columns > 500000:
         raise ValueError("Choose fewer columns")
     still = None
@@ -318,6 +402,16 @@ def inspect(
     }
     if beside is not None:
         result["boundary"] = boundary(result, cells, adjacent, still)
+    if joint is not None:
+        contact["subject"] = joint_surface(scene, graph, targets, joint, primary)
+        contact["support"] = joint_surface(scene, graph, neighbors, joint, primary)
+        contact["limits"] = (
+            "Offsets run from the chosen point to each mesh in Blender units. "
+            "Local closest points give upper bounds under nonuniform scaling. "
+            "Visible samples count each named object inside the crop, not the exact point. "
+            "These checks cannot certify a joint or a visible attachment."
+        )
+        result["joint"] = contact
     if image is not None and reflector is not None:
         result["reflection_contrast"] = lightpath.paired_contrast(
             still,
@@ -343,6 +437,13 @@ def main():
     parser.add_argument("--reflector")
     parser.add_argument(
         "--beside", help="trace where the subject meets these objects in the image"
+    )
+    parser.add_argument(
+        "--joint",
+        type=float,
+        nargs=3,
+        metavar=("X", "Y", "Z"),
+        help="with --beside, center a --columns pixel square on a world-space contact",
     )
     parser.add_argument("--through", help="treat these names as optically clear")
     parser.add_argument("--frame", type=int, help="defaults to the current frame")
@@ -393,6 +494,7 @@ def main():
             image=args.image,
             pair_radius=args.pair_radius,
             beside=args.beside,
+            joint=args.joint,
         )
         minimum = (
             args.min_reflected

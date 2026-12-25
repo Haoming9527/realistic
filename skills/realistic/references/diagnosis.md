@@ -1,6 +1,12 @@
 # Trace a visible defect to its cause
 
-During [blind review](blind-review.md), use only the one finished photograph or the two or three selected production stills per round. Inspect numbers between rounds. No extra views, diagnostic renders or animation before a pass. Preserve any locked camera and focus choices.
+## Start a repair
+
+Work on an editable copy. Lock the camera, crop, timing, focus and grade unless a change is requested. Inspect the supplied view first. Mark the faulty area and one detail to preserve. With only a scene file, inspect the evaluated meshes, materials and light paths before spending a render. With only a picture, separate visible facts from guesses about the missing set.
+
+Try the smallest physical correction that addresses the evidence. A floating chair may have a gap, a hidden foot or a washed-out shadow. [Check the join](assembly.md#can-the-camera-see-the-join), then the light. Lower the chair only for a measured gap. If only one render is allowed, reserve it for the corrected result and report the review outcome.
+
+During [blind review](blind-review.md), use only the one finished photograph or the two or three selected production stills per round. Inspect numbers between rounds. No extra views, diagnostic renders or animation before a pass.
 
 ## When the same complaint returns
 

@@ -308,6 +308,27 @@ class Review(unittest.TestCase):
         grade.write_bytes(b"grade")
         self.assertEqual(self.cli("status", *sources)["state"], "approved")
 
+    def test_prepare_with_brief_is_one_unjudged_round(self):
+        packet = self.cli("prepare", "--still", "first.png", "--brief")
+        self.assertEqual(set(packet), {"packet", "pictures", "brief"})
+        self.assertIn("genuine camera photograph", packet["brief"])
+        self.assertNotIn("first.png", packet["brief"])
+        self.assertEqual(packet["pictures"], ["A.png"])
+        image = Path(packet["packet"]) / "A.png"
+        self.assertNotIn(b"private", image.read_bytes())
+        self.assertEqual(self.cli("status", code=1)["state"], "pending")
+        self.cli("prepare", "--brief", "--still", "second.png", code=2)
+        self.assertEqual(self.cli("status", code=1)["round"], 1)
+
+    def test_prepare_with_brief_matches_an_independent_packet_check(self):
+        packet = self.cli("prepare", "--brief", *self.frames)
+        folder = packet.pop("packet")
+        self.assertEqual(packet, self.cli("brief", "--packet", folder))
+        self.assertEqual(packet["pictures"], ["A.png", "B.png"])
+        self.assertIn("genuine live-action footage", packet["brief"])
+        self.assertNotIn(str(self.log), json.dumps(packet))
+        self.assertNotIn("24", packet["brief"])
+
     def test_blind_brief_never_contains_project_context(self):
         directory = self.cli("prepare", *self.frames)["packet"]
         packet = ["--packet", directory]
