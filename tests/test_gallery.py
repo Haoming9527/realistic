@@ -63,6 +63,7 @@ class Gallery(unittest.TestCase):
         page.close()
 
     def check_scroll(self, browser):
+        install_command = "npx skills add Haoming9527/realistic"
         for width, height in [(390, 844), (1366, 820)]:
             page = browser.new_page(viewport={"width": width, "height": height})
             page.set_default_timeout(4000)
@@ -78,7 +79,7 @@ class Gallery(unittest.TestCase):
             self.assertLessEqual(rect["x"] + rect["width"], width)
             self.assertLessEqual(rect["y"] + rect["height"], height)
             quick.click()
-            self.assertEqual(page.evaluate("window.lastCopy"), "npx skills add Haoming9527/realistic")
+            self.assertEqual(page.evaluate("window.lastCopy"), install_command)
             # Evaluate the painted opening at fixed positions in both directions.
             # Resize recalculates from the exact scroll offset without wheel easing.
             page.evaluate("document.querySelector('.vista img').decode()")
@@ -132,7 +133,7 @@ class Gallery(unittest.TestCase):
             }""")
             tabs = page.get_by_role("tab")
             self.assertEqual(
-                tabs.all_text_contents(), ["Your agent", "skills.sh", "Codex", "Claude plugin"]
+                tabs.all_text_contents(), ["Your agent", "Skills", "Codex", "Claude plugin"]
             )
             self.assertEqual(page.locator('[role="tabpanel"]').count(), 4)
             for method in ("agent", "skills", "codex", "claude"):
@@ -156,24 +157,45 @@ class Gallery(unittest.TestCase):
                 self.assertEqual(page.evaluate("document.body.scrollWidth"), width)
             page.locator("#tab-agent").press("ArrowRight")
             self.assertTrue(page.locator("#tab-skills:focus-visible").is_visible())
-            page.locator("#via-skills button").click()
+            command = page.locator("#command")
+            copy = page.locator("#via-skills button")
+            copy.click()
             page.wait_for_selector("#notice")
             self.assertEqual(page.locator("#notice").inner_text(), "Install instructions copied")
-            self.assertEqual(
-                page.locator("#command").inner_text(),
-                "npx skills add Haoming9527/realistic",
-            )
+            self.assertEqual(command.inner_text(), install_command)
             if width < 500:
                 page.evaluate("document.fonts.ready")
-                for phone in (320, 375, 390, 393, 412):
+                for phone in (320, 360, 375, 390, 393, 412, 430):
                     with self.subTest(phone=phone):
                         page.set_viewport_size({"width": phone, "height": height})
+                        page.evaluate("window.lastCopy = null")
+                        copy.click()
+                        self.assertEqual(page.evaluate("window.lastCopy"), install_command)
                         boxes = [tab.bounding_box() for tab in tabs.all()]
-                        self.assertEqual(len({b["y"] for b in boxes}), 2 if phone == 320 else 1)
-                        for box in boxes:
+                        self.assertEqual(len(boxes), 4)
+                        self.assertEqual(len({b["y"] for b in boxes}), 1)
+                        button = copy.bounding_box()
+                        for box in [*boxes, button]:
                             self.assertGreaterEqual(min(box["width"], box["height"]), 44)
                             self.assertGreaterEqual(box["x"], 0)
                             self.assertLessEqual(box["x"] + box["width"], phone)
+                        # Measure the rendered text, since a fixed-height box can hide a second line.
+                        text = command.evaluate("""code => {
+                          const range = document.createRange();
+                          range.selectNodeContents(code);
+                          const rect = range.getBoundingClientRect();
+                          return {lines: range.getClientRects().length,
+                            size: parseFloat(getComputedStyle(code).fontSize),
+                            fits: code.scrollWidth <= code.clientWidth && code.scrollHeight <= code.clientHeight,
+                            left: rect.left, right: rect.right, center: rect.y + rect.height / 2};
+                        }""")
+                        self.assertEqual(text["lines"], 1)
+                        self.assertGreaterEqual(text["size"], 11)
+                        self.assertTrue(text["fits"])
+                        self.assertGreaterEqual(text["left"], 0)
+                        self.assertLessEqual(text["right"], button["x"])
+                        self.assertLessEqual(button["y"], text["center"])
+                        self.assertLessEqual(text["center"], button["y"] + button["height"])
             page.close()
 
     def check_viewport(self, browser, width):
