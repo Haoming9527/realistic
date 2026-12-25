@@ -118,6 +118,23 @@ class InstalledSkill(unittest.TestCase):
                         }
                         self.assertIn(unquote(url.fragment), anchors, href)
 
+    def test_repository_language(self):
+        root = SOURCE.parents[1]
+        if not (root / ".git").exists() or not shutil.which("git"):
+            self.skipTest("Needs a Git checkout")
+        files = subprocess.check_output(["git", "ls-files", "-z"], cwd=root)
+        han = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\U00020000-\U000323af]")
+        for name in os.fsdecode(files).split("\0"):
+            if not name or name == "README_zh-CN.md":
+                continue
+            self.assertNotRegex(name, han)
+            path = root / name
+            if not path.is_file() or path.is_symlink():
+                continue
+            data = path.read_bytes()
+            if b"\0" not in data:
+                self.assertIsNone(han.search(data.decode("utf-8")), name)
+
     def test_import_keeps_project_modules_available(self):
         # A shoot can have its own blocking.py for the performers.
         with TemporaryDirectory() as folder:
@@ -151,6 +168,11 @@ assert blocking.actor == 42
             ("media/continuity.py", "--help"),
             ("receipts.py",),
             ("projection.py", "--help"),
+            ("reference_fit.py", "--help"),
+            ("reconstruct.py", "--help"),
+            ("geometry_check.py", "--help"),
+            ("art_direction.py", "--help"),
+            ("progress.py", "--help"),
             ("lessons.py", "--help"),
             ("review.py", "--help"),
             ("media/delivery.py", "--help"),

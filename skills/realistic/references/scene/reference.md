@@ -38,6 +38,8 @@ Start with the supplied view or original shot. Otherwise choose a photograph, a 
 
 Use the concept for composition and atmosphere. Let measured evidence override invented geometry. Save the intended camera pose, crop, time, exposure and scene seed with a few observable anchors. For example, a fictional ferry shelter might have posts 3 m apart, the nearest post at 22% of frame width from the left, and a distant beacon just visible above the handrail. A wet sill reflects the sky while sheltered concrete stays matte.
 
+For a reference chosen for its mood, [compare the light and color](art-direction.md) on equivalent surfaces while allowing a different layout. For an exact reconstruction with known camera poses, [recover landmark positions](reconstruction.md) before refining materials.
+
 ## Measure framing error
 
 Before detailing, name a few precise points across the crop, such as the near post's top corner, a rail joint and the tip of the beacon. Save their intended positions as `target.json`. Use delivery dimensions and fractions `[x / width, y / height]` from the top left, increasing right and down.

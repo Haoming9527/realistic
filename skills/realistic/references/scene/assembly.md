@@ -29,6 +29,8 @@ From [matched references](reference.md), record each part's dimensions, attachme
 
 For example, a 900 mm wide sliding door travels 850 mm at a ferry shelter. A flat threshold under its whole sweep needs at least 1,750 mm of length. The door leaf should clear it by 3 ± 1 mm in this design. A mounting plate may require flush contact. Check each interface separately.
 
+For a quick check across renderers, [export the relevant parts](geometry-check.md) at the poses that risk collision. Use actual surface measurements for a curved or sloping interface.
+
 ## Measure the moving gap in Blender
 
 Run this in Blender's Text Editor on an editable copy. Set the mesh names and frames to the closed, middle and open poses. Check that the scene's unit scale matches a known length. With Z up, the test measures the lowest point of the evaluated leaf above the highest point of the threshold in world space.

@@ -1,7 +1,7 @@
 [![Realistic — Build a world. Step inside.](.github/realistic.jpg)](https://haoming9527.github.io/realistic/)
 
 <p align="center">
-  <a href="README_zh-CN.md">简体中文</a> ·
+  <a href="README_zh-CN.md">Simplified Chinese</a> ·
   <a href="https://haoming9527.github.io/realistic/"><strong>Demo ↗</strong></a> ·
   <a href="#benchmarks">Benchmarks</a> ·
   <a href="#try-a-prompt">Prompts</a> ·
@@ -75,6 +75,17 @@ In the workshop shot, the wheel’s shadow can look perfect at both ends of the 
 2. **Check the image.** For a still, review one finished picture. For a film, check two or three fixed frames. For a walkthrough, [capture the view](skills/realistic/references/three/browser-check.md) as the camera moves.
 3. **Get a blind review.** One fresh reviewer sees the images and a [neutral question](skills/realistic/references/review/review-log.md#get-the-neutral-question). It identifies the strongest signs of CGI, suggests a physical fix and explains how to verify it.
 4. **Check the repair.** Repeat on the same views until the set passes or [you approve it](skills/realistic/references/review/blind-review.md#ask-for-human-review). For films, render the full sequence once, then check motion, sound and encoding.
+
+## What the agent can check
+
+A glass sculpture hangs above a staircase. How high is it, does it clear the rail, and will a lighting change erase its outline? The agent can answer each question from different evidence.
+
+- [Reconstruct landmarks](skills/realistic/references/scene/reconstruction.md) from calibrated views and check the result from a third angle.
+- [Measure the gap](skills/realistic/references/scene/geometry-check.md) between the sculpture and the rail in the actual scene.
+- [Compare light and color](skills/realistic/references/scene/art-direction.md) where the glass meets the background.
+- [Check a revision](skills/realistic/references/scene/progress.md) for unintended changes to a detail you liked.
+
+These checks work with Blender, Three.js, Godot and Unreal Engine. The agent chooses the checks relevant to your scene.
 
 ## Renderer guides
 

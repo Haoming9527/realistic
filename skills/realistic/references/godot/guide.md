@@ -38,15 +38,15 @@ func panel() -> void:
     add_child(part)
 ```
 
-`rounded_box(size_m, radius_m, steps)` preserves the outside dimensions. Use a radius below half the shortest dimension. Reuse the mesh for identical parts. The UVs span each face independently.
+`rounded_box(size_m, radius_m, steps)` preserves the outside dimensions. Use a radius below half the shortest dimension. The UVs span each face independently.
 
-`finish(tint, roughness, metalness, tile_m, variation, relief, seed)` builds seamless mipmapped roughness and normal textures. A longer tile axis stretches the pattern in that local direction. Use near-equal axes on granular surfaces. Variation is the maximum roughness offset. Relief controls normal strength, without changing the silhouette. Create each material once and share it. Supply actual maps for identifiable grain, lettering and large marks.
+`finish(tint, roughness, metalness, tile_m, variation, relief, seed)` builds seamless mipmapped roughness and normal textures. A longer tile axis stretches the pattern in that local direction. Use near-equal axes on granular surfaces. Variation is the maximum roughness offset. Relief controls normal strength, without changing the silhouette. Match each finish to its surface and wear. Supply actual maps for identifiable grain, lettering and large marks.
 
 For a static interior with a working probe backend call `Kit.room_probe(self, room_center, room_size)` after furnishing it. Use a world-space center in free space, an axis-aligned room and a parent at unit scale. Allow the probe to finish drawing. Check a reflected opening against the actual wall. If absent, check the renderer and capture layers. With no local probe support, use a suitable environment or a supported reflection technique. Avoid painting highlights into the base color.
 
 ### Build connected structures
 
-For repeated braces, tubes, rails or wire runs, use paired local endpoints and shared connection coordinates. Give the joint a visible collar, fastener or transition in section. Reuse a batch per material and spatial region to keep culling useful.
+For repeated braces, tubes, rails or wire runs, use paired local endpoints and shared connection coordinates. Give the joint a visible collar, fastener or transition in section. If draw calls become expensive, test spatial batching against the original capture and frame time.
 
 ```gdscript
 var points := PackedVector3Array([Vector3.ZERO, Vector3.UP, Vector3.UP, Vector3.RIGHT])

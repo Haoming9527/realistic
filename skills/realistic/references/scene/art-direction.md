@@ -1,0 +1,45 @@
+# Direct the eye with light and color
+
+Start with the first thing a viewer should notice at thumbnail size. Name a second cue that gives it meaning. A bright instrument face can lead to a hand in shadow. A dark ridge can lead to a strip of daylight beneath the clouds. In a low-key interior, a subtle edge may matter more than a brighter subject.
+
+Choose an approved [target](reference.md#set-the-target-before-building) for this relationship. Record the intended light source, which side it reaches and where its effect should stop. Preserve deliberate differences in weather, palette and composition. Without a suitable image, sketch the order of light and dark in words and check it visually.
+
+## Compare existing pictures
+
+For each selected view, reuse the existing SDR image from Blender, Three.js, Unreal Engine or Godot. Keep camera, exposure, display transform and time fixed between repairs. Use flattened, upright sRGB images. An 8-bit PPM needs only Python. PNG and JPEG require local FFmpeg. Use an existing opaque frame from an HDR pipeline after its intended display transform.
+
+Save this example as `look.json`. Replace the paths and boxes with observations from the pictures. Compare similar materials away from edges and glare. To test the direction of the key, sample two sides of the same form.
+
+```json
+{
+  "reference": "assets/target.png",
+  "capture": "previews/locked.png",
+  "focus": "lit face",
+  "regions": {
+    "lit face": [0.35, 0.35, 0.08, 0.12],
+    "turned face": [0.46, 0.35, 0.08, 0.12],
+    "background": {
+      "reference": [0.75, 0.3, 0.07, 0.15],
+      "capture": [0.8, 0.4, 0.07, 0.15]
+    }
+  }
+}
+```
+
+Use fractions `[left, top, width, height]` from the upper left. The focus needs at least one separate comparison area. Use paired boxes for matching features at different positions. For an exact rebuild, [measure framing drift](reference.md#measure-framing-error) separately.
+
+```sh
+python3 "$R/scripts/art_direction.py" look.json --sheet reviews/look-01.png
+```
+
+Image paths resolve beside the manifest. The optional sheet needs a fresh path in an existing directory relative to the working folder. The reference appears on the left. Use the small previews for layout and the originals for detail. Keep the sheet and JSON private. Give the [blind reviewer](../review/blind-review.md) only the anonymous finished views and neutral question. Stay within the existing frame budget.
+
+## Decide what to change
+
+The [helper](../../scripts/art_direction.py) measures original pixels. JSON reports mean display RGB and luma on a 0–255 scale. All deltas subtract the reference from the capture. Small changes can come from compression or sampling. Compare them against a nearby uniform region before acting.
+
+- Read `focus_minus_region_luma` in order of absolute change. A shift from +45 to −15 means the focus went from brighter to darker than that region. Check a moved shadow or misplaced fill before changing the whole exposure.
+- If `delta_luma` is similar everywhere and separation holds, check exposure and output transforms. For a single drifting patch, trace that light path.
+- `delta_color_rgb` subtracts the luma change from each channel change. A positive red residual and negative blue one suggest a warmer patch. A shared shift suggests checking white balance. A local shift suggests checking tint, material or nearby bounce.
+
+Pick the largest **unintended** difference. Make one physical correction and check the same areas on the next permitted view. Preserve the strongest original cue. Region averages can hide a wrong shadow edge or silhouette. They cannot establish light direction, fidelity or photographic realism on their own.

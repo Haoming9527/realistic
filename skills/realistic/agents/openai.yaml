@@ -1,4 +1,4 @@
 interface:
   display_name: "Realistic"
   short_description: "Build believable 3D places, stills and films"
-  default_prompt: "Use $realistic to make a Blender photograph of a bicycle workshop at sunrise. A wheel casts spoke shadows across a worn wooden floor."
+  default_prompt: "Use $realistic to build an original, editable 3D scene from my brief and check the result with an independent visual review."

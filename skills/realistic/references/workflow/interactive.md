@@ -16,7 +16,7 @@ For Three.js, start with the [lighting and materials kit](../three/three-kit.md)
 
 ## Divide the work
 
-Set a frame budget on the target device. At 60 Hz the whole frame has 16.7 ms. Record actual render dimensions, cold load, shader warm-up and median and 95th percentile frame times along the route. Time GPU passes where supported. Batch by region, instance repeated pieces with stable seeds and cull tiny distant detail. Try a smaller reflection target before lowering overall resolution.
+Set a frame budget on the target device. At 60 Hz the whole frame has 16.7 ms. Record actual render dimensions, cold load, shader warm-up and median and 95th percentile frame times along the route. Time GPU passes where supported. If the route misses its budget, [compare measurements](../scene/progress.md) for the same camera poses and device. Optimize the measured bottleneck. Check that distant silhouettes, reflections and authored variation survive the change.
 
 Choose the split according to what changes. Use [look development](../scene/look.md) for light paths and material checks.
 

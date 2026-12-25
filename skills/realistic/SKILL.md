@@ -5,7 +5,7 @@ description: "Builds and repairs photorealistic 3D scenes, still photographs, ci
 
 # Realistic
 
-Honor the requested medium, assets, camera and timing. On a deadline [reserve time for a real repair and review](references/workflow/local.md#leave-time-for-a-repair). Follow only the route relevant to the deliverable.
+Honor the requested medium, assets, camera and timing. Design original shapes, finishes and lighting from the brief. Treat examples as techniques. Let the subject determine the tools and style. On a deadline [reserve time for a real repair and review](references/workflow/local.md#leave-time-for-a-repair). Follow only the route relevant to the deliverable.
 
 For an exact repeat, [reopen the recorded build](references/blender/build-and-replay.md), keeping the original intact.
 
@@ -22,6 +22,15 @@ Start with what the camera should see and what should change as the subject, lig
 
 Use the supplied view first. Otherwise choose [photographic evidence or a planning concept](references/scene/reference.md#set-the-target-before-building) appropriate to the requested medium. If images are unavailable, write a shot plan. Identify a near edge, a defining contour and a distant landmark or shadow. Record where each belongs in the intended crop and which physical change the camera should reveal. For a real site, [align map, city model and survey data](references/scene/geography.md) before detailing. For a locked composition, [measure landmark drift](references/scene/reference.md#measure-framing-error) without moving the camera.
 
+## Choose a check that can change the result
+
+Use these selectively in Blender, Three.js, Godot or Unreal. Start with the most consequential uncertainty. With an open brief, choose the composition and visual language freely.
+
+- **What draws the eye?** Decide what a viewer notices first and what they discover next. If the light feels wrong, [compare color and separation](references/scene/art-direction.md) across corresponding areas of the reference and the existing view. Preserve intentional departures.
+- **How deep is it?** When rebuilding a real subject, [recover landmarks](references/scene/reconstruction.md) from calibrated photos or a measured plane. Check an unused view. With an unknown lens or scale, work from proportions and mark assumptions.
+- **Does it fit?** Before shading, [measure the actual scene](references/scene/geometry-check.md) where contact, clearance, alignment or size matters. Declare only intended relationships. A levitating object may need a gap.
+- **Did a fix break something else?** When revising a successful view, [compare protected details and measured costs](references/scene/progress.md) at matched settings. Use existing pictures. Keep all diagnostic sheets out of blind review.
+
 ## Keep each project together
 
 Check the host OS, CPU architecture, installed engine and graphics device. Use the project’s supported renderer. Resolve tools from PATH or installed applications and match native libraries to the process architecture. Keep requested settings fixed and report the device actually used.
@@ -32,13 +41,13 @@ Respect an existing project's layout. For a new project run `python3 "$R/scripts
 
 ## Use the installed tools early
 
-- **Blender** · For new Cycles work, import [blender_kit](references/blender/blender-kit.md) from `$R/scripts` for daylight, window lighting and procedural materials. [Aim a fixture or rotate an HDRI](references/blender/luminaires.md) and [connect local PBR maps](references/blender/pbr-maps.md) when available. For [large environments](references/scene/large-scenes.md), share dimensions and camera before splitting the work. Use [turned profiles](references/scene/construction.md#turn-a-profile-in-blender) for curved sections and batch repeated geometry with [parts](scripts/parts.py).
+- **Blender** · For new Cycles work, import [blender_kit](references/blender/blender-kit.md) from `$R/scripts` for daylight, window lighting and procedural materials. [Aim a fixture or rotate an HDRI](references/blender/luminaires.md) and [connect local PBR maps](references/blender/pbr-maps.md) when available. For [large environments](references/scene/large-scenes.md), share dimensions and camera before splitting the work. Use [turned profiles](references/scene/construction.md#turn-a-profile-in-blender) for curved sections or [mesh builders](scripts/parts.py) for custom structures.
 - **Three.js** · Start with the [lighting and surface module](references/three/three-kit.md). [Use supplied PBR maps](references/three/pbr-maps.md) at the measured scale. Keep scene construction callable separately from the browser so you can check visibility in Node. See [Build a Three.js view](#build-a-threejs-view).
 - **Godot 4** · Open the [Godot guide](references/godot/guide.md) before building. For new work copy [kit.gd](scripts/godot/kit.gd) into the project. Use its rounded geometry, batched structural members, scaled finishes and reflection test where they fit. Verify the chosen renderer in a drawn frame. Check what the brightest surface actually reflects and where the subject touches its support.
 - **Unreal Engine 5** · Use [Unreal Editor staging](references/unreal/guide.md) in a copy of the level. Confirm unit conversion, material slots, sightlines and a lit viewport capture. Keep packaged behavior in the project.
 - **Camera moves** · [Plan a track](references/camera/director.md) for Blender or Three.js, or preserve the existing move. When crossing lighting zones, [adapt exposure and tie motion to distance](references/camera/adaptation.md). Lock exposure for physical tests.
 
-Keep an existing light rig or material when it already produces the requested effect. Use a preset as a starting point. Match the source direction, color and contrast to the brief before adding fine detail.
+For repairs, preserve what already works. For new scenes, choose the forms and light that best express the idea. Only optimize repetition when it serves the design or a measured performance need.
 
 ## Cover the entire brief
 

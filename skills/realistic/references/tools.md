@@ -14,6 +14,15 @@ Run the examples from your project folder. Export `R` as the absolute path to th
 - [Shared camera](camera/director.md) · sample the same shot in Cycles and Three.js.
 - [Regression studies](review/regression.md) · collect anonymous paired judgments when comparing alternatives.
 
+## Inspect a scene in any of the four engines
+
+| Decision | Inputs | Tool |
+| --- | --- | --- |
+| Locate a feature in depth | Calibrated photographs and landmarks | [Reconstruct positions](scene/reconstruction.md) |
+| Check contacts and clearances | Selected engine objects and intended relationships | [Export bounds and measure gaps](scene/geometry-check.md) |
+| Recover the visual emphasis | Corresponding regions of two pictures | [Compare lighting and color](scene/art-direction.md) |
+| Protect a detail through an edit | Previously captured views or measurements | [Check the change](scene/progress.md) |
+
 ## Set up the shot
 
 - [Set a subject in frame, light a scene and keep a replayable recipe](blender/build-and-replay.md).

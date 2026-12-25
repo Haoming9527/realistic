@@ -8,13 +8,15 @@ For a level camera looking along +Y, horizontal sensor fit, square pixels and ze
 
 ## Split the build early
 
-When parallel work is available and permitted, assign independent modules immediately. Give every builder the same short contract.
+For independent parts that benefit from parallel work, split the build when permitted. Give every builder the same short contract.
 
 - Record axes, units, working origin, eye, direction, lens, shift, aspect ratio, light direction, palette and output time.
 - Give each module one responsibility, an envelope in metres and the exact points where it meets its neighbours. A door needs an opening, a hinge axis and an unobstructed swing. The wall builder owns the opening.
 - Each builder exports a single `build()` function. Keep scene resets, world, camera, lighting, output and rendering with one owner. Leave enough time to assemble, check contact, render and get independent feedback. Construction helpers never judge their own work.
 
-Test one complete bay before instancing it. Model the near profile, thickness, actual support, glazing depth and visible interior. Repeat structural dimensions precisely. Vary use, repairs, dirt and light where the building gives them a cause. Use linked geometry for repetitions. Combine distant solids by material. Give large blank areas plausible seams, wear and variation in reflectance.
+Start where the viewer can judge scale. In a building, model the near profile, thickness, actual support, glazing depth and visible interior. In terrain, establish the drainage and silhouette before cutting smaller channels. Follow the local history of each area. Match structural dimensions where the design calls for repetition, and vary repairs, dirt and light where their causes differ.
+
+Check one relationship that spans modules, such as a stair meeting a landing, with [world bounds](geometry-check.md). If the scene strains the device, [compare measured costs](progress.md) before simplifying a distant region. Preserve the near silhouette, reflections and variation that make each place distinct.
 
 ## Light the whole space
 
