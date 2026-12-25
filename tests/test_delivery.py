@@ -8,7 +8,9 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-SCRIPT = Path(__file__).resolve().parents[1] / "skills/realistic/scripts/delivery.py"
+SCRIPT = (
+    Path(__file__).resolve().parents[1] / "skills/realistic/scripts/media/delivery.py"
+)
 WHITE = "color=white:s=64x48:r=10:d=1"
 TONE = "sine=f=440:r=48000:d=1"
 

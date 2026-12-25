@@ -13,7 +13,7 @@ def no_render(*args):
 
 
 bpy.app.handlers.render_init.append(no_render)
-docs = Path(os.environ["R"]) / "references"
+docs = Path(os.environ["R"]) / "references" / "blender"
 
 
 def example(state, guide, heading=""):

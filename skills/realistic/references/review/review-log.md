@@ -1,0 +1,86 @@
+# Keep a private review log
+
+The optional [review helper](../../scripts/review.py) copies existing pictures, verifies their pixels and records decisions. It never renders, sends files or spawns a reviewer. Run from your project with `R` set to the installed skill directory. Use one writer and one log per composition, film or route.
+
+## Get the neutral question
+
+Start **once** with the command for your medium. If you already have the packet, proceed to the decision. Use display-ready sRGB PNGs, non-interlaced 8-bit or 16-bit RGB or opaque RGBA, up to 64 megapixels. Bake orientation and color conversion first. Copies retain pixels and remove metadata, profiles and identifying filenames.
+
+```sh
+python3 "$R/scripts/review.py" prepare private/photo.json --still finished.png --brief
+```
+
+```sh
+python3 "$R/scripts/review.py" prepare private/review.json --frame 24 near.png --frame 81 wide.png --brief
+```
+
+Spawn **one fresh, independent blind reviewer** with empty history. Send only the `brief` text and the anonymous image files. Keep the JSON private because `packet` contains the absolute directory. Attach the pictures directly if the path identifies the project. Omit producer notes, log, reference, source and prior reviews. If independent review is unavailable, keep the round pending.
+
+To recheck a pending packet, set `PACKET` to the returned directory. Use the original log. This refuses extra files, changed copies, symlinks or added metadata. Rechecking never authorizes a second reviewer.
+
+```sh
+python3 "$R/scripts/review.py" brief private/review.json --packet "$PACKET"
+```
+
+## One photograph
+
+For a photograph the view and overall verdict must agree. Include the reviewer's reason. Here is an example failure followed by a repair. Replace the sample rationale and findings with actual evidence.
+
+```sh
+python3 "$R/scripts/review.py" record private/photo.json --reviewer photo01 \
+  --views fail --overall fail --reason "Shallow water looks like polished metal." \
+  --critique A "Lower left, the grout stops at the waterline." \
+  "The bed should be visible through the shallow edge." \
+  "Give the water transmission and continue the tile underneath." \
+  "Look for submerged grout nearby and a window reflection beyond."
+python3 "$R/scripts/review.py" prepare private/photo.json --still repaired.png --brief \
+  --change "Continued the grout below the water and used a transmitting surface."
+```
+
+Stop for a fresh independent review after each preparation. Record each actual decision. After approval verify the exact file.
+
+```sh
+python3 "$R/scripts/review.py" status private/photo.json --still repaired.png
+```
+
+A renamed copy with identical RGB pixels can pass. Resizing or regrading invalidates the match. Keep the reviewed PNG as master if the user needs a different encoding.
+
+## Prepare a film or interactive set
+
+Use the same two or three positive frame or pose numbers, order and dimensions in each round. A, B and C follow argument order. Use a third `--frame NUMBER PNG` only for a three-view set. Show the full images without overlays. Each label needs a distinct picture.
+
+## Record the actual decision
+
+Use a unique alias per independent reviewer. List view verdicts in order, then the verdict for the set. For a failure include the strongest three to five findings, fewer if fewer exist. Repeat `--critique` with the picture letter and four quoted fields for location and observation, physical explanation, proposed repair and visible check. For an unclear response seek clarification from that reviewer alone.
+
+```sh
+python3 "$R/scripts/review.py" record private/review.json --reviewer r01 \
+  --views pass fail --overall fail --reason "The rear wheel appears suspended." \
+  --critique B "Lower left, light separates the rear tire from its shadow." \
+  "A loaded wheel should touch the road." \
+  "Check axle height against the local pavement." \
+  "The contact shadow should meet the tire without a bright seam."
+```
+
+Add `--packet "$PACKET"` to `record` to verify the copies again. Investigate any mismatch. Repair every failed view. A passing view may stay unchanged. If all passed individually but the set failed, change at least one. Renaming, reordering or recompressing unchanged pixels cannot clear a failure.
+
+```sh
+python3 "$R/scripts/review.py" prepare private/review.json --brief \
+  --frame 24 next/near.png --frame 81 next/wide.png \
+  --change "Corrected a depression under the rear tire. The contact gap is gone."
+```
+
+After another independent decision, record a pass **only** if every view and the set passed.
+
+```sh
+python3 "$R/scripts/review.py" record private/review.json --reviewer r02 \
+  --views pass pass --overall pass --reason "Both tire shadows follow the road surface."
+python3 "$R/scripts/review.py" status private/review.json
+python3 "$R/scripts/review.py" handoff private/review.json > private/handoff.json
+```
+
+`status` exits 0 for approved, 1 for pending or needs changes. Other commands exit 0 on success, including recording a failure. Invalid inputs or transitions exit 2. The first unanimous pass closes the log. The handoff omits temporary paths and pixel hashes. Remove temporary copies after review. File checks cannot prove reviewer identity or honesty.
+
+## Keep the reviewed files together
+
+For packed work, append one `--input LABEL FILE` per important file to the **initial** preparation, every subsequent one and the pre-production status check. For example, add `--input stage shot/set.blend --input grade shot/grade.py`. Keep labels stable. A moved file is fine. Missing or changed inputs block verification. Remember external textures, settings and dependencies. Only listed files are fingerprinted.

@@ -50,6 +50,30 @@ class Patches(unittest.TestCase):
         self.root = Path(temp.name)
         self.before, self.after = self.root / "before.png", self.root / "after.png"
 
+    def test_visible_edge_at_display_size(self):
+        # One bright thread in a dark field, then a broader rim with equal brightness.
+        png(self.before, [[10, 10, 10, 210, 10, 10, 10, 10]] * 4)
+        png(self.after, [[210 * 257] * 4 + [10 * 257] * 4] * 4, depth=16)
+        args = ["--edge", "thread", 3, 1, 5, 1, "--downsample", 4]
+        result = self.cli(*args, "--edge", "fold", 3, 1, 2, 1)
+        edge = result["edges"]["thread"]
+        self.assertEqual(edge["before"]["native"]["difference"], 200)
+        self.assertEqual(edge["before"]["display"]["difference"], 50)
+        self.assertEqual(edge["after"]["display"]["difference"], 200)
+        self.assertTrue(result["edges"]["fold"]["before"]["display"]["same_pixel"])
+        first = subprocess.check_output(
+            [sys.executable, "-EBS", SCRIPT, self.before, *map(str, args)],
+            cwd=self.root,
+        )
+        self.assertEqual(
+            json.loads(first)["edges"]["thread"], {"before": edge["before"]}
+        )
+        self.cli(*args, *args, code=2)
+        self.cli("--edge", "rim", -1, 0, 2, 0, code=2)
+        self.cli("--edge", "rim", 2, 2, 2, 2, code=2)
+        self.cli(*args, "--downsample", 0, code=2)
+        self.cli(*args, "--patch", "one", 0, 0, 2, 2, code=2)
+
     def cli(self, *args, code=0):
         result = subprocess.run(
             [sys.executable, "-EBS", SCRIPT, self.before, self.after, *map(str, args)],

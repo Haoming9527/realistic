@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare displayed luma and local detail in matching patches of two PNG stills."""
+"""Check visible edges in one PNG or compare matching regions in two stills."""
 
 import argparse
 import json
@@ -80,6 +80,44 @@ def metrics(rows, radius):
     return result
 
 
+def inspect_edges(args):
+    """Measure the same feature at native and reduced size without new renders."""
+    size, first = raster(args.before)
+    width, height = size
+    step = args.downsample
+    require(1 <= step <= min(size), "Choose a downsample factor that fits the image")
+    images = {"before": first}
+    if args.after:
+        other, images["after"] = raster(args.after)
+        require(size == other, "Use identical PNG dimensions")
+
+    def block(x, y, scale):
+        require(0 <= x < width and 0 <= y < height, "Keep both points in the picture")
+        left, top = x - x % scale, y - y % scale
+        return left, top, min(left + scale, width), min(top + scale, height)
+
+    def measure(image, scale):
+        a, b = block(x1, y1, scale), block(x2, y2, scale)
+        left, right = (next(samples(image, width, box, scale))[0] for box in (a, b))
+        return {
+            "same_pixel": a == b,
+            "luma": [round(left, 3), round(right, 3)],
+            "difference": round(left - right, 3),
+        }
+
+    edges = {}
+    for name, *coords in args.edge:
+        name = name.strip()
+        require(name and name not in edges, "Use distinct nonempty edge names")
+        x1, y1, x2, y2 = map(int, coords)
+        require((x1, y1) != (x2, y2), "Use distinct points on opposite sides")
+        edges[name] = {
+            label: {"native": measure(img, 1), "display": measure(img, step)}
+            for label, img in images.items()
+        }
+    return {"size": size, "downsample": step, "edges": edges}
+
+
 def compare(args):
     require(2 <= args.radius <= 32, "Choose a radius from 2 to 32")
     step = args.downsample
@@ -121,12 +159,19 @@ def compare(args):
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("before", metavar="BEFORE.png")
-    cli.add_argument("after", metavar="AFTER.png")
-    cli.add_argument(
+    cli.add_argument("after", nargs="?", metavar="AFTER.png")
+    mode = cli.add_mutually_exclusive_group(required=True)
+    mode.add_argument(
+        "--edge",
+        action="append",
+        nargs=5,
+        metavar=("NAME", "X1", "Y1", "X2", "Y2"),
+        help="measure foreground and adjacent background at native and reduced size",
+    )
+    mode.add_argument(
         "--patch",
         action="append",
         nargs=5,
-        required=True,
         metavar=("NAME", "LEFT", "TOP", "RIGHT", "BOTTOM"),
         help="source pixels from top left, excluding right and bottom. Repeat for a control",
     )
@@ -145,7 +190,9 @@ def main():
     )
     args = cli.parse_args()
     try:
-        print(json.dumps(compare(args), indent=2, allow_nan=False))
+        require(args.edge or args.after, "Use a second PNG with --patch")
+        report = inspect_edges(args) if args.edge else compare(args)
+        print(json.dumps(report, indent=2, allow_nan=False))
         return 0
     except (OSError, ValueError, struct.error, zlib.error) as error:
         print(f"Patch comparison failed. {error}", file=sys.stderr)

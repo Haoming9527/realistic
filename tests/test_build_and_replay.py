@@ -14,7 +14,7 @@ from tempfile import TemporaryDirectory
 class Integration(unittest.TestCase):
     def test_day_and_practical(self):
         root = Path(__file__).resolve().parents[1] / "skills/realistic"
-        recipe = (root / "references/build-and-replay.md").read_text()
+        recipe = (root / "references/blender/build-and-replay.md").read_text()
         snippet = recipe.split("```python\n", 1)[1].split("```", 1)[0]
         with TemporaryDirectory() as folder:
             Path(folder, "snippet.py").write_text(snippet)
@@ -53,8 +53,8 @@ def calibration():
 
     sys.path.insert(0, str(Path(os.environ["R"]) / "scripts"))
     import daylight
-    import develop
     import parts
+    from media import develop
 
     for name, dimensions in [("day", (96, 64)), ("practical", (64, 96))]:
         bpy.ops.wm.read_factory_settings(use_empty=True)

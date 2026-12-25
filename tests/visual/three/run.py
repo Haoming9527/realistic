@@ -45,7 +45,7 @@ def main():
                 output = args.out / scene / variant
                 cmd = [
                     sys.executable,
-                    str(SCRIPTS / "browser_check.py"),
+                    str(SCRIPTS / "three/browser_check.py"),
                     str(stage),
                     str(output),
                     "--gpu",

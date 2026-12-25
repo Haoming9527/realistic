@@ -161,6 +161,98 @@ def cyl(name, a, b, radius, material, sides=16, bevel=0.0):
     return o
 
 
+def lathe(
+    name,
+    origin,
+    profile,
+    material,
+    sides=48,
+    bevel=0.0,
+    *,
+    axis=(0, 0, 1),
+    sharp_angle=pi / 4,
+):
+    """Turn (height, radius) pairs in metres about local +Z, aimed along axis.
+
+    Trace up the outside and down any inner wall. A zero-radius end closes
+    at one pole. Repeat the first positive-radius pair to close a hollow
+    sleeve. Other endpoints stay open. sharp_angle is in radians.
+    """
+    from mathutils import Vector
+
+    _count(sides, 3)
+    origin, direction = _point(origin), _point(axis)
+    _positive(direction.length, "Axis length")
+    if _positive(sharp_angle, "Shoulder angle") > pi:
+        raise ValueError("Shoulder angle must be at most pi")
+    section = []
+    for height, radius in profile:
+        if any(
+            isinstance(n, bool) or not isinstance(n, Real) for n in (height, radius)
+        ):
+            raise ValueError("Expected numeric height and radius")
+        p = Vector((height, radius))
+        if not all(map(isfinite, p)) or radius < 0:
+            raise ValueError("Expected finite height and nonnegative radius")
+        section.append(p)
+    if len(section) < 2 or not any(p.y for p in section):
+        raise ValueError("Supply at least two points and one positive radius")
+    if any(p.y == 0 for p in section[1:-1]):
+        raise ValueError("Only the endpoints may be poles")
+    closed = tuple(section[0]) == tuple(section[-1])
+    if closed:
+        section.pop()
+        if len(section) < 3 or not section[0].y:
+            raise ValueError("Close a sleeve with three or more distinct rings")
+    if len(set(map(tuple, section))) != len(section):
+        raise ValueError("Avoid repeated profile points")
+
+    def spans(points):
+        for i in range(len(points) if closed else len(points) - 1):
+            yield points[i], points[(i + 1) % len(points)]
+
+    # The signed area of the section determines outward winding for solids.
+    if closed or section[0].y == section[-1].y == 0:
+        area = sum((b.x - a.x) * (a.y + b.y) for a, b in spans(section))
+        if not area:
+            raise ValueError("A solid needs a profile with area")
+        if area < 0:
+            section.reverse()
+
+    circle = [(cos(i * tau / sides), sin(i * tau / sides)) for i in range(sides)]
+    verts, faces, rings, sharp = [], [], [], set()
+    for j, (z, r) in enumerate(section):
+        start = len(verts)
+        if r == 0:
+            rings.append([start] * sides)
+            verts.append((0, 0, z))
+            continue
+        ring = range(start, start + sides)
+        rings.append(ring)
+        verts.extend((r * x, r * y, z) for x, y in circle)
+        if closed or 0 < j < len(section) - 1:
+            incoming = section[j] - section[j - 1]
+            outgoing = section[(j + 1) % len(section)] - section[j]
+            if incoming.angle(outgoing) >= sharp_angle:
+                sharp.update(frozenset((ring[i - 1], ring[i])) for i in range(sides))
+    for lower, upper in spans(rings):
+        for i in range(sides):
+            # At a pole the two corners on one side are the same vertex.
+            quad = (lower[i - 1], lower[i], upper[i], upper[i - 1])
+            faces.append(tuple(dict.fromkeys(quad)))
+    obj = mesh(name, verts, faces, material, smooth=True, bevel=bevel)
+    obj.location = origin
+    obj.rotation_euler = direction.to_track_quat("Z", "Y").to_euler()
+    if hasattr(obj.data, "use_auto_smooth"):  # Blender 4.0
+        obj.data.use_auto_smooth = True
+        obj.data.auto_smooth_angle = pi
+    for edge in obj.data.edges:
+        if frozenset(edge.vertices) in sharp:
+            edge.use_edge_sharp = True
+    obj.data.update()
+    return obj
+
+
 def bar(name, a, b, width, depth, material, bevel=0.0):
     length, center, rot = _segment(a, b)
     return box(name, center, (width, depth, length), material, bevel, rot)

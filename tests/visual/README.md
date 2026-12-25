@@ -23,4 +23,4 @@ python3 skills/realistic/scripts/compare_views.py report .work/quality/vote-stud
 
 Use `--mode still` for Blender. Retain the first results, any losses, and the reason for each revision. Check the six scores and the protected details. If two versions of the same fixture change geometry or framing together, judge within each pair. Scores from different versions can move for reasons unrelated to the helper.
 
-These comparisons isolate rendering changes in shared scenes. To evaluate agent behavior, run [independent sessions](../../skills/realistic/references/comparison.md) with the same brief and report each session’s tools and constraints. A preference between prototypes is separate from [production approval](../../skills/realistic/references/blind-review.md).
+These comparisons isolate rendering changes in shared scenes. To evaluate agent behavior, run [independent sessions](../../skills/realistic/references/review/comparison.md) with the same brief and report each session’s tools and constraints. A preference between prototypes is separate from [production approval](../../skills/realistic/references/review/blind-review.md).

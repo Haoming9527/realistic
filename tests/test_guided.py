@@ -10,7 +10,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-SCRIPTS = Path(__file__).resolve().parents[1] / "skills/realistic/scripts"
+SCRIPTS = Path(__file__).resolve().parents[1] / "skills/realistic/scripts/media"
 BLENDER = shutil.which("blender")
 OIDN = os.environ.get("REALISTIC_OIDN")
 

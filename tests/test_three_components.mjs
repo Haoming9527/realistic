@@ -88,6 +88,83 @@ for (const sign of [-1, 1]) {
   rig.dispose();
 }
 
+// Full cloud cover must keep the visible sky neutral while retaining the same
+// broad directional cue for the key, reflective metal and matte surfaces.
+{
+  const sky = new T.Scene();
+  sky.environmentRotation.y = 0.37;
+  sky.backgroundRotation.y = -0.52;
+  sky.backgroundIntensity = 2;
+  const install = (options) => lightScene(T, renderer, sky, { look: 'overcast', ...options });
+  for (const cloudCover of [-0.01, 1.1, NaN, '1']) assert.throws(() => install({ cloudCover }));
+  assert.throws(() => install({ cloudCover: 1, look: 'interior' }));
+  assert.equal(sky.children.length, 0);
+  const preset = install({});
+  const originalSun = preset.sun.intensity;
+  assert.equal(sky.backgroundRotation.y, -0.52);
+  assert.equal(sky.backgroundIntensity, 2);
+  preset.dispose();
+  const thin = install({ cloudCover: 0.5, background: false });
+  assert.equal(sky.backgroundRotation.y, -0.52);
+  assert.equal(sky.backgroundIntensity, 2);
+  assert.equal(sky.background, null);
+  const filteredSun = thin.sun.intensity;
+  assert.ok(filteredSun < originalSun);
+  thin.dispose();
+  for (const sign of [-1, 1]) {
+    const rig = install({ cloudCover: 1, sun: [sign, 0.7, -0.62], skyPower: 1.2 });
+    assert.equal(sky.background, sky.environment);
+    assert.equal(sky.backgroundIntensity, 1.2);
+    assert.equal(sky.environmentIntensity, 1.2);
+    assert.equal(sky.environmentRotation.y, 0);
+    assert.equal(sky.backgroundRotation.y, 0);
+    assert.ok(rig.sun.intensity > 0 && rig.sun.intensity < filteredSun);
+    const key = rig.sun.position.clone().sub(rig.sun.target.position).normalize();
+    const normal = key.clone().setY(0).normalize();
+    const { data, width, height } = rig.map.image;
+    const ray = new T.Vector3(), peak = new T.Vector3();
+    const lowCloud = [];
+    let brightest = 0, saturation = 0, front = 0, back = 0, shoulder = 0, count = 0;
+    for (let j = 0; j < height; j++) {
+      const lat = ((j + 0.5) / height - 0.5) * Math.PI, scale = Math.cos(lat);
+      for (let i = 0; i < width; i++) {
+        const k = (j * width + i) * 4, lon = ((i + 0.5) / width - 0.5) * 2 * Math.PI;
+        ray.set(scale * Math.cos(lon), Math.sin(lat), scale * Math.sin(lon));
+        const r = T.DataUtils.fromHalfFloat(data[k]),
+          g = T.DataUtils.fromHalfFloat(data[k + 1]),
+          b = T.DataUtils.fromHalfFloat(data[k + 2]);
+        const value = (r + g + b) / 3;
+        // Integrate diffuse irradiance on two opposing vertical faces.
+        const flux = value * ray.dot(normal) * scale;
+        front += Math.max(0, flux);
+        back -= Math.min(0, flux);
+        if (ray.y < 0) continue;
+        // The low cloud layer must retain structure away from the bright key.
+        if (Math.abs(ray.y - 0.18) < 0.003 && ray.dot(normal) < -0.5) lowCloud.push(value);
+        saturation = Math.max(saturation, 1 - Math.min(r, g, b) / Math.max(r, g, b));
+        if (value > brightest) {
+          brightest = value;
+          peak.copy(ray);
+        }
+        if (Math.abs(ray.dot(key) - Math.cos(Math.PI / 9)) < 0.01) {
+          shoulder += value;
+          count++;
+        }
+      }
+    }
+    assert.ok(Math.max(...lowCloud) - Math.min(...lowCloud) > 0.18);
+    assert.ok(Math.min(...lowCloud) > 0.12);
+    assert.ok(saturation < 0.1);
+    assert.ok(peak.angleTo(key) < 0.025 && brightest > 1);
+    assert.ok(shoulder / count > brightest * 0.6); // still broad at 20 degrees
+    assert.ok(front > back * 1.2 && back > 0);
+    rig.dispose();
+    assert.equal(sky.environmentRotation.y, 0.37);
+    assert.equal(sky.backgroundRotation.y, -0.52);
+    assert.equal(sky.backgroundIntensity, 2);
+  }
+}
+
 // One area element and one receiver texel at their centres give an exact point-pair check.
 const { bakeBounce } = await import(
   process.argv[2] ? new URL('./bounce.mjs', process.argv[2]) : '../skills/realistic/scripts/three/bounce.mjs'

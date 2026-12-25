@@ -395,7 +395,12 @@ def checked_brief(packet, log):
     require(state(log) == "pending", "Only a pending round needs a reviewer")
     pictures = check_copies(packet, log)
     # The same questions are used for manual and scripted reviews.
-    guide = Path(__file__).resolve().parents[1] / "references" / "blind-review.md"
+    guide = (
+        Path(__file__).resolve().parents[1]
+        / "references"
+        / "review"
+        / "blind-review.md"
+    )
     text = guide.read_text(encoding="utf-8")
     section = text.partition("### Neutral reviewer brief")[2].partition(
         "**Review format.**"

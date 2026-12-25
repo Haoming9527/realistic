@@ -9,7 +9,9 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 BLENDER = shutil.which("blender")
-SCRIPT = Path(__file__).resolve().parents[1] / "skills/realistic/scripts/develop.py"
+SCRIPT = (
+    Path(__file__).resolve().parents[1] / "skills/realistic/scripts/media/develop.py"
+)
 
 
 def _check_graphs():

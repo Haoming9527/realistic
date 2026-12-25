@@ -44,51 +44,119 @@
     pair.style.setProperty("--split", (100 - value) + "%");
     pair.classList.toggle("single", value === 0 || value === 100);
     ends.forEach(button => button.setAttribute("aria-pressed", button.dataset.position === reveal.value));
-    const description = value === 0 ? "Without the skill" :
-      value === 100 ? "With Realistic" : value + "% with Realistic";
+    const description = value === 0 ? ends[0].textContent :
+      value === 100 ? ends[1].textContent : value + "% " + ends[1].textContent;
     reveal.setAttribute("aria-valuetext", description);
   }
 
   reveal.addEventListener("input", () => show(reveal.value));
-  ends.forEach(button => button.addEventListener("click", () => show(button.dataset.position)));
-
-  const engines = [...document.querySelectorAll("[data-engine]")];
-  const prompt = find("shared");
-  const blenderPrompt = prompt.textContent;
-  const images = [...frames.querySelectorAll("img")];
-  const originals = images.map(img => ({src: img.getAttribute("src"), alt: img.alt}));
-  const views = [
-    {src: "threejs/without/start.png", alt: "Without the skill. Two suitcases under a clock beside a green locomotive."},
-    {src: "threejs/with/start.png", alt: "With Realistic. Sunrise between a black locomotive and a carriage reflected on wet paving."}
-  ];
-  const settings = document.querySelector(".protocol a");
-  const blenderSettings = settings.href;
-  const downloads = [...document.querySelectorAll(".downloads a")];
-  function selectEngine(three) {
-    engines.forEach(button => button.setAttribute("aria-pressed", (button.dataset.engine === "threejs") === three));
-    pair.classList.toggle("wide", three);
-    images.forEach((img, i) => {
-      const view = (three ? views : originals)[i];
-      img.src = view.src;
-      img.alt = view.alt;
-      downloads[i].href = view.src;
+  ends.forEach(button => {
+    const choose = () => show(button.dataset.position);
+    button.addEventListener("click", choose);
+    // A tap that stops a touch fling can deliver pointerup without a click.
+    button.addEventListener("pointerup", event => {
+      if (!event.isPrimary || event.pointerType !== "touch") return;
+      if (button.contains(document.elementFromPoint(event.clientX, event.clientY))) choose();
     });
-    downloads[2].hidden = three;
-    find("logs").hidden = three;
-    document.querySelector(".walk").hidden = !three;
-    prompt.textContent = three ? prompt.dataset.three : blenderPrompt;
-    settings.href = three ? blenderSettings.replace("/blender/", "/threejs/") : blenderSettings;
-    show(50);
-  }
-  engines.forEach(button => button.addEventListener("click", () => {
-    const three = button.dataset.engine === "threejs";
-    history.replaceState(null, "", three ? "#threejs" : "#demo");
-    selectEngine(three);
-  }));
-  window.addEventListener("hashchange", () => {
-    if (["#threejs", "#demo"].includes(location.hash)) selectEngine(location.hash === "#threejs");
   });
-  if (location.hash === "#threejs") selectEngine(true);
+
+  const scenes = [...document.querySelectorAll("[data-scene]")];
+  const strip = document.querySelector(".scenes");
+  const prompt = find("shared");
+  const images = [...frames.querySelectorAll("img")];
+  const settings = document.querySelector(".protocol a");
+  const downloads = [...document.querySelectorAll(".downloads a")];
+  const gallery = {
+    demo: {
+      prompt: prompt.textContent,
+      files: images.map(image => image.getAttribute("src")),
+      alt: images.map(image => image.alt),
+      record: "blender/2026-12-25-station",
+      note: find("method-note").textContent,
+    },
+    threejs: {
+      prompt: prompt.dataset.three,
+      files: ["threejs/without/start.png", "threejs/with/start.png"],
+      alt: ["Without the skill. Two suitcases under a clock beside a green locomotive.",
+        "With Realistic. Sunrise between a black locomotive and a carriage reflected on wet paving."],
+      record: "threejs/2026-12-25-station",
+      note: "These are the opening views captured in Chrome after both sessions finished.",
+    },
+    studio: {
+      prompt: "Use Three.js to create a realistic sunlit pottery studio with a teal glazed jug, terracotta vessels and brushes on a worn workbench beside a divided window.",
+      files: ["media/gallery/studio/without.webp", "media/gallery/studio/with.webp"],
+      alt: ["Without the skill. A teal jug and brushes in front of a divided window and a shelf of pottery.", "With Realistic. Side light catches the jug, terracotta pots and brushes, casting long shadows on the bench."],
+      record: "threejs/2026-12-25-studio",
+      note: "Neither session could launch Chromium. We captured the opening views afterward in Chrome at 1280 × 720.",
+    },
+    pier: {
+      prompt: "Use Three.js to model a realistic working harbor on an overcast morning with an iron mooring bollard, coiled rope and a fishing boat beyond the wet quay, using only 3D geometry and procedural materials.",
+      files: ["media/gallery/pier/without.webp", "media/gallery/pier/with.webp"],
+      alt: ["Without the skill. A rope loops around an iron bollard, with a blue fishing boat and cranes in mist.", "With Realistic. A rusted bollard and coiled rope in front of a red fishing boat and a row of warehouses."],
+      record: "threejs/2026-12-25-pier",
+      note: "Neither session could launch Chromium. We captured the opening views afterward in Chrome at 1280 × 720.",
+    },
+  };
+  let generation = 0;
+  async function select(id, navigate = false) {
+    if (!Object.hasOwn(gallery, id)) return;
+    const item = gallery[id];
+    const tab = scenes.find(button => button.dataset.scene === id);
+    const ticket = ++generation;
+    const requestedFrom = location.href;
+    pair.setAttribute("aria-busy", "true");
+    // Decode both files before changing any label, link or visible image.
+    let loaded;
+    try {
+      loaded = await Promise.all(item.files.map(async src => {
+        const image = new Image();
+        image.src = src;
+        await image.decode();
+        return image;
+      }));
+    } catch {
+      if (ticket !== generation) return;
+      pair.removeAttribute("aria-busy");
+      announce("Couldn’t load this pair. Try again.");
+      return;
+    }
+    if (ticket !== generation || location.href !== requestedFrom) return;
+    scenes.forEach(button => button.setAttribute("aria-pressed", button === tab));
+    const box = tab.getBoundingClientRect(), rail = strip.getBoundingClientRect();
+    if (box.left < rail.left || box.right > rail.right) {
+      strip.scrollLeft += box.left + box.width / 2 - rail.left - rail.width / 2;
+    }
+    // Preserve the whole image when the two sessions choose different aspect ratios.
+    const ratios = loaded.map(image => image.naturalWidth / image.naturalHeight);
+    frames.style.aspectRatio = Math.sqrt(ratios[0] * ratios[1]);
+    loaded.forEach((image, i) => {
+      images[i].src = image.src;
+      images[i].alt = item.alt[i];
+      downloads[i].href = image.src;
+      const format = item.files[i].split(".").pop().toUpperCase();
+      downloads[i].firstChild.textContent = ends[i].textContent + " · " + format + " ";
+    });
+    downloads[2].hidden = id !== "demo";
+    find("logs").hidden = id !== "demo";
+    document.querySelector(".walk").hidden = id !== "threejs";
+    prompt.textContent = item.prompt;
+    find("method-note").textContent = item.note;
+    settings.href = "https://github.com/Haoming9527/realistic/tree/main/benchmarks/" + item.record;
+    show(50);
+    pair.removeAttribute("aria-busy");
+    find("status").textContent = tab.innerText;
+    if (navigate && location.hash !== "#" + id) history.pushState(null, "", "#" + id);
+  }
+
+  strip.hidden = false;
+  scenes.forEach(button => button.addEventListener("click", () => select(button.dataset.scene, true)));
+  function fromURL() {
+    generation++;
+    pair.removeAttribute("aria-busy");
+    select(location.hash.slice(1));
+  }
+  window.addEventListener("hashchange", fromURL);
+  fromURL();
   show(reveal.value);
   pair.classList.add("ready");
 

@@ -10,6 +10,60 @@ else:
 
 @unittest.skipUnless(BLENDER, "Requires Blender")
 class BlenderKitTests(unittest.TestCase):
+    def test_surface_controls(self):
+        result = blender(
+            f"import sys\nsys.path.insert(0, {str(SCRIPT.parent)!r})\n"
+            """
+import blender_kit as kit
+
+def check(mat, rough, fine, depth, contrast):
+    nodes = {n.label:n for n in mat.node_tree.nodes if n.label}
+    def matches(label, port, expected):
+        actual = nodes[label].inputs[port].default_value
+        assert math.isclose(actual, expected, rel_tol=1e-6), (label, port, actual, expected)
+    matches("Grain and pores", "Scale", fine)
+    matches("Polish", "To Min", min(1, rough+.15))
+    matches("Polish", "To Max", max(0, rough-.10))
+    matches("Reflectance range", "To Min", 1-contrast)
+    matches("Reflectance range", "To Max", 1+contrast)
+    if depth:
+        matches("Relief in scene units", "Distance", depth)
+    else:
+        assert not any(n.type == "BUMP" for n in mat.node_tree.nodes)
+    assert all(link.is_valid for link in mat.node_tree.links)
+
+for kind, (_, rough, _, _, fine, depth, contrast) in kit.FINISHES.items():
+    check(kit.surface(kind, kind), rough, fine, depth, contrast)
+    mat = kit.surface(kind, kind, grain_mm=2.5, roughness=.24, relief_mm=.06, variation=.35)
+    check(mat, .24, 400, .00006, .35)
+
+for rough in (0, 1):
+    mat = kit.surface("Flat", "stone", wet=.7, relief_mm=0, variation=0, roughness=rough)
+    check(mat, rough, 82, 0, 0)
+    shader = next(n for n in mat.node_tree.nodes if n.type=="BSDF_PRINCIPLED")
+    assert not shader.inputs["Normal"].is_linked
+    assert shader.inputs["Coat Weight"].is_linked
+
+for key in ("grain_mm", "relief_mm", "roughness", "variation"):
+    invalid = [-1, True, "1", float("nan"), float("inf")]
+    if key == "grain_mm":
+        invalid.extend([0, 1e-40])
+    if key in ("roughness", "variation"):
+        invalid.append(1.01)
+    for value in invalid:
+        before = len(bpy.data.materials)
+        try:
+            kit.surface("Invalid", "stone", **{key: value})
+        except ValueError:
+            assert len(bpy.data.materials) == before
+        else:
+            raise AssertionError((key, value))
+print("Verified surface controls")
+"""
+        )
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("Verified surface controls", result.stdout)
+
     def test_scene(self):
         result = blender(
             f"import sys\nsys.path.insert(0, {str(SCRIPT.parent)!r})\n"

@@ -49,7 +49,7 @@ class Rail(unittest.TestCase):
         return json.loads(result.stdout)
 
     def test_documented_move_in_projection(self):
-        doc = (SKILL / "references/rail.md").read_text(encoding="utf-8")
+        doc = (SKILL / "references/camera/rail.md").read_text(encoding="utf-8")
         example = doc.split("```json\n")[1].split("```")[0]
         with TemporaryDirectory() as directory:
             path = Path(directory) / "pass-post.json"

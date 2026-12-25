@@ -8,7 +8,9 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-SCRIPT = Path(__file__).resolve().parents[1] / "skills/realistic/scripts/continuity.py"
+SCRIPT = (
+    Path(__file__).resolve().parents[1] / "skills/realistic/scripts/media/continuity.py"
+)
 
 
 class Continuity(unittest.TestCase):

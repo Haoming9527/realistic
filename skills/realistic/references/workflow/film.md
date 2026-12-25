@@ -1,0 +1,37 @@
+# A film through a place
+
+## Lock the edit
+
+[For an existing sequence](../camera/cinema.md#refine-an-existing-sequence), save the original. Match the subject, shot boundaries, camera transforms, lens, focus, horizon, crop and pace. Read a reference clip for changes of scale, near edges crossing far landmarks and what each cut reveals. Describe uncertainty when inferring a camera.
+
+[For a new place](../camera/cinema.md#build-a-new-place), block real dimensions and the path before detail. Choose where a foreground object will reveal the subject and where the eye should land. Give the subject its recognizable silhouette, thickness and support. Continue the set around corners and behind the camera for reflections. Preserve single takes.
+
+Record inclusive shot frames, sensor, lens, focus target, landmarks and intended action. Specify exact frame rate, raster, color output and audio clock. At 24 fps, frames 1 through 480 play for 20 seconds. The first and last poses are 479/24 seconds apart. [Plan picture and sound](../camera/timing.md) on one timeline.
+
+For a new shot, [author a move once and replay it in both engines](../camera/director.md). Keep authored cuts separate. Check the selected frames using the final sensor fit and aspect ratio.
+
+## Check the path without rendering
+
+Evaluate motion at endpoints, crossings, turns and between keys. [Measure screen travel](../camera/motion.md), horizon, collisions, focus and contact. Watch for a foreground edge crossing too fast, a pause at every key or foot sliding under load. Extend curves for shutter samples within shots. Never blur across cuts. For a moving highlight or shadow, [recheck its path](../blender/staging.md) with updated transforms.
+
+## Review just two or three stills
+
+Lock two or three frame numbers that expose near detail, hard lighting and wide repetition. **These are the entire render allowance per round**, including diagnostics. Keep full framing, materials, shutter and display transform. Use 720p or 1080p and reduce samples before changing the look. No rough animation or extra angles.
+
+Read device, denoising and effective settings from the allowed work. [Estimate cost](local.md) from setup, sampling, output and grading. A small preview cannot certify a faster production profile.
+
+At playback size check what reads first. At native size follow contact, reflected detail and light falloff. If the foreground competes with the subject, check overlapping silhouettes, brightness and focus. Preserve locked choices. Prepare display-ready sRGB PNGs with the same dimensions.
+
+```sh
+python3 "$R/scripts/review.py" prepare private/review.json --frame 24 near.png --frame 81 wide.png --brief
+```
+
+Substitute your locked numbers. Send only the returned question and anonymous pictures to one fresh independent reviewer. [Record the actual decision](../review/review-log.md#record-the-actual-decision). Repair and repeat on the same frames until all views and the set pass together. Also verify every requested effect yourself. Report any user exception and its scope.
+
+## Render once and check playback
+
+Freeze the approved settings, assets, grading and dependencies. Render the full sequence once. Save raw frames, developed frames and audio separately. [Validate each output](../tools.md) before reusing it. Resume only missing or invalid frames.
+
+Inspect the first and last frames, consecutive frames through the hardest movement and a moment withheld from tuning. Watch the encode at speed for flicker, slipping textures, exposure jumps, strobing and cut errors. Listen across both ends and the transitions. Use original or cleared audio. [Check frame count, timestamps and decoded sound](delivery.md). Fix packaging from cached pictures and tracks. Verify any hosted copy separately.
+
+Reopen the [editable source](../camera/cinema.md#handoff). Include the movie, dependencies, credits, actual findings and changes, settings and outstanding limits.

@@ -36,7 +36,20 @@ class InstalledSkill(unittest.TestCase):
         header = re.match(r"---\n(.+?)\n---\n", text, re.DOTALL)
         self.assertIsNotNone(header)
         self.assertRegex(header[1], rf"""(?m)^name: *['"]?{self.root.name}['"]? *$""")
-        self.assertRegex(header[1], r"(?m)^description: *\S")
+        description = re.search(r"(?m)^description: *(.+)$", header[1])
+        self.assertIsNotNone(description)
+        self.assertLessEqual(len(description[1]), 1024)
+        self.assertLessEqual(len(text.splitlines()), 500)
+
+    def test_direct_reference_access(self):
+        text = (self.root / "SKILL.md").read_text(encoding="utf-8")
+        links = {urlsplit(link).path for link in LINK.findall(text)}
+        guides = {
+            path.relative_to(self.root).as_posix()
+            for path in (self.root / "references").rglob("*.md")
+        }
+        self.assertFalse(guides - links, guides - links)
+        self.assertIn("scripts/project.py", links)
 
     def test_local_links_and_paths(self):
         for path in self.root.rglob("*"):
@@ -56,6 +69,7 @@ class InstalledSkill(unittest.TestCase):
                     continue
                 text = path.read_text(encoding="utf-8")
                 self.assertNotRegex(text, PRIVATE_PATH)
+                self.assertNotRegex(text, r"[\u3400-\u4dbf\u4e00-\u9fff]")
                 self.assertNotRegex(
                     text,
                     r"(?i)\b(?:x|twitter|t|fxtwitter|vxtwitter)\.(?:com|co)/|/i/article/|/status/\d{10,}",
@@ -125,12 +139,12 @@ assert blocking.actor == 42
         for script, *args in (
             ("world.py", "plan", "--seconds", "1", "--fps", "24"),
             ("preflight.py", "--help"),
-            ("continuity.py", "--help"),
+            ("media/continuity.py", "--help"),
             ("receipts.py",),
             ("projection.py", "--help"),
             ("lessons.py", "--help"),
             ("review.py", "--help"),
-            ("delivery.py", "--help"),
+            ("media/delivery.py", "--help"),
             ("rail.py", "--help"),
             ("repeats.py", "--help"),
             ("outlines.py", "--help"),

@@ -80,17 +80,42 @@ FINISHES = {
 
 
 def surface(
-    name, kind, color=None, *, wet=0, dust=0, axis=None, wet_edge=None, brush=None
+    name,
+    kind,
+    color=None,
+    *,
+    wet=0,
+    dust=0,
+    axis=None,
+    wet_edge=None,
+    brush=None,
+    roughness=None,
+    grain_mm=None,
+    relief_mm=None,
+    variation=None,
 ):
     """Return editable Principled material. wet_edge=(local axis, exposed m, dry m).
 
     For metal, axis is the spindle axis unless brush="linear" selects the grain axis.
+    Override the dry roughness and fractional color variation independently (0–1).
+    Grain sets the fine noise length in mm. Relief sets the bump span in mm, or
+    zero to omit the bump. The broad pattern and wet film keep their own scales.
     """
     if kind not in FINISHES:
         raise ValueError(f"Choose one of {list(FINISHES)}")
     base, rough, metal, freq, fine, depth, contrast = FINISHES[kind]
     if color is not None:
         base = daylight._coords(color, "Linear RGB", low=0, high=1)
+    if roughness is not None:
+        rough = surfaces.unit(roughness, "Dry roughness")
+    if variation is not None:
+        contrast = surfaces.unit(variation, "Color variation")
+    if grain_mm is not None:
+        fine = daylight._number(
+            1000 / surfaces.positive(grain_mm, "Grain in mm"), "Grain frequency"
+        )
+    if relief_mm is not None:
+        depth = daylight._number(relief_mm, "Relief in mm", low=0) / 1000
     wet = surfaces.unit(wet, "Wet coverage")
     dust = surfaces.unit(dust, "Dust")
     if wet and dust:
@@ -214,12 +239,13 @@ def surface(
     link(tint.outputs[0], shader, "Base Color")
     shader.inputs["Metallic"].default_value = metal
     link(
-        remap(broad, rough + 0.15, rough - 0.10, "Polish", -730, 180),
+        remap(broad, min(1, rough + 0.15), max(0, rough - 0.10), "Polish", -730, 180),
         shader,
         "Roughness",
     )
-    bump = surfaces.relief(mat, shader, micro, depth=depth, strength=0.46)
-    bump.location = (-100, -320)
+    if depth:
+        bump = surfaces.relief(mat, shader, micro, depth=depth, strength=0.46)
+        bump.location = (-100, -320)
     if wet or dust:
         # Gravity selects upward-facing ledges, independent of the detail normal.
         world = node("NewGeometry", "Unperturbed slope", -1460, 1290)
@@ -291,11 +317,12 @@ def surface(
                 link(shader.inputs["Roughness"].links[0].from_socket, damp, 1)
                 damp.inputs[2].default_value = (0.21, 0.21, 0.21, 1)
                 link(damp.outputs[0], shader, "Roughness")
-                link(
-                    remap(mask, 0.46, 0.055, "Flooded relief", -705, -450, (0, 1)),
-                    bump,
-                    "Strength",
-                )
+                if depth:
+                    link(
+                        remap(mask, 0.46, 0.055, "Flooded relief", -705, -450, (0, 1)),
+                        bump,
+                        "Strength",
+                    )
         else:
             surfaces.dry_layer(
                 mat, amount.outputs[0], color=(0.36, 0.31, 0.24), roughness=0.87

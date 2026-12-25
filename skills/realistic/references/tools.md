@@ -4,44 +4,44 @@ Run examples from the installed skill directory, or use the full path of the hel
 
 ## Choose an engine
 
-- [Blender](blender-kit.md) · use editable daylight, window lights, materials and paving.
-- [Three.js](three-kit.md) · set up environment lighting and surface response, [bake indirect light](bounce.md), [walk a scene](walk.md), [check every subject in frame](framing.md) and [capture browser evidence](browser-check.md).
-- [Shared camera](director.md) · sample the same shot in Cycles and Three.js.
-- [Regression studies](regression.md) · collect anonymous paired judgments when comparing alternatives.
+- [Blender](blender/blender-kit.md) · use editable daylight, window lights, materials and paving.
+- [Three.js](three/three-kit.md) · set up environment lighting and surface response, [bake indirect light](three/bounce.md), [walk a scene](three/walk.md), [check every subject in frame](three/framing.md) and [capture browser evidence](three/browser-check.md).
+- [Shared camera](camera/director.md) · sample the same shot in Cycles and Three.js.
+- [Regression studies](review/regression.md) · collect anonymous paired judgments when comparing alternatives.
 
 ## Set up the shot
 
-- [Set a subject in frame, light a scene and keep a replayable recipe](build-and-replay.md).
-- [Assemble large environments](large-scenes.md) with a common scale and editable Blender parts.
-- [Inspect a Blender build](preflight.md) for available modules, denoising and shader inputs before writing a builder.
-- [Stage a reflection or a shadow](staging.md) from a desired point in the picture. Solve a gap, subject position or light direction in world space.
-- [Locate an obstruction](blocking.md) on the way to the subject or the light. Check the reflection in the same camera.
-- [Check a joint](assembly.md#can-the-camera-see-the-join) on the mesh and from the camera before moving a subject that appears to float.
-- [Build a window light study](starter.md) in Blender. Keep the ledge empty or include a ceramic vase and a sprig.
+- [Set a subject in frame, light a scene and keep a replayable recipe](blender/build-and-replay.md).
+- [Assemble large environments](scene/large-scenes.md) with a common scale and editable Blender parts.
+- [Inspect a Blender build](blender/preflight.md) for available modules, denoising and shader inputs before writing a builder.
+- [Stage a reflection or a shadow](blender/staging.md) from a desired point in the picture. Solve a gap, subject position or light direction in world space.
+- [Locate an obstruction](blender/blocking.md) on the way to the subject or the light. Check the reflection in the same camera.
+- [Check a joint](scene/assembly.md#can-the-camera-see-the-join) on the mesh and from the camera before moving a subject that appears to float.
+- [Build a window light study](blender/starter.md) in Blender. Keep the ledge empty or include a ceramic vase and a sprig.
 
 ## Make and verify a surface
 
-- [Build Blender materials](surfaces.md) from local color, roughness, wetness and height maps, or use a transmitting water boundary.
-- [Check a light path](lightpath.md) from a visible receiver back to the source. [Measure whether its shadow shows up](lightpath.md#does-the-shadow-show-up-in-the-picture) in an existing frame.
-- [Find a missing highlight](glints.md) by tracing the reflected path to the face of a Blender area lamp.
-- [Measure the same regions in two existing frames](patches.md) to catch lost wear and changes outside a repair.
-- [Check the boundary between two surfaces](sightline.md#does-the-boundary-read) against the local texture in a saved frame.
+- [Build Blender materials](blender/surfaces.md) from local color, roughness, wetness and height maps, or use a transmitting water boundary.
+- [Check a light path](blender/lightpath.md) from a visible receiver back to the source. [Measure whether its shadow shows up](blender/lightpath.md#does-the-shadow-show-up-in-the-picture) in an existing frame.
+- [Find a missing highlight](blender/glints.md) by tracing the reflected path to the face of a Blender area lamp.
+- [Measure the same regions in two existing frames](review/patches.md) to catch lost wear and changes outside a repair.
+- [Check the boundary between two surfaces](blender/sightline.md#does-the-boundary-read) against the local texture in a saved frame.
 
 ## Find the right check
 
-Start with [local planning](local.md) to estimate a render budget from observed times.
+Start with [local planning](workflow/local.md) to estimate a render budget from observed times.
 
-- [Diagnose a visible symptom](diagnosis.md) or [query the technique index](techniques.md).
-- [Trace direct and reflected views in Blender](sightline.md) through a sparse grid of rays.
-- [Measure model fit](assembly.md) and [check the camera path](motion.md) before rendering.
-- [Locate lookalikes in a shot](field-checks.md#check-lookalikes-in-camera-space), [compare mirrored silhouettes](field-checks.md#look-for-a-repeated-outline) and [measure fabric stretch and pin drift](fabric.md) without another render.
-- [Project a fine detail](detail.md) through the lens at shutter open, middle and close.
-- For a new move, [sample a camera rail](rail.md) across its timed keys.
-- [Scan a finished encode](delivery.md) for black frames, altered timing or an unexpected audio change.
-- [Line up picture, effects and audio](timing.md) on one timeline.
-- [Prepare anonymous stills and record one independent decision](review-log.md) per round.
-- [Test lessons from failed reviews](learning.md) using the same pictures.
-- [Design a fair comparison](comparison.md) from original outputs.
+- [Diagnose a visible symptom](workflow/diagnosis.md) or [query the technique index](scene/techniques.md).
+- [Trace direct and reflected views in Blender](blender/sightline.md) through a sparse grid of rays.
+- [Measure model fit](scene/assembly.md) and [check the camera path](camera/motion.md) before rendering.
+- [Locate lookalikes in a shot](scene/field-checks.md#check-lookalikes-in-camera-space), [compare mirrored silhouettes](scene/field-checks.md#look-for-a-repeated-outline) and [measure fabric stretch and pin drift](blender/fabric.md) without another render.
+- [Project a fine detail](scene/detail.md) through the lens at shutter open, middle and close.
+- For a new move, [sample a camera rail](camera/rail.md) across its timed keys.
+- [Scan a finished encode](workflow/delivery.md) for black frames, altered timing or an unexpected audio change.
+- [Line up picture, effects and audio](camera/timing.md) on one timeline.
+- [Prepare anonymous stills and record one independent decision](review/review-log.md) per round.
+- [Test lessons from failed reviews](review/learning.md) using the same pictures.
+- [Design a fair comparison](review/comparison.md) from original outputs.
 
 ## Time a shoot
 
@@ -98,4 +98,4 @@ The region is x, y, width, height in coded pixels from the top left. Frame numbe
 
 ## Check a doorway in both directions
 
-Use [experiments.md](experiments.md) to set up a reproducible browser test. Run `python3 scripts/continuity.py --help` from the installed skill. This helper compares existing pictures. Keep new control captures outside a film review with a stills-only limit.
+Use [experiments.md](scene/experiments.md) to set up a reproducible browser test. Run `python3 scripts/media/continuity.py --help` from the installed skill. This helper compares existing pictures. Keep new control captures outside a film review with a stills-only limit.

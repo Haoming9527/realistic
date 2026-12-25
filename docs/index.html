@@ -4,16 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#041d31">
-  <meta name="description" content="Realistic is an agent skill for making stills, films and walkable 3D spaces. Explore a railway station at sunrise, copy a prompt and install the skill.">
+  <meta name="description" content="Realistic is an agent skill for making stills, films and walkable 3D spaces. Compare lighting, surfaces and camera views in Blender and Three.js benchmarks.">
   <meta property="og:title" content="Realistic · A skill for 3D worlds">
-  <meta property="og:description" content="Compare Blender renders and walk through two Three.js stations built with and without Realistic.">
+  <meta property="og:description" content="Compare the pottery studio, harbor and railway stations made with and without Realistic.">
   <meta property="og:image" content="https://haoming9527.github.io/realistic/media/station-comparison.png">
   <title>Realistic · A skill for 3D worlds</title>
   <link rel="icon" type="image/png" href="media/mark.png">
   <link rel="preload" as="font" type="font/woff2" href="fonts/Instrument-Regular.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="fonts/Instrument-Italic.woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=stations">
-  <script src="page.js?v=stations" defer></script>
+  <link rel="stylesheet" href="style.css?v=paired1">
+  <script src="page.js?v=paired1" defer></script>
 </head>
 <body>
   <svg width="0" height="0" aria-hidden="true" class="sprites">
@@ -30,7 +30,7 @@
           <header>
             <a class="brand" href="#top" aria-label="Realistic home"><svg aria-hidden="true"><use href="#arch"/></svg>Realistic</a>
             <nav aria-label="Main">
-              <a href="#demo">Compare</a><a href="#workflow">Workflow</a>
+              <a href="#demo">Benchmarks</a><a href="#workflow">Workflow</a>
               <a href="https://github.com/Haoming9527/realistic">GitHub <svg aria-hidden="true"><use href="#arrow"/></svg></a>
             </nav>
           </header>
@@ -42,24 +42,40 @@
               <span aria-hidden="true">$</span><code id="command">npx skills add Haoming9527/realistic</code>
               <button type="button" data-target="command" aria-label="Copy install command"><svg aria-hidden="true"><use href="#copy"/></svg></button>
             </div>
-            <p class="hint">Run in your project folder, then select your agent.</p>
+            <p class="hint">Choose Codex, Claude Code or another supported agent.</p>
           </div>
         </div>
       </div>
     </div>
     <section class="wrap demo" id="demo" aria-labelledby="pair-title">
-      <div class="rule" id="threejs">
-        <span>01 &nbsp;/&nbsp; Same prompt</span>
-        <span>GPT-6.3 Astra Low</span>
+      <div class="anchors" aria-hidden="true"><i id="threejs"></i><i id="studio"></i><i id="pier"></i></div>
+      <div class="rule">
+        <span>01 &nbsp;/&nbsp; Benchmarks</span>
+        <span id="test-type">GPT-6.3 Astra Low</span>
       </div>
       <div class="lead">
-        <h2 id="pair-title">One line. <em>Two stations.</em></h2>
-        <p>Drag to compare. <span>Tap a label for the full image.</span></p>
+        <h2 id="pair-title">One prompt. <em>Two takes.</em></h2>
+        <p>Drag to compare. <span>Tap either label.</span></p>
       </div>
-      <div class="engines" role="group" aria-label="Rendering engine">
-        <button type="button" data-engine="blender" aria-pressed="true">Blender</button>
-        <button type="button" data-engine="threejs" aria-pressed="false">Three.js</button>
+      <div class="scenes" role="group" aria-label="Choose a benchmark" hidden>
+        <button type="button" data-scene="demo" aria-pressed="true">
+          <img src="media/gallery/station-thumb.webp" alt="" loading="lazy" width="448" height="252">
+          <span>Departure</span><small>Blender</small>
+        </button>
+        <button type="button" data-scene="studio" aria-pressed="false">
+          <img src="media/gallery/studio/thumb.webp" alt="" loading="lazy" width="448" height="252">
+          <span>Pottery studio</span><small>Three.js</small>
+        </button>
+        <button type="button" data-scene="threejs" aria-pressed="false">
+          <img src="media/gallery/walk-thumb.webp" alt="" loading="lazy" width="448" height="252">
+          <span>Station walk</span><small>Three.js</small>
+        </button>
+        <button type="button" data-scene="pier" aria-pressed="false">
+          <img src="media/gallery/pier/thumb.webp" alt="" loading="lazy" width="448" height="252">
+          <span>Harbor</span><small>Three.js</small>
+        </button>
       </div>
+      <div id="status" class="sr-only" role="status"></div>
       <div id="pair-home">
         <figure class="pair" id="pair">
           <figcaption class="views">
@@ -86,17 +102,18 @@
       </div>
       <div class="brief">
         <div>
-          <span>Shared prompt</span>
+          <span id="brief-type">Shared prompt</span>
           <button type="button" data-target="shared">Copy prompt <svg aria-hidden="true"><use href="#copy"/></svg></button>
         </div>
         <div class="promptText">
           <p id="shared" data-three="Use Three.js to create a walkable 3D scene of a vast 1930s railway station at sunrise. Steam drifts above a locomotive under a glass roof. A brass clock reads 6:18. Two worn suitcases sit on the wet platform between the trains.">Use Blender to photograph a vast 1930s railway station at sunrise. Steam drifts above a locomotive under a glass roof. A brass clock reads 6:18. Two worn suitcases sit on the wet platform between the trains.</p>
-          <a id="logs" class="detail" href="https://github.com/Haoming9527/realistic/releases/tag/station-logs-v1">View Codex logs <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+          <a id="logs" class="detail" href="https://github.com/Haoming9527/realistic/releases/tag/station-logs-v1">View saved Codex logs <svg aria-hidden="true"><use href="#arrow"/></svg></a>
         </div>
       </div>
       <details class="protocol">
         <summary>How we ran the comparison</summary>
-        <p>Two fresh Codex sessions ran the same prompt on the same machine. Only the second used Realistic. Neither had a reference image or a time limit.</p>
+        <p>Two fresh Codex sessions received the same line on the same machine. Both used GPT-6.3 Astra at Low effort. Only the second had Realistic selected. Each chose its own camera and settings. These examples predate the latest skill updates.</p>
+        <p id="method-note">The saved Blender station logs are partial.</p>
         <a href="https://github.com/Haoming9527/realistic/tree/main/benchmarks/blender/2026-12-25-station" class="detail">See benchmark settings <svg aria-hidden="true"><use href="#arrow"/></svg></a>
         <div class="downloads">
           <a href="media/without.png" class="detail">Without the skill · PNG <svg aria-hidden="true"><use href="#arrow"/></svg></a>
@@ -113,8 +130,8 @@
             <h2 id="title-guide">Behind <em>the shot.</em></h2>
             <p>To try this yourself, start two fresh Codex sessions in separate folders. Install and select Realistic in just one. Use the same model and effort for both.</p>
             <div class="sample">
-              <div class="sampleTop"><span>Try in Codex</span><button type="button" data-target="shared">Copy prompt <svg aria-hidden="true"><use href="#copy"/></svg></button></div>
-              <p>Paste the same line in both sessions. Look at where the wheels meet the rails, how the steam crosses the roof and what the platform reflects.</p>
+              <div class="sampleTop"><span>Try this prompt</span><button type="button" data-target="shared">Copy prompt <svg aria-hidden="true"><use href="#copy"/></svg></button></div>
+              <p>Paste the same line in both sessions. Look for contact shadows, reflected light and details that hold up when you move closer.</p>
             </div>
           </div>
           <ol>
@@ -130,9 +147,9 @@
   <footer class="wrap">
     <a class="brand" href="#top"><svg aria-hidden="true"><use href="#arch"/></svg>Realistic</a>
     <nav aria-label="Reference">
-      <a href="https://github.com/Haoming9527/realistic/blob/main/skills/realistic/references/photograph.md">Photo</a>
-      <a href="https://github.com/Haoming9527/realistic/blob/main/skills/realistic/references/film.md">Film</a>
-      <a href="https://github.com/Haoming9527/realistic/blob/main/skills/realistic/references/interactive.md">Interactive</a>
+      <a href="https://github.com/Haoming9527/realistic/blob/main/skills/realistic/references/workflow/photograph.md">Photo</a>
+      <a href="https://github.com/Haoming9527/realistic/blob/main/skills/realistic/references/workflow/film.md">Film</a>
+      <a href="https://github.com/Haoming9527/realistic/blob/main/skills/realistic/references/workflow/interactive.md">Interactive</a>
     </nav>
   </footer>
   <div id="notice" role="status" aria-live="polite" hidden></div>

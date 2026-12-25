@@ -42,9 +42,12 @@ const skies = {
   interior: [0x544c43, 0x776452, 0x463833, 0xffd4a3, [-1, 0.58, 0.25], 4.25, 0.82, 0.004, 1.18],
 };
 
-function environment(T, look, dir, zenith, horizon, ground, key) {
-  const w = 256,
-    h = 128,
+const cloudHorizon = 0xdde0e2;
+const cloudLight = 0xfffcf8;
+
+function environment(T, look, dir, zenith, horizon, ground, key, cloudCover) {
+  const w = cloudCover ? 1024 : 256,
+    h = w / 2,
     data = new Uint16Array(w * h * 4);
   const noise = field(132),
     color = new T.Color(),
@@ -53,6 +56,10 @@ function environment(T, look, dir, zenith, horizon, ground, key) {
   const top = new T.Color(zenith),
     edge = new T.Color(horizon),
     bottom = new T.Color(ground);
+  const grey = new T.Color(cloudHorizon),
+    ceiling = new T.Color(0xbec3c6),
+    land = new T.Color(0x565656),
+    bright = new T.Color(cloudLight).multiplyScalar(1.85);
   const azimuth = Math.atan2(dir.z, dir.x);
   for (let j = 0; j < h; j++) {
     const lat = ((j + 0.5) / h - 0.5) * Math.PI;
@@ -82,6 +89,28 @@ function environment(T, look, dir, zenith, horizon, ground, key) {
       } else {
         color.multiplyScalar(mix(1, 0.42, smooth(0, 0.2, -y)));
       }
+      if (cloudCover) {
+        // Project each ray onto a continuous layer. Vary its density, never cut
+        // holes in it. The same broad bright patch lights matte and shiny objects.
+        incident.copy(grey);
+        if (y > 0) {
+          // Keep structure visible at low elevations. A smooth horizon avoids a
+          // hard seam, while the finer, displaced layer breaks up broad noise.
+          const scale = 0.103 / (y + 0.12);
+          const u = 0.53 + aligned * scale,
+            v = 0.25 + r * Math.sin(lon - azimuth) * scale;
+          const density =
+            0.5 * noise(u, v, 9) +
+            0.28 * noise(u, v, 21) +
+            0.15 * noise(u, v, 51) +
+            0.07 * noise(u, v, 121);
+          incident.lerp(ceiling, y).multiplyScalar(1 + (density - 0.5) * 0.8 * smooth(0, 0.14, y));
+        } else {
+          incident.lerp(land, smooth(0, 0.35, -y));
+        }
+        incident.lerp(bright, dot ** 7 * smooth(-0.15, 0, y));
+        color.lerp(incident, cloudCover);
+      }
       const k = (j * w + i) * 4;
       data[k] = T.DataUtils.toHalfFloat(color.r);
       data[k + 1] = T.DataUtils.toHalfFloat(color.g);
@@ -101,6 +130,10 @@ function environment(T, look, dir, zenith, horizon, ground, key) {
 export function lightScene(T, renderer, scene, options = {}) {
   const { look = 'morning', radius = 12, target = [0, 1, 0], shadowSize = 2048 } = options;
   if (!Object.hasOwn(skies, look)) throw new RangeError('Unknown lighting look');
+  const { cloudCover = 0 } = options;
+  if (!Number.isFinite(cloudCover) || cloudCover < 0 || cloudCover > 1)
+    throw new RangeError('cloudCover must be between 0 and 1');
+  if (cloudCover && look === 'interior') throw new RangeError('cloudCover requires an outdoor look');
   const [top, edge, ground, key, direction, sunPower, skyPower, density, ev] = skies[look];
   if (!tuple(target, 3) || !tuple(options.sun ?? direction, 3))
     throw new TypeError('target and sun must be triples');
@@ -119,14 +152,31 @@ export function lightScene(T, renderer, scene, options = {}) {
   };
   const display = { toneMapping: renderer.toneMapping, toneMappingExposure: renderer.toneMappingExposure };
   const shadows = { enabled: renderer.shadowMap.enabled, type: renderer.shadowMap.type };
-  const map = environment(T, look, dir, top, edge, ground, key);
+  const map = environment(T, look, dir, top, edge, ground, key, cloudCover);
   scene.environment = map;
-  scene.environmentIntensity = options.skyPower ?? skyPower;
+  scene.environmentIntensity = options.skyPower ?? mix(skyPower, 1, cloudCover);
   if (options.background !== false) scene.background = map;
-  scene.fog = new T.FogExp2(edge, options.haze ?? density);
+  // Old HDR rotations would move the weather away from the world-space key.
+  const rotations = [];
+  function align(rotation) {
+    if (!rotation) return;
+    rotations.push([rotation, rotation.clone()]);
+    rotation.set(0, 0, 0);
+  }
+  if (cloudCover) {
+    align(scene.environmentRotation);
+    if (options.background !== false) {
+      align(scene.backgroundRotation);
+      previous.backgroundIntensity = scene.backgroundIntensity;
+      scene.backgroundIntensity = scene.environmentIntensity;
+    }
+  }
+  const horizon = new T.Color(edge).lerp(new T.Color(cloudHorizon), cloudCover);
+  scene.fog = new T.FogExp2(horizon, options.haze ?? density);
   renderer.toneMapping = T.ACESFilmicToneMapping;
   renderer.toneMappingExposure = options.exposure ?? ev;
-  const sun = new T.DirectionalLight(key, options.sunPower ?? sunPower);
+  const sun = new T.DirectionalLight(key, options.sunPower ?? mix(sunPower, 0.18, cloudCover));
+  sun.color.lerp(new T.Color(cloudLight), cloudCover);
   sun.target.position.fromArray(target);
   sun.position.copy(sun.target.position).addScaledVector(dir, radius * 2);
   sun.castShadow = true;
@@ -155,6 +205,7 @@ export function lightScene(T, renderer, scene, options = {}) {
       active = false;
       scene.remove(sun, sun.target);
       Object.assign(scene, previous);
+      for (const [rotation, saved] of rotations) rotation.copy(saved);
       Object.assign(renderer, display);
       Object.assign(renderer.shadowMap, shadows);
       sun.dispose();

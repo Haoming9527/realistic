@@ -12,7 +12,8 @@ from tempfile import TemporaryDirectory
 from unittest.mock import Mock
 
 SCRIPT = (
-    Path(__file__).resolve().parents[1] / "skills/realistic/scripts/browser_check.py"
+    Path(__file__).resolve().parents[1]
+    / "skills/realistic/scripts/three/browser_check.py"
 )
 spec = importlib.util.spec_from_file_location("browser_check", SCRIPT)
 check = importlib.util.module_from_spec(spec)
@@ -169,7 +170,7 @@ class BrowserCheck(unittest.TestCase):
         root = Path(__file__).resolve().parents[1]
         shutil.copytree(root / "docs/threejs/lib", self.site / "lib")
         shutil.copyfile(root / "tests/visual/three/bounce.html", self.entry)
-        shutil.copyfile(SCRIPT.parent / "three/bounce.mjs", self.site / "bounce.mjs")
+        shutil.copyfile(SCRIPT.parent / "bounce.mjs", self.site / "bounce.mjs")
         self.run_cli(
             "light",
             "--view",

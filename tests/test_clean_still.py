@@ -13,7 +13,10 @@ if __package__:
 else:
     from test_patches import png
 
-SCRIPT = Path(__file__).resolve().parents[1] / "skills/realistic/scripts/clean_still.py"
+SCRIPT = (
+    Path(__file__).resolve().parents[1]
+    / "skills/realistic/scripts/media/clean_still.py"
+)
 helper = runpy.run_path(str(SCRIPT))
 np = helper["np"]
 denoise = helper["denoise"]

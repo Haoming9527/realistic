@@ -46,7 +46,7 @@ class Detail(unittest.TestCase):
         return json.loads(result.stdout)
 
     def test_documented_grazing_score(self):
-        text = (SKILL / "references/detail.md").read_text(encoding="utf-8")
+        text = (SKILL / "references/scene/detail.md").read_text(encoding="utf-8")
         track_data = json.loads(text.split("```json")[1].split("```")[0])
         report = self.cli(track_data, "--focus-m", 2.5, "--f-stop", 4)
         self.assertAlmostEqual(report["width_px"], 0.39604, places=5)
