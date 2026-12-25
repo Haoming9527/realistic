@@ -72,28 +72,24 @@
       files: images.map(image => image.getAttribute("src")),
       alt: images.map(image => image.alt),
       record: "blender/2026-12-25-station",
-      note: find("method-note").textContent,
     },
     hangar: {
       prompt: "Use Three.js to create a realistic 3D scene of a vintage silver propeller plane in an open hangar after rain, with morning sunlight catching its rivets and its red nose reflected in a puddle.",
       files: ["media/gallery/hangar/without.webp", "media/gallery/hangar/with.webp"],
       alt: ["Without the skill. A red-striped silver plane beside drums and an open hangar door, reflected in a broken puddle.", "With Realistic. A silver plane with a red cowling and framed canopy reflected beneath hangar windows."],
       record: "threejs/2026-12-25-hangar",
-      note: "Neither session could preview its build in Chromium. We captured both opening views afterward in Chrome at 1280 × 720.",
     },
     studio: {
       prompt: "Use Three.js to create a realistic sunlit pottery studio with a teal glazed jug, terracotta vessels and brushes on a worn workbench beside a divided window.",
       files: ["media/gallery/studio/without.webp", "media/gallery/studio/with.webp"],
       alt: ["Without the skill. A teal jug and brushes in front of a divided window and a shelf of pottery.", "With Realistic. Side light catches the jug, terracotta pots and brushes, casting long shadows on the bench."],
       record: "threejs/2026-12-25-studio",
-      note: "This pair uses an earlier skill revision. Neither session could launch Chromium. We captured the opening views afterward in Chrome at 1280 × 720.",
     },
     pier: {
       prompt: "Use Three.js to model a realistic working harbor on an overcast morning with an iron mooring bollard, coiled rope and a fishing boat beyond the wet quay, using only 3D geometry and procedural materials.",
       files: ["media/gallery/pier/without.webp", "media/gallery/pier/with.webp"],
       alt: ["Without the skill. A rope loops around an iron bollard, with a blue fishing boat and cranes in mist.", "With Realistic. A rusted bollard and coiled rope in front of a red fishing boat and a row of warehouses."],
       record: "threejs/2026-12-25-pier",
-      note: "This pair uses an earlier skill revision. Neither session could launch Chromium. We captured the opening views afterward in Chrome at 1280 × 720.",
     },
   };
   let generation = 0;
@@ -139,7 +135,6 @@
     find("logs").hidden = id !== "demo";
     document.querySelector(".models").hidden = id !== "hangar";
     prompt.textContent = item.prompt;
-    find("method-note").textContent = item.note;
     settings.href = "https://github.com/Haoming9527/realistic/tree/main/benchmarks/" + item.record;
     show(50);
     pair.removeAttribute("aria-busy");

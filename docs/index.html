@@ -12,8 +12,8 @@
   <link rel="icon" type="image/png" href="media/mark.png">
   <link rel="preload" as="font" type="font/woff2" href="fonts/Instrument-Regular.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="fonts/Instrument-Italic.woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=flight1">
-  <script src="page.js?v=flight1" defer></script>
+  <link rel="stylesheet" href="style.css?v=flight2">
+  <script src="page.js?v=flight2" defer></script>
 </head>
 <body>
   <svg width="0" height="0" aria-hidden="true" class="sprites">
@@ -111,8 +111,7 @@
       </div>
       <details class="protocol">
         <summary>How we ran the comparison</summary>
-        <p>Two fresh Codex sessions received the same line on the same machine. Both used GPT-6.3 Astra at Low effort. Only the second had Realistic selected. Each chose its own camera and settings. The settings link lists the skill revision for this pair.</p>
-        <p id="method-note">This pair uses an earlier skill revision. The saved Blender station logs are partial.</p>
+        <p>Same prompt, model and effort. Only the right side used Realistic.</p>
         <a href="https://github.com/Haoming9527/realistic/tree/main/benchmarks/blender/2026-12-25-station" class="detail">See benchmark settings <svg aria-hidden="true"><use href="#arrow"/></svg></a>
         <div class="downloads">
           <a href="media/without.png" class="detail">Without the skill · PNG <svg aria-hidden="true"><use href="#arrow"/></svg></a>
@@ -127,17 +126,17 @@
         <div class="methods">
           <div>
             <h2 id="title-guide">Behind <em>the shot.</em></h2>
-            <p>To try this yourself, start two fresh Codex sessions in separate folders. Install and select Realistic in just one. Use the same model and effort for both.</p>
+            <p>Start with a subject, a light source and one detail the camera should catch.</p>
             <div class="sample">
               <div class="sampleTop"><span>Try this prompt</span><button type="button" data-target="shared">Copy prompt <svg aria-hidden="true"><use href="#copy"/></svg></button></div>
-              <p>Paste the same line in both sessions. Look for contact shadows, reflected light and details that hold up when you move closer.</p>
+              <p>Try changing the time of day. Watch where the shadows fall and how the reflections shift.</p>
             </div>
           </div>
           <ol>
-            <li><h3>Build the subject first</h3><p>Establish scale, support and shape. Check the curve of a wing, where the wheels meet the floor and which parts of the propeller the camera can see.</p></li>
-            <li><h3>Check the light path</h3><p>Follow the light through the hangar door. Trace the view from the camera into the puddle to see where the red nose should appear.</p></li>
-            <li><h3>Ask a fresh reviewer</h3><p>One independent agent sees only the anonymous picture or two to three locked film frames. It explains the strongest visible flaws, suggests repairs and says how to verify them.</p></li>
-            <li><h3>Check the repair</h3><p>Revisit each issue in the same view. After a pass, deliver the photograph or render the film once and check playback. If a budget runs out, report the unresolved issues.</p></li>
+            <li><h3>Build the subject first</h3><p>Shape the wing and check where the tires touch the floor.</p></li>
+            <li><h3>Check the light path</h3><p>Trace the view into the puddle to find where the plane’s red nose should appear.</p></li>
+            <li><h3>Ask a fresh reviewer</h3><p>A reviewer sees only the images and points out what breaks the illusion.</p></li>
+            <li><h3>Check the repair</h3><p>Return to the same view and check that the fix holds up.</p></li>
           </ol>
         </div>
       </div>

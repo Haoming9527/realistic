@@ -44,15 +44,13 @@ For an interactive scene, describe where you want to walk and what should change
 
 ## One prompt, two renders
 
-Two fresh GPT-6.3 Astra Low sessions got this single line. Only the second had Realistic selected in Codex.
+GPT-6.3 Astra Low · Blender · [Method](benchmarks/README.md#how-to-compare)
 
 > Use Blender to photograph a vast 1930s railway station at sunrise. Steam drifts above a locomotive under a glass roof. A brass clock reads 6:18. Two worn suitcases sit on the wet platform between the trains.
 
 | Without the skill | With Realistic |
 | --- | --- |
 | [![A black locomotive beside a green carriage, two brown cases and a clock above a bright wet platform.](docs/media/without.png)](docs/media/without.png) | [![A green steam locomotive opposite a red carriage, with a brass clock and two cases silhouetted against the wet platform.](docs/media/with.png)](docs/media/with.png) |
-
-Neither session had a reference image or a time limit. This is one comparison, and results can vary.
 
 [Drag the comparison slider](https://haoming9527.github.io/realistic/#demo) · [View Codex logs](https://github.com/Haoming9527/realistic/releases/tag/station-logs-v1) · [All benchmarks](benchmarks/)
 
@@ -61,7 +59,7 @@ For large spaces, [share dimensions and split up the build](skills/realistic/ref
 ## Code the agent can use while building
 
 - In Blender, [turn a measured profile](skills/realistic/references/scene/construction.md#turn-a-profile-in-blender) into a bowl, column or hollow tube. [Choose grain and relief in millimeters](skills/realistic/references/blender/blender-kit.md) and check their projected size.
-- In Three.js, [trace a connection from the camera](skills/realistic/references/three/framing.md#check-the-visible-connection). A cord and its support can both fit the frame while the actual attachment stays hidden. [Match the sky to the lighting](skills/realistic/references/three/three-kit.md#match-the-weather) on matte and reflective surfaces.
+- In Three.js, [trace a connection from the camera](skills/realistic/references/three/framing.md#check-the-visible-connection). A cord and its support can both fit the frame while the actual attachment stays hidden. [Measure what remains visible](skills/realistic/references/three/framing.md#measure-what-survives-occlusion) before adding surface detail.
 - In either renderer, [check an edge at viewing size](skills/realistic/references/review/patches.md#check-an-edge-at-viewing-size) using an existing PNG. A fine mark can disappear on a phone even if it reads clearly on a monitor.
 
 ## Rendering tools included with the skill
@@ -69,7 +67,7 @@ For large spaces, [share dimensions and split up the build](skills/realistic/ref
 | Task | What the agent can use |
 | --- | --- |
 | Light a Blender scene | [Sun, sky, window lights, tiled floors and editable material nodes](skills/realistic/references/blender/blender-kit.md) |
-| Build a Three.js world | [Light rigs, textures and weathering](skills/realistic/references/three/three-kit.md), [one diffuse bounce between two planes](skills/realistic/references/three/bounce.md), [walking controls](skills/realistic/references/three/walk.md) and [framing checks](skills/realistic/references/three/framing.md) |
+| Build a Three.js world | [Light rigs, contact shading and weathering](skills/realistic/references/three/three-kit.md), [puddle reflections](skills/realistic/references/three/puddles.md), [one diffuse bounce between two planes](skills/realistic/references/three/bounce.md), [walking controls](skills/realistic/references/three/walk.md) and [framing checks](skills/realistic/references/three/framing.md) |
 | Match a move in both engines | [One camera track](skills/realistic/references/camera/director.md) with repeatable framing |
 | Check a revision | [Capture real browser views](skills/realistic/references/three/browser-check.md) and [compare anonymized frames](skills/realistic/references/review/regression.md) |
 

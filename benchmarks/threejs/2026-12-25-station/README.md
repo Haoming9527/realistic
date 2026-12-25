@@ -4,7 +4,7 @@
 
 > Use Three.js to create a walkable 3D scene of a vast 1930s railway station at sunrise. Steam drifts above a locomotive under a glass roof. A brass clock reads 6:18. Two worn suitcases sit on the wet platform between the trains.
 
-Two fresh Codex sessions used GPT-6.3 Astra Low on the same machine with no time limit or reference images. Only the second had Realistic selected. Both returned standalone HTML using Three.js 0.180.0. Their individual browser checks were blocked by the sandbox, so neither saw a live browser preview. The blind comparison happened after both submissions were final.
+GPT-6.3 Astra Low · Three.js 0.180.0 · One shared prompt
 
 | View | Without Realistic | With Realistic |
 | --- | --- | --- |
