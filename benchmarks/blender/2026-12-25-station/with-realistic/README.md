@@ -1,6 +1,8 @@
 # With Realistic
 
-[Original image](Departure.png) · [Input](input.json) · [Event log](events.jsonl) · [Blender settings](settings.json) · [Result](result.json)
+**[Read the timestamped Codex messages](messages.md)**
+
+[Original image](Departure.png) · [Input](input.json) · [Raw event metadata](events.jsonl) · [Blender settings](settings.json) · [Result](result.json)
 
 The session completed in **14m 10s**. It received the same one-line text as the baseline, plus a separate native skill selection. It used Realistic’s Blender geometry helpers and delegated the locomotive, coaches, clock and luggage to four workers.
 

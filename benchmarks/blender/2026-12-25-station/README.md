@@ -1,16 +1,46 @@
 # The 6:18 departure
 
-Two fresh Codex sessions received [the same line](prompt.txt) at the same time. The second session also received a native selection of [Realistic at c542fd4](https://github.com/Haoming9527/realistic/tree/c542fd4f8eea846b51ed8f3ca1593d4bcb50ceb5/skills/realistic). Each chose its own camera, render settings, finishing, helpers and stopping point.
+**[Read Codex without Realistic](without-realistic/messages.md)** · **[Read Codex with Realistic](with-realistic/messages.md)**
+
+Both sessions used GPT-6.3 Astra Low and received this exact line. We selected Realistic separately for the second session.
+
+> Use Blender to photograph a vast 1930s railway station at sunrise. Steam drifts above a locomotive under a glass roof. A brass clock reads 6:18. Two worn suitcases sit on the wet platform between the trains.
 
 | [Without Realistic](without-realistic/) | [With Realistic](with-realistic/) |
 | --- | --- |
 | [![Green coach and a locomotive on a misty platform](without-realistic/Departure.png)](without-realistic/Departure.png) | [![Sunrise through the glass roof above a green engine and red coach](with-realistic/Departure.png)](with-realistic/Departure.png) |
 | 5m 09s · solo | 14m 10s · four builders assisting and four reviews |
-| [Input](without-realistic/input.json) · [Events](without-realistic/events.jsonl) · [Settings](without-realistic/settings.json) · [Result](without-realistic/result.json) | [Input](with-realistic/input.json) · [Events](with-realistic/events.jsonl) · [Settings](with-realistic/settings.json) · [Result](with-realistic/result.json) |
 
-**One blind judge strongly preferred the Realistic image overall.** The steam reaches the stack, the carriage windows show interior depth and the sunrise reflection breaks across the wet paving. Both pictures still looked computer-generated. Realistic took about 2.75 times as long and used more agents. This single example measures the outcome of two independent builds with different costs.
+## What changed?
 
-[Read the blind comparison](review.md) · [Run record](run.json) · [Method and settings](comparison.txt) · [Download the side-by-side PNG](../../../docs/media/station-comparison.png)
+Both builders noticed that the camera cut too close to the luggage. Both widened the view. The first builder checked the clock and the two cases, then delivered its image.
+
+The second builder kept revising after feedback. Follow the steam from the chimney, then look through the windows on the right. Those are two places where reviewers spotted problems and the builder made visible changes.
+
+| Elapsed | With Realistic |
+| --- | --- |
+| 04:54 | The first reviewer flagged gaps in the paving and dark windows. The builder closed the gaps and added detail in the distance. |
+| 07:39 | The next reviewer saw steam floating above the chimney. The builder reconnected the plume and restored the sunrise reflection that the new skyline had weakened. |
+| 11:20 | The third reviewer still saw black window panels. The builder changed the glass and moved the compartment lights. Seat backs became visible. |
+| 13:56 | The fourth reviewer still found the wheels hard to see and the wear on the cases unconvincing. The builder delivered the image at 14:10 with those issues unresolved. |
+
+**Did it pass as a photograph?** No. All four production reviewers called the Realistic image CGI. The baseline had no independent review during construction.
+
+**Which image did the judge prefer?** A separate [blind comparison](review.md) favored Realistic. Both images still looked computer-generated. The second session took about 2.75 times as long and used more agents, so the pair cannot isolate the effect of the skill alone.
+
+## Where the records came from
+
+A local recorder captured events and visible messages from Codex as the sessions ran. We matched the saved messages to their timestamps afterward. The links above open those messages, including expandable reviewer replies. The summaries here are editorial. The technical files below contain event metadata and settings. They omit shell commands and tool output.
+
+<details>
+<summary>Technical records and reproduction instructions</summary>
+
+[Run record](run.json) · [Method and settings](comparison.txt) · [Tested skill](https://github.com/Haoming9527/realistic/tree/c542fd4f8eea846b51ed8f3ca1593d4bcb50ceb5/skills/realistic)
+
+| Run | Input | Events | Settings | Result |
+| --- | --- | --- | --- | --- |
+| Without Realistic | [input.json](without-realistic/input.json) | [events.jsonl](without-realistic/events.jsonl) | [settings.json](without-realistic/settings.json) | [result.json](without-realistic/result.json) |
+| With Realistic | [input.json](with-realistic/input.json) | [events.jsonl](with-realistic/events.jsonl) | [settings.json](with-realistic/settings.json) | [result.json](with-realistic/result.json) |
 
 ## How to repeat the comparison
 
@@ -28,3 +58,5 @@ Each folder preserves the submitted PNG, input, renderer settings, event log and
 Event times are UTC receipt times. The initial logger grouped early helper messages under `session` and treated a luggage helper’s completion as a turn ending. We continued observing the same two primary sessions with separate worker labels. Some queued events therefore have nearly identical receipt times. No additional prompt was sent. Each main session’s final `end` event determines the elapsed time. The `mentions_` fields indicate words present in a command, which can also be an inspection or a failed attempt.
 
 Run `python3 verify.py` from this folder to check the prompt, run settings, timestamps, reviewer counts and original PNGs without rendering.
+
+</details>
