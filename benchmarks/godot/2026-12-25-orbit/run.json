@@ -1,0 +1,37 @@
+{
+  "prompt": "Use Godot 4.5 with only native 3D geometry and procedural materials to render a realistic giant orbital station above the glowing blue edge of Earth at sunrise, saving the 1280 × 720 opening view as view.png.",
+  "model": "gpt-6.3-astra",
+  "effort": "low",
+  "engine": "Godot 4.5.1",
+  "runs": {
+    "without-realistic": {
+      "inputs": [
+        "text"
+      ],
+      "skill_revision": null,
+      "status": "completed",
+      "size": [
+        1280,
+        720
+      ],
+      "source_sha256": "32a7b520c2a99056df44526553f70e891915d0ce291b730b975d95ae72d87d69",
+      "webp_sha256": "51c4e673b484b3b898bef366b578f2115f1f633268106be2d3269da1f80634bb",
+      "events_sha256": "c979c27f525653ebb46355c42195e5f73dcbd2398ba402d47f006ce4b7135eb0"
+    },
+    "with-realistic": {
+      "inputs": [
+        "text",
+        "skill"
+      ],
+      "skill_revision": "f675b2ac4e0f9dc746dc662f28c639d00c047b57",
+      "status": "completed",
+      "size": [
+        1280,
+        720
+      ],
+      "source_sha256": "68badd4785cc538565f16b4da1d50fc48c82aa61662a3132a04a256a95b0a65c",
+      "webp_sha256": "cedaee03d8f6d3f4e3f535f6cb4fb48c0197aa0adb1a66c768b2cfcbe536746f",
+      "events_sha256": "9982e9e645737b3281cbe4bb8c338ab0fffe4fbc97b601b32dece04054fa8536"
+    }
+  }
+}

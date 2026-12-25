@@ -102,11 +102,11 @@
       alt: ["Without the skill. A silver plane with a red cowling, a mountain view through the open door and a puddle in the foreground.", "With Realistic. A low view of the propeller and silver wings reflected in rainwater beside a yellow floor marking."],
       record: "threejs/2026-12-25-hangar-v2",
     },
-    studio: {
-      prompt: "Use Godot 4.5 with only native 3D geometry and procedural materials to render a realistic sunlit pottery studio with a teal glazed jug, terracotta vessels and brushes on a worn workbench beside a divided window, saving the 1280 × 720 opening view as view.png.",
-      files: ["media/gallery/studio-godot/without.webp", "media/gallery/studio-godot/with.webp"],
-      alt: ["Without the skill. A round teal jug and upright brushes on a sunny wooden bench with a small shelf to the right.", "With Realistic. A divided window reflected in a teal jug beside terracotta pots and a bowl on a dusty bench."],
-      record: "godot/2026-12-25-studio",
+    orbit: {
+      prompt: "Use Godot 4.5 with only native 3D geometry and procedural materials to render a realistic giant orbital station above the glowing blue edge of Earth at sunrise, saving the 1280 × 720 opening view as view.png.",
+      files: ["media/gallery/orbit/without.webp", "media/gallery/orbit/with.webp"],
+      alt: ["Without the skill. A blue steel ring with open trusses above the curve of Earth at sunrise.", "With Realistic. A sunlit orbital station with rows of lit windows and dark solar panels above swirling clouds."],
+      record: "godot/2026-12-25-orbit",
     },
     pier: {
       prompt: "Use Three.js to model a realistic working harbor on an overcast morning with an iron mooring bollard, coiled rope and a fishing boat beyond the wet quay, using only 3D geometry and procedural materials.",
@@ -266,7 +266,8 @@
   }
 
   function fromURL() {
-    const id = location.hash === "#threejs" ? "hangar" : location.hash.slice(1);
+    const id = location.hash === "#threejs" ? "hangar"
+      : location.hash === "#studio" ? "orbit" : location.hash.slice(1);
     if (Object.hasOwn(gallery, id)) select(id);
     else if (!route.pinned && !requested) select("pier");
   }

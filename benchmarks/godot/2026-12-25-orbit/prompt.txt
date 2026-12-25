@@ -1,0 +1,1 @@
+Use Godot 4.5 with only native 3D geometry and procedural materials to render a realistic giant orbital station above the glowing blue edge of Earth at sunrise, saving the 1280 × 720 opening view as view.png.

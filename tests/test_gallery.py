@@ -120,7 +120,7 @@ class Gallery(unittest.TestCase):
             page.mouse.wheel(0, int(1.45 * height))
             page.wait_for_function("document.querySelector('.vista').style.clipPath === 'none'")
             page.locator(".prologue .pill").click()
-            for scene in ("pier", "demo", "hangar", "studio", "hangar", "demo", "pier"):
+            for scene in ("pier", "demo", "hangar", "orbit", "hangar", "demo", "pier"):
                 page.evaluate("id => document.getElementById(id).scrollIntoView()", scene)
                 page.wait_for_selector(f'[data-scene="{scene}"][aria-pressed="true"]')
                 page.wait_for_function("!document.querySelector('#pair').hasAttribute('aria-busy')")
@@ -212,7 +212,7 @@ class Gallery(unittest.TestCase):
             "response",
             lambda r: errors.append(r.url) if r.status >= 400 else None,
         )
-        page.goto(URL + "#studio")
+        page.goto(URL + "#orbit")
 
         def check(scene):
             page.wait_for_selector(f'[data-scene="{scene}"][aria-pressed="true"]')
@@ -222,7 +222,7 @@ class Gallery(unittest.TestCase):
             self.assertEqual(len(files), 2)
             self.assertEqual(page.locator(".extra > *").count(), 1)
             self.assertTrue(page.get_by_role("link", name="Benchmark details", exact=True).is_visible())
-            engine = {"demo": "blender", "studio": "godot"}.get(scene, "threejs")
+            engine = {"demo": "blender", "orbit": "godot"}.get(scene, "threejs")
             expected_label = {"blender": "Blender", "godot": "Godot 4.5", "threejs": "Three.js"}
             self.assertEqual(page.locator("#engine").text_content(), expected_label[engine])
             label = "station" if scene == "demo" else scene
@@ -280,10 +280,10 @@ class Gallery(unittest.TestCase):
             self.assertEqual(page.locator("#reveal").count(), 1)
             self.assertEqual(page.evaluate("document.body.scrollWidth"), width)
 
-        check("studio")
+        check("orbit")
         scenes = page.locator("[data-scene]").evaluate_all("tabs => tabs.map(t=>t.dataset.scene)")
         self.assertEqual(len(scenes), len(set(scenes)))
-        self.assertEqual(scenes, ["pier", "demo", "hangar", "studio"])
+        self.assertEqual(scenes, ["pier", "demo", "hangar", "orbit"])
         for scene in scenes:
             page.locator(f'[data-scene="{scene}"]').click()
             check(scene)

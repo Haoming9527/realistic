@@ -2,7 +2,7 @@
 
 An agent skill for building believable 3D photographs, films and walkable places. It helps your agent shape the subject, put light where the camera can see it and check the result with an independent reviewer.
 
-[Explore the benchmarks](https://haoming9527.github.io/realistic/#demo) · [Compare a pottery studio](https://haoming9527.github.io/realistic/#studio) · [Compare the airplane hangars](https://haoming9527.github.io/realistic/#hangar) · [Read the skill](skills/realistic/SKILL.md)
+[Explore the benchmarks](https://haoming9527.github.io/realistic/#demo) · [Compare the orbital station](https://haoming9527.github.io/realistic/#orbit) · [Compare the airplane hangars](https://haoming9527.github.io/realistic/#hangar) · [Read the skill](skills/realistic/SKILL.md)
 
 ## Install
 

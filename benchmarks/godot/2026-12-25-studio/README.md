@@ -1,6 +1,6 @@
 # Pottery studio · Godot 4.5.1
 
-[Compare on the site](https://haoming9527.github.io/realistic/#studio) · [Shared prompt](prompt.txt) · [Run record](run.json) · [Download benchmark logs](https://github.com/Haoming9527/realistic/releases/download/logs-v1/logs.zip)
+[Shared prompt](prompt.txt) · [Run record](run.json) · [Download benchmark logs](https://github.com/Haoming9527/realistic/releases/download/logs-v1/logs.zip)
 
 > Use Godot 4.5 with only native 3D geometry and procedural materials to render a realistic sunlit pottery studio with a teal glazed jug, terracotta vessels and brushes on a worn workbench beside a divided window, saving the 1280 × 720 opening view as view.png.
 
