@@ -7,6 +7,8 @@ description: "Build or repair photorealistic 3D scenes, Blender still photograph
 
 Honor the requested medium, assets, camera and timing. Keep editable source in the project. On a deadline [reserve time for a real repair and review](references/local.md#leave-time-for-a-repair). Open only the section you need.
 
+For a new prompt, design the scene around its own subject and light. For an exact repeat, [reopen the recorded build](references/build-and-replay.md), keeping the original intact.
+
 For a [large environment](references/large-scenes.md), one builder owns the composition and light. Share camera and dimensions before splitting the work. Use the [Blender parts](scripts/parts.py) for repeated forms.
 
 ## Make the first picture count
@@ -24,7 +26,7 @@ Set `R` to the absolute directory containing this SKILL.md and export it. In an 
 blender -b --factory-startup --disable-autoexec -t 1 --python-exit-code 2 -P "$R/scripts/preflight.py"
 ```
 
-Use Cycles and AgX for new offline work when appropriate. Preserve locked settings. Use the installed helpers directly where they save work.
+For new offline work, [set up the camera, daylight and optional finishing nodes](references/build-and-replay.md#set-up-a-new-blender-shot) with `daylight.py` and `develop.py` when appropriate. Preserve locked settings.
 
 - **Light placement** · [Predict the cast shadow, aim sunlight or frame a reflection](references/staging.md) before rendering.
 - **Contact** · [Separate a real gap from an occluded join](references/assembly.md#can-the-camera-see-the-join).
@@ -45,4 +47,4 @@ Record the verdict per view and overall. For each of the three to five strongest
 
 **Repeat until the first pass across all views and the set. No fixed round limit.** Never seek a new verdict on unchanged pictures. Respect user limits. Report blocked or unfinished review. Self-review cannot grant approval.
 
-Deliver approved stills unchanged. For a requested film, render once after approval and [verify playback](references/delivery.md). Include source, credits, evidence and limits. [Compare workflows](references/comparison.md) only on request.
+Deliver approved stills unchanged. For a requested film, render once after approval and [verify playback](references/delivery.md). Include source, credits, evidence and limits. For repeatability [save and verify a recipe](references/build-and-replay.md#save-a-recipe). [Compare workflows](references/comparison.md) only on request.

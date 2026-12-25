@@ -4,6 +4,7 @@ Run examples from the installed skill directory, or use the full path of the hel
 
 ## Set up the shot
 
+- [Set a subject in frame, light a scene and keep a replayable recipe](build-and-replay.md).
 - [Assemble large environments](large-scenes.md) with a common scale and editable Blender parts.
 - [Inspect a Blender build](preflight.md) for available modules, denoising and shader inputs before writing a builder.
 - [Stage a reflection or a shadow](staging.md) from a desired point in the picture. Solve a gap, subject position or light direction in world space.
