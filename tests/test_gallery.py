@@ -44,7 +44,7 @@ class Gallery(unittest.TestCase):
         page = browser.new_page(java_script_enabled=False)
         page.route("**/*", serve)
         log = SITE.parent / "benchmarks/threejs/2026-12-25-hangar-v2/run.json"
-        records = json.loads(log.read_text())["runs"]
+        records = json.loads(log.read_text(encoding="utf-8"))["runs"]
         for side in ("with", "without"):
             directory = "threejs/hangar-v2/" + side + "/"
             root = SITE / directory
@@ -231,31 +231,39 @@ class Gallery(unittest.TestCase):
             self.assertEqual(page.locator(".extra > *").count(), 1)
             self.assertTrue(page.get_by_role("link", name="Benchmark details", exact=True).is_visible())
             engine = {"demo": "blender", "orbit": "godot", "hangar": "unreal"}.get(scene, "threejs")
-            expected_label = {"blender": "Blender", "godot": "Godot 4.5", "threejs": "Three.js", "unreal": "Unreal Engine · two renderers"}
+            expected_label = {"blender": "Blender", "godot": "Godot 4.5", "threejs": "Three.js", "unreal": "Unreal Engine"}
             self.assertEqual(page.locator("#engine").text_content(), expected_label[engine])
-            label = "station" if scene == "demo" else scene
-            if scene == "pier":
-                label += "-v2"
+            label = {"demo": "station", "hangar": "night-shift", "pier": "pier-v2"}.get(scene, scene)
             record = f"benchmarks/{engine}/2026-12-25-{label}"
             self.assertEqual(
                 page.locator(".extra > a").get_attribute("href"),
                 "https://github.com/Haoming9527/realistic/tree/main/" + record,
             )
             folder = SITE.parent / record
-            text = (folder / "prompt.txt").read_text().strip()
+            text = (folder / "prompt.txt").read_text(encoding="utf-8").strip()
             self.assertEqual(page.locator("#shared").inner_text(), text)
+            if scene == "hangar":
+                self.assertEqual(page.locator("#pair-title").text_content(), "Night Shift")
+                self.assertIn("Boeing 747-400", text)
+                self.assertIn("direct 1280 × 720 capture of the native 3D viewport", text)
+                path = "media/gallery/night-shift/"
+                self.assertEqual(files, [URL + path + name for name in ("without.webp", "with.webp")])
+                self.assertEqual(
+                    page.locator('[data-scene="hangar"] img').get_attribute("src"),
+                    path + "thumb.webp",
+                )
             self.assertEqual(page.locator("#test-type").inner_text().upper(), "GPT-6.3 ASTRA LOW")
             for side, url in zip(("without-realistic", "with-realistic"), files):
                 image = SITE / url.removeprefix(URL)
                 if scene == "demo":
-                    item = json.loads((folder / side / "input.json").read_text())
+                    item = json.loads((folder / side / "input.json").read_text(encoding="utf-8"))
                     self.assertEqual(item["input"][0]["text"], text)
                     self.assertEqual(
                         image.read_bytes(),
                         next((folder / side).glob("*.png")).read_bytes(),
                     )
                 else:
-                    item = json.loads((folder / "run.json").read_text())
+                    item = json.loads((folder / "run.json").read_text(encoding="utf-8"))
                     self.assertEqual(item["prompt"], text)
                     arm = item["runs"][side]
                     expected_hash = arm["webp_sha256"]
@@ -268,7 +276,7 @@ class Gallery(unittest.TestCase):
             self.assertEqual(page.locator(".models").count(), 0)
             self.assertEqual(page.locator('a[href*="/releases/"]').count(), 0)
             release = "https://github.com/Haoming9527/realistic/releases/download/logs-v1/logs.zip"
-            self.assertIn(release, (folder / "README.md").read_text())
+            self.assertIn(release, (folder / "README.md").read_text(encoding="utf-8"))
             self.assertEqual(page.locator("#reveal").count(), 1)
             self.assertEqual(page.evaluate("document.body.scrollWidth"), width)
 

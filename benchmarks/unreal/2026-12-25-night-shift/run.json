@@ -1,0 +1,61 @@
+{
+  "prompt": "Use Unreal Engine 5 to photograph a Boeing 747-400 in a vast maintenance hangar before dawn, with amber work lamps lighting the nearest engine’s fan blades and exposed piping under raised cowls and the distinctive upper deck rising above service platforms in cool skylight. Save a direct 1280 × 720 capture of the native 3D viewport as view.png.",
+  "model": "gpt-6.3-astra",
+  "effort": "low",
+  "engine": "Unreal Engine 5.8.4",
+  "platform": "Linux ARM64",
+  "engine_revision": "779e5a70a54444dbb360ccd2e0cb6836a7e2cb2f",
+  "editor_sha256": "a3fd3cba41ebddfd13f74911a977479611cf887f5d458cab6b2e2e426a52e6c4",
+  "starter_files": {
+    "bin/UnrealEditor": "044e8387ff70821728b5ce9f2eef3e20cbfdaed2e01b544f85928ceeb6524fba",
+    "bin/UnrealEditor-Cmd": "044e8387ff70821728b5ce9f2eef3e20cbfdaed2e01b544f85928ceeb6524fba",
+    "scene/Config/DefaultEngine.ini": "51c088b91f76488e3cecac120cc18961e6a725e90ecf3bc0217c3a1a44024fe7",
+    "scene/Scene.uproject": "58ca807d6d883a921f4781cf90d63693e3934cbb2c116e54e6d2be1a8c140e37"
+  },
+  "runs": {
+    "without-realistic": {
+      "inputs": [
+        "text"
+      ],
+      "skill_revision": null,
+      "status": "completed",
+      "size": [
+        1280,
+        720
+      ],
+      "renderer": "Native Unreal Editor viewport, Vulkan llvmpipe",
+      "source_sha256": "4baa1d33ce461ff902cf6ebfdc34c5762427790c65e840b992a11320b65d5769",
+      "webp_sha256": "f9b632200de95b37c1ed1b4d3b33b1a6a49280c92bd04980812cc7600dcc3592",
+      "events_sha256": "5df84bfeea84b35919b4af46ebc96e6f35d7a86cf87942c8355c87dc0a8f13f6",
+      "public_events_sha256": "be03f8dd3de37f3a683f745abb0a8df7844680a89cc730a5b5a154f6b1f0c474",
+      "post_run_mcp_check": {
+        "method": "Reopened saved Hangar level",
+        "tool": "EditorToolset.EditorAppToolset.GetVisibleActors",
+        "visible_dynamic_mesh_actors": 1
+      },
+      "level_sha256": "2311e6b5afbd9b91dc05fc84e7482599134164895be49b3e2f28803fc31126f9"
+    },
+    "with-realistic": {
+      "inputs": [
+        "text",
+        "skill"
+      ],
+      "skill_revision": "6dd674b70b64fbc12ca9ae1081cc297c5274e683",
+      "status": "completed",
+      "size": [
+        1280,
+        720
+      ],
+      "renderer": "Native Unreal Editor viewport, Vulkan llvmpipe",
+      "source_sha256": "224243e3958a2ae9faac07afe2462ed06170762782a6000f70874e9ba8300db7",
+      "webp_sha256": "deb11b4da6af202739a7275e3124144662b91bfa068e1b72f9688f6f69d9f70a",
+      "events_sha256": "4c9bca52d7f771dcfb32d499408594d408d21f8a84803eb221a5f446ec2a6408",
+      "public_events_sha256": "052e5c2a5c763db4346431c7261c221cb59ddb70d001ddb4249af18889b12177",
+      "post_run_mcp_check": {
+        "method": "Rebuilt the transient scene from the delivered scripts with capture disabled",
+        "tool": "EditorToolset.EditorAppToolset.GetVisibleActors",
+        "visible_dynamic_mesh_actors": 13
+      }
+    }
+  }
+}

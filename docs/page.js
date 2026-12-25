@@ -97,11 +97,10 @@
       record: "blender/2026-12-25-station",
     },
     hangar: {
-      label: "Unreal Engine · two renderers",
-      prompt: "Use Unreal Engine 5 with only native 3D geometry and procedural materials to render a realistic vintage silver propeller plane in an open hangar after rain, with morning sunlight catching its rivets and its red nose reflected in a puddle, saving the 1280 × 720 opening view as view.png.",
-      files: ["media/gallery/hangar-ue/without.webp", "media/gallery/hangar-ue/with.webp"],
-      alt: ["Without the skill. A silver propeller plane with a red cowling, yellow propeller tips and a crisp reflection near the hangar entrance.", "With Realistic. A low view of a red-nosed silver plane, with high hangar windows and its propeller reflected in wet concrete."],
-      record: "unreal/2026-12-25-hangar",
+      prompt: "Use Unreal Engine 5 to photograph a Boeing 747-400 in a vast maintenance hangar before dawn, with amber work lamps lighting the nearest engine’s fan blades and exposed piping under raised cowls and the distinctive upper deck rising above service platforms in cool skylight. Save a direct 1280 × 720 capture of the native 3D viewport as view.png.",
+      files: ["media/gallery/night-shift/without.webp", "media/gallery/night-shift/with.webp"],
+      alt: ["Without the skill. A Boeing 747-400 with service platforms beside its nose and an open engine lit by amber work lamps.", "With Realistic. A low view of the Boeing 747-400, with exposed engine piping and pools of amber light reflected on the hangar floor."],
+      record: "unreal/2026-12-25-night-shift",
     },
     orbit: {
       prompt: "Use Godot 4.5 with only native 3D geometry and procedural materials to render a realistic giant orbital station above the glowing blue edge of Earth at sunrise, saving the 1280 × 720 opening view as view.png.",
@@ -143,7 +142,7 @@
     scenes.forEach(button => button.setAttribute("aria-pressed", button === tab));
     find("pair-title").textContent = tab.querySelector("span").textContent;
     find("chapter").textContent = "0" + (scenes.indexOf(tab) + 1) + " / 0" + scenes.length;
-    find("engine").textContent = item.label || tab.querySelector("small").textContent;
+    find("engine").textContent = tab.querySelector("small").textContent;
     // Preserve the whole image when the two sessions choose different aspect ratios.
     const ratios = loaded.map(image => image.naturalWidth / image.naturalHeight);
     frames.style.aspectRatio = Math.sqrt(ratios[0] * ratios[1]);

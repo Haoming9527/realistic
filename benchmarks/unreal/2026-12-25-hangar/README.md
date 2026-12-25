@@ -1,6 +1,6 @@
 # First flight · Unreal Engine 5.8.4
 
-[Compare on the site](https://haoming9527.github.io/realistic/#hangar) · [Shared prompt](prompt.txt) · [Run record](run.json) · [Download benchmark logs](https://github.com/Haoming9527/realistic/releases/download/logs-v1/logs.zip)
+[Current 747 comparison](../2026-12-25-night-shift/) · [Shared prompt](prompt.txt) · [Run record](run.json) · [Download benchmark logs](https://github.com/Haoming9527/realistic/releases/download/logs-v1/logs.zip)
 
 > Use Unreal Engine 5 with only native 3D geometry and procedural materials to render a realistic vintage silver propeller plane in an open hangar after rain, with morning sunlight catching its rivets and its red nose reflected in a puddle, saving the 1280 × 720 opening view as view.png.
 
