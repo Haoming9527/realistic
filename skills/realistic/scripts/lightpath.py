@@ -15,6 +15,16 @@ from statistics import median
 DEFAULT_PAIR_RADIUS = 64
 
 
+def check_pair_radius(image, radius):
+    if radius is None:
+        return DEFAULT_PAIR_RADIUS
+    if image is None:
+        raise ValueError("--pair-radius needs --image")
+    if not isinstance(radius, int) or radius < 1:
+        raise ValueError("Use a positive pixel radius")
+    return radius
+
+
 def read_still(path, render):
     """Decode a local, full-frame PNG without scaling or changing its orientation."""
     width = max(1, render.resolution_x * render.resolution_percentage // 100)
@@ -76,8 +86,18 @@ def surface_key(obj, point):
     return None
 
 
-def shadow_contrast(still, camera, blocked, full, radius):
-    """Pair each shadow sample with its nearest fully lit control in image space."""
+def paired_contrast(
+    still,
+    camera,
+    samples,
+    controls,
+    radius,
+    *,
+    sample_label,
+    control_label,
+    control_first=False,
+):
+    """Compare each sample to its nearest control on the same object and material."""
     from mathutils.kdtree import KDTree
 
     width, height, luma = still
@@ -91,41 +111,63 @@ def shadow_contrast(still, camera, blocked, full, radius):
         return min(width - 1, x), min(height - 1, y), 0
 
     deltas = []
-    for surface, cells in blocked.items():
-        controls = full.get(surface)
-        if not controls:
+    for surface, cells in samples.items():
+        nearby = controls.get(surface)
+        if not nearby:
             continue
-        tree = KDTree(len(controls))
-        for index, cell in enumerate(controls):
+        tree = KDTree(len(nearby))
+        for index, cell in enumerate(nearby):
             tree.insert(pixel(cell), index)
         tree.balance()
-        for shadow in map(pixel, cells):
-            lit, _, distance = tree.find(shadow)
+        for sample in map(pixel, cells):
+            control, _, distance = tree.find(sample)
             if 0 < distance <= radius:
-                deltas.append(luma(int(lit.x), int(lit.y)) - luma(*shadow[:2]))
+                a = luma(*sample[:2])
+                b = luma(int(control.x), int(control.y))
+                deltas.append(b - a if control_first else a - b)
+    first, second = (
+        (control_label, sample_label)
+        if control_first
+        else (sample_label, control_label)
+    )
     report = {
         "pair_radius_px": radius,
         "pairs": len(deltas),
-        "units": "lit minus shadow, display luma (0-255)",
+        "units": f"{first} minus {second}, display luma (0-255)",
         "median": None,
         "p10": None,
         "p90": None,
     }
     if not deltas:
-        if not blocked or not full:
-            report["note"] = "Need both fully blocked and fully lit receiver samples."
-        elif blocked.keys().isdisjoint(full):
+        if not samples or not controls:
+            missing = control_label if samples else sample_label
+            report["note"] = f"No usable {missing} samples."
+        elif samples.keys().isdisjoint(controls):
             report["note"] = (
-                "Lit and shadow samples fall on different objects or materials."
+                "Targets and controls fall on different objects or materials."
             )
         else:
-            report["note"] = "No distinct lit and shadow pixels within the radius."
+            report["note"] = "No distinct target and control pixels within the radius."
         return report
     deltas.sort()
     report["median"] = round(median(deltas), 4)
     for p in (10, 90):
         report[f"p{p}"] = round(deltas[math.ceil(p * len(deltas) / 100) - 1], 4)
     return report
+
+
+def shadow_contrast(still, camera, blocked, full, radius):
+    """Pair each shadow sample with its nearest fully lit control in image space."""
+    return paired_contrast(
+        still,
+        camera,
+        blocked,
+        full,
+        radius,
+        sample_label="shadow",
+        control_label="lit",
+        control_first=True,
+    )
 
 
 def emitter_grid(lamp, size):
@@ -169,13 +211,7 @@ def inspect(
     else:
         import sightline
 
-    if pair_radius is not None:
-        if image is None:
-            raise ValueError("--pair-radius needs --image")
-        if not isinstance(pair_radius, int) or pair_radius < 1:
-            raise ValueError("Use a positive pixel radius")
-    else:
-        pair_radius = DEFAULT_PAIR_RADIUS
+    pair_radius = check_pair_radius(image, pair_radius)
     lamp = scene.objects.get(light)
     if lamp is None or lamp.type != "LIGHT":
         raise ValueError("Expected the exact name of a light object in this scene")

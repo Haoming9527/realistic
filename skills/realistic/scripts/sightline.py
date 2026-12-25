@@ -4,8 +4,10 @@
 import argparse
 import json
 import re
+import subprocess
 import sys
-from collections import Counter
+from collections import Counter, defaultdict
+from pathlib import Path
 
 
 def inspect(
@@ -20,8 +22,11 @@ def inspect(
     trace_blockers=False,
     on_reflection=None,
     on_subject_cell=None,
+    *,
+    image=None,
+    pair_radius=None,
 ):
-    """Trace a sparse grid. The optional callback gets each direct hit's name, point and normal."""
+    """Trace a sparse grid and optionally compare reflected cells in an aligned PNG."""
     if not 8 <= columns <= 512:
         raise ValueError("Use 8 to 512 columns")
     if region is None:
@@ -67,6 +72,17 @@ def inspect(
     rows = max(1, round(cell_rows))
     if rows * columns > 500000:
         raise ValueError("Choose fewer columns")
+    if image is not None or pair_radius is not None:
+        if __package__:
+            from . import lightpath
+        else:
+            import lightpath
+
+        pair_radius = lightpath.check_pair_radius(image, pair_radius)
+        if reflector is None:
+            raise ValueError("--image needs --reflector")
+        still = lightpath.read_still(image, render)
+        samples, controls = defaultdict(list), defaultdict(list)
     rotation = camera.matrix_world.to_quaternion()
     eye = camera.matrix_world.translation
     frame = data.view_frame(scene=scene)
@@ -173,15 +189,22 @@ def inspect(
                 follow = first(
                     point + bounce * epsilon, bounce, 1.0e9, "visible_glossy"
                 )
+                sees_subject = follow is not None and follow[0] in targets
                 if follow is not None:
                     secondary[follow[0]] += 1
-                    if follow[0] in targets:
-                        reflected_uv.append(
-                            (
-                                u0 + (j + 0.5) * (u1 - u0) / columns,
-                                v0 + (i + 0.5) * (v1 - v0) / rows,
-                            )
+                if sees_subject:
+                    reflected_uv.append(
+                        (
+                            u0 + (j + 0.5) * (u1 - u0) / columns,
+                            v0 + (i + 0.5) * (v1 - v0) / rows,
                         )
+                    )
+                if image is not None:
+                    key = lightpath.surface_key(
+                        scene.objects[name].evaluated_get(graph), point
+                    )
+                    if key is not None:
+                        (samples if sees_subject else controls)[key].append((j, i))
     direct = sum(primary[key] for key in targets)
     via = sum(primary[key] for key in mirrors)
     reflected = sum(secondary[key] for key in targets)
@@ -192,7 +215,7 @@ def inspect(
         u, v = zip(*samples)
         return [min(u), min(v), max(u), max(v)]
 
-    return {
+    result = {
         "camera": camera.name,
         "frame": scene.frame_current,
         "region": list(region),
@@ -215,6 +238,21 @@ def inspect(
         "main_surfaces": primary.most_common(6),
         "in_reflection": secondary.most_common(6),
     }
+    if image is not None:
+        result["reflection_contrast"] = lightpath.paired_contrast(
+            still,
+            result,
+            samples,
+            controls,
+            pair_radius,
+            sample_label="reflected subject",
+            control_label="nearby control",
+        )
+        result["reflection_contrast"]["limits"] = (
+            "An ideal reflection selects the pixels. Surface texture, other light "
+            "and blur also affect their displayed luma."
+        )
+    return result
 
 
 def main():
@@ -224,6 +262,18 @@ def main():
     )
     parser.add_argument("--reflector")
     parser.add_argument("--through", help="treat these names as optically clear")
+    parser.add_argument("--frame", type=int, help="defaults to the current frame")
+    parser.add_argument(
+        "--image",
+        metavar="PNG",
+        help="compare reflections in an aligned full-frame PNG (requires --reflector)",
+    )
+    parser.add_argument(
+        "--pair-radius",
+        type=int,
+        metavar="PX",
+        help="maximum distance to a control on the same reflector in pixels (requires --image)",
+    )
     parser.add_argument("--columns", type=int, default=96)
     parser.add_argument(
         "--region",
@@ -246,15 +296,19 @@ def main():
     try:
         import bpy
 
-        graph = bpy.context.evaluated_depsgraph_get()
+        scene = bpy.context.scene
+        if args.frame is not None:
+            scene.frame_set(args.frame)
         result = inspect(
-            bpy.context.scene,
-            graph,
+            scene,
+            bpy.context.evaluated_depsgraph_get(),
             args.subject,
             args.reflector,
             args.through,
             args.columns,
             args.region,
+            image=args.image,
+            pair_radius=args.pair_radius,
         )
         minimum = (
             args.min_reflected
@@ -268,9 +322,16 @@ def main():
         print(json.dumps({**result, "passed": passed}, indent=2))
         if not passed:
             raise SystemExit(1)
-    except (ImportError, ValueError, re.error) as error:
+    except (
+        ImportError,
+        OSError,
+        ValueError,
+        re.error,
+        subprocess.TimeoutExpired,
+    ) as error:
         parser.error(str(error))
 
 
 if __name__ == "__main__":
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
     main()

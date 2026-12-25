@@ -42,6 +42,24 @@ report = sightline.inspect(scene, graph, subject="^Lantern", reflector="^Mirror"
 print(report)
 ```
 
+## Does the reflection show up in the picture?
+
+A wet footpath can reflect a shoe toward the camera while the shoe barely shows in the finished frame. Use an existing opaque SDR PNG from that camera and frame. Keep its full render dimensions and original pixel positions. The check uses FFmpeg and accepts up to 64 megapixels. It checks dimensions only. A different frame, crop, stabilization or lens distortion can put the samples in the wrong place.
+
+```sh
+blender -b scene.blend --disable-autoexec --python-exit-code 2 -P scripts/sightline.py -- \
+  --subject '^Shoe' --reflector '^Wet path' --frame 42 --min-direct 0 \
+  --region .30 .65 .70 .95 --columns 96 --image 0042.png --pair-radius 24
+```
+
+Omit `--frame` to use the saved time. Include some path around the reflected shoe in the region. Each reflected subject sample is paired with the nearest control pixel on the same evaluated reflector object and material. A control reflects another object or the world. One control can serve several samples. The default search radius is 64 pixels.
+
+When nearby pixels share the same blur, adjust `--columns` to space sample centers about one blur disc diameter apart and compare several regions.
+
+Read `reflection_contrast.pairs` first. Zero pairs gives a reason and null measurements. Check the region, grid spacing and material boundaries before widening the radius. The `median`, `p10` and `p90` summarize **reflected subject minus control** in displayed luma on a 0–255 scale. A negative median means the shoe area usually reads darker. A positive one means brighter.
+
+A value near zero can accompany a faint return, a color difference at equal brightness or a mixture of bright and dark details. Check the spread and inspect the existing picture at delivery size. Surface texture, other light, roughness, grading and blur all affect these pixels. This comparison cannot isolate the shoe's contribution and never changes `passed`.
+
 ## Act on the evidence
 
 - **Zero direct hits**. Inspect the most common first surfaces. Check for a wall across the view, a camera embedded in a prop, clipped near geometry or a target outside the field of view. Move an unconstrained camera into a plausible position. For a locked view repair the misplaced geometry.
@@ -50,4 +68,4 @@ print(report)
 
 The script samples a regular grid through the active camera and counts first hits. On the reflector it follows one perfect specular bounce about the geometric normal. Each required path defaults to one hit. Set project-specific floors with `--min-direct N` and `--min-reflected N`. Check the printed `passed` field. An unmet minimum exits 1. Invalid inputs stop the script.
 
-The test uses evaluated viewport geometry at the current time, with a full-frame perspective or orthographic camera. It ignores shaders, masked regions, transmittance, roughness, refraction, displacement at render time, compositing, blur and exposure. After 48 ignored layers it stops. A miss can be caused by sparse sampling. A geometric path does not prove that an image looks real. For [film review](blind-review.md), use this test without extra renders.
+The rays use evaluated viewport geometry at the selected frame, with a full-frame perspective or orthographic camera. They ignore shaders, masked regions, transmittance, roughness, refraction, displacement at render time, compositing, blur and exposure. After 48 ignored layers the check stops. A miss can be caused by sparse sampling. A geometric path does not prove that an image looks real. For [film review](blind-review.md), use this test without extra renders.

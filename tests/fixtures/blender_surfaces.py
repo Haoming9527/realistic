@@ -54,8 +54,13 @@ def build():
     )
     dry = s.scan("Dry", color=color, meters=0.5, dry_roughness=0.62)
     direct = s.scan("Direct", color=color, uv="Stones", normal=normal)
+    film = s.scan("Runoff", color=color, meters=2.0, height=height, depth=0.001)
+    surface = shader(film)
+    coverage = film.node_tree.nodes.new("ShaderNodeValue").outputs[0]
+    ripples = film.node_tree.nodes.new("ShaderNodeBump").outputs["Normal"]
+    s.wet_coat(film, surface, coverage, normal=ripples, darkening=0.0, roughness=0.06)
     water = s.water()
-    for m in (mat, damp, dry, direct, water):
+    for m in (mat, damp, dry, direct, water, film):
         assert not m.users
         m.use_fake_user = True
     assert existing.colorspace_settings.name == "sRGB"

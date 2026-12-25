@@ -36,6 +36,20 @@ Here one tile of the scan covers 2.4 m. Height varies over a nominal 2 mm range 
 - **Moving or directional surfaces** use `uv="UVMap"` instead of `meters`. Make sure the UV map exists, follows the grain and is scaled to the intended size. Supply an OpenGL tangent-space map with `normal=...` if needed. A packed `orm=...` replaces `roughness=...`. Green drives roughness and blue drives metalness. Red occlusion stays available without doubling the shadows of traced geometry.
 - **Existing shaders** can request `surfaces.channels(material, color=..., roughness=..., height=..., meters=...)`. It returns named sockets for custom layering. Use `surfaces.relief(material, shader, maps["height"], depth=0.002)` to add bump over an existing normal. The loader treats color as sRGB and scalar and normal maps as non-color data. Supply separate linear data for other encodings.
 
+## A wet footpath with a missing reflection
+
+Check the reflected path from the camera first. A rail can hide a shoe's entire reflection even when the shoe is in view. If the path reaches the shoe but the paving looks flat, trace the Normal input on the stone. Two stacked bumps can scatter a low reflection out of view. Water fills small grooves, so the top film can have a smoother normal than the material beneath it.
+
+For an existing porous surface with an unused Principled coat, connect a scalar or color output from that material. A useful mask follows low spots and water tracked in from the street. Keep the base texture and its relief.
+
+```python
+surfaces.wet_coat(material, shader, mask_output, roughness=0.06, darkening=0.18)
+```
+
+The default water normal follows the mesh. Use `normal=runoff.outputs["Normal"]` for a separate shallow Bump node that bends the reflected image along larger slopes. Use this helper once. The `wet=` option on `scan` already applies it.
+
+In the existing picture, compare the sole, the short shadow directly below it, the reflected upper and nearby uncovered stone. Check that dry areas keep their texture. At a second authorized angle the reflection should shift with the camera while the wet boundary stays on the paving.
+
 ## Standing water needs a bed
 
 Give the modeled water boundary its own material with `surfaces.water(roughness=0.035)`. Check the surface normals, nonzero depth, shoreline, and transmission bounces. Put the wet material on the bed. Keep the two surfaces separated. Look for the bottom in a near, downward view and [a real reflection](sightline.md) at grazing angles. If the surface still reads as a mirror, check the lighting under the water and the object that blocks the transmitted rays.

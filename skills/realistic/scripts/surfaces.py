@@ -239,6 +239,72 @@ def relief(material, shader, height, *, depth, strength=0.65, normal=None):
     return b
 
 
+def wet_coat(
+    material, shader, coverage, *, normal=None, roughness=0.085, darkening=0.28
+):
+    """Add a water film over a porous Principled surface. Return its clamped mask.
+
+    Give the water its own normal. It can bridge small pits while following
+    larger slopes. Leave normal unset for the mesh's smooth shading normal.
+    """
+    import bpy
+
+    tree = _tree(material)
+    if (
+        not isinstance(shader, bpy.types.Node)
+        or shader.id_data != tree
+        or shader.type != "BSDF_PRINCIPLED"
+    ):
+        raise ValueError("Choose the material's Principled BSDF")
+    sockets = shader.inputs
+    if (
+        any(
+            sockets[k].is_linked
+            for k in ("Coat Weight", "Coat Roughness", "Coat IOR", "Coat Normal")
+        )
+        or sockets["Coat Weight"].default_value
+    ):
+        raise ValueError("Choose a shader with an unused coat")
+    sources = [(coverage, ("RGBA", "VALUE"))]
+    if normal is not None:
+        sources.append((normal, ("VECTOR",)))
+    for output, allowed in sources:
+        if (
+            not isinstance(output, bpy.types.NodeSocket)
+            or not output.is_output
+            or output.id_data != tree
+            or output.type not in allowed
+        ):
+            raise ValueError(
+                "Use a scalar or color mask and an optional vector normal from this material"
+            )
+    unit(roughness, "Coat roughness")
+    unit(darkening, "Darkening")
+    amount = _node(material, "Clamp", "Water coverage", -590, 805)
+    _wire(material, coverage, amount.inputs["Value"])
+    factor = amount.outputs[0]
+    base = sockets["Base Color"]
+    if darkening:
+        color = (
+            base.links[0].from_socket if base.is_linked else tuple(base.default_value)
+        )
+        dye = _node(material, "MixRGB", "Absorption in damp pores", -90, 530)
+        dye.blend_type = "MULTIPLY"
+        _wire(material, factor, dye.inputs[0])
+        _wire(material, color, dye.inputs[1])
+        dye.inputs[2].default_value = (1 - darkening,) * 3 + (1.0,)
+        _wire(material, dye.outputs[0], base)
+    if normal is None:
+        normal = _node(
+            material, "NewGeometry", "Surface under water", -345, -734
+        ).outputs["Normal"]
+    _wire(material, normal, sockets["Coat Normal"])
+    _wire(material, factor, sockets["Coat Weight"])
+    sockets["Coat IOR"].default_value = 1.333
+    sockets["Coat Roughness"].default_value = roughness
+    return factor
+
+
 def scan(name, *, depth=None, dry_roughness=0.58, wet=None, darkening=0.28, **maps):
     """Create an editable material. Wetness accepts a mask path with the same mapping."""
     import bpy
@@ -255,22 +321,10 @@ def scan(name, *, depth=None, dry_roughness=0.58, wet=None, darkening=0.28, **ma
     except Exception:
         bpy.data.materials.remove(mat)
         raise
-    color = data["color"]
+    _wire(mat, data["color"], shader.inputs["Base Color"])
     rough = data.get("roughness", dry_roughness)
     if wet is not None:
-        amount = _node(mat, "Clamp", "Coverage", -590, 805)
-        _wire(mat, data["wet"], amount.inputs["Value"])
-        factor = amount.outputs[0]
-        dye = _node(mat, "MixRGB", "Absorption in damp pores", -90, 530)
-        dye.blend_type = "MULTIPLY"
-        _wire(mat, factor, dye.inputs[0])
-        _wire(mat, color, dye.inputs[1])
-        dye.inputs[2].default_value = (1 - darkening,) * 3 + (1.0,)
-        color = dye.outputs[0]
-        shader.inputs["Coat IOR"].default_value = 1.333
-        shader.inputs["Coat Roughness"].default_value = 0.085
-        _wire(mat, factor, shader.inputs["Coat Weight"])
-    _wire(mat, color, shader.inputs["Base Color"])
+        wet_coat(mat, shader, data["wet"], darkening=darkening)
     _wire(mat, rough, shader.inputs["Roughness"])
     if "metallic" in data:
         _wire(mat, data["metallic"], shader.inputs["Metallic"])

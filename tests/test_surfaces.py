@@ -128,6 +128,14 @@ def check_graphs(materials):
     assert Path(source(factor.node, "Value").node.image.filepath).name == "wet.png"
     near(damp.inputs["Coat IOR"].default_value, 1.333)
     near(damp.inputs["Coat Roughness"].default_value, 0.085)
+    assert source(damp, "Coat Normal").node.type == "NEW_GEOMETRY"
+    film = shader(materials["Runoff"])
+    assert source(film, "Normal").node.type == "BUMP"
+    assert source(film, "Coat Normal").node.type == "BUMP"
+    assert source(film, "Coat Normal") != source(film, "Normal")
+    assert source(film, "Base Color").node.type == "TEX_IMAGE"
+    assert source(source(film, "Coat Weight").node, "Value").node.type == "VALUE"
+    near(film.inputs["Coat Roughness"].default_value, 0.06)
     assert tuple(water.inputs["Base Color"].default_value) == (1, 1, 1, 1)
     for socket, value in (
         ("IOR", 1.333),
@@ -190,6 +198,16 @@ def check_invalid(bpy, s, maps):
     ):
         with check.assertRaises(ValueError):
             s.relief(mat, bsdf, socket, depth=0.001)
+        with check.assertRaises(ValueError):
+            s.wet_coat(mat, bsdf, socket)
+    for opts in ({"normal": value}, {"roughness": 2}, {"darkening": -1}):
+        with check.assertRaises(ValueError):
+            s.wet_coat(mat, bsdf, value, **opts)
+    with check.assertRaises(ValueError):
+        s.wet_coat(mat, shader(other), value)
+    bsdf.inputs["Coat Weight"].default_value = 0.1
+    with check.assertRaises(ValueError):
+        s.wet_coat(mat, bsdf, value)
     with check.assertRaises(ValueError):
         s.relief(mat, shader(other), value, depth=0.001)
     for opts in ({"depth": 0}, {"depth": 1, "strength": 1.1}):
