@@ -28,6 +28,8 @@ The second builder kept revising after feedback. Follow the steam from the chimn
 
 ## Where the records came from
 
+[View Codex logs](https://github.com/Haoming9527/realistic/releases/tag/station-logs-v1) or download the release ZIP and verify it with `sha256sum -c SHA256SUMS.txt`.
+
 The recorder saved visible messages and event metadata locally. The summaries here are editorial.
 
 <details>

@@ -115,7 +115,8 @@ footer{padding-block:36px}
 .frames:has(#reveal:focus-visible){outline:3px solid #d98036;outline-offset:4px}
 #reveal:focus-visible+.divider svg{box-shadow:0 0 0 3px var(--navy),0 0 0 6px var(--gold)}
 .brief{padding:23px 0 23px;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 3fr;gap:4%}
-.brief>div{display:flex;flex-direction:column;align-items:flex-start;justify-content:center}
+.brief>div:first-child{display:flex;flex-direction:column;align-items:flex-start;justify-content:center}
+.brief .detail{width:fit-content;color:var(--accent)}
 .brief span{letter-spacing:.1em;font-weight:650;text-transform:uppercase;font-size:12px}
 .brief p{font-size:clamp(16px,1.25vw,19px);max-width:77ch;color:#283f47}
 .brief button{display:flex;align-items:center;gap:8px;height:44px;font-size:14px;color:var(--accent);font-weight:600}
@@ -134,7 +135,7 @@ footer{padding-block:36px}
  .views button{font-size:clamp(13px,3.7vw,17px)}
  .divider svg{width:36px;height:36px;padding:6px}
  .brief{padding:10px 0 18px;display:block}
- .brief>div{flex-direction:row;justify-content:space-between;align-items:center;margin-bottom:5px}
+ .brief>div:first-child{flex-direction:row;justify-content:space-between;align-items:center;margin-bottom:5px}
  .brief span{font-size:11px}
  .brief p,.protocol{font-size:15px}
  .demo .lead{margin-bottom:0}.demo .lead p{margin-top:14px}.demo h2{text-wrap:balance}.demo h2 em{white-space:nowrap}
