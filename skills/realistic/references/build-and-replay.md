@@ -36,6 +36,16 @@ bpy.context.view_layer.update()
 - [Construction](large-scenes.md#assemble-in-blender) includes the `parts` API for editable profiles, batched boxes, tubes, bars and lettering. Model what will appear in reflections, including surfaces outside the frame. Use the [surface helpers](surfaces.md) for layered wetness or deposits. Trace the actual hit with `stage` before adjusting a mirror.
 - [Finishing](../scripts/develop.py) is optional for new single-layer AgX stills. Start with zero glow for neutral work. Compare bright edges at native size. `oidn` means the compositor uses guided denoising. `raw` means it leaves the render unfiltered before any requested effects. In that case preserve enough sampling time. Keep the existing finish on a locked shot. Do not apply AgX twice.
 
+## When a still has no guided denoiser
+
+If the build reports no OpenImageDenoise, disable unsupported Cycles denoising before rendering. Preserve the unfiltered frame. For an opaque, already developed RGB8 still with visible noise and a tight deadline, try one conservative patch-based filter on a copy. With FFmpeg available this takes no additional scene render.
+
+```sh
+ffmpeg -v error -nostdin -n -threads 1 -filter_threads 2 -i raw.png -vf "format=gbrp,nlmeans=s=5:p=5:r=13,format=rgb24" -frames:v 1 -threads 1 -update 1 clean.png
+```
+
+Inspect the same flat shadow, thin edge and fine texture before and after. If the filter erases real detail, reduce strength or keep the original. Confirm color and size. Send only the chosen finished picture for review. This fallback is for stills. Independent processing across a movie can make detail crawl.
+
 ## Save a recipe
 
 Keep an editable scene, its permitted dependencies, an original prompt text file and the delivered media together. For a timed project save the last completed candidate and its matching project before attempting a revision. Record the actual seed, tool versions, sampling cap, resolution, camera, final review status and any outside finish. Mark unknowns honestly. Include full source and rights notices for shareable assets.

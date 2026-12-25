@@ -16,6 +16,12 @@ When parallel work is available and permitted, assign independent modules immedi
 
 Test one complete bay before instancing it. Model the near profile, thickness, actual support, glazing depth and visible interior. Repeat structural dimensions precisely. Vary use, repairs, dirt and light where the building gives them a cause. Use linked geometry for repetitions. Combine distant solids by material. Give large blank areas plausible seams, wear and variation in reflectance.
 
+## Light the whole space
+
+From the camera, trace the light across at least two surfaces at different depths. A grazing key can reveal a foreground profile while picking out a distant edge. Give shiny surfaces an environment to reflect. Keep the brightest source outside the view if looking into it would hide the subject. Preserve intentional backlight.
+
+Use an existing preview to compare the shadow side to the background. If two forms merge, redirect a plausible bounce or change the overlap while respecting the shot. For airborne material, keep the narrow origin visible, break up the expanding volume and leave clear gaps. Depth haze should follow distance. Check the nearest subject for lost contrast.
+
 ## Assemble in Blender
 
 [parts.py](../scripts/parts.py) supplies small, editable mesh builders. With the installed skill path exported as `R`, run inside Blender.

@@ -9,7 +9,7 @@ Honor the requested medium, assets, camera and timing. Keep editable source in t
 
 For a new prompt, design the scene around its own subject and light. For an exact repeat, [reopen the recorded build](references/build-and-replay.md), keeping the original intact.
 
-For a [large environment](references/large-scenes.md), one builder owns the composition and light. Share camera and dimensions before splitting the work. Use the [Blender parts](scripts/parts.py) for repeated forms.
+For a [large environment](references/large-scenes.md), one builder owns the composition and light. Share camera and dimensions before splitting the work. Give each builder the [Blender parts](scripts/parts.py) for repeated forms. Own the space between subjects too. Check foreground contact, a middle-distance cue for scale and what closes the view.
 
 ## Make the first picture count
 
@@ -26,7 +26,7 @@ Set `R` to the absolute directory containing this SKILL.md and export it. In an 
 blender -b --factory-startup --disable-autoexec -t 1 --python-exit-code 2 -P "$R/scripts/preflight.py"
 ```
 
-For new offline work, [set up the camera, daylight and optional finishing nodes](references/build-and-replay.md#set-up-a-new-blender-shot) with `daylight.py` and `develop.py` when appropriate. Preserve locked settings.
+For new offline work, [set up the camera, daylight and optional finishing nodes](references/build-and-replay.md#set-up-a-new-blender-shot) with `daylight.py` and `develop.py` when appropriate. Preserve locked settings. If a still has no supported denoiser, [check an inexpensive fallback](references/build-and-replay.md#when-a-still-has-no-guided-denoiser).
 
 - **Light placement** · [Predict the cast shadow, aim sunlight or frame a reflection](references/staging.md) before rendering.
 - **Contact** · [Separate a real gap from an occluded join](references/assembly.md#can-the-camera-see-the-join).
