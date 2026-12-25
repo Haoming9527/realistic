@@ -156,3 +156,33 @@ static func room_probe(parent: Node3D, center: Vector3, size_m: Vector3) -> Refl
 	parent.add_child(probe)
 	probe.global_position = center
 	return probe
+
+
+## Batch repeated straight rails, braces, pipes or conductors in parent-local metres.
+## Each consecutive pair is one independent segment. Reuse a finish across a batch.
+static func members(parent: Node3D, ends: PackedVector3Array, radius_m: float,
+		material: Material, sides := 12) -> MultiMeshInstance3D:
+	assert(not ends.is_empty() and ends.size() % 2 == 0 and radius_m > 0 and sides >= 3)
+	var tube := CylinderMesh.new()
+	tube.radial_segments = sides
+	tube.rings = 0
+	tube.height = 1.0
+	tube.top_radius = radius_m
+	tube.bottom_radius = radius_m
+	tube.material = material
+	var batch := MultiMesh.new()
+	batch.transform_format = MultiMesh.TRANSFORM_3D
+	batch.mesh = tube
+	batch.instance_count = ends.size() >> 1
+	for i in batch.instance_count:
+		var a := ends[2 * i]
+		var b := ends[2 * i + 1]
+		var axis := b - a
+		assert(axis.length_squared() > 1e-12)
+		var x := axis.cross(_up(axis)).normalized()
+		var z := x.cross(axis).normalized()
+		batch.set_instance_transform(i, Transform3D(Basis(x, axis, z), (a + b) * 0.5))
+	var node := MultiMeshInstance3D.new()
+	node.multimesh = batch
+	parent.add_child(node)
+	return node

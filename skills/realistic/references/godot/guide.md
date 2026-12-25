@@ -2,6 +2,18 @@
 
 Use the project's renderer and import settings. Save the source scene, scripts, textures and import overrides together with `project.godot`. Work on a copy for material or camera comparisons. The helpers target Godot 4.5 and were exercised with Compatibility. Test Forward+ or Mobile separately on the deployment device.
 
+## Check the engine before building
+
+Resolve the installed binary with `godot --version` or the local executable path. Confirm the requested display, engine and driver on the target machine. Use the graphical startup log to identify the actual adapter. A driver environment variable alone does not identify the adapter. Headless imports do not test rendering.
+
+If local reflections are essential, put [check_renderer.gd](../../scripts/godot/check_renderer.gd) and [kit.gd](../../scripts/godot/kit.gd) beside a minimal `project.godot` in a scratch directory. From there run the following with the intended method.
+
+```sh
+godot --rendering-method forward_plus --audio-driver Dummy --script res://check_renderer.gd
+```
+
+The test puts a red panel behind the camera and measures its reflection in a sphere before and after a local probe is added. Check the reported adapter and method. Exit 2 requires a display. Exit 3 means the reflected panel was absent within 48 frames. If so, test the allowed alternative backend or use a measured environment map. Respect locked settings. Wait for reflections to settle before capture. A passing test verifies this fixture only. In the scene, keep the probe origin in free space, check layers and ensure the room contains lit surfaces.
+
 ## Start with the surfaces the camera will resolve
 
 For a new scene copy [kit.gd](../../scripts/godot/kit.gd) into the project. Choose the largest visible surface, one light-catching contour and a joint that carries weight. Make each respond to the same physical light. If you have a supplied asset with authored maps or a working rig, keep it.
@@ -31,6 +43,17 @@ func panel() -> void:
 `finish(tint, roughness, metalness, tile_m, variation, relief, seed)` builds seamless mipmapped roughness and normal textures. A longer tile axis stretches the pattern in that local direction. Use near-equal axes on granular surfaces. Variation is the maximum roughness offset. Relief controls normal strength, without changing the silhouette. Create each material once and share it. Supply actual maps for identifiable grain, lettering and large marks.
 
 For a static interior with a working probe backend call `Kit.room_probe(self, room_center, room_size)` after furnishing it. Use a world-space center in free space, an axis-aligned room and a parent at unit scale. Allow the probe to finish drawing. Check a reflected opening against the actual wall. If absent, check the renderer and capture layers. With no local probe support, use a suitable environment or a supported reflection technique. Avoid painting highlights into the base color.
+
+### Build connected structures
+
+For repeated braces, tubes, rails or wire runs, use paired local endpoints and shared connection coordinates. Give the joint a visible collar, fastener or transition in section. Reuse a batch per material and spatial region to keep culling useful.
+
+```gdscript
+var points := PackedVector3Array([Vector3.ZERO, Vector3.UP, Vector3.UP, Vector3.RIGHT])
+var rails := Kit.members(self, points, 0.012, Kit.surface(Color("86888d"), 0.36, 0.8))
+```
+
+For large subjects, give repeated assemblies a smaller layer of functional detail around joints. Use filtered surface markings for distant repetitions. For layered terrain, vapor or cloud cover, separate altitude, density and directional self-shadowing. Avoid stretching a single noise field over the whole view. Use the same direction for the visible light, material highlights and cast shadows. Verify these cues at the final crop.
 
 ### Review the cause
 

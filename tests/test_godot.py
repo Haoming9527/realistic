@@ -66,6 +66,12 @@ SETTINGS["brushed"] = SETTINGS["gallery"].replace(
     assert(metal.normal_texture.get_image().has_mipmaps())
     assert(metal.roughness_texture.get_image().get_pixel(8, 2) != metal.roughness_texture.get_image().get_pixel(49, 77))
     geometry(form, Vector3(0, 0.225, 0), metal)
+    var ends := PackedVector3Array([Vector3.UP, Vector3.ZERO, Vector3.LEFT, Vector3(0.2, 1.3, -0.2)])
+    var rails := Kit.members(self, ends, 0.015, metal)
+    for i in 2:
+        var pose := rails.multimesh.get_instance_transform(i)
+        assert((pose * (Vector3.DOWN * 0.5)).is_equal_approx(ends[2 * i]))
+        assert((pose * (Vector3.UP * 0.5)).is_equal_approx(ends[2 * i + 1]))
     Kit.room_probe(self, Vector3(0,1,0), Vector3(6,4,6))
     """
 )
@@ -109,7 +115,7 @@ class GodotFrames(unittest.TestCase):
         return out
 
     def test_parse(self):
-        for file in ("kit", "capture"):
+        for file in ("kit", "capture", "check_renderer"):
             self.run_engine(["--headless", "--script", f"res://{file}.gd", "--check-only"])
 
     @unittest.skipUnless(
