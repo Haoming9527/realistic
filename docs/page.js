@@ -88,8 +88,7 @@
   const strip = document.querySelector(".scenes");
   const prompt = find("shared");
   const images = [...frames.querySelectorAll("img")];
-  const settings = document.querySelector(".protocol a");
-  const downloads = [...document.querySelectorAll(".downloads a")];
+  const settings = find("benchmark");
   const gallery = {
     demo: {
       prompt: prompt.textContent,
@@ -141,7 +140,6 @@
     }
     if (ticket !== generation) return;
     scenes.forEach(button => button.setAttribute("aria-pressed", button === tab));
-    details.open = false;
     find("pair-title").textContent = tab.querySelector("span").textContent;
     find("chapter").textContent = "0" + (scenes.indexOf(tab) + 1) + " / 0" + scenes.length;
     find("engine").textContent = tab.querySelector("small").textContent;
@@ -151,11 +149,7 @@
     loaded.forEach((image, i) => {
       images[i].src = image.src;
       images[i].alt = item.alt[i];
-      downloads[i].href = image.src;
-      const format = item.files[i].split(".").pop().toUpperCase();
-      downloads[i].firstChild.textContent = ends[i].textContent + " · " + format + " ";
     });
-    downloads[2].hidden = id !== "demo";
     document.querySelector(".models").hidden = id !== "hangar";
     prompt.textContent = item.prompt;
     settings.href = "https://github.com/Haoming9527/realistic/tree/main/benchmarks/" + item.record;
@@ -173,7 +167,6 @@
   const caption = document.querySelector(".prologue");
   const range = vista.querySelector("img");
   const journey = document.querySelector(".journey");
-  const details = document.querySelector(".protocol");
   const clamp = x => Math.min(1, Math.max(0, x));
   const smooth = x => x * x * (3 - 2 * x);
   let route, frame = 0, previous = -1, lastTime = 0;
@@ -283,15 +276,6 @@
     select(id);
   }
   scenes.forEach(button => button.addEventListener("click", () => jump(button.dataset.scene)));
-  document.addEventListener("keydown", event => {
-    if (event.key === "Escape" && details.open) {
-      details.open = false;
-      details.querySelector("summary").focus();
-    }
-  });
-  document.addEventListener("click", event => {
-    if (!details.contains(event.target)) details.open = false;
-  });
   strip.hidden = false;
   pair.classList.add("ready");
   show(reveal.value);

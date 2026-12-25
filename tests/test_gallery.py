@@ -219,17 +219,16 @@ class Gallery(unittest.TestCase):
             page.wait_for_function("!document.querySelector('#pair').hasAttribute('aria-busy')")
             page.evaluate("Promise.all([...document.querySelectorAll('#frames img')].map(i=>i.decode()))")
             files = page.locator("#frames img").evaluate_all("imgs=>imgs.map(i=>i.src)")
-            self.assertEqual(
-                files,
-                page.locator(".downloads a").evaluate_all("a=>a.slice(0,2).map(x=>x.href)"),
-            )
+            self.assertEqual(len(files), 2)
+            self.assertEqual(page.locator(".extra > *").count(), 1)
+            self.assertTrue(page.get_by_role("link", name="Benchmark details", exact=True).is_visible())
             engine = "blender" if scene == "demo" else "threejs"
             label = "station" if scene == "demo" else scene
             if scene in ("hangar", "pier"):
                 label += "-v2"
             record = f"benchmarks/{engine}/2026-12-25-{label}"
             self.assertEqual(
-                page.locator(".protocol > a").get_attribute("href"),
+                page.locator(".extra > a").get_attribute("href"),
                 "https://github.com/Haoming9527/realistic/tree/main/" + record,
             )
             folder = SITE.parent / record
@@ -278,10 +277,6 @@ class Gallery(unittest.TestCase):
             release = f"https://github.com/Haoming9527/realistic/releases/tag/{name}-logs-v1"
             self.assertIn(release, (folder / "README.md").read_text())
             self.assertEqual(page.locator("#reveal").count(), 1)
-            self.assertEqual(
-                page.locator(".protocol p").all_text_contents(),
-                ["Same prompt, model and effort. Only the right side used Realistic."],
-            )
             self.assertEqual(page.evaluate("document.body.scrollWidth"), width)
 
         check("studio")
