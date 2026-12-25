@@ -16,6 +16,10 @@ Block the camera in world units at final timing. Extend curves beyond cuts for s
 
 ## Direct the action
 
+For a film about a place, identify the landmark, its surroundings and the path the eye should take through them. Look at the full picture at playback size. Is the first thing you notice the intended subject? If the foreground competes for attention, check relative brightness, overlapping silhouettes and focus distance against the story. Respect any locked framing and lens choices.
+
+When the same peripheral issue returns after a detailed repair, reconsider how the whole shot reads. For example, a highlight behind two visitors can join them into a single silhouette. A little separation in depth or a more plausible direction for the light may help both. Keep the blind review independent and record any issue that remains. Never crop the review, obscure the problem with a filter or weaken the pass criteria.
+
 Decide which way each person is looking and why. A skater passing a lit tree might turn to look up at it. When the subject is the place and the performance is yours to direct, that turn can guide the viewer to the main subject. If the brief needs a readable expression or a specific pose, keep it visible and resolve the likeness.
 
 When a change of staging is allowed, let the head lead the shoulders. Keep the weight on the supporting foot and check the action before and after the turn. To keep a face out of view, test sightlines from the moving lens to the eyes, nose and mouth throughout the shot, including entrances, reflections and the ends of the shutter interval. Avoid changing the lens or smearing the image to hide an unresolved detail.

@@ -143,7 +143,48 @@ def decision(item):
     return "provisional"
 
 
+def trace(log, view, terms, limit):
+    """Pair earlier observations with the next actual change to a locked view."""
+    state(log)
+    require(view in log["frames"], "Choose an existing view")
+    require(limit > 0, "Choose a positive number of entries to display")
+    words = {word.strip().casefold() for word in terms}
+    require(all(re.fullmatch(r"\w+", w) for w in words), "Use individual words")
+    rows = log["rounds"]
+    hits = []
+    for i, row in enumerate(rows):
+        issues = [
+            f["issue"]
+            for f in row.get("findings", [])
+            if f["picture"] == view
+            and words.intersection(re.findall(r"\w+", f["issue"].casefold()))
+        ]
+        if not issues:
+            continue
+        entry = {"round": i + 1, "observations": issues}
+        if i + 1 < len(rows):
+            after = rows[i + 1]
+            entry.update(
+                next_changes=after["changes"],
+                next_view=after.get("views", {}).get(view, "pending"),
+            )
+        hits.append(entry)
+    return {
+        "view": view,
+        "frame": log["frames"][view],
+        "matching_rounds": len(hits),
+        "history": hits[-limit:],
+    }
+
+
 def run(args):
+    if args.action == "trace":
+        return trace(
+            json.loads(args.log.read_text(encoding="utf-8")),
+            args.view,
+            args.terms,
+            args.limit,
+        )
     if args.book.exists():
         data = json.loads(args.book.read_text(encoding="utf-8"))
         require(data["schema"] == VERSION, "Choose a lessons file")
@@ -202,6 +243,20 @@ def run(args):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     sub = p.add_subparsers(dest="action", required=True)
+    history = sub.add_parser(
+        "trace", help="Find recurring observations before revising a view"
+    )
+    history.add_argument("log", type=Path)
+    history.add_argument("--view", required=True, choices=["A", "B", "C"])
+    history.add_argument(
+        "--terms",
+        nargs="+",
+        required=True,
+        help="Any of these whole words in the observed issue",
+    )
+    history.add_argument(
+        "--limit", type=int, default=3, help="Display this many recent matches"
+    )
     for action in ("propose", "test", "list"):
         s = sub.add_parser(action)
         s.add_argument("book", type=Path)

@@ -64,6 +64,8 @@ Two people on opposite sides of the frame can read as copies even when they foll
 
 Give each person a reason to move. In a rink scene, lowering one skater into a push distinguished them from the upright skater beside them, but echoed a second crouch across the rink. Having the adult guiding a child straighten and look down at their hands separated those outlines. Check the handhold over time and keep the blade paths fixed. Let a synchronized team move together when the story calls for it.
 
+**Watch what a good local fix does to the group.** A turn toward a landmark can keep an incidental visitor’s face private and draw attention to the setting. In one shot, repeating that direction across a crowd left every head facing at least 130° away from the lens. The hats looked choreographed. Keep a mix of believable activities, such as someone checking their footing, another talking to a companion and a third looking up. Hats and scarves can conceal identities in profile when appropriate. Check the entire shutter interval for a brief exposure of a face. If the brief requires no faces, keep that constraint throughout.
+
 ## Look for a repeated outline
 
 A row of plants can have thousands of unique branches and still repeat the same seven crown heights. Keep a formal planter's matches in scale and spacing. Change the pruning, direction of growth and order of the crowns when those should differ. Look for similar problems in rooflines or crowds.

@@ -24,6 +24,8 @@ Before adding detail, picture the minute before the shutter opens. Could the pho
 
 ## Build what will show
 
+Name the subject and one thing the viewer should notice about it first. Check that at normal size before zooming in. When the place is the subject, keep the light, landmarks and depth of the place legible. If an incidental detail keeps drawing attention, fix the staging or shared cause before spending another round on that prop.
+
 1. **Stage the action.** Separate what must be legible from incidental detail. Direct attention through a gesture, a shadow or a line of sight. If the setting is the subject, a visitor turning toward it can lead the eye. Keep any required expression, pose or action clearly visible.
 2. **Check the path before polishing.** Point to the requested effect at viewing size. In Blender, [locate what blocks the subject, reflection or light](references/blocking.md) on the rough set. If the camera misses a required detail, fix the permitted staging or opening and check again with the same camera. If an optional detail stays out of sight, leave it simple. A clear path can still produce an invisible highlight.
 3. **Spend detail where it survives.** [Estimate projected size and motion blur](references/detail.md). Build the silhouette, load-bearing joints and contact first. Give windows real depth and clear water a visible bed. Check near, middle and far forms for a sudden drop in construction quality.
@@ -43,6 +45,6 @@ Get a live-action or CGI verdict per view and overall. For each of the three to 
 
 ## Learn from each repair
 
-Keep a brief [project-local record](references/learning.md). Choose a visible prediction and an area that must stay intact. Compare the same views after the repair. If a defect returns, change the underlying approach. If wear disappears while removing bright scratches, [measure detail in both areas](references/patches.md) and restore the lost structure. Use existing pixels. Keep failed tests as evidence. A metric never grants approval.
+Keep a brief [project-local record](references/learning.md). Predict a visible change and protect a nearby detail. Compare the same views after the repair. If a defect returns, [trace earlier attempts](references/learning.md#when-feedback-repeats) before revising it. When fixes pull in opposite directions, change the underlying approach. [Measure both areas](references/patches.md) using existing pixels. Preserve failed tests. A metric never grants approval.
 
 Return the artifact first, with editable source, credits, concise review history, checks performed and remaining limits. [Verify a film after encoding](references/delivery.md). For a specific obstacle, [find one tool](references/tools.md) or [one technique](references/techniques.md) by symptom. For an explicit comparison request, [set fair conditions](references/comparison.md) before any runs.

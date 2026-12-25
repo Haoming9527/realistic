@@ -139,6 +139,55 @@ class Lessons(unittest.TestCase):
     def read_item(self):
         return json.loads(self.book.read_text())["lessons"]["join"]
 
+    def trace(self, *args, bad=False):
+        original = self.log.read_bytes()
+        run = subprocess.run(
+            [sys.executable, "-S", str(TOOL), "trace", str(self.log), *args],
+            check=False,
+            capture_output=True,
+            text=True,
+            timeout=5,
+        )
+        self.assertEqual(run.returncode, 2 if bad else 0, run.stderr)
+        self.assertNotIn("Traceback", run.stderr)
+        self.assertEqual(original, self.log.read_bytes())
+        self.assertFalse(self.book.exists())
+        self.assertNotIn("private location", run.stdout)
+        if not bad:
+            return json.loads(run.stdout)
+
+    def test_trace_pairs_actual_next_change_with_correct_view(self):
+        self.write("0a-", "0b-", "0c-")
+        q = self.trace("--view", "B", "--terms", "EXAMPLE", "missing")
+        self.assertEqual((q["matching_rounds"], q["frame"]), (3, 81))
+        first, second, last = q["history"]
+        self.assertEqual(first["next_view"], "fail")
+        self.assertEqual(first["next_changes"], ["Updated seam"])
+        self.assertEqual(second["round"], 2)
+        self.assertNotIn("next_changes", last)
+        self.assertNotIn("next_view", last)
+        self.assertFalse(self.trace("--view", "A", "--terms", "example")["history"])
+
+    def test_trace_limits_output_without_erasing_previous_failure_or_pending(self):
+        self.write("a-", "b-", "c")
+        q = self.trace("--view", "A", "--terms", "example", "--limit", "1")
+        self.assertEqual(q["matching_rounds"], 2)
+        self.assertEqual(len(q["history"]), 1)
+        self.assertEqual(q["history"][0]["next_view"], "pending")
+        self.assertFalse(
+            self.trace("--view", "A", "--terms", "exam", "seam", "fused")["history"]
+        )
+        self.trace("--view", "A", "--terms", "example", "--limit", "0", bad=True)
+        self.trace("--view", "B", "--terms", "example", bad=True)
+        self.trace("--view", "A", "--terms", ".*", bad=True)
+
+    def test_trace_respects_approved_and_invalid_review_history(self):
+        self.write("0a-", "0b+")
+        q = self.trace("--view", "B", "--terms", "example")
+        self.assertEqual(q["history"][0]["next_view"], "pass")
+        self.write("0a-", "1a-")
+        self.trace("--view", "B", "--terms", "example", bad=True)
+
     def test_shared_establishing_view_is_not_the_target(self):
         self.write("0a-")
         self.propose()

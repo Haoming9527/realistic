@@ -12,7 +12,21 @@ The goal is to change what the builder does on the next attempt. Never change th
 
 A realism verdict concerns the images the reviewer saw. Brief compliance is a separate responsibility. If an omission is discovered after approval, keep the original decision with those files. Repair the omission and start a linked revision with its own log, referring to the prior file and change in the private notes. Never erase a failure, relabel a pass or seek a second opinion on unchanged pixels. Hold final production until both requirements are satisfied.
 
+## When feedback repeats
+
+Trace the affected view before making another change. Read the earlier observation, the actual changes made for the following round and that view’s verdict. Use the existing pictures to check whether the same defect returned. Keep these notes out of the reviewer’s context.
+
+```sh
+python3 scripts/lessons.py trace private/review.json --view A --terms leaf leaves vein veins
+```
+
+This read-only search matches any listed whole word in observations for one view. It counts matching rounds and prints the most recent three. Use `--limit 10` for more history. It skips guesses and proposed fixes. A following verdict covers the entire view. A match can refer to a different object, and silence about one defect cannot prove a repair.
+
+If successive repairs alternate between two complaints, separate the physical causes. For example, a leaf can look folded even with visible veins. Making the veins brighter can turn the leaf into a herringbone pattern. Follow the highlight from stem to tip. If it stays on one flat half, curve the blade and roll its edge. Keep the central vein readable and let finer branches soften with distance. Protect a leaf that already catches the right light. For a glazed pot, check where reflections turn across the ridges before adding more colored specks. A flat dot and a recessed pit can be the same color.
+
 ## Carry useful lessons forward
+
+Separate an optional skill experiment from the user’s requested deliverable. Before another experimental render, name the reusable change under test, the observation that would disprove it and why existing images or a small test cannot answer it. If only the example asset would improve, end the experiment and record its actual verdict. Keep the full review requirement for requested deliverables. A failed study never counts as an approval.
 
 Maintain a short project-local record. When the same mechanism occurs in a different scene, predict its effect there, then check the independent result. Keep a single-project lesson provisional. Treat contrary evidence as a reason to narrow the conditions or withdraw the advice. Preserve failed tests. Avoid collecting recipes tied to one scene, stock prompts, arbitrary numeric targets or private assets.
 

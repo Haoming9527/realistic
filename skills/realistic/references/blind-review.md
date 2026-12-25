@@ -16,6 +16,8 @@ Record the original shot boundaries, subject, lens and sensor, camera curve, tar
 
 Pick **two or three representative frame numbers** in advance. Include the closest resolved surface or person, a difficult lighting condition and a wide view that exposes repeated construction. Two views can cover all three. Keep these views across rounds even when a different angle looks better. Do not substitute concept art, photographs or an alternate rendering pipeline for frames of the actual film.
 
+Keep every requested layer visible by default. If the user explicitly asks to judge only the environment, switch off the specified layer in memory for those views. Use the same scene, cameras, lighting and timing. Record the exclusions in the production log, keep the reviewer blind, and verify the original layer is visible in the final output. Report the verdict as applying only to what the reviewer saw.
+
 ## Run one economical round
 
 1. Address the largest visible causes. Check scale, support and silhouette first. See [look.md](look.md) for how to test illumination and materials. Preserve the recorded view. For an active review limit, diagnose using the current frames, existing work and non-rendering checks. Do not spend extra frames on a test pass.
