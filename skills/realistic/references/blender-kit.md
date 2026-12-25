@@ -1,0 +1,61 @@
+# Fast scene setup in Blender
+
+Use [blender_kit.py](../scripts/blender_kit.py) inside Blender 4+ with Cycles. Choose the calls that fit the brief. For a reference match, solve the camera and check the silhouette before adding texture. For an existing scene, keep the user's lights, camera, exposure and materials unless a repair calls for a change.
+
+## An outdoor floor
+
+Put the installed skill's `scripts` directory first on `sys.path`. Use a **new, empty scene** with no lights or assigned world for this example. One Blender unit represents one metre. Set the render format before positioning the camera.
+
+```python
+import bpy
+import blender_kit as kit
+import daylight
+
+scene = bpy.context.scene
+scene.render.engine = "CYCLES"
+daylight.agx(scene)
+sun, sky = kit.light(scene, "morning", toward_sun=(-1, .7, .35))
+slate = kit.surface("Slate", "stone", (.18, .20, .23), wet=.68,
+                    wet_edge=("X", -.5, 2.1))
+tiles, bed = kit.paving("Terrace", center=(0, 1, 0), size=(5, 6),
+                        tile=(.55, .36), material=slate, gap=.004)
+```
+
+The floor top is at the supplied Z. Set the subject's contact points there. Edges are beveled, terminal tiles are cut to fit, and the bed sits 4 mm below the tops. Use `stagger=0` for aligned rows. The helper batches tiles into one mesh. Keep only the visible stretch detailed and use larger sections farther away.
+
+Here the terrace is exposed up to X = −0.5 m and sheltered by X = 2.1 m. Set `wet_edge=(axis, exposed, dry)` to match an eave or doorway in **local metres**. Swap the last two numbers when rain comes from the opposite side. Omit the edge in the open. Use one continuous mesh across a doorway so the patches share a coordinate system.
+
+Check the reflection of an actual bright opening or column at a shallow angle. Follow it down across several joints. Its outline should sharpen in deep patches and fade under cover. For a missing reflection, check the reflected sightline, the renderer's glossy bounces and the **Water coverage** node first. Gray or black there means a thin film or dry pores. A white mask with indistinct reflections calls for checking the coat normal, roughness and the object being reflected. Preserve the original camera and exposure.
+
+| Sky | Useful cue | First adjustment |
+| --- | --- | --- |
+| `morning` | Warm direct light and cool open shade | Aim through an actual opening. Follow the shadow to its receiver. |
+| `overcast` | Broad shadows and muted color contrast | Place a real overhang or nearby dark surface to shape highlights. |
+| `late` | Low amber key and deep sky fill | Rotate the source until the ground reflection misses the subject's outline. |
+
+These are editable artistic starting points. The simple sky gradient follows the Sun. It does not add clouds, terrain or a backdrop. `toward_sun` points **from the scene toward the source**. For a locked sky, skip `light` entirely.
+
+## A close subject by a window
+
+```python
+oak = kit.surface("Oiled oak", "wood", axis="X")
+brass = kit.surface("Brass fitting", "brass")
+window = kit.area(scene, "Tall window", (-1.35, .3, 1.6), (0, 0, .35),
+                  size=(1, 2), watts=85, kelvin=5300)
+```
+
+Assign the materials with [parts.py](../scripts/parts.py) or the mesh's material slots. Place the area source at a believable opening. A long white reflection on the curved brass should describe the shape of that window. If the window already lets in enough light, skip the emitter. Position and size determine the highlight's location and width. Power changes brightness.
+
+## Preserve the shape in reflection
+
+On polished metal, trace reflection rays from the near edge, middle and far edge with [the staging tools](staging.md). If all three return the same bright sky, arrange a real dark surround or narrow flag outside the frame and a window the metal can reflect. Look for a graded band that describes curvature at normal viewing size. Reduce wear if scratch marks read before the shape.
+
+On clear droplets or glass, inspect what the camera can see through the material. Check wall thickness, normal orientation, contact, transmission bounces and the shadow path to the supporting surface. A dark spot under a clear bead can indicate a blocked light path. Compare against a nearby dry patch. Preserve the reflection at the rim while restoring detail beneath the center.
+
+## Choose the finish
+
+- Use `stone`, `plaster`, `wood`, `paint`, `steel` or `brass`. An optional third positional argument sets **linear RGB**. Give painted metal a dielectric paint finish. Assign the metal to exposed hardware.
+- Use applied object scale. For timber, choose the long local axis of the board (`axis="X"` by default). Growth bends affect color, polish and relief together. Cycles varies grain across objects and disconnected mesh islands. Check a moving object for texture swimming and a row of similar parts for visible repetition.
+- Steel and brass start as turned metal. Use the lathe axis (`axis="Z"` for cylinders built by `parts.cyl`). For a flat sheet, use `kit.surface("Sheet", "steel", brush="linear", axis="X")` with the local axis along the brush strokes. Inspect a grazing highlight for fine striations. If they shimmer at delivery size, lower the grain frequency and reduce bump strength.
+- Start near `wet=.55` for isolated patches, `wet=.72` for a rain-soaked surface or `dust=.3` for an undisturbed shelf. Both options take 0–1 and use world slope to favor upward faces. Higher wetness floods more of the procedural hollows. The value controls a threshold, so the covered fraction varies with the geometry and scale. Author a [specific mask or water volume](surfaces.md) when drainage, foot traffic or a waterline matters.
+- Inspect one representative section at final viewing distance within the allowed preview budget. Preserve the strongest edge and contact shadow. Fix slope, scale or light direction before increasing samples. Check another angle for missing thickness if the shot permits movement.

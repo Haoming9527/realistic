@@ -1,0 +1,34 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Indirect light across a divided wall</title>
+<style>body{margin:0}</style>
+<script type="module">
+import * as T from './lib/three.module.js';
+import { bakeBounce } from './bounce.mjs';
+
+// Orthographic crop sees a matte wall above the donor, with a deep partition at x=0.
+const r = new T.WebGLRenderer();
+r.setSize(innerWidth, innerHeight);
+document.body.append(r.domElement);
+const scene = new T.Scene();
+const camera = new T.OrthographicCamera(-2, 2, 1, -1, .01, 10);
+camera.position.set(0, 1.35, 4);
+const matte = () => new T.MeshStandardMaterial({color: 0xd0d0d0, roughness: 1});
+const receiver = new T.Mesh(new T.PlaneGeometry(4, 2), matte());
+receiver.position.set(0, 1.35, 0);
+const donor = new T.Mesh(new T.PlaneGeometry(1.6, 1.6), matte());
+donor.position.set(-1, 0, 1.2);
+donor.rotation.x = -Math.PI / 2;
+// Near-equal luminance under the same white sun.
+if (location.search === '?red') donor.material.color.setRGB(.415, .04, .04);
+else donor.material.color.setRGB(.04, .08, .75);
+const divider = new T.Mesh(new T.BoxGeometry(.04, 3, 3), matte());
+divider.position.set(0, 1.5, 1.5);
+const sun = new T.DirectionalLight(0xffffff, 6);
+sun.position.set(0, 3, -1);
+scene.add(donor, receiver, divider, sun, new T.AmbientLight(0xffffff, .18));
+receiver.material.lightMap = bakeBounce(T, {
+  donor, receiver, sun, blockers: [divider], size: [64, 32], samples: 8
+});
+r.render(scene, camera);
+</script>

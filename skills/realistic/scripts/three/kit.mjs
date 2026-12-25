@@ -1,0 +1,289 @@
+// Dependency-free scene components. Supply the same THREE namespace as the renderer.
+// Linear HDR values are relative to the camera exposure. World units are metres.
+const clamp = (v) => Math.min(1, Math.max(0, v));
+const mix = (a, b, t) => a + (b - a) * t;
+const smooth = (a, b, v) => {
+  const t = clamp((v - a) / (b - a));
+  return t * t * (3 - 2 * t);
+};
+function tuple(values, length) {
+  return Array.isArray(values) && values.length === length && values.every(Number.isFinite);
+}
+const tau = Math.PI * 2;
+
+// Periodic value noise. Wrap the lattice, including the two neighbours of each edge.
+function field(seed) {
+  function corner(x, y) {
+    let h = Math.imul(x, 73856093) ^ Math.imul(y, 19349663) ^ Math.imul(seed, 83492791);
+    h = Math.imul(h ^ (h >>> 16), 0x7feb352d);
+    h = Math.imul(h ^ (h >>> 15), 0x846ca68b);
+    return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+  }
+  return function noise(u, v, n, m = n) {
+    const x = u * n,
+      y = v * m,
+      i = Math.floor(x),
+      j = Math.floor(y);
+    const a = ((i % n) + n) % n,
+      b = (a + 1) % n,
+      c = ((j % m) + m) % m,
+      d = (c + 1) % m;
+    const tx = smooth(0, 1, x - i),
+      ty = smooth(0, 1, y - j);
+    return mix(mix(corner(a, c), corner(b, c), tx), mix(corner(a, d), corner(b, d), tx), ty);
+  };
+}
+
+const skies = {
+  // zenith, horizon, ground, direct tint, direction to source, direct, sky, haze, exposure
+  morning: [0x739ac9, 0xffe2b5, 0x6d6253, 0xffce91, [-1, 0.53, 0.32], 3.8, 1.05, 0.008, 1],
+  overcast: [0xa3b4c6, 0xe2e4e5, 0x737274, 0xfff7e7, [-0.7, 0.95, 0.25], 1.1, 1.45, 0.014, 1.1],
+  dusk: [0x344f80, 0xffae76, 0x5d4951, 0xff9554, [1, 0.24, -0.6], 2.9, 0.9, 0.011, 1.18],
+  interior: [0x544c43, 0x776452, 0x463833, 0xffd4a3, [-1, 0.58, 0.25], 4.25, 0.82, 0.004, 1.18],
+};
+
+function environment(T, look, dir, zenith, horizon, ground, key) {
+  const w = 256,
+    h = 128,
+    data = new Uint16Array(w * h * 4);
+  const noise = field(132),
+    color = new T.Color(),
+    tint = new T.Color(key);
+  const incident = new T.Color();
+  const top = new T.Color(zenith),
+    edge = new T.Color(horizon),
+    bottom = new T.Color(ground);
+  const azimuth = Math.atan2(dir.z, dir.x);
+  for (let j = 0; j < h; j++) {
+    const lat = ((j + 0.5) / h - 0.5) * Math.PI;
+    const y = Math.sin(lat),
+      r = Math.cos(lat);
+    for (let i = 0; i < w; i++) {
+      const lon = ((i + 0.5) / w - 0.5) * tau;
+      const aligned = r * Math.cos(lon - azimuth);
+      const dot = clamp(aligned * Math.hypot(dir.x, dir.z) + y * dir.y);
+      color.copy(edge).lerp(y < 0 ? bottom : top, Math.pow(Math.abs(y), 0.5));
+      if (look === 'interior') {
+        // A broad high window with a mullion, plus a dim opposing bounce card.
+        const side = Math.abs(r * Math.sin(lon - azimuth));
+        const window =
+          aligned > 0.1
+            ? smooth(0, 0.035, side) *
+              smooth(0.56, 0.48, side) *
+              smooth(-0.12, -0.08, y) *
+              smooth(0.86, 0.76, y)
+            : 0;
+        color.add(incident.copy(tint).multiplyScalar(window * 5.2 + smooth(-0.81, -0.99, aligned) * 0.25));
+      } else if (y >= 0) {
+        const cloud = 0.64 * noise(i / w, j / h, 8, 13) + 0.36 * noise(i / w, j / h, 21, 35);
+        color.multiplyScalar(1.15 + (cloud - 0.5) * smooth(0, 0.17, y) * 0.42);
+        const halo = look === 'overcast' ? 0.65 * dot ** 9 : 1.2 * dot ** 14 + 5 * dot ** 180;
+        color.add(incident.copy(tint).multiplyScalar(halo));
+      } else {
+        color.multiplyScalar(mix(1, 0.42, smooth(0, 0.2, -y)));
+      }
+      const k = (j * w + i) * 4;
+      data[k] = T.DataUtils.toHalfFloat(color.r);
+      data[k + 1] = T.DataUtils.toHalfFloat(color.g);
+      data[k + 2] = T.DataUtils.toHalfFloat(color.b);
+      data[k + 3] = 0x3c00;
+    }
+  }
+  const map = new T.DataTexture(data, w, h, T.RGBAFormat, T.HalfFloatType);
+  map.mapping = T.EquirectangularReflectionMapping;
+  map.colorSpace = T.LinearSRGBColorSpace;
+  map.magFilter = map.minFilter = T.LinearFilter;
+  map.needsUpdate = true;
+  return map;
+}
+
+/** Install one lighting rig. Dispose before replacing it. Shadow bounds cover the subject. */
+export function lightScene(T, renderer, scene, options = {}) {
+  const { look = 'morning', radius = 12, target = [0, 1, 0], shadowSize = 2048 } = options;
+  if (!Object.hasOwn(skies, look)) throw new RangeError('Unknown lighting look');
+  const [top, edge, ground, key, direction, sunPower, skyPower, density, ev] = skies[look];
+  if (!tuple(target, 3) || !tuple(options.sun ?? direction, 3))
+    throw new TypeError('target and sun must be triples');
+  if (!Number.isInteger(shadowSize) || shadowSize < 1)
+    throw new RangeError('shadowSize must be a positive integer');
+  const dir = new T.Vector3().fromArray(options.sun ?? direction);
+  if (!(radius > 0 && Number.isFinite(radius) && dir.y > 0 && Number.isFinite(dir.length()))) {
+    throw new RangeError('Expected a positive radius and a finite above-horizon sun direction');
+  }
+  dir.normalize();
+  const previous = {
+    environment: scene.environment,
+    environmentIntensity: scene.environmentIntensity,
+    background: scene.background,
+    fog: scene.fog,
+  };
+  const display = { toneMapping: renderer.toneMapping, toneMappingExposure: renderer.toneMappingExposure };
+  const shadows = { enabled: renderer.shadowMap.enabled, type: renderer.shadowMap.type };
+  const map = environment(T, look, dir, top, edge, ground, key);
+  scene.environment = map;
+  scene.environmentIntensity = options.skyPower ?? skyPower;
+  if (options.background !== false) scene.background = map;
+  scene.fog = new T.FogExp2(edge, options.haze ?? density);
+  renderer.toneMapping = T.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = options.exposure ?? ev;
+  const sun = new T.DirectionalLight(key, options.sunPower ?? sunPower);
+  sun.target.position.fromArray(target);
+  sun.position.copy(sun.target.position).addScaledVector(dir, radius * 2);
+  sun.castShadow = true;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = T.PCFSoftShadowMap;
+  const shadow = sun.shadow;
+  shadow.mapSize.set(shadowSize, shadowSize);
+  Object.assign(shadow.camera, {
+    left: -radius,
+    right: radius,
+    bottom: -radius,
+    top: radius,
+    near: radius * 0.2,
+    far: radius * 4,
+  });
+  shadow.camera.updateProjectionMatrix();
+  shadow.normalBias = (radius / shadowSize) * 1.3;
+  shadow.bias = -0.00007;
+  scene.add(sun, sun.target);
+  let active = true;
+  return {
+    sun,
+    map,
+    dispose() {
+      if (!active) return;
+      active = false;
+      scene.remove(sun, sun.target);
+      Object.assign(scene, previous);
+      Object.assign(renderer, display);
+      Object.assign(renderer.shadowMap, shadows);
+      sun.dispose();
+      map.dispose();
+    },
+  };
+}
+
+// Base colour (sRGB), dry roughness, metallic fraction, max relief (metres).
+const finishes = {
+  stone: [0x998e7d, 0.64, 0, 0.004],
+  concrete: [0xa19f94, 0.79, 0, 0.003],
+  wood: [0xa16640, 0.54, 0, 0.002],
+  paint: [0x457376, 0.37, 0, 0.001],
+  metal: [0xb8b6af, 0.32, 1, 0.00045],
+  brass: [0xe9b96d, 0.29, 1, 0.00032],
+  iron: [0x88837d, 0.47, 1, 0.0015],
+  terracotta: [0xb95e42, 0.78, 0, 0.0016],
+  glaze: [0x4a867f, 0.19, 0, 0.00055],
+};
+
+/** UV-mapped material with independent albedo and packed relief, roughness and metalness. */
+export function surface(T, options = {}) {
+  const { kind = 'stone', seed = 1, size = 256, tile = [1, 1], wet = 0, wear = 0.32 } = options;
+  if (!Object.hasOwn(finishes, kind)) throw new RangeError('Unknown surface kind');
+  if (!Number.isInteger(size) || size < 32 || size > 1024) throw new RangeError('size must be 32–1024');
+  if (!tuple(tile, 2) || tile.includes(0)) throw new TypeError('tile must contain two nonzero repeats');
+  const variation = options.variation ?? (kind === 'concrete' ? 0.5 : 1);
+  if (![wet, wear, variation].every((v) => Number.isFinite(v) && v >= 0 && v <= 1))
+    throw new RangeError('wet, wear and variation must lie in [0,1]');
+  const [color, roughness, metalness, bump] = finishes[kind];
+  const base = new T.Color(options.color ?? color).convertLinearToSRGB();
+  const albedo = new Uint8Array(size * size * 4),
+    packed = new Uint8Array(size * size * 4);
+  const noise = field(seed);
+  for (let j = 0; j < size; j++)
+    for (let i = 0; i < size; i++) {
+      const u = (i + 0.5) / size,
+        v = (j + 0.5) / size,
+        k = (j * size + i) * 4;
+      // Optional UV masks localize scuffs and dampness to real contact or runoff.
+      const abrasion = wear * clamp(options.wearMask?.(u, v) ?? 1);
+      const moisture = wet * clamp(options.wetMask?.(u, v) ?? 1);
+      const coarse = noise(u, v, 4),
+        patches = noise(u, v, 13),
+        grain = noise(u, v, 49);
+      const fine = noise(u, v, size * 2),
+        relief = 0.44 * coarse + 0.31 * patches + 0.17 * grain + 0.08 * fine;
+      const low = 0.56 * coarse + 0.27 * patches + 0.12 * grain + 0.05 * fine;
+      let height = relief,
+        tone = 1 + (relief - 0.5) * 0.75 + (fine - 0.5) * 0.14;
+      let rough = options.roughness ?? roughness,
+        metal = options.metalness ?? metalness;
+      let stain = 0;
+      if (kind === 'wood') {
+        const bend = v + 0.055 * (coarse - 0.5) + 0.008 * (patches - 0.5);
+        const fiber = noise(u, bend, 5, 112),
+          rings = Math.pow(0.5 + 0.5 * Math.cos(tau * 17 * bend), 5);
+        height = 0.48 * fiber + 0.27 * grain + 0.25 * fine - 0.21 * rings;
+        tone = 0.99 + 0.34 * (fiber - 0.5) + 0.26 * (patches - 0.5) - 0.18 * rings + 0.095 * (fine - 0.5);
+      } else if (kind === 'stone' || kind === 'concrete') {
+        const pit = smooth(0.72, 0.91, grain * 0.45 + fine * 0.55);
+        height = clamp(relief + 0.13 * (grain - 0.5) - pit * 0.4);
+        tone -= pit * 0.31;
+        if (kind === 'stone') tone += 0.08 * smooth(0.01, 0, Math.abs(relief - 0.56));
+      } else if (kind === 'terracotta' || kind === 'glaze') {
+        const speck = smooth(0.82, 0.97, fine * 0.68 + grain * 0.32);
+        const lathe = Math.sin(tau * 34 * v + 0.45 * coarse);
+        height = 0.51 * relief + 0.23 * grain + 0.26 * fine + 0.09 * lathe;
+        tone = 1 + (relief - 0.5) * 0.45 + 0.09 * (fine - 0.5) - speck * 0.6;
+        if (kind === 'glaze') rough += 0.13 * speck;
+      } else {
+        const brush = noise(u, v, 3, 177);
+        height = 0.42 * relief + 0.38 * brush + 0.2 * fine;
+        tone = 1 + (height - 0.5) * 0.26;
+        if (kind === 'iron' || kind === 'paint') {
+          // Exposed oxide collects in pits. Oxide has a rough dielectric response.
+          stain =
+            smooth(0.72, 0.86, (1 - relief) * 0.78 + (0.5 - fine) * 0.26 + 0.46 * abrasion) *
+            smooth(0, 0.3, abrasion);
+          rough = mix(rough, 0.9, stain);
+          metal *= 1 - stain;
+          height -= stain * 0.17;
+        }
+      }
+      const pool = smooth(0, 0.12, moisture) * smooth(0.1, 0.72, moisture + 0.5 - low);
+      tone = mix(1, tone, variation);
+      tone *= 1 - 0.23 * pool - 0.13 * abrasion * (1 - relief);
+      height = mix(height, 0.5, 0.8 * pool);
+      rough = mix(
+        rough + (relief - 0.5) * 0.29 + (fine - 0.5) * 0.11 + abrasion * 0.13 * (1 - height),
+        0.095,
+        pool,
+      );
+      albedo[k] = 255 * clamp(tone * mix(base.r, 0.57, stain));
+      albedo[k + 1] = 255 * clamp(tone * mix(base.g, 0.26, stain));
+      albedo[k + 2] = 255 * clamp(tone * mix(base.b, 0.105, stain));
+      packed[k] = 255 * clamp(height);
+      packed[k + 1] = 255 * Math.max(0.065, clamp(rough));
+      packed[k + 2] = 255 * clamp(metal);
+      packed[k + 3] = albedo[k + 3] = 255;
+    }
+  function texture(bytes, srgb = false) {
+    const t = new T.DataTexture(bytes, size, size);
+    if (srgb) t.colorSpace = T.SRGBColorSpace;
+    t.wrapS = t.wrapT = T.RepeatWrapping;
+    t.repeat.fromArray(tile);
+    t.generateMipmaps = true;
+    t.minFilter = T.LinearMipmapLinearFilter;
+    t.magFilter = T.LinearFilter;
+    t.anisotropy = 4;
+    t.needsUpdate = true;
+    return t;
+  }
+  const map = texture(albedo, true),
+    data = texture(packed);
+  const mat = new T.MeshStandardMaterial({
+    map,
+    bumpMap: data,
+    bumpScale: options.bump ?? bump,
+    roughness: 1,
+    roughnessMap: data,
+    metalness: 1,
+    metalnessMap: data,
+  });
+  mat.name = 'realistic-' + kind;
+  mat.addEventListener('dispose', () => {
+    map.dispose();
+    data.dispose();
+  });
+  return mat;
+}

@@ -8,6 +8,8 @@
 
 Record inclusive shot frames, sensor, lens, focus target, landmarks and intended action. Specify exact frame rate, raster, color output and audio clock. At 24 fps, frames 1 through 480 play for 20 seconds. The first and last poses are 479/24 seconds apart. [Plan picture and sound](timing.md) on one timeline.
 
+For a new shot, [author a move once and replay it in both engines](director.md). Keep authored cuts separate. Check the selected frames using the final sensor fit and aspect ratio.
+
 ## Check the path without rendering
 
 Evaluate motion at endpoints, crossings, turns and between keys. [Measure screen travel](motion.md), horizon, collisions, focus and contact. Watch for a foreground edge crossing too fast, a pause at every key or foot sliding under load. Extend curves for shutter samples within shots. Never blur across cuts. For a moving highlight or shadow, [recheck its path](staging.md) with updated transforms.

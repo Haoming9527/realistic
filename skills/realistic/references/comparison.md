@@ -2,6 +2,8 @@
 
 Choose the claim before collecting images. A pair of independent builds illustrates how two runs answered a brief. Changing one physical detail in a single scene tests its effect. Label these separately.
 
+Use the [paired review tool](regression.md) for anonymous, matched images. It also records category regressions when the overall preference improves.
+
 ## Decide what the result can show
 
 - **Creative demonstration.** Two builders respond to one short text. Framing, assets and sampling can change. Display the prompt, whole images, differences and actual cost. A prettier view can win on composition alone.

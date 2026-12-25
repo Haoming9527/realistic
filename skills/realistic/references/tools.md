@@ -2,6 +2,13 @@
 
 Run examples from the installed skill directory, or use the full path of the helper with file arguments relative to your working directory. Python 3.9+ suffices for planning, receipts, technique lookup, projection and review logs. Image comparisons and media inspection also use local FFmpeg and ffprobe. These tools never install dependencies or contact a service.
 
+## Choose an engine
+
+- [Blender](blender-kit.md) · use editable daylight, window lights, materials and paving.
+- [Three.js](three-kit.md) · set up environment lighting and surface response, [bake indirect light](bounce.md), [walk a scene](walk.md), [check every subject in frame](framing.md) and [capture browser evidence](browser-check.md).
+- [Shared camera](director.md) · sample the same shot in Cycles and Three.js.
+- [Regression studies](regression.md) · collect anonymous paired judgments when comparing alternatives.
+
 ## Set up the shot
 
 - [Set a subject in frame, light a scene and keep a replayable recipe](build-and-replay.md).

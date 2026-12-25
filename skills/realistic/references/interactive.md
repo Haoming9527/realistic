@@ -4,6 +4,8 @@ Describe what the visitor can do and what they should see. Choose a free walk, c
 
 > Walk from a sunlit station platform under the canopy and turn around. Light off the paving reveals a route map in shade. Sidestep and watch the roof trusses slide across a puddle while the grit stays put.
 
+For Three.js, start with the [lighting and materials kit](three-kit.md) and optional [walk controller](walk.md). Before committing to a large scene, [project each requested subject](framing.md) at both wide and close camera positions. Include small attachments and the base. Then capture the working room with [browser_check.py](browser-check.md). If a live preview fails, diagnose that first. A failed capture leaves review open.
+
 ## Walk one room before expanding
 
 - Make one space navigable early. Set eye height and field of view against a familiar object. Include a close approach, a reverse view and a way back. Walk right up to an opening. The sliver of world beyond it may now fill the view. Share a working preview and let the first walk guide what to build next.
@@ -16,9 +18,10 @@ Set a frame budget on the target device. At 60 Hz the whole frame has 16.7 ms. R
 
 Choose the split according to what changes. Use [look development](look.md) for light paths and material checks.
 
-- **Fixed daylight.** Consider baking diffuse bounce offline into lightmaps for architecture and irradiance probes for moving or unmapped objects. Keep direct sun and sky separate from bounce. At fixed exposure, disabling bounce should dim the route map while leaving direct shadow boundaries intact. If the sun moves or openings change, plan how to refresh the affected light.
+- **Fixed daylight.** For a sunlit plane facing a shaded wall, [bake a single diffuse bounce](bounce.md). For larger scenes consider baking diffuse bounce offline into lightmaps for architecture and irradiance probes for moving or unmapped objects. Keep direct sun and sky separate from bounce. At fixed exposure, disabling bounce should dim the route map while leaving direct shadow boundaries intact. If the sun moves or openings change, plan how to refresh the affected light.
 - **Moving light and shadow.** Cache visibility for fixed lights and blockers. Update shadows for moving casters and carried lights. If a handheld beam needs bounce, sample lit surfaces near the beam and check visibility to each receiver. Test the far side of a thin wall for leaks.
 - **Changing viewpoint.** Keep shine and shadows out of base color. Use shader normals and roughness to distinguish intact glaze, chips and grout. Sample local reflection probes for broad gloss. A sharp reflection in still water may warrant a planar pass from a mirrored camera. Cull from each pass's viewpoint so an offscreen truss can still appear in water or cast a shadow.
+- **Clear water.** Show a submerged cue through one transmitting interface. Reflections gain strength at grazing angles. Disturb the surface normals around an impact point, fade wave amplitude with distance and keep the splash connected to the falling stream. Check that the waterline meets the container and that a submerged object changes appearance across it.
 - **Display.** Preserve linear HDR values through lighting and apply one output transform. Test tone-mapped SDR and verify HDR output on supported hardware before claiming it. If the route crosses large brightness changes, meter the scene so a passing glint cannot darken the room. Adapt quickly into brightness and more slowly into shade.
 
 ## Review the actual world

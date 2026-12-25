@@ -5,22 +5,28 @@ description: "Build or repair photorealistic 3D scenes, Blender still photograph
 
 # Realistic
 
-Honor the requested medium, assets, camera and timing. Keep editable source in the project. On a deadline [reserve time for a real repair and review](references/local.md#leave-time-for-a-repair). Open only the section you need.
+Honor the requested medium, assets, camera and timing. Keep editable source in the project. On a deadline [reserve time for a real repair and review](references/local.md#leave-time-for-a-repair). In the shell, run `export R="/absolute/path/to/realistic"` using the directory containing this file. Follow only the route relevant to the deliverable.
 
 For a new prompt, design the scene around its own subject and light. For an exact repeat, [reopen the recorded build](references/build-and-replay.md), keeping the original intact.
 
-For a [large environment](references/large-scenes.md), one builder owns the composition and light. Share camera and dimensions before splitting the work. Give each builder the [Blender parts](scripts/parts.py) for repeated forms. Own the space between subjects too. Check foreground contact, a middle-distance cue for scale and what closes the view.
+## Use the installed tools early
+
+- **Blender** · For new Cycles work, import [blender_kit](references/blender-kit.md) from `$R/scripts` for linked sun and sky, window lighting, wood, stone, metal, dust and wet surfaces. For [large environments](references/large-scenes.md), share dimensions and camera before splitting the work. Batch repeated geometry with [parts](scripts/parts.py).
+- **Three.js** · For a new scene, copy [the lighting and surface module](references/three-kit.md) into the project. Use the project's Three.js version. For a fixed patch of reflected light, [bake a diffuse bounce](references/bounce.md). Add [walking controls](references/walk.md) if needed. [Check the framing of each requested object](references/framing.md) before capturing a view. Confirm the [browser capture path](references/browser-check.md) works as soon as one room is navigable. Node or a mocked canvas cannot verify the image.
+- **Camera moves** · For a new move, [plan one track](references/director.md) and replay the same poses in either renderer. For an existing move, check it without changing the path.
+
+Keep an existing light rig or material when it already produces the requested effect. Use a preset as a starting point. Match the source direction, color and contrast to the brief before adding fine detail.
 
 ## Make the first picture count
 
-1. **Name what the viewer must see.** In one sentence place the subject, the requested action or light effect and one detail to preserve. Use the supplied target or [photographs](references/reference.md) for dimensions, light and wear. For a new world, make a concept first when permitted. Keep Blender-only work in Blender.
+1. **Name what the viewer must see.** In one sentence place the subject, the requested action or light effect and one detail to preserve. Use the supplied target or [photographs](references/reference.md) for dimensions, light and wear. For a new world, make a concept first when permitted. Keep a concept separate from the rendered output. Keep Blender-only work in Blender.
 2. **Build the subject before its surroundings.** Match its outline, support and [one distinctive cross-section](references/construction.md#shape-the-subject). On a worn boot, broad folds cross the flexing leather and fade toward the stiff toe. Make the highlight follow those folds before adding grain.
-3. **Choose where light falls.** Separate the defining edge from its background. Match the reference's light direction and shadow softness. For a critical shadow or reflection, trace where it lands. Keep enough contrast to see what the light hits.
-4. **Read the whole shot first.** At phone size, can you tell where you are, how large the subject is and what the light is doing? Use the first permitted image. If a key cue is missing, fix framing, separation or a familiar scale reference before detailing surfaces. Respect locked views.
+3. **Choose where light falls.** Separate the defining edge from its background. Match the reference's light direction and shadow softness. For a critical shadow or reflection, trace where it lands. Keep enough contrast to see what the light hits. For shiny subjects check what the near and far edges reflect. For clear ones check what remains visible through them.
+4. **Read the whole shot first.** At phone size, can you tell where you are, how large the subject is and what the light is doing? Use the first permitted image. If a key cue is missing, fix framing, separation or a familiar scale reference before detailing surfaces. Respect locked views. In an open world, also check what fills the frame when looking back.
 
 ## Start a Blender build
 
-Set `R` to the absolute directory containing this SKILL.md and export it. In an unfamiliar build, [check dependencies](references/preflight.md) before writing the scene.
+In an unfamiliar build, [check dependencies](references/preflight.md) before writing the scene.
 
 ```sh
 blender -b --factory-startup --disable-autoexec -t 1 --python-exit-code 2 -P "$R/scripts/preflight.py"
@@ -47,4 +53,4 @@ Record the verdict per view and overall. For each of the three to five strongest
 
 **Repeat until the first pass across all views and the set. No fixed round limit.** Never seek a new verdict on unchanged pictures. Respect user limits. Report blocked or unfinished review. Self-review cannot grant approval.
 
-Deliver approved stills unchanged. For a requested film, render once after approval and [verify playback](references/delivery.md). Include source, credits, evidence and limits. For repeatability [save and verify a recipe](references/build-and-replay.md#save-a-recipe). [Compare workflows](references/comparison.md) only on request.
+Deliver approved stills unchanged. For a requested film, render once after approval and [verify playback](references/delivery.md). Include source, credits, evidence and limits. For repeatability [save and verify a recipe](references/build-and-replay.md#save-a-recipe). Only for requested comparisons, [choose the claim](references/comparison.md) and [mask paired views for scoring](references/regression.md).

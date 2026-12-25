@@ -46,6 +46,7 @@ class InstalledSkill(unittest.TestCase):
                     ".md",
                     ".py",
                     ".cpp",
+                    ".mjs",
                     ".yaml",
                     ".yml",
                     ".json",
