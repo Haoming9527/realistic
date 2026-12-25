@@ -1,6 +1,7 @@
 [![Realistic — Build a world. Step inside.](.github/realistic.jpg)](https://haoming9527.github.io/realistic/)
 
 <p align="center">
+  <a href="README_zh-CN.md">简体中文</a> ·
   <a href="https://haoming9527.github.io/realistic/"><strong>Demo ↗</strong></a> ·
   <a href="#benchmarks">Benchmarks</a> ·
   <a href="#try-a-prompt">Prompts</a> ·
