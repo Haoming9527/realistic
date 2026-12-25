@@ -15,12 +15,14 @@ Run the examples from your project folder. Export `R` as the absolute path to th
 - [Assemble large environments](scene/large-scenes.md) with a common scale and editable Blender parts.
 - [Inspect a Blender build](blender/preflight.md) for available modules, denoising and shader inputs before writing a builder.
 - [Stage a reflection or a shadow](blender/staging.md) from a desired point in the picture. Solve a gap, subject position or light direction in world space.
+- [Aim a Blender light](blender/luminaires.md), use an IES profile for a measured beam or rotate a local HDRI to line up a reflection.
 - [Locate an obstruction](blender/blocking.md) on the way to the subject or the light. Check the reflection in the same camera.
 - [Check a joint](scene/assembly.md#can-the-camera-see-the-join) on the mesh and from the camera before moving a subject that appears to float.
 - [Build a window light study](blender/starter.md) in Blender. Keep the ledge empty or include a ceramic vase and a sprig.
 
 ## Make and verify a surface
 
+- Connect supplied PBR maps in [Blender](blender/pbr-maps.md) or [Three.js](three/pbr-maps.md). Check the repeat size, packed channels and normal direction.
 - [Build Blender materials](blender/surfaces.md) from local color, roughness, wetness and height maps, or use a transmitting water boundary.
 - [Check a light path](blender/lightpath.md) from a visible receiver back to the source. [Measure whether its shadow shows up](blender/lightpath.md#does-the-shadow-show-up-in-the-picture) in an existing frame.
 - [Find a missing highlight](blender/glints.md) by tracing the reflected path to the face of a Blender area lamp.

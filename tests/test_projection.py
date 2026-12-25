@@ -90,12 +90,91 @@ class Projection(unittest.TestCase):
         self.assertNotIn("travel_px", report["frames"][2]["points"]["post"])
         self.assertEqual(report["frames"][3]["points"]["post"]["travel_px"], 50)
 
+    def test_acceleration_catches_equal_speed_reversals(self):
+        guide = SCRIPT.parents[1] / "references/camera/motion.md"
+        pan = json.loads(
+            guide.read_text(encoding="utf-8").split("```json\n")[1].split("```")[0]
+        )
+        smooth = self.cli(pan, "--max-accel-px", "0")
+        self.assertIsNone(smooth["first_accel_issue"])
+        self.assertEqual(
+            smooth["frames"][1]["points"]["post"]["accel_px_per_frame2"], 0
+        )
+        jitter = track(pose(1), pose(2, 0.02), pose(3), pose(4, 0.02))
+        steps = self.cli(jitter, "--max-step-px", "10")
+        self.assertNotIn("first_accel_issue", steps)
+        self.assertNotIn("accel_px_per_frame2", steps["frames"][1]["points"]["post"])
+        self.cli(jitter, "--max-accel-px", "20")
+        report = self.cli(jitter, "--max-step-px", "10", "--max-accel-px", "2", code=1)
+        self.assertEqual(report["issues"], [[2, "post", "accel"], [3, "post", "accel"]])
+        first = report["first_accel_issue"]
+        self.assertEqual(first["anchor"], "post")
+        self.assertEqual(first["frame"], 2)
+        self.assertEqual(first["triplet"], [1, 2, 3])
+        self.assertEqual(first["diagnosis"], "direction reverses")
+        self.assertEqual(first["incoming_px_per_frame"], [-10, 0])
+        self.assertEqual(first["outgoing_px_per_frame"], [10, 0])
+        self.assertEqual(first["accel_px_per_frame2"], 20)
+        self.assertEqual(first["limit_px_per_frame2"], 2)
+
+    def test_moving_subject_turns_at_constant_speed(self):
+        data = track(
+            pose(4),
+            pose(5, anchors={"post": [0.02, 2, 1]}),
+            pose(6, anchors={"post": [0.02, 2, 1.02]}),
+        )
+        report = self.cli(data, "--max-accel-px", "14", code=1)
+        self.assertEqual(report["issues"], [[5, "post", "accel"]])
+        turn = report["frames"][1]["points"]["post"]
+        self.assertAlmostEqual(turn["accel_px_per_frame2"], 200**0.5)
+        self.assertEqual(report["first_accel_issue"]["outgoing_px_per_frame"], [0, -10])
+
+    def test_acceleration_resets_at_cuts_and_detects_a_hold(self):
+        data = track(
+            pose(0),
+            pose(1, 0.02),
+            pose(2, 0.2, cut=True),
+            pose(3, 0.22),
+            pose(4, 0.22),
+            pose(5, 0.24),
+            pose(10, cut=True),
+        )
+        report = self.cli(data, "--max-accel-px", "1", code=1)
+        self.assertEqual(report["issues"], [[3, "post", "accel"], [4, "post", "accel"]])
+        self.assertEqual(report["first_accel_issue"]["triplet"], [2, 3, 4])
+        self.assertEqual(report["first_accel_issue"]["diagnosis"], "motion stops")
+        for index in (0, 1, 2, 5, 6):
+            point = report["frames"][index]["points"]["post"]
+            self.assertNotIn("accel_px_per_frame2", point)
+
+    def test_acceleration_skips_only_incomplete_triplets(self):
+        for unavailable in (None, [0, -1, 1]):
+            data = track(
+                pose(1),
+                pose(2),
+                pose(3, anchors={"post": unavailable}),
+                pose(4),
+                pose(5),
+                pose(6),
+            )
+            report = self.cli(data, "--max-accel-px", "0", code=1)
+            self.assertEqual(len(report["issues"]), 1)
+            frames = report["frames"]
+            for sample in frames[1:4]:
+                self.assertNotIn("accel_px_per_frame2", sample["points"]["post"])
+                self.assertEqual(sample["points"]["spire"]["accel_px_per_frame2"], 0)
+            self.assertEqual(frames[4]["points"]["post"]["accel_px_per_frame2"], 0)
+
     def test_sparse_samples(self):
         data = track(pose(1), pose(5, 0.04))
         last = self.cli(data)["frames"][-1]
         self.assertEqual(last["gap_frames"], 4)
         self.assertEqual(last["points"]["post"]["px_per_frame"], 5)
         self.cli(data, "--max-step-px", "10", code=2)
+        sparse = track(pose(1), pose(2), pose(4), pose(5))
+        self.cli(sparse, "--max-accel-px", "10", code=2)
+        for sample in self.cli(sparse)["frames"]:
+            self.assertNotIn("accel_px_per_frame2", sample["points"]["post"])
         data["frames"][-1]["cut"] = True
         self.cli(data, "--max-step-px", "0")
 
@@ -176,6 +255,7 @@ class Projection(unittest.TestCase):
                 self.cli(data, code=2)
         for limit in ("nan", "-1", "inf"):
             self.cli(track(pose(1)), "--max-step-px", limit, code=2)
+            self.cli(track(pose(1)), "--max-accel-px", limit, code=2)
 
 
 if __name__ == "__main__":

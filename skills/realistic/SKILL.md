@@ -7,7 +7,16 @@ description: "Builds and repairs photorealistic 3D scenes, still photographs, ci
 
 Honor the requested medium, assets, camera and timing. On a deadline [reserve time for a real repair and review](references/workflow/local.md#leave-time-for-a-repair). Follow only the route relevant to the deliverable.
 
-For a new prompt, design the scene around its own subject and light. For an exact repeat, [reopen the recorded build](references/blender/build-and-replay.md), keeping the original intact.
+For an exact repeat, [reopen the recorded build](references/blender/build-and-replay.md), keeping the original intact.
+
+## Choose one route
+
+Start with what the camera should see and what should change as the subject, light or viewpoint moves. For unfamiliar physics, check a reliable reference. To depict lensing around a black hole, track how a background star appears to shift as the camera moves. Use a physical model when the brief requires accuracy. For a visual approximation, check that it preserves the observed behavior across the requested views and disclose its limits.
+
+- [Photograph](references/workflow/photograph.md) · Choose a viewpoint and light that reveal the subject’s shape and material in one finished picture per round.
+- [Film](references/workflow/film.md) · Trace the action, shadows and reflections along the camera path. Render only two or three locked stills per round, including diagnostics. No animation drafts. For keyframes alone, review the requested views together at delivery size and stop there.
+- [Interactive](references/workflow/interactive.md) · Start with one working space and two or three repeatable views in the application. Move between them to check that surface marks stay attached while reflections respond to the camera.
+- [Repair](references/workflow/diagnosis.md) · Locate the cause in the original shot. Keep the review rules for that medium.
 
 ## Keep each project together
 
@@ -17,8 +26,8 @@ Respect an existing project's layout. For a new project run `python3 "$R/scripts
 
 ## Use the installed tools early
 
-- **Blender** · For new Cycles work, import [blender_kit](references/blender/blender-kit.md) from `$R/scripts` for linked sun and sky, window lighting, wood, stone, metal, dust and wet surfaces. For [large environments](references/scene/large-scenes.md), share dimensions and camera before splitting the work. Use [turned profiles](references/scene/construction.md#turn-a-profile-in-blender) for curved sections and batch repeated geometry with [parts](scripts/parts.py).
-- **Three.js** · Start with the [lighting and surface module](references/three/three-kit.md). Keep scene construction callable separately from the browser so you can check visibility in Node. See [Build a Three.js view](#build-a-threejs-view).
+- **Blender** · For new Cycles work, import [blender_kit](references/blender/blender-kit.md) from `$R/scripts` for daylight, window lighting and procedural materials. [Aim a fixture or rotate an HDRI](references/blender/luminaires.md) and [connect local PBR maps](references/blender/pbr-maps.md) when available. For [large environments](references/scene/large-scenes.md), share dimensions and camera before splitting the work. Use [turned profiles](references/scene/construction.md#turn-a-profile-in-blender) for curved sections and batch repeated geometry with [parts](scripts/parts.py).
+- **Three.js** · Start with the [lighting and surface module](references/three/three-kit.md). [Use supplied PBR maps](references/three/pbr-maps.md) at the measured scale. Keep scene construction callable separately from the browser so you can check visibility in Node. See [Build a Three.js view](#build-a-threejs-view).
 - **Camera moves** · For a new move, [plan one track](references/camera/director.md) and replay the same poses in either renderer. For an existing move, check it without changing the path.
 
 Keep an existing light rig or material when it already produces the requested effect. Use a preset as a starting point. Match the source direction, color and contrast to the brief before adding fine detail.
@@ -56,13 +65,6 @@ For new offline work, [set up the camera, daylight and optional finishing nodes]
 - **Light placement** · [Predict the cast shadow, aim sunlight or frame a reflection](references/blender/staging.md) before rendering.
 - **Contact** · [Separate a real gap from an occluded join](references/scene/assembly.md#can-the-camera-see-the-join).
 - **Materials** · [Layer dry deposits, wet finishes or standing water](references/blender/surfaces.md). Set grain and relief in millimeters. Check the projected size before spending geometry or samples on subpixel features.
-
-## Choose one route
-
-- [Photograph](references/workflow/photograph.md) · one finished picture per round.
-- [Film](references/workflow/film.md) · only two or three locked stills per round, including diagnostics. No animation drafts. For keyframes alone, review the requested views together at delivery size and stop there.
-- [Interactive](references/workflow/interactive.md) · one working space and two or three repeatable views in the application.
-- [Repair](references/workflow/diagnosis.md) · locate the cause in the original shot. Keep the review rules for that medium.
 
 ## Review the actual pictures
 

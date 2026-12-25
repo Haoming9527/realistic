@@ -25,14 +25,23 @@ Export evaluated camera poses and named landmarks in metres. Save this example a
   "frames": [
     {"frame": 1, "eye": [0, 0, 1.6], "target": [0, 10, 1.6], "lens_mm": 36},
     {"frame": 2, "eye": [0.02, 0, 1.6], "target": [0.02, 10, 1.6], "lens_mm": 36},
-    {"frame": 3, "eye": [0.4, 0, 1.6], "target": [0.4, 10, 1.6], "lens_mm": 36, "cut": true}
+    {"frame": 3, "eye": [0.04, 0, 1.6], "target": [0.04, 10, 1.6], "lens_mm": 36},
+    {"frame": 4, "eye": [0.4, 0, 1.6], "target": [0.4, 10, 1.6], "lens_mm": 36, "cut": true}
   ]
 }
 ```
 
 Run `python3 "$R/scripts/projection.py" walk.json --max-step-px 10` from the project folder containing `walk.json`. Coordinates start at the top left, increasing right and down. The post moves 10 px left and the spire 1 px left on frame 2. The cut starts a new shot and resets travel. Override individual `anchors` inside a frame for moving subjects. A missing point can be marked `null`.
 
-For a locked edit, add `--baseline original.json --max-drift-px 1` with the original input at matching size, frames and cuts. Set limits from the intended move. Sparse keys give average displacement per frame between samples. A step limit requires every frame within each shot. Exit 1 flags missing or unprojectable points and exceeded limits. Exit 2 means invalid input. Offscreen points retain coordinates. The [helper](../../scripts/projection.py) cannot detect occlusion or assess appearance.
+For a locked edit, add `--baseline original.json --max-drift-px 1` with the original input at matching size, frames and cuts. Sparse keys give average displacement per frame between samples. Step and acceleration limits require every frame within each shot. Exit 1 flags missing or unprojectable points and exceeded limits. Exit 2 means invalid input. Offscreen points retain coordinates. The [helper](../../scripts/projection.py) cannot detect occlusion or assess appearance.
+
+## Find a jolt between keys
+
+Run `python3 "$R/scripts/projection.py" walk.json --max-step-px 10 --max-accel-px 2`. The post moves 10 px left twice, so its acceleration at frame 2 is zero. Try returning both the eye and target to their frame 1 positions on frame 3. Each step is still 10 px, but the reversal changes screen velocity from −10 to +10 px/frame. The acceleration is 20 px/frame².
+
+Read `first_accel_issue` for the anchor, three frames and incoming and outgoing velocities. Inspect the middle frame first. If several fixed landmarks lurch together, check the camera keys and lens. If only the moving subject stops and restarts, check its pose interpolation or cache rate. Preserve intended turns and holds. Set limits from the intended move at delivery resolution and frame rate.
+
+Each `accel_px_per_frame2` is the magnitude of the change between two consecutive 2D steps, recorded on their shared frame. A cut, gap or unprojectable point breaks the measurement. A shot shorter than three frames has no acceleration sample.
 
 ## Inspect at the actual clock
 

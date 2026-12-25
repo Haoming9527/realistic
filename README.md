@@ -20,6 +20,15 @@ Choose **realistic** and your agent, or use the command for a specific host.
 | Claude Code | `npx skills add Haoming9527/realistic --skill realistic -a claude-code` | `/realistic` followed by the brief |
 | Cursor | `npx skills add Haoming9527/realistic --skill realistic -a cursor` | Select the skill in your agent |
 
+### Other install options
+
+[Choose an install method](https://haoming9527.github.io/realistic/#install) or use one of these.
+
+- **Your agent** · Ask your coding agent to install [Realistic](https://github.com/Haoming9527/realistic/tree/main/skills/realistic) into its project skills folder and check that it can find the scripts.
+- **CLI** · Run `npx github:Haoming9527/realistic install` in your project with Node.js 18+. It copies the skill to `.agents/skills/realistic` and leaves existing installs intact.
+- **Codex** · Paste `$skill-installer install https://github.com/Haoming9527/realistic/tree/main/skills/realistic` in Codex. Restart Codex and start your prompt with `$realistic`.
+- **Claude plugin** · In Claude Code, run `/plugin marketplace add Haoming9527/realistic` and then `/plugin install realistic@realistic`. Run `/reload-plugins` if needed. Invoke `/realistic` in a fresh session.
+
 Each installation uses the same [skill folder](skills/realistic/). The [installation tests](tests/integration/) check the installed files for all three hosts and native discovery in Codex and Claude Code. Independent visual review requires a host that can start a fresh reviewer with image input.
 
 ## Try a brief
@@ -66,9 +75,10 @@ For large spaces, [share dimensions and split up the build](skills/realistic/ref
 
 | Task | What the agent can use |
 | --- | --- |
-| Light a Blender scene | [Sun, sky, window lights, tiled floors and editable material nodes](skills/realistic/references/blender/blender-kit.md) |
+| Light a Blender scene | [Sun, sky and window lights](skills/realistic/references/blender/blender-kit.md), [aimed fixtures, IES profiles and HDRI lighting](skills/realistic/references/blender/luminaires.md) |
+| Use supplied PBR textures | Connect color, packed roughness and metalness, and relief maps in [Blender](skills/realistic/references/blender/pbr-maps.md) or [Three.js](skills/realistic/references/three/pbr-maps.md) |
 | Build a Three.js world | [Light rigs, contact shading and weathering](skills/realistic/references/three/three-kit.md), [puddle reflections](skills/realistic/references/three/puddles.md), [one diffuse bounce between two planes](skills/realistic/references/three/bounce.md), [walking controls](skills/realistic/references/three/walk.md) and [framing checks](skills/realistic/references/three/framing.md) |
-| Match a move in both engines | [One camera track](skills/realistic/references/camera/director.md) with repeatable framing |
+| Match a move in both engines | [One camera track](skills/realistic/references/camera/director.md) with repeatable framing and a [check for sudden changes in screen velocity](skills/realistic/references/camera/motion.md#find-a-jolt-between-keys) using `--max-accel-px` |
 | Check a revision | [Capture real browser views](skills/realistic/references/three/browser-check.md) and [compare anonymized frames](skills/realistic/references/review/regression.md) |
 
 [Reproduce four visual tests](tests/visual/) to see what the lighting and surface tools change at fixed camera positions. These tests are separate from the gallery.

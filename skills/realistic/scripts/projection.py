@@ -141,6 +141,32 @@ def validate(data):
     return size, frames
 
 
+def acceleration_issue(frame, name, incoming, outgoing, accel, limit):
+    """Describe the first offending turn or speed change at its middle frame."""
+    if not any(incoming):
+        diagnosis = "motion starts from a hold"
+    elif not any(outgoing):
+        diagnosis = "motion stops"
+    elif incoming[0] * outgoing[1] != incoming[1] * outgoing[0]:
+        diagnosis = "direction changes"
+    elif sum(x * y for x, y in zip(incoming, outgoing)) < 0:
+        diagnosis = "direction reverses"
+    elif math.hypot(*outgoing) > math.hypot(*incoming):
+        diagnosis = "motion speeds up"
+    else:
+        diagnosis = "motion slows down"
+    return {
+        "anchor": name,
+        "frame": frame,
+        "triplet": [frame - 1, frame, frame + 1],
+        "diagnosis": diagnosis,
+        "incoming_px_per_frame": incoming,
+        "outgoing_px_per_frame": outgoing,
+        "accel_px_per_frame2": accel,
+        "limit_px_per_frame2": limit,
+    }
+
+
 def measure(args):
     size, frames = load(args.track)
     baseline = {}
@@ -152,14 +178,21 @@ def measure(args):
             raise ValueError("Match baseline cuts")
 
     issues = []
+    first_accel_issue = None
+    require_dense = args.max_step_px is not None or args.max_accel_px is not None
     previous = None
     for frame, sample in frames.items():
         if sample["cut"]:
             previous = None
         gap = frame - previous["frame"] if previous else None
-        if args.max_step_px is not None and gap not in (None, 1):
-            raise ValueError("Step limits require consecutive samples within each shot")
+        if require_dense and gap not in (None, 1):
+            raise ValueError(
+                f"Frame {frame}. Motion limits require consecutive samples within each shot"
+            )
         sample["gap_frames"] = gap
+        following = frames.get(frame + 1) if args.max_accel_px is not None else None
+        if following and (gap != 1 or following["cut"]):
+            following = None
         points = sample["points"]
         original = baseline[frame]["points"] if baseline else {}
         for name in original:
@@ -178,18 +211,31 @@ def measure(args):
                 point["px_per_frame"] = step / gap
                 if args.max_step_px is not None and step > args.max_step_px:
                     issues.append([frame, name, "step"])
+            after = (
+                following["points"].get(name, {}).get("xy_px") if following else None
+            )
+            if prior and xy and after:
+                incoming = subtract(xy, prior)
+                outgoing = subtract(after, xy)
+                accel = math.dist(incoming, outgoing)
+                point["accel_px_per_frame2"] = accel
+                if accel > args.max_accel_px:
+                    issues.append([frame, name, "accel"])
+                    if first_accel_issue is None:
+                        first_accel_issue = acceleration_issue(
+                            frame, name, incoming, outgoing, accel, args.max_accel_px
+                        )
             if xy and "xy_px" in ref:
                 drift = math.dist(xy, ref["xy_px"])
                 point["drift_px"] = drift
                 if args.max_drift_px is not None and drift > args.max_drift_px:
                     issues.append([frame, name, "drift"])
         previous = sample
-    return {
-        "size": size,
-        "frames": list(frames.values()),
-        "issues": issues,
-        "passed": not issues,
-    }
+    report = {"size": size}
+    if args.max_accel_px is not None:
+        report["first_accel_issue"] = first_accel_issue
+    report.update(frames=list(frames.values()), issues=issues, passed=not issues)
+    return report
 
 
 def main():
@@ -197,11 +243,16 @@ def main():
     cli.add_argument("track", help="JSON camera samples, or - for stdin")
     cli.add_argument("--baseline", help="original camera samples in the same format")
     cli.add_argument("--max-step-px", type=float, help="limit travel per uncut frame")
+    cli.add_argument(
+        "--max-accel-px",
+        type=float,
+        help="limit change in screen velocity over three uncut frames (px/frame^2)",
+    )
     cli.add_argument("--max-drift-px", type=float, help="limit distance from baseline")
     args = cli.parse_args()
     if args.max_drift_px is not None and not args.baseline:
         cli.error("--max-drift-px requires --baseline")
-    for limit in (args.max_step_px, args.max_drift_px):
+    for limit in (args.max_step_px, args.max_accel_px, args.max_drift_px):
         if limit is not None and (not math.isfinite(limit) or limit < 0):
             cli.error("Use finite nonnegative limits")
     try:

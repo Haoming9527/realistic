@@ -14,6 +14,8 @@ For a new shot, [author a move once and replay it in both engines](../camera/dir
 
 Evaluate motion at endpoints, crossings, turns and between keys. [Measure screen travel](../camera/motion.md), horizon, collisions, focus and contact. Watch for a foreground edge crossing too fast, a pause at every key or foot sliding under load. Extend curves for shutter samples within shots. Never blur across cuts. For a moving highlight or shadow, [recheck its path](../blender/staging.md) with updated transforms.
 
+Even small steps can hide a sudden reversal. To [find jolts between keys](../camera/motion.md#find-a-jolt-between-keys), sample every frame within each shot and set `--max-accel-px` on `projection.py` in pixels per frame² at delivery resolution and frame rate. Inspect the middle frame in `first_accel_issue` to distinguish an interpolation error from an intended turn.
+
 ## Review just two or three stills
 
 Lock two or three frame numbers that expose near detail, hard lighting and wide repetition. **These are the entire render allowance per round**, including diagnostics. Keep full framing, materials, shutter and display transform. Use 720p or 1080p and reduce samples before changing the look. No rough animation or extra angles.

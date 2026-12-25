@@ -1,0 +1,15 @@
+{
+  "name": "realistic",
+  "owner": {
+    "name": "Haoming9527"
+  },
+  "metadata": {
+    "description": "Realistic tools for 3D photography, film and interactive scenes."
+  },
+  "plugins": [
+    {
+      "name": "realistic",
+      "source": "./"
+    }
+  ]
+}
