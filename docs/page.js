@@ -97,10 +97,11 @@
       record: "blender/2026-12-25-station",
     },
     hangar: {
-      prompt: "Use Three.js to create a realistic 3D scene of a vintage silver propeller plane in an open hangar after rain, with morning sunlight catching its rivets and its red nose reflected in a puddle.",
-      files: ["media/gallery/hangar-v2/without.webp", "media/gallery/hangar-v2/with.webp"],
-      alt: ["Without the skill. A silver plane with a red cowling, a mountain view through the open door and a puddle in the foreground.", "With Realistic. A low view of the propeller and silver wings reflected in rainwater beside a yellow floor marking."],
-      record: "threejs/2026-12-25-hangar-v2",
+      label: "Unreal Engine · two renderers",
+      prompt: "Use Unreal Engine 5 with only native 3D geometry and procedural materials to render a realistic vintage silver propeller plane in an open hangar after rain, with morning sunlight catching its rivets and its red nose reflected in a puddle, saving the 1280 × 720 opening view as view.png.",
+      files: ["media/gallery/hangar-ue/without.webp", "media/gallery/hangar-ue/with.webp"],
+      alt: ["Without the skill. A silver propeller plane with a red cowling, yellow propeller tips and a crisp reflection near the hangar entrance.", "With Realistic. A low view of a red-nosed silver plane, with high hangar windows and its propeller reflected in wet concrete."],
+      record: "unreal/2026-12-25-hangar",
     },
     orbit: {
       prompt: "Use Godot 4.5 with only native 3D geometry and procedural materials to render a realistic giant orbital station above the glowing blue edge of Earth at sunrise, saving the 1280 × 720 opening view as view.png.",
@@ -142,7 +143,7 @@
     scenes.forEach(button => button.setAttribute("aria-pressed", button === tab));
     find("pair-title").textContent = tab.querySelector("span").textContent;
     find("chapter").textContent = "0" + (scenes.indexOf(tab) + 1) + " / 0" + scenes.length;
-    find("engine").textContent = tab.querySelector("small").textContent;
+    find("engine").textContent = item.label || tab.querySelector("small").textContent;
     // Preserve the whole image when the two sessions choose different aspect ratios.
     const ratios = loaded.map(image => image.naturalWidth / image.naturalHeight);
     frames.style.aspectRatio = Math.sqrt(ratios[0] * ratios[1]);
@@ -150,7 +151,6 @@
       images[i].src = image.src;
       images[i].alt = item.alt[i];
     });
-    document.querySelector(".models").hidden = id !== "hangar";
     prompt.textContent = item.prompt;
     settings.href = "https://github.com/Haoming9527/realistic/tree/main/benchmarks/" + item.record;
     show(50);
@@ -266,7 +266,7 @@
   }
 
   function fromURL() {
-    const id = location.hash === "#threejs" ? "hangar"
+    const id = location.hash === "#threejs" ? "pier"
       : location.hash === "#studio" ? "orbit" : location.hash.slice(1);
     if (Object.hasOwn(gallery, id)) select(id);
     else if (!route.pinned && !requested) select("pier");

@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="theme-color" content="#041d31">
-    <meta name="description" content="Realistic is an agent skill for making stills, films and walkable 3D spaces. Compare lighting, surfaces and camera views in Blender, Three.js and Godot benchmarks.">
+    <meta name="description" content="Realistic is an agent skill for making stills, films and walkable 3D spaces. Compare lighting, surfaces and camera views in Blender, Three.js, Unreal Engine and Godot benchmarks.">
     <meta property="og:title" content="Realistic · A skill for 3D worlds">
     <meta property="og:description" content="Compare the airplane hangar, orbital station, harbor and railway station made with and without Realistic.">
     <meta property="og:image" content="https://haoming9527.github.io/realistic/media/station-comparison.png">
@@ -12,8 +12,8 @@
     <link rel="icon" type="image/png" href="media/mark.png">
     <link rel="preload" as="font" type="font/woff2" href="fonts/Instrument-Regular.woff2" crossorigin>
     <link rel="preload" as="font" type="font/woff2" href="fonts/Instrument-Italic.woff2" crossorigin>
-    <link rel="stylesheet" href="style.css?v=gallery6">
-    <script src="page.js?v=orbit1" defer></script>
+    <link rel="stylesheet" href="style.css?v=gallery7">
+    <script src="page.js?v=ue1" defer></script>
   </head>
   <body>
     <svg width="0" height="0" aria-hidden="true" class="sprites">
@@ -62,7 +62,7 @@
       </div>
       <section class="journey" aria-label="Compare four scenes">
         <div class="markers" aria-hidden="true">
-          <i id="pier"></i><i id="demo"></i><i id="hangar"><i id="threejs"></i></i><i id="orbit"><i id="studio"></i></i>
+          <i id="pier"><i id="threejs"></i></i><i id="demo"></i><i id="hangar"></i><i id="orbit"><i id="studio"></i></i>
         </div>
         <div class="gallery">
           <div class="wrap demo">
@@ -96,12 +96,6 @@
               <div class="caption">Drag to compare or tap a label</div>
             </div>
             <div class="notes">
-              <div class="models" hidden>
-                <div class="models-links">
-                  <a href="threejs/hangar-v2/without/">Orbit without <svg aria-hidden="true"><use href="#arrow"/></svg></a>
-                  <a href="threejs/hangar-v2/with/">Orbit with Realistic <svg aria-hidden="true"><use href="#arrow"/></svg></a>
-                </div>
-              </div>
               <div class="brief">
                 <div>
                   <span id="brief-type">Shared prompt</span>
@@ -125,8 +119,8 @@
                 <span>Departure</span><small>Blender</small>
               </button>
               <button type="button" data-scene="hangar" aria-pressed="false">
-                <img src="media/gallery/hangar-v2/thumb.webp" alt="" loading="lazy" width="448" height="252">
-                <span>First flight</span><small>Three.js</small>
+                <img src="media/gallery/hangar-ue/thumb.webp" alt="" loading="lazy" width="448" height="252">
+                <span>First flight</span><small>Unreal Engine</small>
               </button>
               <button type="button" data-scene="orbit" aria-pressed="false">
                 <img src="media/gallery/orbit/thumb.webp" alt="" loading="lazy" width="448" height="252">

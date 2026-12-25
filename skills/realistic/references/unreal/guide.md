@@ -2,6 +2,16 @@
 
 Work in a copy of the requested map. Use the existing art direction and exposure. The [shot helper](../../scripts/unreal/ue_stage.py) was tested in Unreal Editor 5.8.4 on Linux ARM64 with Vulkan. Check the installed engine's Python stub for version changes. Enable the Python Editor Script Plugin and Editor Scripting Utilities in the test project. Open a **Lit**, real-time perspective viewport with a working graphics device. This tool needs the editor for actors and captures. For a packaged experience, implement gameplay and controls in Blueprints or C++.
 
+## Inspect a saved level through MCP
+
+When an authorized Unreal MCP connection is available, open a copy of the saved map and confirm its package path. Start with read-only queries. In Epic's Unreal 5.8.4 plugin the top-level tools may be just `list_toolsets`, `describe_toolset` and `call_tool`. Use the first two to discover the editor toolset and its argument schema. If it advertises the following operation, invoke `call_tool` with this object.
+
+```json
+{"toolset_name":"EditorToolset.EditorAppToolset","tool_name":"GetVisibleActors","arguments":{}}
+```
+
+Check the returned actor references against the expected map. Look for the intended mesh types, lights and other scene elements. The list may include editor helpers and omit hidden actors. One actor can contain thousands of parts. Pair this inventory with a viewport capture and sightline test before judging scale, lighting or framing. If the connection is absent, use Editor Python below. Keep any temporary server on loopback and close it after inspection.
+
 ## Frame a native preview
 
 Use meters in UE axes, +X forward, +Y right and +Z up. The helper converts to UE centimeters and sets the horizontal filmback in millimeters. For an imported [camera track](../camera/director.md), use `Shot.from_track(track, frame)` on a recorded Z-up pose. Match the set and all anchor conversions with `from_blender((x, y, z))`, which returns `(y, x, z)`. Check a real landmark to catch double conversion from an importer. Preserve an existing Cine Camera Actor and Sequencer timing for locked shots.

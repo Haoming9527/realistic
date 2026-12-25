@@ -1,0 +1,62 @@
+{
+  "prompt": "Use Unreal Engine 5 with only native 3D geometry and procedural materials to render a realistic vintage silver propeller plane in an open hangar after rain, with morning sunlight catching its rivets and its red nose reflected in a puddle, saving the 1280 × 720 opening view as view.png.",
+  "model": "gpt-6.3-astra",
+  "effort": "low",
+  "engine": "Unreal Engine 5.8.4",
+  "platform": "Linux ARM64",
+  "engine_revision": "779e5a70a54444dbb360ccd2e0cb6836a7e2cb2f",
+  "editor_sha256": "a3fd3cba41ebddfd13f74911a977479611cf887f5d458cab6b2e2e426a52e6c4",
+  "starter_files": {
+    "bin/UnrealEditor": "044e8387ff70821728b5ce9f2eef3e20cbfdaed2e01b544f85928ceeb6524fba",
+    "bin/UnrealEditor-Cmd": "044e8387ff70821728b5ce9f2eef3e20cbfdaed2e01b544f85928ceeb6524fba",
+    "scene/Config/DefaultEngine.ini": "51c088b91f76488e3cecac120cc18961e6a725e90ecf3bc0217c3a1a44024fe7",
+    "scene/Scene.uproject": "58ca807d6d883a921f4781cf90d63693e3934cbb2c116e54e6d2be1a8c140e37"
+  },
+  "runs": {
+    "without-realistic": {
+      "inputs": [
+        "text"
+      ],
+      "skill_revision": null,
+      "status": "completed",
+      "size": [
+        1280,
+        720
+      ],
+      "source_sha256": "ab5e635e9b8ad998cc8f8355204c6109a014a990754c79cda48a5dfc18733b12",
+      "webp_sha256": "7a62dafb0ca9c70d33c8118ee2a022c16fb043d35a7415f6d8f19280eb0aa449",
+      "events_sha256": "9b23634274c7aac03179834236af4d8a4e08220eff5696eeedfc55be66267383",
+      "renderer": "Custom CPU ray tracer called from Unreal Python on extracted dynamic meshes, 1280 x 720",
+      "level_sha256": "69c140d6c28a82d5169448442caed7f04735d1beeaca058137a2ab74e64414ba",
+      "post_run_check": {
+        "tool": "Unreal MCP EditorAppToolset.GetVisibleActors",
+        "map": "/Game/Dawn",
+        "visible_dynamic_mesh_actors": 14,
+        "directional_light": true
+      }
+    },
+    "with-realistic": {
+      "inputs": [
+        "text",
+        "skill"
+      ],
+      "skill_revision": "8599237f8d407ffabb9a2a8c4b3304ceabe78730",
+      "status": "completed",
+      "size": [
+        1280,
+        720
+      ],
+      "source_sha256": "6d2a9eedf86c7d0a5d7f04dbf2d40757fa07d8ac8f91a93b4296caa6874ba7fe",
+      "webp_sha256": "85bd0e0514e9bb53cd35cab6039c8cf26623473bf29e0b15802d0fd7524714fb",
+      "events_sha256": "8525e9b176c4e55dd6dc2f2966f956037654b318c8e536b222b1ef56f20da35f",
+      "renderer": "Unreal viewport on Vulkan llvmpipe, 5120 x 2880 downsampled to 1280 x 720",
+      "level_sha256": "3b68804080c41a6870fd2c3b823e992a8473a2f7d090f5f809902736666312de",
+      "post_run_check": {
+        "tool": "Unreal MCP EditorAppToolset.GetVisibleActors",
+        "map": "/Game/Dawn",
+        "visible_dynamic_mesh_actors": 5,
+        "directional_light": true
+      }
+    }
+  }
+}

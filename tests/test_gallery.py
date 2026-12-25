@@ -47,6 +47,14 @@ class Gallery(unittest.TestCase):
         records = json.loads(log.read_text())["runs"]
         for side in ("with", "without"):
             directory = "threejs/hangar-v2/" + side + "/"
+            root = SITE / directory
+            fileset = records[side + "-realistic"]["site_sha256"]
+            self.assertIn("index.html", fileset)
+            self.assertIn("LICENSE", fileset)
+            for name, digest in fileset.items():
+                asset = (root / name).resolve()
+                self.assertTrue(asset.is_relative_to(root))
+                self.assertEqual(hashlib.sha256(asset.read_bytes()).hexdigest(), digest)
             source = (SITE / directory / "index.html").read_bytes()
             original = source.replace(b'<link rel="stylesheet" href="../../walk.css">', b"")
             original = original.replace(
@@ -222,11 +230,11 @@ class Gallery(unittest.TestCase):
             self.assertEqual(len(files), 2)
             self.assertEqual(page.locator(".extra > *").count(), 1)
             self.assertTrue(page.get_by_role("link", name="Benchmark details", exact=True).is_visible())
-            engine = {"demo": "blender", "orbit": "godot"}.get(scene, "threejs")
-            expected_label = {"blender": "Blender", "godot": "Godot 4.5", "threejs": "Three.js"}
+            engine = {"demo": "blender", "orbit": "godot", "hangar": "unreal"}.get(scene, "threejs")
+            expected_label = {"blender": "Blender", "godot": "Godot 4.5", "threejs": "Three.js", "unreal": "Unreal Engine · two renderers"}
             self.assertEqual(page.locator("#engine").text_content(), expected_label[engine])
             label = "station" if scene == "demo" else scene
-            if scene in ("hangar", "pier"):
+            if scene == "pier":
                 label += "-v2"
             record = f"benchmarks/{engine}/2026-12-25-{label}"
             self.assertEqual(
@@ -257,23 +265,7 @@ class Gallery(unittest.TestCase):
                         ["text"] if side == "without-realistic" else ["text", "skill"],
                     )
                 self.assertEqual((item["model"], item["effort"]), ("gpt-6.3-astra", "low"))
-                if scene == "hangar":
-                    branch = side.removesuffix("-realistic")
-                    root = SITE / "threejs" / "hangar-v2" / branch
-                    fileset = arm["site_sha256"]
-                    self.assertIn("index.html", fileset)
-                    self.assertIn("LICENSE", fileset)
-                    for name, digest in fileset.items():
-                        asset = (root / name).resolve()
-                        self.assertTrue(asset.is_relative_to(root))
-                        self.assertEqual(hashlib.sha256(asset.read_bytes()).hexdigest(), digest)
-            self.assertEqual(page.locator(".models").is_visible(), scene == "hangar")
-            if scene == "hangar":
-                links = page.locator(".models a").evaluate_all("a=>a.map(i=>i.href)")
-                self.assertEqual(
-                    links,
-                    [URL + "threejs/hangar-v2/" + side + "/" for side in ("without", "with")],
-                )
+            self.assertEqual(page.locator(".models").count(), 0)
             self.assertEqual(page.locator('a[href*="/releases/"]').count(), 0)
             release = "https://github.com/Haoming9527/realistic/releases/download/logs-v1/logs.zip"
             self.assertIn(release, (folder / "README.md").read_text())

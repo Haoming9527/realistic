@@ -19,13 +19,13 @@ svg.sprites{position:absolute;overflow:hidden;visibility:hidden}
 [hidden]{display:none!important}
 :root{--navy:#031d32;--cream:#fff8ea;--gutter:clamp(22px,5.7vw,96px)}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-header,footer,.rule,nav,.brand,.pill,.eyebrow,.quick,.install,.rule span,.rule a,nav a,.detail,.models-links,.models-links a,.brief>div:first-child,.brief button,.extra{display:flex;align-items:center;gap:.55em}
-header,footer,.rule,.brief>div:first-child,.models-links{justify-content:space-between}
+header,footer,.rule,nav,.brand,.pill,.eyebrow,.quick,.install,.rule span,.rule a,nav a,.detail,.brief>div:first-child,.brief button,.extra{display:flex;align-items:center;gap:.55em}
+header,footer,.rule,.brief>div:first-child{justify-content:space-between}
 header{height:clamp(72px,12svh,114px)}
 .brand{font:36px/1 var(--serif);letter-spacing:-.04em;gap:10px}
 .brand svg{width:30px;height:30px;stroke-width:1.65;color:var(--gold)}
 nav{gap:clamp(18px,2.6vw,48px);font-size:15px}
-nav a,.detail,.rule a,.brief button,.models a{min-height:42px}
+nav a,.detail,.rule a,.brief button{min-height:42px}
 a:not(.pill,.brand):hover,.brief button:hover{text-decoration:underline;text-underline-offset:5px}
 .pill{font-size:15px;font-weight:600;line-height:1;background:var(--cream);color:var(--navy);gap:14px;padding:0 22px;min-height:44px;border-radius:100px;width:max-content;transition:background .15s}
 .pill:hover{background:var(--gold)}
@@ -63,9 +63,9 @@ code{font-family:ui-monospace,'SFMono-Regular',Consolas,monospace}
 .travel .hero-art{will-change:transform}
 .rule{border-bottom:1px solid #0c344343;min-height:52px}
 .rule span{gap:12px}
-.rule span svg,.rule a,.brief button,.models a,.detail{color:var(--accent)}
+.rule span svg,.rule a,.brief button,.detail{color:var(--accent)}
 #test-type{margin-left:auto;margin-right:2vw;letter-spacing:.09em;font-weight:500}
-.rule a,.detail,.brief button,.models a{font:600 14px/1.3 DM,sans-serif;letter-spacing:0;text-transform:none}
+.rule a,.detail,.brief button{font:600 14px/1.3 DM,sans-serif;letter-spacing:0;text-transform:none}
 .gallery{display:grid;align-items:center;min-height:100svh;padding-block:32px}
 .markers,.markers>i,.markers i i{position:absolute;inset:0;pointer-events:none}
 .markers i{bottom:auto;height:1px}
@@ -89,8 +89,6 @@ code{font-family:ui-monospace,'SFMono-Regular',Consolas,monospace}
 .brief>div:first-child>span{font-size:10px;color:#516065}
 #shared{font:400 clamp(15px,1.22vw,18px)/1.52 DM,sans-serif;text-wrap:pretty}
 .extra{gap:20px;flex-wrap:wrap;margin-top:8px}
-.models-links{gap:10px;justify-content:start;flex-wrap:wrap;margin-bottom:14px}
-.models a{border:1px solid #9a451a75;padding:0 10px;border-radius:6px;font-size:13px}
 .pair{position:relative}
 .frames{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .frames img{display:block;width:100%;height:auto}
@@ -133,13 +131,10 @@ footer.wrap{width:100%;padding:28px max(var(--gutter),calc(50% - 656px));border-
   .scenes img{max-height:7svh;object-fit:cover}
   .scenes button{padding-top:14px}
   #shared{font-size:15px}
-  .models-links{margin-bottom:6px;gap:6px}
-  .models a{padding:0 6px}
 }
 @media(max-width:1100px){
   :root{--gutter:4vw}
   .demo{column-gap:3%}
-  .models a{font-size:12px;padding:0 6px}
 }
 @media(max-width:900px){
   :root{--gutter:6vw}
@@ -157,10 +152,7 @@ footer.wrap{width:100%;padding:28px max(var(--gutter),calc(50% - 656px));border-
   .scenes span{font-size:clamp(11px,3vw,14px)}
   .scenes small{display:none}
   .notes{display:flex;flex-direction:column}
-  .models{order:1}
   .extra{margin-top:2px}
-  .models-links{gap:12px;margin:4px 0 0}
-  .models a{font-size:13px;padding:0 10px}
   .guide{grid-template-columns:100%;gap:36px}
   .guide h2{font-size:78px}
   .quick,.install{padding:0 12px;gap:11px}
