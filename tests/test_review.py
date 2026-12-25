@@ -312,6 +312,7 @@ class Review(unittest.TestCase):
         packet = self.cli("prepare", "--still", "first.png", "--brief")
         self.assertEqual(set(packet), {"packet", "pictures", "brief"})
         self.assertIn("genuine camera photograph", packet["brief"])
+        self.assertIn("strongest cue worth preserving", packet["brief"])
         self.assertNotIn("first.png", packet["brief"])
         self.assertEqual(packet["pictures"], ["A.png"])
         image = Path(packet["packet"]) / "A.png"
@@ -326,6 +327,7 @@ class Review(unittest.TestCase):
         self.assertEqual(packet, self.cli("brief", "--packet", folder))
         self.assertEqual(packet["pictures"], ["A.png", "B.png"])
         self.assertIn("genuine live-action footage", packet["brief"])
+        self.assertIn("cue to preserve across the set", packet["brief"])
         self.assertNotIn(str(self.log), json.dumps(packet))
         self.assertNotIn("24", packet["brief"])
 

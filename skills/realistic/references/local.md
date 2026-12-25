@@ -6,7 +6,7 @@ Use the installed renderer, local storage and local audio tools. Check usable de
 
 Work back from the user's deadline. Include loading, rendering, saving, independent review and handoff. Reserve time for a meaningful correction while the set is still simple. Use measured times on comparable work where possible. A small preview can reveal startup overhead, but adaptive sampling, high resolution and denoising can change the cost.
 
-Suppose a finished still takes 45 seconds from launch to save, review takes 30 seconds, one repair needs 60 seconds and reopening and delivery need 20 seconds. Start the first candidate with at least **230 seconds** left to fit two candidates, two reviews, the repair and handoff. These are example inputs. Update the plan with real timings. Cut optional dressing or redundant previews first. Preserve the requested settings and report any unresolved review when a hard limit arrives.
+Suppose a finished still takes 45 seconds from launch to save, review takes 30 seconds, one repair needs 60 seconds and reopening and delivery need 20 seconds. Start the first candidate with at least **230 seconds** left to fit two candidates, two reviews, the repair and handoff. These are example inputs. Update the plan with real timings. Protect the sample budget for the final image. If a render stops midway, check the time left against the measured cost before retrying. Cut optional dressing or redundant previews first. Preserve the requested settings and report any unresolved review when a hard limit arrives.
 
 ## Choose what to compute
 

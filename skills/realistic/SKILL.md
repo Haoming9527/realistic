@@ -7,13 +7,14 @@ description: "Build or repair photorealistic 3D scenes, Blender still photograph
 
 Honor the requested medium, assets, camera and timing. Keep editable source in the project. On a deadline [reserve time for a real repair and review](references/local.md#leave-time-for-a-repair). Open only the section you need.
 
-For a **large environment**, [split the build early](references/large-scenes.md). Lock one camera, share dimensions and use the mesh helpers to assemble separate parts in parallel when permitted.
+For a [large environment](references/large-scenes.md), one builder owns the composition and light. Share camera and dimensions before splitting the work. Use the [Blender parts](scripts/parts.py) for repeated forms.
 
 ## Make the first picture count
 
 1. **Name what the viewer must see.** In one sentence place the subject, the requested action or light effect and one detail to preserve. Use the supplied target or [photographs](references/reference.md) for dimensions, light and wear. For a new world, make a concept first when permitted. Keep Blender-only work in Blender.
 2. **Build the subject before its surroundings.** Match its outline, support and [one distinctive cross-section](references/construction.md#shape-the-subject). On a worn boot, broad folds cross the flexing leather and fade toward the stiff toe. Make the highlight follow those folds before adding grain.
-3. **Choose where light falls.** Separate the defining edge from its background. Match the reference's light direction and shadow softness. For a critical shadow or reflection, trace where it lands. Check each requested effect at ordinary viewing size before polishing props.
+3. **Choose where light falls.** Separate the defining edge from its background. Match the reference's light direction and shadow softness. For a critical shadow or reflection, trace where it lands. Keep enough contrast to see what the light hits.
+4. **Read the whole shot first.** At phone size, can you tell where you are, how large the subject is and what the light is doing? Use the first permitted image. If a key cue is missing, fix framing, separation or a familiar scale reference before detailing surfaces. Respect locked views.
 
 ## Start a Blender build
 
@@ -40,7 +41,7 @@ Use Cycles and AgX for new offline work when appropriate. Preserve locked settin
 
 **Spawn exactly one fresh independent blind-review sub-agent per finished round.** Start with empty history (`fork_turns="none"` in Codex). Send only anonymous pictures and the [neutral brief](references/blind-review.md#neutral-reviewer-brief). Use the [one-step preparation](references/review-log.md#get-the-neutral-question) if helpful. Check fidelity to the user's request yourself.
 
-Record the verdict per view and overall. For each of the three to five strongest faults, fewer if fewer exist, require a location, evidence, explanation, suggested repair and visible check. Fix the most consequential first. Recheck that region and the protected detail. If a fault returns, [test another cause](references/learning.md#when-feedback-repeats).
+Record the verdict per view and overall. For each of the three to five strongest faults, fewer if fewer exist, require a location, evidence, explanation, suggested repair and visible check. Start with what changes the whole picture. Fix local faults locally. Compare the repaired area and the strongest original cue at the same size. Restore any lost cue before accepting the fix. If a fault returns, [test another cause](references/learning.md#when-feedback-repeats).
 
 **Repeat until the first pass across all views and the set. No fixed round limit.** Never seek a new verdict on unchanged pictures. Respect user limits. Report blocked or unfinished review. Self-review cannot grant approval.
 

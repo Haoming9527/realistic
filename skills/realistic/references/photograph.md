@@ -18,7 +18,11 @@ Build the subject, its support, a light and the geometry that receives or blocks
 
 For uncertain framing on an unrestricted still, try [one inexpensive preview](starter.md#optional-framing-preview) in a separate process. Keep the light, camera and view transform. Skip this for a one-render limit, films and locked review sets. Another preview needs a specific unanswered question the current pixels or geometry cannot resolve.
 
-Look at the whole image first. If the background reads before the subject, check the brightest edge, focus and silhouette overlap. Fix missing requirements now. At actual size follow a highlight across the most recognizable feature. A smooth tube with a dark stripe where two pieces should turn away from each other needs a modeled return. Fine grain alone cannot split that highlight.
+Look at the existing picture about 360 pixels wide. Without rereading the prompt, identify the main event and the place. What makes the hour and scale clear? Keep the strongest cue. If a bright background cuts the subject in two, adjust the overlap or put a contrasting surface behind it. A plausible prop in the middle distance can establish both use and size.
+
+When glare hides part of a reflection, trace the reflected source. Check the reflecting patch, its surroundings and the brightest object directly lit by that source. For a rough patch, change its normals or coverage. For a clipped highlight, test highlight roll-off. Dimming every source risks losing the time of day. Check the whole picture again after a local repair.
+
+At actual size follow a highlight across the most recognizable feature. A smooth tube with a dark stripe where two pieces should turn away from each other needs a modeled return. Fine grain alone cannot split that highlight.
 
 ## Finish and review
 
