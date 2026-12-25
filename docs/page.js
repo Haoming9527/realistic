@@ -207,12 +207,15 @@
     if (progress === previous) return;
     previous = progress;
     const {width, height, x, y, size} = route;
-    // Both the doorway and the landscape follow one continuous path. Move
-    // to the center before the near rim sweeps past. Never swap backgrounds.
-    const move = smooth(clamp(progress / .77));
+    // The printed arch and the surveyed crest share the same landmarks.
+    // Reveal the surface detail while they coincide, before moving the lens.
+    const reveal = smooth(clamp(progress / .12));
+    range.style.opacity = reveal;
+    const travel = Math.max(0, progress - .12);
+    const move = smooth(clamp(travel / .65));
     const dx = (width / 2 - x) * move, dy = (height / 2 - y) * move;
     const end = Math.max(width * 3.4, height * 3.25);
-    const side = size + (end - size) * Math.pow(smooth(clamp(progress / .86)), 2.7);
+    const side = size + (end - size) * Math.pow(smooth(clamp(travel / .74)), 2.7);
     poster.style.transform = 'translate(' + dx + 'px,' + dy + 'px) scale(' + side / size + ')';
     poster.style.visibility = progress >= .86 ? "hidden" : "visible";
 
@@ -225,12 +228,19 @@
 
     // Row 490 in the full Blender image passes through the center of the
     // opening. The 66px solar disk stays fixed relative to the same summit.
-    const start = .544 * size / 910;
-    const finish = Math.max(width / 1860, height / 1140) * (1 + .04 * smooth(progress));
+    const start = size / (1254 * 1.33);
+    // A portrait crop can show more of the pass below the illustrated peak.
+    const portrait = smooth(clamp((1.13 - width / height) / .51));
+    const finish = Math.max(width / 1860, height / (1140 + 198 * portrait)) *
+      (1 + .04 * smooth(progress));
     const zoom = start * (1 - move) + finish * move;
-    const cx = x + dx - width / 2 - .003 * size * (1 - move);
-    const cy = y + dy - height / 2 + (240 * start - .015 * size) * (1 - move)
-      + (156 * zoom - .215 * height) * move;
+    const cx = x + dx - width / 2 - 4 * size / 1254 * (1 - move)
+      - 154 * zoom * portrait * move;
+    const offset = Math.max(height / 2 - 729 * finish, 156 * finish - .215 * height);
+    const targetY = y + dy - height / 2 + (240 * start - 19 * size / 1254) * (1 - move)
+      + offset * move;
+    // Keep the bottom edge covered as the near rim crosses the viewport.
+    const cy = Math.max(targetY, height / 2 - Math.max(0, bottom) - 729 * zoom);
     range.style.transform = 'translate(' + cx + 'px,' + cy + 'px) scale(' + zoom + ')';
     const leaving = smooth(clamp(progress / .23)), arriving = smooth(clamp((progress - .7) / .25));
     front.style.opacity = 1 - leaving;

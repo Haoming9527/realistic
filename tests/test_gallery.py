@@ -69,6 +69,16 @@ class Gallery(unittest.TestCase):
             page.route("**/*", serve)
             page.goto(URL)
             page.wait_for_selector("html.travel.chapters")
+            page.evaluate("navigator.clipboard.writeText = async text => { window.lastCopy = text }")
+            self.assertEqual(page.locator(".prologue .eyebrow").text_content().strip(), "Made with Realistic")
+            quick = page.locator(".intro .quick")
+            self.assertEqual(page.locator(".intro p").count(), 0)
+            rect = quick.bounding_box()
+            self.assertGreaterEqual(rect["x"], 0)
+            self.assertLessEqual(rect["x"] + rect["width"], width)
+            self.assertLessEqual(rect["y"] + rect["height"], height)
+            quick.click()
+            self.assertEqual(page.evaluate("window.lastCopy"), "npx skills add Haoming9527/realistic")
             # Evaluate the painted opening at fixed positions in both directions.
             # Resize recalculates from the exact scroll offset without wheel easing.
             page.evaluate("document.querySelector('.vista img').decode()")
@@ -87,12 +97,20 @@ class Gallery(unittest.TestCase):
                   Math.max(0,x+.284*s)-box.left, box.right-Math.min(innerWidth,x+.710*s),
                   Math.max(0,y+.213*s)-box.top, box.bottom-Math.min(innerHeight,y+.757*s));
                 results.push([img.currentSrc, getComputedStyle(img.parentElement).opacity,
-                  box.x+box.width*1022.5/1920,box.y+box.height*574/1460,box.width,coverage]);
+                  box.x+box.width*1022.5/1920,box.y+box.height*574/1460,box.width,coverage,
+                  Number(getComputedStyle(img).opacity),
+                  Math.abs(box.x+box.width*1022.5/1920 - (x+s*670/1254)),
+                  Math.abs(box.y+box.height*573.5/1460 - (y+s*670/1254))]);
               }
               return results;
             }""")
             self.assertEqual(len({s[0] for s in samples}), 1)
             self.assertTrue(all(s[1] == "1" and s[5] >= -1 for s in samples))
+            self.assertEqual(samples[0][6], 0)
+            self.assertEqual(samples[5][6], 1)
+            for s in samples:
+                if s[6] < 1:
+                    self.assertLess(max(s[7:]), 1)
             for i in range(40):
                 self.assertEqual(samples[i], samples[-i - 1])
                 self.assertGreaterEqual(samples[i + 1][4], samples[i][4] - 0.1)
@@ -112,8 +130,20 @@ class Gallery(unittest.TestCase):
             page.evaluate("""() => {
               navigator.clipboard.writeText = async text => { window.lastCopy = text }
             }""")
-            for method in ("agent", "cli", "codex", "claude", "skills"):
-                page.locator("#tab-" + method).click()
+            tabs = page.get_by_role("tab")
+            self.assertEqual(
+                tabs.all_text_contents(), ["Your agent", "skills.sh", "Codex", "Claude plugin"]
+            )
+            self.assertEqual(page.locator('[role="tabpanel"]').count(), 4)
+            for method in ("agent", "skills", "codex", "claude"):
+                tab = page.locator("#tab-" + method)
+                tab.click()
+                self.assertEqual(tab.get_attribute("aria-selected"), "true")
+                colors = "t => [getComputedStyle(t).color, getComputedStyle(t).backgroundColor]"
+                tab.hover()
+                hovered = tab.evaluate(colors)
+                page.mouse.move(0, 0)
+                self.assertEqual(tab.evaluate(colors), hovered)
                 self.assertEqual(page.locator('[role="tabpanel"]:visible').count(), 1)
                 panel = page.locator("#via-" + method)
                 self.assertTrue(panel.is_visible())
@@ -124,6 +154,8 @@ class Gallery(unittest.TestCase):
                         page.evaluate("window.lastCopy"), page.locator("#" + code).inner_text()
                     )
                 self.assertEqual(page.evaluate("document.body.scrollWidth"), width)
+            page.locator("#tab-agent").press("ArrowRight")
+            self.assertTrue(page.locator("#tab-skills:focus-visible").is_visible())
             page.locator("#via-skills button").click()
             page.wait_for_selector("#notice")
             self.assertEqual(page.locator("#notice").inner_text(), "Install instructions copied")
@@ -131,6 +163,17 @@ class Gallery(unittest.TestCase):
                 page.locator("#command").inner_text(),
                 "npx skills add Haoming9527/realistic",
             )
+            if width < 500:
+                page.evaluate("document.fonts.ready")
+                for phone in (320, 375, 390, 393, 412):
+                    with self.subTest(phone=phone):
+                        page.set_viewport_size({"width": phone, "height": height})
+                        boxes = [tab.bounding_box() for tab in tabs.all()]
+                        self.assertEqual(len({b["y"] for b in boxes}), 2 if phone == 320 else 1)
+                        for box in boxes:
+                            self.assertGreaterEqual(min(box["width"], box["height"]), 44)
+                            self.assertGreaterEqual(box["x"], 0)
+                            self.assertLessEqual(box["x"] + box["width"], phone)
             page.close()
 
     def check_viewport(self, browser, width):
