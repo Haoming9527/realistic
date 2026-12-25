@@ -36,16 +36,48 @@ To target one agent directly, append `--skill realistic -a codex`, `--skill real
 
 Same prompt, same model. Only the right side uses Realistic. Start with the railway station. Look at the steam above the engine, the light inside the carriage and the reflections on the wet platform.
 
-| Without the skill | With Realistic |
-| :---: | :---: |
-| [![Steam train beside a green carriage at sunrise](web/media/without.png)](https://haoming9527.github.io/realistic/#demo) | [![Steam over the locomotive, red carriage and wet platform](web/media/with.png)](https://haoming9527.github.io/realistic/#demo) |
-| [**The 6:18 departure ↗**](https://haoming9527.github.io/realistic/#demo) | Blender |
-| [![Turquoise boat behind a mooring bollard](web/media/gallery/pier-v2/without.webp)](https://haoming9527.github.io/realistic/#pier) | [![Orange floats on a blue boat beyond a wet quay](web/media/gallery/pier-v2/with.webp)](https://haoming9527.github.io/realistic/#pier) |
-| [**Harbor ↗**](https://haoming9527.github.io/realistic/#pier) | Three.js |
-| [![Boeing 747-400 beside service platforms](web/media/gallery/night-shift/without.webp)](https://haoming9527.github.io/realistic/#hangar) | [![Amber work lamps inside the open engine cowling](web/media/gallery/night-shift/with.webp)](https://haoming9527.github.io/realistic/#hangar) |
-| [**Night Shift ↗**](https://haoming9527.github.io/realistic/#hangar) | Unreal Engine 5 |
-| [![International Space Station with golden solar arrays above Earth’s blue horizon](web/media/gallery/iss/without.webp)](https://haoming9527.github.io/realistic/#iss) | [![Sunrise behind the ISS with the truss casting shadows across the solar arrays](web/media/gallery/iss/with.webp)](https://haoming9527.github.io/realistic/#iss) |
-| [**ISS at sunrise ↗**](https://haoming9527.github.io/realistic/#iss) | Godot 4 |
+<table>
+  <thead>
+    <tr>
+      <th width="50%" align="center">Without the skill</th>
+      <th width="50%" align="center">With Realistic</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td align="center"><a href="https://haoming9527.github.io/realistic/#demo"><img src="web/media/without.png" width="640" alt="Steam train beside a green carriage at sunrise"></a></td>
+      <td align="center"><a href="https://haoming9527.github.io/realistic/#demo"><img src="web/media/with.png" width="640" alt="Steam over the locomotive, red carriage and wet platform"></a></td>
+    </tr>
+    <tr>
+      <td align="center"><a href="https://haoming9527.github.io/realistic/#demo"><strong>The 6:18 departure ↗</strong></a></td>
+      <td align="center">Blender</td>
+    </tr>
+    <tr>
+      <td align="center"><a href="https://haoming9527.github.io/realistic/#pier"><img src="web/media/gallery/pier-v2/without.webp" width="640" alt="Turquoise boat behind a mooring bollard"></a></td>
+      <td align="center"><a href="https://haoming9527.github.io/realistic/#pier"><img src="web/media/gallery/pier-v2/with.webp" width="640" alt="Orange floats on a blue boat beyond a wet quay"></a></td>
+    </tr>
+    <tr>
+      <td align="center"><a href="https://haoming9527.github.io/realistic/#pier"><strong>Harbor ↗</strong></a></td>
+      <td align="center">Three.js</td>
+    </tr>
+    <tr>
+      <td align="center"><a href="https://haoming9527.github.io/realistic/#hangar"><img src="web/media/gallery/night-shift/without.webp" width="640" alt="Boeing 747-400 beside service platforms"></a></td>
+      <td align="center"><a href="https://haoming9527.github.io/realistic/#hangar"><img src="web/media/gallery/night-shift/with.webp" width="640" alt="Amber work lamps inside the open engine cowling"></a></td>
+    </tr>
+    <tr>
+      <td align="center"><a href="https://haoming9527.github.io/realistic/#hangar"><strong>Night Shift ↗</strong></a></td>
+      <td align="center">Unreal Engine 5</td>
+    </tr>
+    <tr>
+      <td align="center"><a href="https://haoming9527.github.io/realistic/#iss"><img src="web/media/gallery/iss/without.webp" width="640" alt="International Space Station with golden solar arrays above Earth’s blue horizon"></a></td>
+      <td align="center"><a href="https://haoming9527.github.io/realistic/#iss"><img src="web/media/gallery/iss/with.webp" width="640" alt="Sunrise behind the ISS with the truss casting shadows across the solar arrays"></a></td>
+    </tr>
+    <tr>
+      <td align="center"><a href="https://haoming9527.github.io/realistic/#iss"><strong>ISS at sunrise ↗</strong></a></td>
+      <td align="center">Godot 4</td>
+    </tr>
+  </tbody>
+</table>
 
 [Drag the divider ↗](https://haoming9527.github.io/realistic/#demo) · [How we ran the comparisons](benchmarks/#how-to-compare) · [Download the logs](https://github.com/Haoming9527/realistic/releases/download/logs-v1/logs.zip)
 

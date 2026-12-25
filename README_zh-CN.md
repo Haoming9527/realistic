@@ -42,16 +42,48 @@ npx skills add Haoming9527/realistic
 
 每组对比使用相同的模型和提示词，只有右图启用了 Realistic。先看看火车站这组图，留意车头上方的蒸汽、车厢内的灯光和湿润站台上的倒影。
 
-| 未使用 Realistic | 使用 Realistic |
-| :---: | :---: |
-| [![日出时分，蒸汽机车停在绿色车厢旁](web/media/without.png)](https://haoming9527.github.io/realistic/#demo) | [![机车上方的蒸汽、红色车厢和潮湿的站台](web/media/with.png)](https://haoming9527.github.io/realistic/#demo) |
-| [**清晨 6:18 发车 ↗**](https://haoming9527.github.io/realistic/#demo) | Blender |
-| [![系缆桩后方的青绿色小船](web/media/gallery/pier-v2/without.webp)](https://haoming9527.github.io/realistic/#pier) | [![湿漉漉的码头旁，蓝色小船挂着橙色浮球](web/media/gallery/pier-v2/with.webp)](https://haoming9527.github.io/realistic/#pier) |
-| [**港湾 ↗**](https://haoming9527.github.io/realistic/#pier) | Three.js |
-| [![检修平台旁的波音 747-400](web/media/gallery/night-shift/without.webp)](https://haoming9527.github.io/realistic/#hangar) | [![打开的发动机整流罩内亮着暖黄色工作灯](web/media/gallery/night-shift/with.webp)](https://haoming9527.github.io/realistic/#hangar) |
-| [**夜班 ↗**](https://haoming9527.github.io/realistic/#hangar) | Unreal Engine 5 |
-| [![地球的蓝色地平线上方，国际空间站的太阳能电池板泛着金光](web/media/gallery/iss/without.webp)](https://haoming9527.github.io/realistic/#iss) | [![阳光从国际空间站后方照来，桁架在太阳能电池板上投下阴影](web/media/gallery/iss/with.webp)](https://haoming9527.github.io/realistic/#iss) |
-| [**日出时的国际空间站 ↗**](https://haoming9527.github.io/realistic/#iss) | Godot 4 |
+<table>
+  <thead>
+    <tr>
+      <th width="50%" align="center">未使用 Realistic</th>
+      <th width="50%" align="center">使用 Realistic</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td align="center"><a href="https://haoming9527.github.io/realistic/#demo"><img src="web/media/without.png" width="640" alt="日出时分，蒸汽机车停在绿色车厢旁"></a></td>
+      <td align="center"><a href="https://haoming9527.github.io/realistic/#demo"><img src="web/media/with.png" width="640" alt="机车上方的蒸汽、红色车厢和潮湿的站台"></a></td>
+    </tr>
+    <tr>
+      <td align="center"><a href="https://haoming9527.github.io/realistic/#demo"><strong>清晨 6:18 发车 ↗</strong></a></td>
+      <td align="center">Blender</td>
+    </tr>
+    <tr>
+      <td align="center"><a href="https://haoming9527.github.io/realistic/#pier"><img src="web/media/gallery/pier-v2/without.webp" width="640" alt="系缆桩后方的青绿色小船"></a></td>
+      <td align="center"><a href="https://haoming9527.github.io/realistic/#pier"><img src="web/media/gallery/pier-v2/with.webp" width="640" alt="湿漉漉的码头旁，蓝色小船挂着橙色浮球"></a></td>
+    </tr>
+    <tr>
+      <td align="center"><a href="https://haoming9527.github.io/realistic/#pier"><strong>港湾 ↗</strong></a></td>
+      <td align="center">Three.js</td>
+    </tr>
+    <tr>
+      <td align="center"><a href="https://haoming9527.github.io/realistic/#hangar"><img src="web/media/gallery/night-shift/without.webp" width="640" alt="检修平台旁的波音 747-400"></a></td>
+      <td align="center"><a href="https://haoming9527.github.io/realistic/#hangar"><img src="web/media/gallery/night-shift/with.webp" width="640" alt="打开的发动机整流罩内亮着暖黄色工作灯"></a></td>
+    </tr>
+    <tr>
+      <td align="center"><a href="https://haoming9527.github.io/realistic/#hangar"><strong>夜班 ↗</strong></a></td>
+      <td align="center">Unreal Engine 5</td>
+    </tr>
+    <tr>
+      <td align="center"><a href="https://haoming9527.github.io/realistic/#iss"><img src="web/media/gallery/iss/without.webp" width="640" alt="地球的蓝色地平线上方，国际空间站的太阳能电池板泛着金光"></a></td>
+      <td align="center"><a href="https://haoming9527.github.io/realistic/#iss"><img src="web/media/gallery/iss/with.webp" width="640" alt="阳光从国际空间站后方照来，桁架在太阳能电池板上投下阴影"></a></td>
+    </tr>
+    <tr>
+      <td align="center"><a href="https://haoming9527.github.io/realistic/#iss"><strong>日出时的国际空间站 ↗</strong></a></td>
+      <td align="center">Godot 4</td>
+    </tr>
+  </tbody>
+</table>
 
 [拖动滑块对比原图 ↗](https://haoming9527.github.io/realistic/#demo) · [对比方法](benchmarks/#how-to-compare) · [下载运行日志](https://github.com/Haoming9527/realistic/releases/download/logs-v1/logs.zip)
 
