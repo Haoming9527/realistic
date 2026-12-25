@@ -5,7 +5,10 @@
 | Renderer | What to compare | Runs |
 | --- | --- | --- |
 | [Blender](blender/) | Independently composed stills | [The 6:18 departure](blender/2026-12-25-station/) |
-| [Three.js](threejs/) | Opening views | [First flight](threejs/2026-12-25-hangar-v2/) · [Pottery studio](threejs/2026-12-25-studio/) · [Harbor](threejs/2026-12-25-pier-v2/) |
+| [Three.js](threejs/) | Opening views | [First flight](threejs/2026-12-25-hangar-v2/) · [Harbor](threejs/2026-12-25-pier-v2/) |
+| [Godot](godot/2026-12-25-studio/) | Native 3D stills | [Pottery studio](godot/2026-12-25-studio/) |
+
+Earlier comparison · [Pottery studio in Three.js](threejs/2026-12-25-studio/)
 
 ## How to compare
 

@@ -222,7 +222,9 @@ class Gallery(unittest.TestCase):
             self.assertEqual(len(files), 2)
             self.assertEqual(page.locator(".extra > *").count(), 1)
             self.assertTrue(page.get_by_role("link", name="Benchmark details", exact=True).is_visible())
-            engine = "blender" if scene == "demo" else "threejs"
+            engine = {"demo": "blender", "studio": "godot"}.get(scene, "threejs")
+            expected_label = {"blender": "Blender", "godot": "Godot 4.5", "threejs": "Three.js"}
+            self.assertEqual(page.locator("#engine").text_content(), expected_label[engine])
             label = "station" if scene == "demo" else scene
             if scene in ("hangar", "pier"):
                 label += "-v2"

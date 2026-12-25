@@ -103,10 +103,10 @@
       record: "threejs/2026-12-25-hangar-v2",
     },
     studio: {
-      prompt: "Use Three.js to create a realistic sunlit pottery studio with a teal glazed jug, terracotta vessels and brushes on a worn workbench beside a divided window.",
-      files: ["media/gallery/studio/without.webp", "media/gallery/studio/with.webp"],
-      alt: ["Without the skill. A teal jug and brushes in front of a divided window and a shelf of pottery.", "With Realistic. Side light catches the jug, terracotta pots and brushes, casting long shadows on the bench."],
-      record: "threejs/2026-12-25-studio",
+      prompt: "Use Godot 4.5 with only native 3D geometry and procedural materials to render a realistic sunlit pottery studio with a teal glazed jug, terracotta vessels and brushes on a worn workbench beside a divided window, saving the 1280 × 720 opening view as view.png.",
+      files: ["media/gallery/studio-godot/without.webp", "media/gallery/studio-godot/with.webp"],
+      alt: ["Without the skill. A round teal jug and upright brushes on a sunny wooden bench with a small shelf to the right.", "With Realistic. A divided window reflected in a teal jug beside terracotta pots and a bowl on a dusty bench."],
+      record: "godot/2026-12-25-studio",
     },
     pier: {
       prompt: "Use Three.js to model a realistic working harbor on an overcast morning with an iron mooring bollard, coiled rope and a fishing boat beyond the wet quay, using only 3D geometry and procedural materials.",
