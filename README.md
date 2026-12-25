@@ -32,18 +32,21 @@ For an existing scene, attach the source and describe what needs to change.
 
 The skill checks whether the meshes meet, what the camera actually sees and whether light explains the contact. [Try the geometry check](skills/realistic/references/assembly.md#can-the-camera-see-the-join) without rendering.
 
-## One brief, two stations
+## One prompt, two stations
 
-Two fresh GPT-6.3 Astra Low sessions got the same prompt and eight minutes each. Click either full frame for the original pixels.
+Two fresh GPT-6.3 Astra Low sessions got this single line. Only the second had Realistic selected in Codex.
 
 > Use Blender to photograph a vast 1930s railway station at sunrise. Steam drifts above a locomotive under a glass roof. A brass clock reads 6:18. Two worn suitcases sit on the wet platform between the trains.
 
-| Without the skill · Grove | With Realistic · Bay |
+| Without the skill | With Realistic |
 | --- | --- |
-| [![Green locomotive with brightly backlit steam](docs/media/without.png)](docs/media/without.png) | [![Black steam engine reflected in the wet station platform](docs/media/with.png)](docs/media/with.png) |
-| Solo · 29 mm · up to 32 samples | Three construction helpers and two blind reviews · 22.7 mm · up to 22 samples |
+| [![A black locomotive beside a green carriage, two brown cases and a clock above a bright wet platform.](docs/media/without.png)](docs/media/without.png) | [![A green steam locomotive opposite a red carriage, with a brass clock and two cases silhouetted against the wet platform.](docs/media/with.png)](docs/media/with.png) |
 
-A separate blind judge gave Bay a slight realism edge for wheel contact and wet reflections. Grove matched the brief more closely and won the overall preference for its lighting and sense of place. Both still looked like CGI. Bay received the skill 50 seconds into the shared window. [Read the conditions and results](docs/comparison.txt) or [switch between the images](https://haoming9527.github.io/realistic/#demo).
+The blind reviewer strongly preferred the Realistic image for photographic realism and overall. The steam connects to the chimney, the carriage has visible depth and the sunrise breaks across the wet paving. Both images still looked computer-generated.
+
+The first session worked solo. The second used four construction helpers and four independent reviewers. The sessions chose different settings and used different amounts of compute. Another run can differ.
+
+[Drag the comparison slider](https://haoming9527.github.io/realistic/#demo) · [See both run logs](benchmarks/blender/2026-12-25-station/) · [All benchmarks](benchmarks/)
 
 For large spaces, [share dimensions and split up the build](skills/realistic/references/large-scenes.md). The installed mesh helpers make editable parts, link them to separate collections and batch repeated pieces.
 

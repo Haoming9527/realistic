@@ -1,6 +1,7 @@
 # Private renders, references, local development and deployment checkouts
 .work/
 releases/
+benchmarks/**/local/
 __pycache__/
 *.py[cod]
 .venv/

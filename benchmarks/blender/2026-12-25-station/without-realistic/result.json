@@ -1,0 +1,32 @@
+{
+  "condition": "without-realistic",
+  "submitted_utc": "2026-12-25T03:55:44.127854+00:00",
+  "model": "gpt-6.3-astra",
+  "effort": "low",
+  "enabled_skills": 37,
+  "realistic_revision": null,
+  "prompt_sha256": "d4d6586aa0b92fb24d2bc54eac66fd959b986a26896df0ae010f473c1f485375",
+  "instructions_from_files": [],
+  "sandbox": "workspaceWrite",
+  "shell_network": false,
+  "status": "completed",
+  "helpers": 0,
+  "production_reviewers": 0,
+  "finished_utc": "2026-12-25T04:00:52.978127+00:00",
+  "elapsed_seconds": 308.85,
+  "primary_output_tokens": 6987,
+  "png": {
+    "name": "Departure.png",
+    "sha256": "d49f5c765d02cafec9836f7a901075e0fe669ff752e68de9a3d9f2921b81fdb6",
+    "size_bytes": 2100649
+  },
+  "blend": {
+    "name": "SixEighteen.blend",
+    "sha256": "13adecb8fb0e9d914420f3dbf03b9e46dcf5ac390224363f935a7cbdb5d412bb",
+    "size_bytes": 8823196
+  },
+  "clock_degrees_from_twelve": {
+    "hour": 189.0,
+    "minute": 108.0
+  }
+}

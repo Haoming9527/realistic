@@ -32,27 +32,38 @@
     });
   }
 
-  const photos = [...document.querySelectorAll("[data-pair]")];
-  const picks = [...document.querySelectorAll("[data-pick]")];
+  const pair = find("pair");
+  const reveal = find("reveal");
+  const ends = [...pair.querySelectorAll("[data-position]")];
   const viewer = find("inspection");
-  let active = 0;
-  function choose(index) {
-    active = index;
-    const picture = photos[index].querySelector("img");
-    find("large").src = picture.src;
-    find("large").alt = picture.alt;
-    find("original").href = photos[index].href;
-    find("selection").textContent = (index + 1) + " / 2  ·  " + picks[index].textContent;
-    picks.forEach((button, i) => button.setAttribute("aria-pressed", i === index));
+  const expand = find("expand");
+
+  function show(amount) {
+    // A right-to-left range reveals the right-hand image as the divider moves left.
+    reveal.value = amount;
+    const value = reveal.valueAsNumber;
+    pair.style.setProperty("--split", (100 - value) + "%");
+    pair.classList.toggle("single", value === 0 || value === 100);
+    ends.forEach(button => button.setAttribute("aria-pressed", button.dataset.position === reveal.value));
+    const description = value === 0 ? "Without the skill" :
+      value === 100 ? "With Realistic" : value + "% with Realistic";
+    reveal.setAttribute("aria-valuetext", description);
   }
-  photos.forEach((photo, index) => {
-    photo.addEventListener("click", event => {
-      if (!viewer.showModal || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-      event.preventDefault();
-      choose(index);
-      viewer.showModal();
-    });
-    picks[index].addEventListener("click", () => choose(index));
+
+  reveal.addEventListener("input", () => show(reveal.value));
+  ends.forEach(button => button.addEventListener("click", () => show(button.dataset.position)));
+
+  show(reveal.value);
+  pair.classList.add("ready");
+
+  const home = find("pair-home");
+  expand.hidden = !viewer.showModal;
+  expand.addEventListener("click", () => {
+    // Keep one slider and its current position in both views.
+    home.style.height = pair.offsetHeight + "px";
+    viewer.append(pair);
+    viewer.showModal();
+    reveal.focus({preventScroll: true});
   });
   find("dismiss").addEventListener("click", () => viewer.close());
   viewer.addEventListener("click", event => {
@@ -61,10 +72,9 @@
     if (event.clientX < box.left || event.clientX > box.right ||
         event.clientY < box.top || event.clientY > box.bottom) viewer.close();
   });
-  viewer.addEventListener("keydown", event => {
-    if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
-      event.preventDefault();
-      choose(1 - active);
-    }
+  viewer.addEventListener("close", () => {
+    home.append(pair);
+    home.style.removeProperty("height");
+    expand.focus({preventScroll: true});
   });
 })();

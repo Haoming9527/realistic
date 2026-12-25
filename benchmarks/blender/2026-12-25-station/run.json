@@ -1,0 +1,67 @@
+{
+  "prompt": "Use Blender to photograph a vast 1930s railway station at sunrise. Steam drifts above a locomotive under a glass roof. A brass clock reads 6:18. Two worn suitcases sit on the wet platform between the trains.",
+  "hash_method": "SHA-256 over the UTF-8 prompt without trailing newline. The PNG hashes cover the complete original files.",
+  "codex": "0.177.4",
+  "blender": "4.0.2",
+  "model_scope": "Model and effort identify the two main sessions. Output tokens exclude helpers and the comparison judge.",
+  "protocol": "One new session per condition. Both received one text message. Only the second also received a native skill selection. Both were free to decide how to build and when to finish. The sessions shared one machine.",
+  "runs": {
+    "without": {
+      "model": "gpt-6.3-astra",
+      "effort": "low",
+      "skill": null,
+      "input_sha256": "d4d6586aa0b92fb24d2bc54eac66fd959b986a26896df0ae010f473c1f485375",
+      "submitted_utc": "2026-12-25T03:55:44.127854+00:00",
+      "finished_utc": "2026-12-25T04:00:52.978127+00:00",
+      "elapsed_seconds": 308.85,
+      "size": [
+        1500,
+        900
+      ],
+      "inputs": [
+        "text"
+      ],
+      "png": "without-realistic/Departure.png",
+      "sha256": "d49f5c765d02cafec9836f7a901075e0fe669ff752e68de9a3d9f2921b81fdb6",
+      "lens_mm": 21.0,
+      "samples_max": 36,
+      "camera_sensor_mm": 36.0,
+      "adaptive": true,
+      "cycles_device": "CPU",
+      "view_transform": "AgX",
+      "color_look": "AgX - Medium High Contrast",
+      "primary_output_tokens": 6987,
+      "construction_helpers": 0,
+      "production_reviews": 0
+    },
+    "with": {
+      "model": "gpt-6.3-astra",
+      "effort": "low",
+      "skill": "c542fd4f8eea846b51ed8f3ca1593d4bcb50ceb5",
+      "input_sha256": "d4d6586aa0b92fb24d2bc54eac66fd959b986a26896df0ae010f473c1f485375",
+      "submitted_utc": "2026-12-25T03:55:44.127934+00:00",
+      "finished_utc": "2026-12-25T04:09:54.226347+00:00",
+      "elapsed_seconds": 850.098,
+      "size": [
+        1152,
+        698
+      ],
+      "inputs": [
+        "text",
+        "skill"
+      ],
+      "png": "with-realistic/Departure.png",
+      "sha256": "3710fddd5333126fef1007bfe670a534c9571df67474ae5be3cf5c2c335cddfb",
+      "lens_mm": 24.0,
+      "samples_max": 96,
+      "camera_sensor_mm": 36.0,
+      "adaptive": true,
+      "cycles_device": "CPU",
+      "view_transform": "AgX",
+      "color_look": "AgX - Medium High Contrast",
+      "primary_output_tokens": 13745,
+      "construction_helpers": 4,
+      "production_reviews": 4
+    }
+  }
+}

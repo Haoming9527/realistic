@@ -1,0 +1,31 @@
+{
+  "blender": "4.0.2",
+  "engine": "CYCLES",
+  "device": "CPU",
+  "dimensions": [
+    1500,
+    900,
+    100
+  ],
+  "frame": 1,
+  "lens": 21.0,
+  "sensor": 36.0,
+  "seed": 0,
+  "samples": 36,
+  "noise": 0.009999999776482582,
+  "adaptive": true,
+  "display": "AgX",
+  "look": "AgX - Medium High Contrast",
+  "exposure": -0.8500000238418579,
+  "dof": false,
+  "counts": {
+    "CAMERA": 1,
+    "EMPTY": 2,
+    "FONT": 13,
+    "LIGHT": 5,
+    "MESH": 3762
+  },
+  "materials": 14,
+  "unpacked": 0,
+  "geometry": "f7b7857a3f2b710bf001219870042418b1c8ba5b9633eeb865f3c6a3e9cc448d"
+}

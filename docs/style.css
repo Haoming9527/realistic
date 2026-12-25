@@ -93,15 +93,29 @@ footer{padding-block:36px}
 }
 @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 
-.pair{display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,1.7vw,28px);margin:12px 0 30px}
-.pair figcaption{flex-direction:row;align-items:baseline;padding:4px 0 13px}
-.pair strong{font-size:clamp(17px,1.5vw,21px);font-weight:600;letter-spacing:-.025em}
-.pair figcaption span{font:14px ui-monospace,monospace;color:var(--accent)}
-.pair a{position:relative;display:block;cursor:zoom-in}
-.pair img,#large{display:block;height:auto;width:100%;aspect-ratio:8/5}
-.pair img{border-radius:7px;background:#decfb8}
-.pair a svg{position:absolute;bottom:12px;right:12px;width:32px;height:32px;color:white;background:#041724a6;backdrop-filter:blur(8px);border-radius:100%;padding:8px}
-.pair a:hover svg{background:var(--ink)}
+.demo .lead{margin-bottom:14px}
+.demo .lead p span{display:inline-block}
+#pair-home{margin:0 0 26px}
+.frames{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.frames img{display:block;width:100%;height:auto}
+.divider,.views,#expand{display:none}
+.ready .frames{display:block;position:relative;isolation:isolate;overflow:hidden;aspect-ratio:1152/698;background:var(--navy);border-radius:9px;cursor:ew-resize;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}
+.ready img{position:absolute;inset:0;height:100%;object-fit:contain;pointer-events:none}
+.ready .after{clip-path:inset(0 0 0 var(--split))}
+.ready .divider{display:grid;place-items:center;position:absolute;inset:0 auto 0 var(--split);width:2px;transform:translateX(-50%);background:#fff9eb;box-shadow:0 0 4px #031d314d;pointer-events:none}
+.divider svg{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#fffcf2;color:var(--ink);width:46px;height:46px;border-radius:50%;padding:8px;stroke-width:2;box-shadow:0 2px 14px #001a3466}
+.ready.single .divider{display:none}
+.ready #expand:not([hidden]){position:absolute;right:12px;bottom:12px;display:grid;place-items:center;height:44px;width:44px;color:#fff;background:#041724ab;backdrop-filter:blur(8px);border-radius:50%;font-size:20px}
+.ready #expand:hover{background:var(--ink)}
+.ready .views{display:flex;align-items:center;gap:clamp(12px,2vw,32px);padding:10px 0}
+.views button{font:600 clamp(16px,1.5vw,20px)/1.2 DM,sans-serif;letter-spacing:-.025em;min-height:44px;white-space:nowrap}
+.views button:is(:hover,[aria-pressed=true]){color:var(--accent);text-decoration:underline;text-underline-offset:5px}
+#reveal{position:absolute;inset:0;display:none;appearance:none;-webkit-appearance:none;width:100%;height:100%;margin:0;padding:0;border:0;opacity:0;cursor:ew-resize;touch-action:pan-y pinch-zoom}
+.ready #reveal{display:block}
+#reveal::-webkit-slider-thumb{-webkit-appearance:none;width:1px;height:1px}
+#reveal::-moz-range-thumb{width:1px;height:1px;border:0}
+.frames:has(#reveal:focus-visible){outline:3px solid #d98036;outline-offset:4px}
+#reveal:focus-visible+.divider svg{box-shadow:0 0 0 3px var(--navy),0 0 0 6px var(--gold)}
 .brief{padding:23px 0 23px;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 3fr;gap:4%}
 .brief>div{display:flex;flex-direction:column;align-items:flex-start;justify-content:center}
 .brief span{letter-spacing:.1em;font-weight:650;text-transform:uppercase;font-size:12px}
@@ -114,30 +128,41 @@ footer{padding-block:36px}
 .protocol[open] summary:after{content:"−"}
 .protocol p{max-width:90ch;margin:0 0 14px}
 .protocol a{width:fit-content;color:var(--ink);margin-bottom:8px}
-#inspection{background:var(--navy);color:var(--paper);border:none;padding:0 16px;max-width:none;width:min(96vw,1312px,calc(160dvh - 184px));min-width:min(96vw,420px);border-radius:9px}
+.downloads{display:flex;align-items:center;gap:4px 22px;flex-wrap:wrap;border-top:1px solid var(--line);padding-block:6px}
+.downloads a{margin-bottom:0}
+#inspection{background:var(--navy);color:var(--paper);border:0;padding:0 14px;max-width:98vw;max-height:98dvh;width:min(98vw,1600px,calc(160dvh - 166px));border-radius:9px}
 #inspection::backdrop{background:#00131bed}
 body:has(#inspection[open]){overflow:hidden}
-.inspection-head,.inspection-head div{display:flex;align-items:center;gap:8px}
-.inspection-head{height:62px;justify-content:space-between}
-.inspection-head button{min-height:42px;padding:0 15px;border-radius:26px;font-weight:550;font-size:14px}
-.inspection-head button[aria-pressed=true]{color:var(--navy);background:var(--paper)}
-#dismiss{display:grid;place-items:center;font-size:21px;width:44px;padding:0}
-#inspection figcaption{flex-direction:row;padding:6px 0;font-size:14px}
+.inspection-head{display:flex;justify-content:space-between;align-items:center;min-height:48px;font-weight:500}
+#dismiss{display:grid;place-items:center;width:44px;height:44px;font-size:22px}
+#inspection #expand{display:none}
+#inspection .views{--ink:#fff8e8;--paper:#031d31;--accent:var(--gold);--line:#7390a2;padding:4px 0}
 @media(max-width:780px){
- .pair{grid-template-columns:1fr;gap:21px;margin:20px 0 24px}
- .pair figcaption{padding:0 0 7px}
- .pair a{margin-inline:calc(12px - var(--gutter))}
- .pair a svg{width:29px;height:29px;padding:7px;bottom:8px;right:8px}
+ #pair-home{margin:6px calc(10px - var(--gutter)) 20px}
+ .ready .views{padding:2px 5px;gap:12px}
+ .views button{font-size:clamp(13px,3.7vw,17px)}
+ .divider svg{width:36px;height:36px;padding:6px}
+ .ready #expand:not([hidden]){right:5px;bottom:5px;width:40px;height:40px;font-size:17px}
  .brief{padding:10px 0 18px;display:block}
  .brief>div{flex-direction:row;justify-content:space-between;align-items:center;margin-bottom:5px}
  .brief span{font-size:11px}
  .brief p,.protocol{font-size:15px}
- .demo .lead p{margin-top:14px}.demo h2{text-wrap:balance}.demo h2 em{white-space:nowrap}
+ .demo .lead{margin-bottom:0}.demo .lead p{margin-top:14px}.demo h2{text-wrap:balance}.demo h2 em{white-space:nowrap}
 }
 @media(max-width:500px){
- #inspection{padding:0 7px}
- .inspection-head button{font-size:13px;padding-inline:10px}
- .inspection-head,.inspection-head div{gap:3px}
- #inspection figcaption,#inspection .detail{font-size:12px}
- #inspection figcaption{padding-inline:6px}
+ #inspection{padding:0 6px}
+ .downloads{display:block}
+ .inspection-head{padding-left:6px;font-size:15px}
+ .protocol a{font-size:13px}
+}
+@media(max-height:440px) and (orientation:landscape){
+ #inspection{width:min(98vw,calc(160dvh - 140px))}
+ .inspection-head{min-height:40px;font-size:14px}
+ #dismiss{height:40px}
+ #inspection .views{padding:0}
+ #inspection .views button{font-size:13px}
+}
+@media(max-width:360px){
+ .demo .rule{letter-spacing:.04em;font-size:9px}
+ .demo h2{font-size:12vw}
 }

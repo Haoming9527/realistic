@@ -7,7 +7,7 @@
   <meta name="description" content="Realistic is an agent skill for making stills, films and walkable 3D spaces. Explore a railway station at sunrise, copy a prompt and install the skill.">
   <meta property="og:title" content="Realistic · A skill for 3D worlds">
   <meta property="og:description" content="Two Blender renders from the same prompt, with and without the Realistic skill. Try the shared prompt.">
-  <meta property="og:image" content="https://haoming9527.github.io/realistic/media/with.png">
+  <meta property="og:image" content="https://haoming9527.github.io/realistic/media/station-comparison.png">
   <title>Realistic · A skill for 3D worlds</title>
   <link rel="icon" type="image/png" href="media/mark.png">
   <link rel="preload" as="font" type="font/woff2" href="fonts/Instrument-Regular.woff2" crossorigin>
@@ -18,7 +18,7 @@
 <body>
   <svg width="0" height="0" aria-hidden="true" class="sprites">
     <symbol id="arch" viewBox="0 0 32 32"><path d="M4 28V14a12 12 0 0 1 24 0v14M10 28V14a6 6 0 0 1 12 0v14M1 28h30"/></symbol>
-    <symbol id="expand" viewBox="0 0 24 24"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6"/></symbol>
+    <symbol id="expand-icon" viewBox="0 0 24 24"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6"/></symbol>
     <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16H3V5q0-2 2-2h11v1"/></symbol>
     <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 20 19 5M5 5h14v14"/></symbol>
     <symbol id="tick" viewBox="0 0 24 24"><path d="m3 13 6 6L21 5"/></symbol>
@@ -51,28 +51,35 @@
     <section class="wrap demo" id="demo" aria-labelledby="pair-title">
       <div class="rule">
         <span>01 &nbsp;/&nbsp; Same prompt</span>
-        <span>GPT-6.3 Astra Low &nbsp; · &nbsp; 8 min each</span>
+        <span>GPT-6.3 Astra Low &nbsp; · &nbsp; Blender</span>
       </div>
       <div class="lead">
-        <h2 id="pair-title">One brief. <em>Two stations.</em></h2>
-        <p>Two agents built the station from scratch in Blender. Tap either image to switch between the full views.</p>
+        <h2 id="pair-title">One line. <em>Two stations.</em></h2>
+        <p>Drag to compare. <span>Tap a label for the full image.</span></p>
       </div>
-      <div class="pair">
-        <figure>
-          <figcaption><strong>Without the skill</strong><span>01</span></figcaption>
-          <a href="media/without.png" data-pair="0" aria-label="Open station without the skill">
-            <img src="media/without.png" alt="Grove’s station without the skill. Sun shines through steam above a green locomotive and two leather cases." width="1280" height="800">
-            <svg aria-hidden="true"><use href="#expand"/></svg>
-          </a>
-        </figure>
-        <figure>
-          <figcaption><strong>With Realistic</strong><span>02</span></figcaption>
-          <a href="media/with.png" data-pair="1" aria-label="Open station made with Realistic">
-            <img src="media/with.png" alt="Bay’s station with Realistic. A black steam engine, brass clock and worn cases frame a long wet platform." width="1280" height="800">
-            <svg aria-hidden="true"><use href="#expand"/></svg>
-          </a>
+      <div id="pair-home">
+        <figure class="pair" id="pair">
+          <figcaption class="views">
+            <button type="button" data-position="0" aria-pressed="false">Without the skill</button>
+            <button type="button" data-position="100" aria-pressed="false">With Realistic</button>
+          </figcaption>
+          <div class="frames" id="frames">
+            <img src="media/without.png" alt="Without the skill. A black locomotive beside a green carriage, two brown cases and a clock above a bright wet platform." width="1500" height="900" draggable="false">
+            <img class="after" src="media/with.png" alt="With Realistic. A green steam locomotive opposite a red carriage, with a brass clock and two cases silhouetted against the wet platform." width="1152" height="698" draggable="false">
+            <input type="range" dir="rtl" id="reveal" min="0" max="100" value="50" step="1" aria-label="Reveal the image made with Realistic" aria-valuetext="Half of each image">
+            <div class="divider" aria-hidden="true">
+              <svg viewBox="0 0 32 32"><path d="m12 10-6 6 6 6m8-12 6 6-6 6"/></svg>
+            </div>
+            <button id="expand" type="button" aria-label="Enlarge comparison" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#expand-icon"/></svg></button>
+          </div>
         </figure>
       </div>
+      <dialog id="inspection" aria-label="Enlarged station comparison">
+        <div class="inspection-head">
+          <span>One line. Two stations.</span>
+          <button type="button" id="dismiss" aria-label="Close comparison" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14m0-14L5 19"/></svg></button>
+        </div>
+      </dialog>
       <div class="brief">
         <div>
           <span>Shared prompt</span>
@@ -82,24 +89,18 @@
       </div>
       <details class="protocol">
         <summary>How we ran the comparison</summary>
-        <p>Each session had eight minutes to plan, build, render and review. Both had seven CPU threads, Blender 4.0.2, Cycles, AgX and up to 32 samples at 1280 × 800. They could choose their own camera, materials, lighting and finishing.</p>
-        <p id="replica">Grove worked alone and rendered at up to 32 samples. Bay used three construction helpers, two blind reviews and up to 22 samples for the final image. Bay received the skill 50 seconds late.</p>
-        <p>A separate blind judge gave the second image a slight edge for realism and preferred the first overall. Both looked computer-generated at full size. This was one pair of independent builds.</p>
-        <a href="comparison.txt" class="detail">Read the run notes <svg aria-hidden="true"><use href="#arrow"/></svg></a>
-      </details>
-      <dialog id="inspection" aria-label="Compare the two station renders">
-        <div class="inspection-head">
-          <div role="group" aria-label="Choose a station">
-            <button type="button" data-pick="0" aria-pressed="true">Without the skill</button>
-            <button type="button" data-pick="1" aria-pressed="false">With Realistic</button>
-          </div>
-          <button type="button" id="dismiss" aria-label="Close comparison" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14m0-14L5 19"/></svg></button>
+        <p>Both sessions started together on one computer. They received the single line above and no example image. We selected Realistic separately in the second session through Codex’s native skill input. Both could choose their own camera, settings, helpers and stopping point.</p>
+        <p>The first session worked solo. The second used four construction helpers and four independent reviewers. The two sessions used different amounts of compute.</p>
+        <p>The blind reviewer strongly preferred the Realistic image for photographic realism and overall. The steam connects to the chimney, the carriage has visible depth and the sunrise breaks across the wet paving. Both images still looked computer-generated.</p>
+        <p>One independent judge saw both images under random labels. These are the original PNGs from one run each. Another run can differ.</p>
+        <a href="comparison.txt" class="detail">Read the full comparison <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+        <a href="https://github.com/Haoming9527/realistic/tree/main/benchmarks/blender/2026-12-25-station" class="detail">See both session logs <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+        <div class="downloads">
+          <a href="media/without.png" class="detail">Without the skill · PNG <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+          <a href="media/with.png" class="detail">With Realistic · PNG <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+          <a href="media/station-comparison.png" class="detail" download="realistic-station.png">Download both side by side <svg aria-hidden="true"><use href="#arrow"/></svg></a>
         </div>
-        <figure>
-          <img id="large" alt="" width="1280" height="800">
-          <figcaption><span id="selection" aria-live="polite"></span><a href="media/without.png" class="detail" id="original">Original PNG <svg aria-hidden="true"><use href="#arrow"/></svg></a></figcaption>
-        </figure>
-      </dialog>
+      </details>
     </section>
     <section class="guide" id="workflow" aria-labelledby="title-guide">
       <div class="wrap">
@@ -107,10 +108,10 @@
         <div class="methods">
           <div>
             <h2 id="title-guide">Behind <em>the shot.</em></h2>
-            <p>Install the skill and open your project in a new Codex session. Add $realistic to the prompt to use it.</p>
+            <p>To try this yourself, start two fresh Codex sessions in separate folders. Install and select Realistic in just one. Use the same model and effort for both.</p>
             <div class="sample">
-              <div class="sampleTop"><span>Try in Codex</span><button type="button" data-target="prompt">Copy prompt <svg aria-hidden="true"><use href="#copy"/></svg></button></div>
-              <p id="prompt">$realistic Use Blender to photograph a vast 1930s railway station at sunrise. Steam drifts above a locomotive under a glass roof. A brass clock reads 6:18. Two worn suitcases sit on the wet platform between the trains.</p>
+              <div class="sampleTop"><span>Try in Codex</span><button type="button" data-target="shared">Copy prompt <svg aria-hidden="true"><use href="#copy"/></svg></button></div>
+              <p>Paste the same line in both sessions. Look at where the wheels meet the rails, how the steam crosses the roof and what the platform reflects.</p>
             </div>
           </div>
           <ol>
