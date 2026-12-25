@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import * as T from '../docs/threejs/lib/three.module.js';
-import { frameSubjects, inspectJoints } from '../skills/realistic/scripts/three/framing.mjs';
+import { frameSubjects, inspectJoints, inspectShadow, visibleCoverage, reflectionPoint } from '../skills/realistic/scripts/three/framing.mjs';
 
 // A mooring line wraps only around the back of a post. Both bounds fit either way.
 const dock = new T.Scene(), mooring = new T.Group();
@@ -46,3 +46,74 @@ assert.equal(check().front.reason, 'outside frame');
 hinge.visible = false;
 assert.equal(check().front.reason, 'inactive mesh');
 assert.throws(() => inspectJoints(T, lens2, room, { bad: { ...front, tolerance: Infinity } }));
+
+// Both the light path and oblique viewing path must reach the same patch of paving.
+const yard = new T.Scene(), sun = new T.DirectionalLight(), fixture = new T.Group();
+const paving = new T.Mesh(new T.PlaneGeometry(8, 8), new T.MeshStandardMaterial());
+const sign = new T.Mesh(new T.BoxGeometry(0.4, 0.4, 0.4));
+fixture.add(sign);
+fixture.position.z = 2;
+sun.position.set(0, 0, 5);
+sun.castShadow = sign.castShadow = paving.receiveShadow = true;
+yard.add(sun, paving, fixture);
+lens.position.set(3, 0, 3);
+lens.lookAt(0, 0, 0);
+const probe = (caster = fixture) => inspectShadow(T, lens, yard, {
+  light: sun, receiver: paving, point: new T.Vector3(), caster
+});
+assert.ok(probe().ok && probe(sign).ok);
+const film = new T.Mesh(new T.PlaneGeometry(8, 8));
+film.name = 'reflection';
+film.position.z = 0.001;
+yard.add(film);
+assert.equal(probe().mask, 'reflection');
+film.visible = false;
+assert.ok(probe().ok);
+sign.material.visible = false;
+assert.ok(probe().warnings.includes('caster material or castShadow disabled'));
+sign.material.visible = true;
+sign.castShadow = sun.castShadow = paving.receiveShadow = false;
+assert.equal(probe().warnings.length, 3);
+sign.castShadow = sun.castShadow = paving.receiveShadow = true;
+sun.shadow.camera.near = 4;
+assert.ok(probe().warnings.includes('caster outside shadow camera'));
+sun.shadow.camera.near = 0.5;
+sun.shadow.camera.far = 4;
+assert.ok(probe().warnings.includes('receiver outside shadow camera'));
+sun.shadow.camera.far = 20;
+fixture.position.x = -2;
+assert.deepEqual(probe().warnings, ['caster missed']);
+
+// All bounds fit, but only the foreground surface reaches the camera.
+const set = new T.Scene(), backWall = new T.Mesh(new T.PlaneGeometry(4, 2));
+const panel = new T.Mesh(new T.PlaneGeometry(2, 2));
+backWall.position.z = -3;
+panel.position.z = -1;
+set.add(backWall, panel);
+const sample = opts => visibleCoverage(T, lens2, set, { backWall, panel }, {columns: 8, rows: 4, ...opts});
+assert.deepEqual(sample(), {samples: 32, counts: {backWall: 16, panel: 16}, background: 0, other: 0});
+assert.equal(sample({through: [panel]}).counts.backWall, 32);
+panel.scale.x = 2;
+assert.equal(sample().counts.backWall, 0);
+panel.position.z = -0.05;
+assert.equal(sample().counts.backWall, 32);
+backWall.visible = false;
+assert.equal(sample().background, 32);
+assert.throws(() => sample({columns: 0}));
+assert.throws(() => sample({rows: 1e8}));
+
+lens.position.set(0, 2, 5);
+lens.lookAt(0, 0, 0);
+const floorPlane = new T.Plane(new T.Vector3(0, -2, 0), 0);
+const target = new T.Vector3(0, 2, -5);
+const reflected = reflectionPoint(T, lens, target, floorPlane);
+assert.ok(reflected.inFrame && reflected.point.length() < 1e-9);
+assert.equal(floorPlane.normal.y, -2);
+assert.equal(target.y, 2);
+assert.ok(reflectionPoint(T, lens, target, new T.Plane(new T.Vector3(1, 0, 0), -1))
+  .point.distanceTo(new T.Vector3(1, 2, 0)) < 1e-9);
+lens.lookAt(0, 2, 10);
+assert.equal(reflectionPoint(T, lens, target, floorPlane).inFrame, false);
+assert.throws(() => reflectionPoint(T, lens2, target, floorPlane));
+assert.throws(() => reflectionPoint(T, lens, new T.Vector3(0, -1, 0), floorPlane));
+assert.throws(() => reflectionPoint(T, lens, target, new T.Plane(new T.Vector3(), 0)));

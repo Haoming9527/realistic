@@ -5,7 +5,7 @@ Suppose a patch of sun should cross the floor beside a door. An open doorway can
 Run from your project folder with a trusted Blender scene. The check uses the active camera and makes no pictures.
 
 ```sh
-blender -b scene.blend --python-exit-code 2 --python3 "$R/scripts/lightpath.py" -- \
+blender -b scene.blend --python-exit-code 2 --python "$R/scripts/lightpath.py" -- \
   --receiver '^Floor' --light 'Afternoon sun' --frame 42 \
   --region .25 .45 .80 .90 --columns 64 --min-lit 10
 ```

@@ -76,6 +76,7 @@ class InstalledSkill(unittest.TestCase):
                 )
                 if path.suffix != ".md":
                     continue
+                self.assertNotIn("--python3 ", text, path)
                 # Examples run in the project, even if the installation path has spaces.
                 for command, script in re.findall(
                     r'(\bpython3?|--python|-P)\s+(\S*scripts/[\w./-]+\.py"?)', text

@@ -214,6 +214,42 @@ export function lightScene(T, renderer, scene, options = {}) {
   };
 }
 
+/** Soft occlusion under an elliptical foot on a flat receiver. Dimensions in metres. */
+export function contactShade(T, {
+  point = [0, 0, 0], normal = [0, 1, 0], radii = [0.12, 0.12], spread = 0.08, opacity = 0.42,
+} = {}) {
+  if (!tuple(point, 3) || !tuple(normal, 3) || !Math.hypot(...normal) ||
+      !tuple(radii, 2) || Math.min(...radii) <= 0 || !Number.isFinite(spread) || spread <= 0 ||
+      !Number.isFinite(opacity) || opacity < 0 || opacity > 1) {
+    throw new RangeError('Expected a point, nonzero normal, positive radii and spread, opacity in [0,1]');
+  }
+  const [a, b] = radii, size = 128;
+  const pixels = new Uint8Array(size * size * 4);
+  for (let j = 0; j < size; j++) {
+    for (let i = 0; i < size; i++) {
+      const x = (2 * i / (size - 1) - 1) * (a + spread);
+      const y = (2 * j / (size - 1) - 1) * (b + spread);
+      // Distance beyond the foot along this ray. Approximate the shrinking
+      // solid angle of the support, tapering the last part to transparent.
+      const radius = Math.max(1, Math.hypot(x / a, y / b));
+      const d = Math.hypot(x, y) * (1 - 1 / radius) / spread;
+      pixels[(j * size + i) * 4 + 3] = Math.round(255 * smooth(1, 0.65, d) / (1 + 16 * d * d));
+    }
+  }
+  const map = new T.DataTexture(pixels, size, size);
+  map.magFilter = map.minFilter = T.LinearFilter;
+  map.needsUpdate = true;
+  const material = new T.MeshBasicMaterial({
+    map, opacity, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetUnits: -1,
+  });
+  material.addEventListener('dispose', () => map.dispose());
+  const patch = new T.Mesh(new T.PlaneGeometry(2 * (a + spread), 2 * (b + spread)), material);
+  const up = new T.Vector3().fromArray(normal).normalize();
+  patch.quaternion.setFromUnitVectors(new T.Vector3(0, 0, 1), up);
+  patch.position.fromArray(point).addScaledVector(up, 0.00025);
+  return patch;
+}
+
 // Base colour (sRGB), dry roughness, metallic fraction, max relief (metres).
 const finishes = {
   stone: [0x998e7d, 0.64, 0, 0.004],

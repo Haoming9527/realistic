@@ -7,7 +7,7 @@ Use [fabric.py](../../scripts/fabric.py) to check a flag, curtain, sail or garme
 Run from your project folder with a trusted scene. For simulated cloth use a current cache covering the requested times. Include a loaded pose, a reversal and a subframe between keys. The example limits are illustrative. Choose tolerances from the actual textile, its expected load, the mesh resolution and the attachment.
 
 ```sh
-blender -b rig.blend --python-exit-code 2 --python3 "$R/scripts/fabric.py" -- \
+blender -b rig.blend --python-exit-code 2 --python "$R/scripts/fabric.py" -- \
   --object Flag --rest-frame 1 --frames 2 12.5 36 \
   --pin-group Pinned --max-stretch-pct 1 --max-compression-pct 1 --max-pin 0.001
 ```

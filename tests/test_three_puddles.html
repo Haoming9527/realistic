@@ -1,0 +1,23 @@
+<!doctype html>
+<style>*{margin:0}</style>
+<script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script>
+<script type="module">
+import * as T from 'three';
+import { Reflector } from './lib/Reflector.js';
+import { puddles } from './puddles.mjs';
+const scene = new T.Scene(), camera = new T.PerspectiveCamera(45, 2, 0.1, 30);
+scene.background = new T.Color(0xffffff);
+camera.position.set(0, 5, 0.01);
+camera.lookAt(0,0,0);
+const renderer = new T.WebGLRenderer();
+renderer.setSize(256,128);
+document.body.appendChild(renderer.domElement);
+const geo = new T.PlaneGeometry(7,4);
+const floor = new T.Mesh(geo, new T.MeshBasicMaterial({color: 0x222222}));
+const overlay = puddles(new Reflector(geo, { color: 0xffffff, textureWidth: 128,
+  textureHeight: 128, multisample: 0 }), { coverage: location.search === '?dry' ? 0 : 0.5 });
+floor.rotation.x = overlay.rotation.x = -Math.PI/2;
+overlay.position.y = 0.001;
+scene.add(floor, overlay);
+renderer.render(scene, camera);
+</script>

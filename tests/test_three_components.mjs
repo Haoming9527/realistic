@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import * as T from '../docs/threejs/lib/three.module.js';
-const { lightScene, surface } = await import(process.argv[2] ?? '../skills/realistic/scripts/three/kit.mjs');
+const { lightScene, surface, contactShade } = await import(process.argv[2] ?? '../skills/realistic/scripts/three/kit.mjs');
 const scene = new T.Scene();
 const renderer = {
   shadowMap: { enabled: false, type: T.BasicShadowMap },
@@ -28,6 +28,33 @@ for (const look of ['morning', 'overcast', 'interior', 'dusk']) {
   assert.equal(scene.environment, null);
   assert.equal(scene.children.length, 0);
   assert.deepEqual(renderer, old);
+}
+// The foot is opaque in the mask. Both axes must fade to zero before the edge.
+{
+  const patch = contactShade(T, { point: [1, 2, 3], radii: [0.16, 0.06], spread: 0.09 });
+  assert.equal(patch.geometry.parameters.width, 0.5);
+  assert.equal(patch.geometry.parameters.height, 0.3);
+  assert.ok(patch.position.y > 2 && patch.position.y < 2.001);
+  assert.ok(patch.getWorldDirection(new T.Vector3()).y > 0.999);
+  assert.ok(patch.material.transparent && !patch.material.depthWrite && patch.material.depthTest);
+  const { data, width } = patch.material.map.image;
+  const alpha = (x, y) => data[(y * width + x) * 4 + 3];
+  const mid = width / 2;
+  assert.equal(alpha(mid, mid), 255);
+  for (const sample of [(i) => alpha(i, mid), (i) => alpha(mid, i)]) {
+    const values = Array.from({ length: mid }, (_, i) => sample(mid + i));
+    assert.ok(values.every((a, i) => !i || a <= values[i - 1]));
+    assert.ok(values.some((a) => a > 32 && a < 220));
+    assert.equal(values.at(-1), 0);
+  }
+  const slope = contactShade(T, { normal: [1, 1, 0] });
+  assert.ok(slope.getWorldDirection(new T.Vector3()).distanceTo(new T.Vector3(1, 1, 0).normalize()) < 1e-6);
+  let disposed = false;
+  patch.material.map.addEventListener('dispose', () => { disposed = true; });
+  patch.material.dispose();
+  assert.ok(disposed);
+  for (const opt of [{ normal: [0, 0, 0] }, { radii: [0, 1] }, { opacity: 2 }, { spread: NaN }])
+    assert.throws(() => contactShade(T, opt));
 }
 const build = (kind, opts = {}) => surface(T, { kind, size: 64, ...opts });
 for (const kind of ['stone', 'concrete', 'wood', 'glaze', 'terracotta', 'metal', 'brass', 'iron', 'paint']) {

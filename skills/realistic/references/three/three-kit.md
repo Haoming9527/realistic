@@ -44,6 +44,21 @@ The rig generates one scene-linear HDR environment for diffuse and glossy light.
 
 `radius` sets the shadow camera's half-width about `target`. Include the subject, nearby occluders and the shadow endpoint. Tighten coverage before increasing `shadowSize` (default 2048). Override `sunPower`, `skyPower`, `haze` (inverse metres) and `exposure` (linear multiplier) only against a fixed reference view. The rig sets ACES filmic tone mapping for direct display. Keep a single output transform if using post-processing. Call `rig.dispose()` before replacing it to restore the previous settings.
 
+### Ground a support in diffuse light
+
+When the sky fills a real contact with too much light, place a soft patch under each foot. Check that the geometry actually touches first.
+
+```js
+import { contactShade } from './kit.mjs';
+// A 24 cm diameter post on a level floor. All dimensions are metres.
+const shade = contactShade(T, {
+  point: [1, 0, -2], radii: [0.12, 0.12], spread: 0.08, opacity: 0.38
+});
+scene.add(shade);
+```
+
+`point` is the centre of contact. Match `radii` to the footprint along X and Z. `spread` is the extra distance beyond the foot where the shade fades out. For a slope, pass the outward `normal`. The patch sits 0.25 mm above the plane. Keep it within one flat, opaque surface. It cannot follow steps, calculate occlusion or cast a directional shadow. Avoid doubling baked shading. Dispose of the geometry and material when done.
+
 ## Give each surface a history
 
 Choose `stone`, `concrete`, `wood`, `iron`, `paint` (painted steel), `metal`, `brass`, `terracotta` or `glaze`. Override the dry `color` (sRGB), `metalness`, `roughness` and `bump` (metres). Color and relief are generated independently of illumination. Number pairs in `tile` repeat the surface along UV. Align wood grain to U. Fit repeats to physical size and break up identical boards with a small pool of distinct seeds.

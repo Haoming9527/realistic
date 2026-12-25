@@ -7,7 +7,7 @@ A complete modeled object can be invisible behind the set. A perfectly reflectiv
 Give the subject, the reflecting surface and any optically clear layer distinct object names. Save a working copy with the camera active. Run from your project folder with a trusted scene.
 
 ```sh
-blender -b scene.blend --python-exit-code 2 --python3 "$R/scripts/sightline.py" -- \
+blender -b scene.blend --python-exit-code 2 --python "$R/scripts/sightline.py" -- \
   --subject '^Lantern' --reflector '^Mirror' --columns 96
 ```
 
@@ -16,7 +16,7 @@ To test only the primary view, omit `--reflector`. Use `--through '^Clear cover'
 **Check a particular part of the picture.** A sign might reflect in the roof when the brief calls for the hood. Use a crop of the existing frame to choose a rectangle. Divide its left and right edges by the image width and its top and bottom edges by the height. Origin is at the upper left. Aim for a patch inside the intended surface. Sample only that rectangle without moving the camera.
 
 ```sh
-blender -b scene.blend --python-exit-code 2 --python3 "$R/scripts/sightline.py" -- \
+blender -b scene.blend --python-exit-code 2 --python "$R/scripts/sightline.py" -- \
   --subject '^Neon' --reflector '^Body' --region .25 .49 .53 .62 \
   --columns 120 --min-direct 0 --min-reflected 10
 ```
