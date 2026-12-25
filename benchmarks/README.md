@@ -5,11 +5,11 @@ Each agent comparison starts with two fresh Codex sessions and one short prompt.
 | Renderer | What to compare | Runs |
 | --- | --- | --- |
 | [Blender](blender/) | Independently composed stills | [The 6:18 departure](blender/2026-12-25-station/) |
-| [Three.js](threejs/) | Opening views and the station walk | [The 6:18 departure](threejs/2026-12-25-station/) · [Pottery studio](threejs/2026-12-25-studio/) · [Harbor](threejs/2026-12-25-pier/) |
+| [Three.js](threejs/) | Opening views | [First flight](threejs/2026-12-25-hangar/) · [Pottery studio](threejs/2026-12-25-studio/) · [Harbor](threejs/2026-12-25-pier/) |
 
 ## Reading the logs
 
-Each run has a dated folder. Start with the exact text in `prompt.txt`. The run records identify the primary model, effort, skill revision and images. The two station pairs use an earlier revision. The studio and harbor share a single recorded revision. These pictures predate the latest changes to the skill.
+Each run has a dated folder. Start with the exact text in `prompt.txt`. The run records identify the primary model, effort, skill revision and images. The Blender station uses an earlier revision. The studio and harbor share a revision. First flight uses the updated skill with the new project layout and lighting tools.
 
 Compare the complete pictures at the same width before looking at details. An independent judge can prefer either result or call a tie. A single pair illustrates what happened on that prompt. It cannot predict a win rate, a typical cost or the outcome of a new session.
 

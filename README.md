@@ -2,7 +2,7 @@
 
 An agent skill for building believable 3D photographs, films and walkable places. It helps your agent shape the subject, put light where the camera can see it and check the result with an independent reviewer.
 
-[Explore the benchmarks](https://haoming9527.github.io/realistic/#demo) · [Compare a pottery studio](https://haoming9527.github.io/realistic/#studio) · [Walk through both Three.js stations](https://haoming9527.github.io/realistic/#threejs) · [Read the skill](skills/realistic/SKILL.md)
+[Explore the benchmarks](https://haoming9527.github.io/realistic/#demo) · [Compare a pottery studio](https://haoming9527.github.io/realistic/#studio) · [Compare the airplane hangars](https://haoming9527.github.io/realistic/#hangar) · [Read the skill](skills/realistic/SKILL.md)
 
 ## Install
 
@@ -42,7 +42,7 @@ For an interactive scene, describe where you want to walk and what should change
 
 > Build a walkable pottery studio in Three.js. Morning light crosses a workbench. As I walk past a glazed jug, the window reflection slides across it while the glaze speckles stay put.
 
-## One prompt, two stations
+## One prompt, two renders
 
 Two fresh GPT-6.3 Astra Low sessions got this single line. Only the second had Realistic selected in Codex.
 
@@ -73,7 +73,7 @@ For large spaces, [share dimensions and split up the build](skills/realistic/ref
 | Match a move in both engines | [One camera track](skills/realistic/references/camera/director.md) with repeatable framing |
 | Check a revision | [Capture real browser views](skills/realistic/references/three/browser-check.md) and [compare anonymized frames](skills/realistic/references/review/regression.md) |
 
-[Reproduce four visual tests](tests/visual/) to see what the lighting and surface tools change at fixed camera positions. These tests are separate from the station demos.
+[Reproduce four visual tests](tests/visual/) to see what the lighting and surface tools change at fixed camera positions. These tests are separate from the gallery.
 
 ## Project layout
 

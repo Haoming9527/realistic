@@ -71,12 +71,8 @@ class Gallery(unittest.TestCase):
                     "a=>a.slice(0,2).map(x=>x.href)"
                 ),
             )
-            engine = {
-                "demo": "blender",
-                "cloister": "blender",
-                "telescope": "blender",
-            }.get(scene, "threejs")
-            label = "station" if scene in ("demo", "threejs") else scene
+            engine = "blender" if scene == "demo" else "threejs"
+            label = "station" if scene == "demo" else scene
             record = f"benchmarks/{engine}/2026-12-25-{label}"
             self.assertEqual(
                 page.locator(".protocol > a").get_attribute("href"),
@@ -101,11 +97,7 @@ class Gallery(unittest.TestCase):
                     item = json.loads((folder / "run.json").read_text())
                     self.assertEqual(item["prompt"], text)
                     arm = item["runs"][side]
-                    expected_hash = (
-                        arm["sha256"]["start.png"]
-                        if scene == "threejs"
-                        else arm["webp_sha256"]
-                    )
+                    expected_hash = arm["webp_sha256"]
                     self.assertEqual(
                         hashlib.sha256(image.read_bytes()).hexdigest(), expected_hash
                     )
@@ -116,7 +108,28 @@ class Gallery(unittest.TestCase):
                 self.assertEqual(
                     (item["model"], item["effort"]), ("gpt-6.3-astra", "low")
                 )
-            self.assertEqual(page.locator(".walk").is_visible(), scene == "threejs")
+                if scene == "hangar":
+                    branch = side.removesuffix("-realistic")
+                    root = SITE / "threejs" / "hangar" / branch
+                    fileset = arm["site_sha256"]
+                    self.assertIn("index.html", fileset)
+                    self.assertIn("LICENSE", fileset)
+                    for name, digest in fileset.items():
+                        asset = (root / name).resolve()
+                        self.assertTrue(asset.is_relative_to(root))
+                        self.assertEqual(
+                            hashlib.sha256(asset.read_bytes()).hexdigest(), digest
+                        )
+            self.assertEqual(page.locator(".models").is_visible(), scene == "hangar")
+            if scene == "hangar":
+                links = page.locator(".models a").evaluate_all("a=>a.map(i=>i.href)")
+                self.assertEqual(
+                    links,
+                    [
+                        URL + "threejs/hangar/" + side + "/"
+                        for side in ("without", "with")
+                    ],
+                )
             self.assertEqual(page.locator("#logs").is_visible(), scene == "demo")
             self.assertEqual(page.locator("#reveal").count(), 1)
             self.assertEqual(page.evaluate("document.body.scrollWidth"), width)
@@ -126,12 +139,12 @@ class Gallery(unittest.TestCase):
             "tabs => tabs.map(t=>t.dataset.scene)"
         )
         self.assertEqual(len(scenes), len(set(scenes)))
-        self.assertTrue({"demo", "threejs", "studio", "pier"} <= set(scenes))
+        self.assertEqual(scenes, ["demo", "hangar", "studio", "pier"])
         for scene in [id for id in scenes if id != "studio"]:
             page.locator(f'[data-scene="{scene}"]').click()
             check(scene)
         page.go_back()
-        check(scenes[-2])
+        check("hangar")
         page.go_forward()
         check(scenes[-1])
         page.reload()

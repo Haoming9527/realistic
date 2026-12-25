@@ -149,16 +149,14 @@ footer{padding-block:36px}
  .demo h2{font-size:11vw}
 }
 
-/* Both renderers share one divider. Load WebGL only on the walk pages. */
+/* Both renderers share one divider. Load WebGL only on the separate scene pages. */
 .demo [hidden]{display:none}
-.walk{margin:-12px 0 22px}
-.walk-links{display:flex;justify-content:space-between;gap:10px}
-.walk-links a{display:flex;align-items:center;gap:6px;min-height:44px;font-weight:600;color:var(--accent)}
-.walk-links a:hover{text-decoration:underline;text-underline-offset:4px}
-.walk p{font-size:14px;color:#3c5459;text-align:center}
-.walk p:last-child{display:none}
-@media(pointer:coarse){.walk p:first-of-type{display:none}.walk p:last-child{display:block}}
-@media(max-width:560px){.walk-links a{font-size:clamp(12px,3.45vw,15px);gap:2px}.walk p{font-size:13px}.walk-links{gap:4px}.walk{margin-inline:-6px}}
+.models{margin:-12px 0 22px}
+.models-links{display:flex;justify-content:space-between;gap:10px}
+.models-links a{display:flex;align-items:center;gap:6px;min-height:44px;font-weight:600;color:var(--accent)}
+.models-links a:hover{text-decoration:underline;text-underline-offset:4px}
+.models p{font-size:14px;color:#3c5459;text-align:center}
+@media(max-width:560px){.models-links a{font-size:clamp(12px,3.45vw,15px);gap:2px}.models-links{gap:4px}.models{margin-inline:-6px}}
 
 /* The filmstrip switches both sides of a single comparison. */
 .anchors{position:relative}

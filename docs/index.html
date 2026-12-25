@@ -6,14 +6,14 @@
   <meta name="theme-color" content="#041d31">
   <meta name="description" content="Realistic is an agent skill for making stills, films and walkable 3D spaces. Compare lighting, surfaces and camera views in Blender and Three.js benchmarks.">
   <meta property="og:title" content="Realistic · A skill for 3D worlds">
-  <meta property="og:description" content="Compare the pottery studio, harbor and railway stations made with and without Realistic.">
+  <meta property="og:description" content="Compare the airplane hangar, pottery studio, harbor and railway station made with and without Realistic.">
   <meta property="og:image" content="https://haoming9527.github.io/realistic/media/station-comparison.png">
   <title>Realistic · A skill for 3D worlds</title>
   <link rel="icon" type="image/png" href="media/mark.png">
   <link rel="preload" as="font" type="font/woff2" href="fonts/Instrument-Regular.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="fonts/Instrument-Italic.woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=paired1">
-  <script src="page.js?v=paired1" defer></script>
+  <link rel="stylesheet" href="style.css?v=flight1">
+  <script src="page.js?v=flight1" defer></script>
 </head>
 <body>
   <svg width="0" height="0" aria-hidden="true" class="sprites">
@@ -48,7 +48,7 @@
       </div>
     </div>
     <section class="wrap demo" id="demo" aria-labelledby="pair-title">
-      <div class="anchors" aria-hidden="true"><i id="threejs"></i><i id="studio"></i><i id="pier"></i></div>
+      <div class="anchors" aria-hidden="true"><i id="hangar"></i><i id="threejs"></i><i id="studio"></i><i id="pier"></i></div>
       <div class="rule">
         <span>01 &nbsp;/&nbsp; Benchmarks</span>
         <span id="test-type">GPT-6.3 Astra Low</span>
@@ -62,13 +62,13 @@
           <img src="media/gallery/station-thumb.webp" alt="" loading="lazy" width="448" height="252">
           <span>Departure</span><small>Blender</small>
         </button>
+        <button type="button" data-scene="hangar" aria-pressed="false">
+          <img src="media/gallery/hangar/thumb.webp" alt="" loading="lazy" width="448" height="252">
+          <span>First flight</span><small>Three.js</small>
+        </button>
         <button type="button" data-scene="studio" aria-pressed="false">
           <img src="media/gallery/studio/thumb.webp" alt="" loading="lazy" width="448" height="252">
           <span>Pottery studio</span><small>Three.js</small>
-        </button>
-        <button type="button" data-scene="threejs" aria-pressed="false">
-          <img src="media/gallery/walk-thumb.webp" alt="" loading="lazy" width="448" height="252">
-          <span>Station walk</span><small>Three.js</small>
         </button>
         <button type="button" data-scene="pier" aria-pressed="false">
           <img src="media/gallery/pier/thumb.webp" alt="" loading="lazy" width="448" height="252">
@@ -92,13 +92,12 @@
           </div>
         </figure>
       </div>
-      <div class="walk" hidden>
-        <div class="walk-links">
-          <a href="threejs/without/">Walk without the skill <svg aria-hidden="true"><use href="#arrow"/></svg></a>
-          <a href="threejs/with/">Walk with Realistic <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+      <div class="models" hidden>
+        <div class="models-links">
+          <a href="threejs/hangar/without/">Open without the skill <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+          <a href="threejs/hangar/with/">Open with Realistic <svg aria-hidden="true"><use href="#arrow"/></svg></a>
         </div>
-        <p>WASD to walk. Drag to look around.</p>
-        <p>Drag on the left to walk and on the right to look around.</p>
+        <p>In either scene, drag to orbit the plane.</p>
       </div>
       <div class="brief">
         <div>
@@ -106,14 +105,14 @@
           <button type="button" data-target="shared">Copy prompt <svg aria-hidden="true"><use href="#copy"/></svg></button>
         </div>
         <div class="promptText">
-          <p id="shared" data-three="Use Three.js to create a walkable 3D scene of a vast 1930s railway station at sunrise. Steam drifts above a locomotive under a glass roof. A brass clock reads 6:18. Two worn suitcases sit on the wet platform between the trains.">Use Blender to photograph a vast 1930s railway station at sunrise. Steam drifts above a locomotive under a glass roof. A brass clock reads 6:18. Two worn suitcases sit on the wet platform between the trains.</p>
+          <p id="shared">Use Blender to photograph a vast 1930s railway station at sunrise. Steam drifts above a locomotive under a glass roof. A brass clock reads 6:18. Two worn suitcases sit on the wet platform between the trains.</p>
           <a id="logs" class="detail" href="https://github.com/Haoming9527/realistic/releases/tag/station-logs-v1">View saved Codex logs <svg aria-hidden="true"><use href="#arrow"/></svg></a>
         </div>
       </div>
       <details class="protocol">
         <summary>How we ran the comparison</summary>
-        <p>Two fresh Codex sessions received the same line on the same machine. Both used GPT-6.3 Astra at Low effort. Only the second had Realistic selected. Each chose its own camera and settings. These examples predate the latest skill updates.</p>
-        <p id="method-note">The saved Blender station logs are partial.</p>
+        <p>Two fresh Codex sessions received the same line on the same machine. Both used GPT-6.3 Astra at Low effort. Only the second had Realistic selected. Each chose its own camera and settings. The settings link lists the skill revision for this pair.</p>
+        <p id="method-note">This pair uses an earlier skill revision. The saved Blender station logs are partial.</p>
         <a href="https://github.com/Haoming9527/realistic/tree/main/benchmarks/blender/2026-12-25-station" class="detail">See benchmark settings <svg aria-hidden="true"><use href="#arrow"/></svg></a>
         <div class="downloads">
           <a href="media/without.png" class="detail">Without the skill · PNG <svg aria-hidden="true"><use href="#arrow"/></svg></a>
@@ -135,8 +134,8 @@
             </div>
           </div>
           <ol>
-            <li><h3>Build the subject first</h3><p>Establish scale, support and shape. Place the trains and luggage in the first layout. Check the gap between the engine and the platform from eye level.</p></li>
-            <li><h3>Check the light path</h3><p>Trace rays from the lens to the stone and back up toward the roof. Check which arches are visible in the reflection.</p></li>
+            <li><h3>Build the subject first</h3><p>Establish scale, support and shape. Check the curve of a wing, where the wheels meet the floor and which parts of the propeller the camera can see.</p></li>
+            <li><h3>Check the light path</h3><p>Follow the light through the hangar door. Trace the view from the camera into the puddle to see where the red nose should appear.</p></li>
             <li><h3>Ask a fresh reviewer</h3><p>One independent agent sees only the anonymous picture or two to three locked film frames. It explains the strongest visible flaws, suggests repairs and says how to verify them.</p></li>
             <li><h3>Check the repair</h3><p>Revisit each issue in the same view. After a pass, deliver the photograph or render the film once and check playback. If a budget runs out, report the unresolved issues.</p></li>
           </ol>
