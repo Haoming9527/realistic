@@ -1,6 +1,6 @@
 # Unreal Engine 5
 
-Work in a copy of the requested map. Use the existing art direction and exposure. The [shot helper](../../scripts/unreal/ue_stage.py) uses the Unreal Editor 5.5 Python API with declaration checks against 5.9 source. Check the installed engine's Python stub for version changes. Enable the Python Editor Script Plugin and Editor Scripting Utilities in the test project. Open a **Lit**, real-time perspective viewport with a working graphics device. This tool needs the editor for actors and captures. For a packaged experience, implement gameplay and controls in Blueprints or C++.
+Work in a copy of the requested map. Use the existing art direction and exposure. The [shot helper](../../scripts/unreal/ue_stage.py) was tested in Unreal Editor 5.8.4 on Linux ARM64 with Vulkan. Check the installed engine's Python stub for version changes. Enable the Python Editor Script Plugin and Editor Scripting Utilities in the test project. Open a **Lit**, real-time perspective viewport with a working graphics device. This tool needs the editor for actors and captures. For a packaged experience, implement gameplay and controls in Blueprints or C++.
 
 ## Frame a native preview
 
@@ -16,7 +16,7 @@ sys.path.insert(0, str(R / "scripts" / "unreal"))
 from ue_stage import Rig, Shot
 editor = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
 subject, = editor.get_selected_level_actors()
-shot = Shot((-3, 0, 1.4), (0, 0, 0.5), (1280, 720), focal_mm=40)
+shot = Shot((-3, -1.2, 1.65), (0, 0, 0.5), (1280, 720), focal_mm=40)
 rig = Rig(shot)
 channel = unreal.TraceTypeQuery.TRACE_TYPE_QUERY1
 probe = rig.inspect(subject, {"center": shot.target, "rim": (-0.5, 0.45, 1)}, channel)
@@ -35,6 +35,10 @@ finally:
 ```
 
 The rig owns a transient camera and optional light. If setup after creating the rig fails, close it once any capture has ended. Keep the level open until cleanup. The PNG check verifies dimensions and the end marker. Decode the PNG and confirm the cube is centered, occupies roughly half the image height and has no selection outline. Missing files, blank images, unexpected bars or an unavailable viewport leave the editor test pending.
+
+For a blank map with no lighting, try `Rig(shot, sun=(214, 35, 6))` for this diagnostic. With the framing above, a one-meter cube centered at `(-1.5, -0.6, 1.075)` should block the center trace. Remove it and repeat. Check that the main cube's three visible faces show different tones. A solid white square can pass a foreground contrast check while losing all surface detail. Calibrate exposure before switching to daylight values.
+
+For unattended captures, run the full editor with `-RenderOffscreen -ExecutePythonScript=/absolute/path/to/shot.py`. A commandlet or `-nullrhi` cannot supply the lit viewport. Keep the script alive with `unreal.EditorPythonScripting.set_keep_python_script_alive(True)`. Use a Slate post-tick callback to wait for the viewport, configure Exact Camera View, queue the shot once, then check both the task and the written file on later ticks. Set a timeout, unregister the callback and release the keep-alive flag on exit. Never sleep on the editor thread. Check the renderer log for the device actually used.
 
 Inspect the actual render for missing materials even when all mesh slots report paths. To test sightlines, move a second opaque cube into the center ray. The center check should switch from clear to blocked. Verify which project trace channel maps to visibility first. The ray ignores the subject itself. Collision meshes can disagree with transparent surfaces, foliage, Nanite detail or the visible silhouette. Compare at least one rim point and inspect the image.
 
