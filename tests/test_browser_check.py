@@ -128,6 +128,48 @@ class BrowserCheck(unittest.TestCase):
     @unittest.skipUnless(
         os.getenv("REALISTIC_BROWSER_TEST"), "Set REALISTIC_BROWSER_TEST for Chromium"
     )
+    def test_obstruction_and_silent_shader_failure(self):
+        config = [
+            "--view",
+            "/",
+            "--view",
+            "/?side",
+            "--width",
+            "256",
+            "--height",
+            "128",
+        ]
+        gradient = (
+            PAGE.replace("gl_VertexID==1?1.", "gl_VertexID==1?3.")
+            .replace("gl_VertexID==2?1.", "gl_VertexID==2?3.")
+            .replace(
+                "color=vec4(1.,1.,1.,1.)", "color=vec4(vec3(gl_FragCoord.x/256.),1.)"
+            )
+        )
+        self.entry.write_text(gradient)
+        report = self.run_cli("gradient", *config, code=1)
+        self.assertGreater(report["views"][0]["luma_sd"], 30)
+        self.assertIn("no distinct edges", report["errors"][0])
+        # An otherwise working draw can conceal a second program that never linked.
+        self.entry.write_text(
+            PAGE.replace(
+                "</script>",
+                """const broken = gl.createProgram();
+            const bad = gl.createShader(gl.VERTEX_SHADER);
+            gl.shaderSource(bad, 'varying vec3 p;#define STANDARD');
+            gl.compileShader(bad);
+            gl.attachShader(broken,bad);
+            gl.linkProgram(broken);
+            </script>""",
+            )
+        )
+        report = self.run_cli("shader", *config, code=1)
+        self.assertGreater(report["views"][0]["edge_fraction"], 0)
+        self.assertIn("shader link failed", " ".join(report["errors"]))
+
+    @unittest.skipUnless(
+        os.getenv("REALISTIC_BROWSER_TEST"), "Set REALISTIC_BROWSER_TEST for Chromium"
+    )
     def test_regression(self):
         config = [
             "--view",

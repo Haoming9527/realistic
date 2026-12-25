@@ -20,6 +20,23 @@ ORIGIN = "https://scene.invalid"
 PROBE = """
 (() => {
   const proto = WebGL2RenderingContext.prototype;
+  // Read link status at capture time, after the application has submitted its frame.
+  const link = proto.linkProgram, pending = new WeakMap();
+  proto.linkProgram = function(program) {
+    const result = link.call(this, program);
+    if (!pending.has(this)) pending.set(this, new Set());
+    pending.get(this).add(program);
+    return result;
+  };
+  window.__sceneLinkErrors = gl => {
+    const errors = [];
+    for (const program of pending.get(gl) || []) {
+      if (gl.isProgram(program) && !gl.getProgramParameter(program, gl.LINK_STATUS))
+        errors.push((gl.getProgramInfoLog(program) || 'no program log').slice(0, 200));
+    }
+    pending.delete(gl);
+    return errors;
+  };
   const names = ['drawArrays','drawElements','drawArraysInstanced','drawElementsInstanced'];
   const original = names.map(k => proto[k]);
   names.forEach((name,i) => {
@@ -40,6 +57,7 @@ STATS = """
   const gl = window.__sceneGL, ext = gl.getExtension('WEBGL_debug_renderer_info');
   return {
     renderer: ext && gl.getParameter(ext.UNMASKED_RENDERER_WEBGL),
+    shader_errors: window.__sceneLinkErrors(gl),
     framebuffer: [gl.drawingBufferWidth, gl.drawingBufferHeight],
     first_draw_ms: Math.round(window.__firstDraw), lost: gl.isContextLost()
   };
@@ -131,11 +149,27 @@ def visit(page, action, options):
     return gl
 
 
+def edge_fraction(gray):
+    """Share of two-pixel neighbours with at least eight levels of contrast."""
+    from PIL import ImageChops
+
+    w, h = gray.size
+    count = total = 0
+    for x, y in ((2, 0), (0, 2)):
+        a = gray.crop((0, 0, w - x, h - y))
+        b = gray.crop((x, y, w, h))
+        count += sum(ImageChops.difference(a, b).histogram()[8:])
+        total += (w - x) * (h - y)
+    return count / total
+
+
 def capture(page, options, index, action, errors):
     from PIL import Image, ImageChops, ImageStat
 
     row = visit(page, action, options)
     name = f"view-{index}.png"
+    for detail in row["shader_errors"]:
+        errors.append(f"{name} WebGL shader link failed. {detail}")
     target = options.out / name
     raw = page.screenshot(path=target)
     image = Image.open(BytesIO(raw)).convert("RGB")
@@ -146,11 +180,16 @@ def capture(page, options, index, action, errors):
         file=name,
         sha256=hashlib.sha256(raw).hexdigest(),
         luma_sd=round(ImageStat.Stat(gray).stddev[0], 2),
+        edge_fraction=round(edge_fraction(gray), 7),
         dark_fraction=round(sum(hist[:4]) / sum(hist), 4),
         bright_fraction=round(sum(hist[252:]) / sum(hist), 4),
     )
     if row["luma_sd"] < 1:
         errors.append(f"{name} is nearly uniform. Inspect the actual scene.")
+    elif row["edge_fraction"] == 0:
+        errors.append(
+            f"{name} has no distinct edges. Check camera obstruction and focus."
+        )
     if options.baseline:
         baseline = (options.baseline / name).read_bytes()
         prior = options.previous[index - 1]

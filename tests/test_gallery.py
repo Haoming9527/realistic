@@ -132,6 +132,10 @@ class Gallery(unittest.TestCase):
                 )
             self.assertEqual(page.locator("#logs").is_visible(), scene == "demo")
             self.assertEqual(page.locator("#reveal").count(), 1)
+            self.assertEqual(
+                page.locator(".protocol p").all_text_contents(),
+                ["Same prompt, model and effort. Only the right side used Realistic."],
+            )
             self.assertEqual(page.evaluate("document.body.scrollWidth"), width)
 
         check("studio")

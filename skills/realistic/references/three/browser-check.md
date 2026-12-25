@@ -27,4 +27,11 @@ Inspect `view-1.png`, `view-2.png` and any third view. Send only the anonymous p
 
 `report.json` contains per-view image hashes, dark and bright pixel fractions, luma spread, first WebGL2 screen draw submission time, renderer and buffer size. The final view samples browser animation callback intervals over half a second. This cannot measure rendered FPS, first visible content or GPU time. Check page errors, near-uniform frames and duplicate views before review. The report may include private asset paths and error text.
 
+### Catch partial and obstructed views
+
+- A working canvas can still lose an entire material. Check `shader_errors` for failed program links and inspect the first compiler error. When extending a built-in shader, put a newline before each preprocessor directive. A declaration ending immediately before `#define` on the same line can hide every surface that uses that program. Validate the final bundled application.
+- A camera facing a wall can produce a broad gradient with plenty of contrast across the frame. `edge_fraction` measures the fraction of horizontal and vertical sample pairs two pixels apart that differ by at least eight levels of display luma out of 255. Zero triggers inspection. Trace [first hits](framing.md#measure-what-survives-occlusion) and check focus. Intentional blur or a very dim view may also trigger this check. Never sharpen a picture to satisfy a threshold.
+
+### Compare a locked view
+
 For regression testing, repeat a locked route with a new output folder and add `--baseline ROUND`. This reports the average absolute RGB channel change as a fraction of full scale. Add `--max-change` with a limit established from repeated captures of the unchanged scene on the same browser and device. Match the baseline browser version, actions, viewport, delay, renderer and framebuffer size. If Chromium changes, establish a fresh baseline with the original scene before comparing revisions. Retain the original PNGs and report. For a small localized defect use a [patch comparison](../../scripts/patches.py) too. For a requested blind [comparison](../review/regression.md), use the matching view stems such as `view-1 view-2`. A visual change can be intentional. Never score photographic quality from pixel deltas alone.
