@@ -1,0 +1,72 @@
+{
+  "prompt": "Use Three.js to create a walkable 3D scene of a vast 1930s railway station at sunrise. Steam drifts above a locomotive under a glass roof. A brass clock reads 6:18. Two worn suitcases sit on the wet platform between the trains.",
+  "model": "gpt-6.3-astra",
+  "effort": "low",
+  "runs": {
+    "without-realistic": {
+      "inputs": [
+        "text"
+      ],
+      "skill_revision": null,
+      "start_utc": "2026-12-25T05:06:14.930218+00:00",
+      "end_utc": "2026-12-25T05:09:53.637004+00:00",
+      "primary_duration_ms": 218699,
+      "primary_output_tokens": 8866,
+      "observed_threads": 1,
+      "three": "0.180.0",
+      "first_screen_draw_ms": 663.5,
+      "mean_fps": 60.0,
+      "median_ms": 16.7,
+      "p95_ms": 16.7,
+      "walk_units": 3.838,
+      "yaw_degrees": 179.91,
+      "p95_range_ms": [
+        16.7,
+        16.8
+      ],
+      "sha256": {
+        "local/Station.html": "e5fae89541c8d2497df7865fbee1ce5e08ce85b2dcaa2cf83776ea0cf1a2cf9e",
+        "approach.png": "fb533e9daaa307b176541c7f1d7bc459ae08705f2e219d5c88cb2efdb302388e",
+        "reverse.png": "777c46941af0b5a67a75c500a942574db9522ad568efb102b154319d7ff96878",
+        "start.png": "0da87a3f81169719559a0c8808e0e415e6504c380a5fa6a8fa3d6c0af5b217d1"
+      }
+    },
+    "with-realistic": {
+      "inputs": [
+        "text",
+        "skill"
+      ],
+      "skill_revision": "c542fd4f8eea846b51ed8f3ca1593d4bcb50ceb5",
+      "start_utc": "2026-12-25T05:06:14.930100+00:00",
+      "end_utc": "2026-12-25T05:10:14.638272+00:00",
+      "primary_duration_ms": 239697,
+      "primary_output_tokens": 8402,
+      "observed_threads": 4,
+      "three": "0.180.0",
+      "first_screen_draw_ms": 974.8,
+      "mean_fps": 60.0,
+      "median_ms": 16.7,
+      "p95_ms": 16.7,
+      "walk_units": 4.842,
+      "yaw_degrees": 179.91,
+      "p95_range_ms": [
+        16.7,
+        16.8
+      ],
+      "sha256": {
+        "local/Station.html": "d8cb7b416c02904bfd41e227ffce9a9f86bf6d193ed7c63950591c2522f7e7be",
+        "approach.png": "7385ced859fa76038be8acdb1a6f9fa61505425480f7ac8c2611c313d8c8315a",
+        "reverse.png": "5f7200c86fb21abc4206c8f27eba0849e8aae0957173629771d622a8d86477b8",
+        "start.png": "15e6d0d16a0b3168a1f1a398081e44613d5709863d37c02ad99f7665ae2a5bb7"
+      }
+    }
+  },
+  "browser": "Chrome 159.0.8154.112",
+  "device": "NVIDIA GB10 via ANGLE OpenGL",
+  "viewport": [
+    1280,
+    720
+  ],
+  "pixel_ratio": 1,
+  "first_label": "A"
+}

@@ -1,6 +1,6 @@
 # Three.js
 
-The first comparison is planned. No results have been recorded.
+[The 6:18 departure](2026-12-25-station/) · [Walk through both stations](https://haoming9527.github.io/realistic/#threejs)
 
 Use the same one-line request in two fresh sessions. Record the browser, device, viewport and render resolution. Compare a starting view, a close approach and a look back along the same route. Check movement, collisions and reflections in the running scenes.
 

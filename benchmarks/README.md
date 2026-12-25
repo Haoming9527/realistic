@@ -5,7 +5,7 @@ Each comparison starts with two fresh Codex sessions and one short prompt. The f
 | Renderer | What to compare | Runs |
 | --- | --- | --- |
 | [Blender](blender/) | The original stills, scene settings, time and independent review | [The 6:18 departure](blender/2026-12-25-station/) |
-| [Three.js](threejs/) | Views along a walk, controls, loading and frame times | Planned |
+| [Three.js](threejs/) | Views along a walk, controls, loading and frame times | [The 6:18 departure](threejs/2026-12-25-station/) |
 
 ## Reading the logs
 

@@ -6,14 +6,14 @@
   <meta name="theme-color" content="#041d31">
   <meta name="description" content="Realistic is an agent skill for making stills, films and walkable 3D spaces. Explore a railway station at sunrise, copy a prompt and install the skill.">
   <meta property="og:title" content="Realistic · A skill for 3D worlds">
-  <meta property="og:description" content="Two Blender renders from the same prompt, with and without the Realistic skill. Try the shared prompt.">
+  <meta property="og:description" content="Compare Blender renders and walk through two Three.js stations built with and without Realistic.">
   <meta property="og:image" content="https://haoming9527.github.io/realistic/media/station-comparison.png">
   <title>Realistic · A skill for 3D worlds</title>
   <link rel="icon" type="image/png" href="media/mark.png">
   <link rel="preload" as="font" type="font/woff2" href="fonts/Instrument-Regular.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="fonts/Instrument-Italic.woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=logs">
-  <script src="page.js?v=inline" defer></script>
+  <link rel="stylesheet" href="style.css?v=stations">
+  <script src="page.js?v=stations" defer></script>
 </head>
 <body>
   <svg width="0" height="0" aria-hidden="true" class="sprites">
@@ -48,13 +48,17 @@
       </div>
     </div>
     <section class="wrap demo" id="demo" aria-labelledby="pair-title">
-      <div class="rule">
+      <div class="rule" id="threejs">
         <span>01 &nbsp;/&nbsp; Same prompt</span>
-        <span>GPT-6.3 Astra Low &nbsp; · &nbsp; Blender</span>
+        <span>GPT-6.3 Astra Low</span>
       </div>
       <div class="lead">
         <h2 id="pair-title">One line. <em>Two stations.</em></h2>
         <p>Drag to compare. <span>Tap a label for the full image.</span></p>
+      </div>
+      <div class="engines" role="group" aria-label="Rendering engine">
+        <button type="button" data-engine="blender" aria-pressed="true">Blender</button>
+        <button type="button" data-engine="threejs" aria-pressed="false">Three.js</button>
       </div>
       <div id="pair-home">
         <figure class="pair" id="pair">
@@ -72,14 +76,22 @@
           </div>
         </figure>
       </div>
+      <div class="walk" hidden>
+        <div class="walk-links">
+          <a href="threejs/without/">Walk without the skill <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+          <a href="threejs/with/">Walk with Realistic <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+        </div>
+        <p>WASD to walk. Drag to look around.</p>
+        <p>Drag on the left to walk and on the right to look around.</p>
+      </div>
       <div class="brief">
         <div>
           <span>Shared prompt</span>
           <button type="button" data-target="shared">Copy prompt <svg aria-hidden="true"><use href="#copy"/></svg></button>
         </div>
         <div class="promptText">
-          <p id="shared">Use Blender to photograph a vast 1930s railway station at sunrise. Steam drifts above a locomotive under a glass roof. A brass clock reads 6:18. Two worn suitcases sit on the wet platform between the trains.</p>
-          <a class="detail" href="https://github.com/Haoming9527/realistic/releases/tag/station-logs-v1">View Codex logs <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+          <p id="shared" data-three="Use Three.js to create a walkable 3D scene of a vast 1930s railway station at sunrise. Steam drifts above a locomotive under a glass roof. A brass clock reads 6:18. Two worn suitcases sit on the wet platform between the trains.">Use Blender to photograph a vast 1930s railway station at sunrise. Steam drifts above a locomotive under a glass roof. A brass clock reads 6:18. Two worn suitcases sit on the wet platform between the trains.</p>
+          <a id="logs" class="detail" href="https://github.com/Haoming9527/realistic/releases/tag/station-logs-v1">View Codex logs <svg aria-hidden="true"><use href="#arrow"/></svg></a>
         </div>
       </div>
       <details class="protocol">

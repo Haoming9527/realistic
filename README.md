@@ -2,7 +2,7 @@
 
 An agent skill for building believable 3D photographs, films and walkable places. It helps your agent shape the subject, put light where the camera can see it and check the result with an independent reviewer.
 
-[Compare two Blender stations](https://haoming9527.github.io/realistic/#demo) · [Read the skill](skills/realistic/SKILL.md)
+[Compare two Blender stations](https://haoming9527.github.io/realistic/#demo) · [Walk through both Three.js stations](https://haoming9527.github.io/realistic/#threejs) · [Read the skill](skills/realistic/SKILL.md)
 
 ## Install
 
