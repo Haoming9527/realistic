@@ -1,8 +1,8 @@
 # Without Realistic
 
-**[Read the timestamped Codex messages](messages.md)**
+**[Read the timestamped Codex messages](https://gist.github.com/Haoming9527/60df11887de959f3281bcbb06810695e#file-01-without-realistic-md)**
 
-[Original image](Departure.png) · [Input](input.json) · [Codex diagnostics](codex-diagnostics.jsonl) · [Filtered events](events.jsonl) · [Blender settings](settings.json) · [Result](result.json)
+[Original image](Departure.png) · [Input](input.json) · [Codex diagnostics](https://gist.github.com/Haoming9527/60df11887de959f3281bcbb06810695e#file-without-realistic-codex-diagnostics-jsonl) · [Filtered events](https://gist.github.com/Haoming9527/60df11887de959f3281bcbb06810695e#file-without-realistic-events-jsonl) · [Blender settings](settings.json) · [Result](result.json)
 
 The baseline completed in **5m 09s**. Its only input was one text item. It worked alone, inspected its own images and requested no independent production review.
 

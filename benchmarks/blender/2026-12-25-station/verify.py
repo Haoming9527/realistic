@@ -1,10 +1,11 @@
-"""Check the recorded station pair offline with Python 3.9+ and no renderer."""
+"""Check the recorded station pair with Python 3.9+ and no renderer."""
 
 import hashlib
 import json
 import struct
 from datetime import datetime
 from pathlib import Path
+from urllib.request import urlopen
 
 ROOT = Path(__file__).resolve().parent
 
@@ -18,19 +19,45 @@ def check(condition, message):
         raise ValueError(message)
 
 
-def verify_side(key, entry, prompt):
+def read_logs():
+    manifest = load(ROOT / "gist.json")
+    revision = manifest["revision"]
+    gist_id = manifest["url"].split("/")[-1]
+    cache = ROOT / "local" / f"{revision}.json"
+    if cache.exists():
+        raw = cache.read_bytes()
+    else:
+        with urlopen(
+            f"https://api.github.com/gists/{gist_id}/{revision}", timeout=30
+        ) as response:
+            raw = response.read()
+    files = json.loads(raw)["files"]
+    logs = {}
+    for name, digest in manifest["sha256"].items():
+        content = files[name]["content"]
+        check(
+            hashlib.sha256(content.encode()).hexdigest() == digest,
+            f"Gist mismatch for {name}",
+        )
+        logs[name] = content
+    if not cache.exists():
+        cache.parent.mkdir(exist_ok=True)
+        cache.write_bytes(raw)
+    return logs
+
+
+def verify_side(key, entry, prompt, logs):
     folder = ROOT / (key + "-realistic")
     request = load(folder / "input.json")
     result = load(folder / "result.json")
     settings = load(folder / "settings.json")
     events = [
-        json.loads(line)
-        for line in (folder / "events.jsonl").read_text(encoding="utf-8").splitlines()
+        json.loads(line) for line in logs[folder.name + "-events.jsonl"].splitlines()
     ]
     from diagnostics import extract
 
     records = list(
-        map(json.loads, (folder / "codex-diagnostics.jsonl").read_text().splitlines())
+        map(json.loads, logs[folder.name + "-codex-diagnostics.jsonl"].splitlines())
     )
     private = folder / "local/native/codex-diagnostics.jsonl"
     if private.exists():
@@ -149,8 +176,9 @@ def main():
         len(prompt.splitlines()) == 1 and prompt == run["prompt"],
         "Shared prompt differs",
     )
+    logs = read_logs()
     left, right = [
-        verify_side(key, run["runs"][key], prompt) for key in ("without", "with")
+        verify_side(key, run["runs"][key], prompt, logs) for key in ("without", "with")
     ]
     for field in (
         "model",

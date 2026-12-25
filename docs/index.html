@@ -12,7 +12,7 @@
   <link rel="icon" type="image/png" href="media/mark.png">
   <link rel="preload" as="font" type="font/woff2" href="fonts/Instrument-Regular.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="fonts/Instrument-Italic.woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=inline">
+  <link rel="stylesheet" href="style.css?v=logs">
   <script src="page.js?v=inline" defer></script>
 </head>
 <body>
@@ -77,7 +77,10 @@
           <span>Shared prompt</span>
           <button type="button" data-target="shared">Copy prompt <svg aria-hidden="true"><use href="#copy"/></svg></button>
         </div>
-        <p id="shared">Use Blender to photograph a vast 1930s railway station at sunrise. Steam drifts above a locomotive under a glass roof. A brass clock reads 6:18. Two worn suitcases sit on the wet platform between the trains.</p>
+        <div class="promptText">
+          <p id="shared">Use Blender to photograph a vast 1930s railway station at sunrise. Steam drifts above a locomotive under a glass roof. A brass clock reads 6:18. Two worn suitcases sit on the wet platform between the trains.</p>
+          <a class="detail" href="https://gist.github.com/Haoming9527/60df11887de959f3281bcbb06810695e">View Codex logs <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+        </div>
       </div>
       <details class="protocol">
         <summary>How we ran the comparison</summary>
@@ -86,7 +89,7 @@
         <p>The blind reviewer strongly preferred the Realistic image for photographic realism and overall. The steam connects to the chimney, the carriage has visible depth and the sunrise breaks across the wet paving. Both images still looked computer-generated.</p>
         <p>One independent judge saw both images under random labels. These are the original PNGs from one run each. Another run can differ.</p>
         <a href="comparison.txt" class="detail">Read the full comparison <svg aria-hidden="true"><use href="#arrow"/></svg></a>
-        <a href="https://github.com/Haoming9527/realistic/tree/main/benchmarks/blender/2026-12-25-station" class="detail">See both session logs <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+        <a href="https://github.com/Haoming9527/realistic/tree/main/benchmarks/blender/2026-12-25-station" class="detail">See benchmark settings <svg aria-hidden="true"><use href="#arrow"/></svg></a>
         <div class="downloads">
           <a href="media/without.png" class="detail">Without the skill · PNG <svg aria-hidden="true"><use href="#arrow"/></svg></a>
           <a href="media/with.png" class="detail">With Realistic · PNG <svg aria-hidden="true"><use href="#arrow"/></svg></a>

@@ -1,8 +1,8 @@
 # With Realistic
 
-**[Read the timestamped Codex messages](messages.md)**
+**[Read the timestamped Codex messages](https://gist.github.com/Haoming9527/60df11887de959f3281bcbb06810695e#file-02-with-realistic-md)**
 
-[Original image](Departure.png) · [Input](input.json) · [Codex diagnostics](codex-diagnostics.jsonl) · [Filtered events](events.jsonl) · [Blender settings](settings.json) · [Result](result.json)
+[Original image](Departure.png) · [Input](input.json) · [Codex diagnostics](https://gist.github.com/Haoming9527/60df11887de959f3281bcbb06810695e#file-with-realistic-codex-diagnostics-jsonl) · [Filtered events](https://gist.github.com/Haoming9527/60df11887de959f3281bcbb06810695e#file-with-realistic-events-jsonl) · [Blender settings](settings.json) · [Result](result.json)
 
 The session completed in **14m 10s**. It received the same one-line text as the baseline, plus a separate native skill selection. It used Realistic’s Blender geometry helpers and delegated the locomotive, coaches, clock and luggage to four workers.
 
