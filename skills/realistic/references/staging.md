@@ -1,17 +1,33 @@
 # Put a reflection or a shadow in the shot
 
-Pick a point in the finished frame and a real surface under it. Use [stage.py](../scripts/stage.py) in a Blender builder to work back to a source, an opening or a shadow caster. The helper leaves the scene untouched.
-
-Set `skill_dir` to the installed `realistic` folder. Update the scene after moving the camera.
+Before detailing a railing, check where its shadow lands. [Load the helper in Blender](#blender-setup) and try three world points.
 
 ```python
+floor = ((0, 0, 0), (0, 0, 1))
+rail = {"left": (-1, 0, 1), "post": (0, 0, 1), "right": (1, 0, 1)}
+cast = stage.shadow(scene, graph, rail, floor, scene.objects["Sun"])
+print(cast["bounds"], cast["points"]["post"])
+```
+
+Each point gives a `world` hit, camera `uv`, `state` and `object`. Look for `clear` with the floor's name. With `no_surface` the ray reaches the mathematical plane but finds no mesh. The shadow may run past the floor. An `occluded` point names the foreground object, such as a chair hiding the post's shadow.
+
+`bounds` gives left, top, right, bottom for anchors between the clip planes, including offscreen and occluded points. It can extend outside the frame or be `None` if no anchors qualify. Check individual states for clipping and backfaces. Hits at or behind the camera have no UV. Anchors below the plane have no hit.
+
+For film, [check between the endpoints](#test-a-moving-camera). Both can be clear while a post hides the subject mid-shot.
+
+## Blender setup
+
+Export `R` as the absolute path to the installed `realistic` folder. Get the graph after scene edits. [stage.py](../scripts/stage.py) reads the set without changing it.
+
+```python
+import os
 import sys
 from pathlib import Path
 import bpy
 
-sys.path.insert(0, str(Path(skill_dir).resolve().parent))
+sys.path.insert(0, str(Path(os.environ["R"]).absolute().parent))
 try:
-    from realistic.scripts import stage
+    from realistic.scripts import lightpath, stage
 finally:
     sys.path.pop(0)
 
@@ -19,27 +35,13 @@ scene = bpy.context.scene
 graph = bpy.context.evaluated_depsgraph_get()
 ```
 
-Use the active uncropped perspective or orthographic camera. Frame coordinates run from `(0, 0)` at the upper left to `(1, 1)` at the lower right. For the center of output pixel column 222, row 81, use `stage.pixel_uv(scene, 222, 81)`. Pixel indices start at zero and include the render percentage.
+Use an uncropped perspective or orthographic camera. UV runs from upper left `(0, 0)` to lower right `(1, 1)`. `stage.pixel_uv(scene, 222, 81)` centers a zero-based output pixel at the render percentage.
 
-Each plane is a pair of **world point and world normal**. Face the mirror or receiver toward the camera. For a scaled mesh, transform the face normal by the inverse transpose of the object's world 3×3 matrix. Distances are in Blender units.
-
-## Frame a doorway in a mirror
-
-Suppose the camera looks along +Y from Y = −5 at a mirror on Y = 0. A curtain hangs on Y = −2 and a doorway stands behind the camera on Y = −7.
-
-```python
-mirror = ((0, 0, 0), (0, -1, 0))
-path = stage.reflection(scene, graph, (0.70, 0.45), mirror)
-gap = path.at(((0, -2, 0), (0, 1, 0)))
-door = path.at(((0, -7, 0), (0, 1, 0)))
-print(path.hit, gap, door)
-```
-
-Check that `path.hit` sits inside the silvered glass. Center the opening at `gap` and place the intended doorway detail at `door` if the set allows. The reflected subject can be behind the camera. Repeat for both edges of a wide subject to size the opening.
+A plane pairs a **world point and world normal** facing the camera. For scaled meshes, transform normals by the inverse transpose of the world 3×3 matrix. Use Blender units.
 
 ## Land a wheel's shadow on the floor
 
-Choose where the **hub's shadow** should fall. With the sun fixed, intersect its path with the plane at hub height. For a wheel of radius 0.35 on Z = 0, the tire should touch the floor directly below the proposed hub.
+Given a fixed Sun and a wheel of radius 0.35, solve for the hub above a floor contact.
 
 ```python
 floor = ((0, 0, 0), (0, 0, 1))
@@ -50,18 +52,62 @@ path = stage.sunlight(scene, graph, uv, floor, toward_sun=axis)
 hub = path.at(((0, 0, 0.35), (0, 0, 1)))
 ```
 
-With the wheel fixed instead, pass its actual hub center as `through`. The resulting unit vector points from the floor toward the sun. A Blender Sun emits along local −Z. For an unparented, unconstrained Sun in Euler mode, aim it as follows if lighting changes are allowed.
+If the wheel is fixed and lighting can change, aim an unparented, unconstrained Sun in Euler mode with zero delta rotation. Its local −Z emits light.
 
 ```python
 hub_center = scene.objects["Hub"].evaluated_get(graph).matrix_world.translation
 path = stage.sunlight(scene, graph, uv, floor, through=hub_center)
-sun.rotation_euler = path.direction.to_track_quat("Z", "Y").to_euler()
+sun.rotation_euler = path.direction.to_track_quat("Z", "Y").to_euler(sun.rotation_mode)
 ```
 
-Use the actual center if the hub's origin is offset. To test a shutter on X = 3 between the wheel and the sun, compare `path.at(((3, 0, 0), (1, 0, 0))).z` with the height of its bottom edge. If the ray meets the closed part, the wheel's shadow will fall in shade.
+Use the real center if the hub origin is offset. Test a shutter at X = 3 by comparing `path.at(((3, 0, 0), (1, 0, 0))).z` with its bottom edge.
+
+## Frame a doorway in a mirror
+
+Look along +Y from Y = −5 at a mirror on Y = 0. Find a curtain opening and a doorway behind the camera.
+
+```python
+mirror = ((0, 0, 0), (0, -1, 0))
+path = stage.reflection(scene, graph, (0.70, 0.45), mirror)
+gap = path.at(((0, -2, 0), (0, 1, 0)))
+door = path.at(((0, -7, 0), (0, 1, 0)))
+```
+
+Check that `path.hit` falls on glass. Align the opening with `gap` and the detail with `door`. Repeat for both edges.
+
+## Test a moving camera
+
+For the fixed rail and floor above, find frames where any mark goes missing. Replace `Floor` with the receiving object's actual name. This samples the camera path without making pictures.
+
+```python
+saved = scene.frame_current, scene.frame_subframe
+misses = []
+try:
+    for frame in range(scene.frame_start, scene.frame_end + 1):
+        scene.frame_set(frame)
+        graph = bpy.context.evaluated_depsgraph_get()
+        cast = stage.shadow(scene, graph, rail, floor, scene.objects["Sun"])
+        for name, p in cast["points"].items():
+            if p["state"] != "clear" or p["object"] != "Floor":
+                misses.append((frame, name, p["state"], p["object"]))
+finally:
+    scene.frame_set(saved[0], subframe=saved[1])
+print(len(misses), misses[:3])
+```
+
+Update any moving marks and planes inside the loop. For rigid motion use `obj.evaluated_get(graph).matrix_world @ local_point` with a local `Vector`. For deformation follow the evaluated surface. A point check cannot certify the silhouette or the interval between samples. Check subframes at fast crossings.
 
 ## Verify the real set
 
-The helper projects the surface hit back into the camera and checks clipping. It rejects intersections behind the ray origin, sunlight below the receiving face and rays almost parallel to a plane (absolute dot product of unit ray and normal below 0.000001). A nearly grazing ray can put a proposed source far outside the room. Check the actual horizon and available space.
+Keep the Sun above the receiving face and avoid grazing angles. `shadow` traces camera rays through evaluated viewport geometry. It checks object visibility and render-enabled collection paths for directly linked objects. Glass counts as solid. Check instances, render-only modifiers, holdouts and light linking separately.
 
-These planes extend forever. Confirm the finite mirror, gaps, obstructions and lit area with [blocking](blocking.md), [reflected sightlines](sightline.md) or [light paths](lightpath.md) in a tight region around the target. For a thin spoke, [sample the visible disk of the Sun](lightpath.md#will-a-fine-shadow-survive) before relying on its shadow. Inspect blur and contrast in the next permitted picture.
+A clear view cannot establish illumination. For a modeled rail, sample [direct light](lightpath.md) in a rectangle straddling its expected shadow. Substitute the floor's name and the actual region in upper-left UV.
+
+```python
+graph = bpy.context.evaluated_depsgraph_get()
+patch = lightpath.inspect(scene, graph, "^Floor$", "Sun", columns=32,
+                          region=(0.4, 0.45, 0.6, 0.55), sun_grid=5)
+print(patch["receiver_hits"], patch["blocked"], patch["partial"], patch["blockers"])
+```
+
+Check that the floor is visible and the rail appears among the blockers. If only a fraction of the Sun is hidden, [check shadow softness](lightpath.md#will-a-fine-shadow-survive). Inspect actual contrast in the next permitted picture.

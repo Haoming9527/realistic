@@ -2,6 +2,12 @@
 
 Use the installed renderer, local storage and local audio tools. Check usable device memory and free space for the scene, caches, frame sequence and encode. Keep full logs on disk. Carry forward only the shot settings, current evidence and next decision.
 
+## Leave time for a repair
+
+Work back from the user's deadline. Include loading, rendering, saving, independent review and handoff. Reserve time for a meaningful correction while the set is still simple. Use measured times on comparable work where possible. A small preview can reveal startup overhead, but adaptive sampling, high resolution and denoising can change the cost.
+
+Suppose a finished still takes 45 seconds from launch to save, review takes 30 seconds, one repair needs 60 seconds and reopening and delivery need 20 seconds. Start the first candidate with at least **230 seconds** left to fit two candidates, two reviews, the repair and handoff. These are example inputs. Update the plan with real timings. Cut optional dressing or redundant previews first. Preserve the requested settings and report any unresolved review when a hard limit arrives.
+
 ## Choose what to compute
 
 **Still.** Prefer local path tracing when glass, subtle bounce or overlapping reflections carry the picture. Spend samples where noise obscures a visible detail. Check that detail in a crop of the existing image.

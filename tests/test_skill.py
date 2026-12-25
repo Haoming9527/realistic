@@ -1,5 +1,6 @@
 """Offline checks for a standalone installation of the skill."""
 
+import os
 import re
 import shutil
 import subprocess
@@ -81,6 +82,15 @@ class InstalledSkill(unittest.TestCase):
                     target = (path.parent / local).resolve() if url.path else path
                     self.assertTrue(target.is_relative_to(self.root), href)
                     self.assertTrue(target.is_file(), href)
+                    if url.fragment:
+                        body = target.read_text(encoding="utf-8")
+                        prose = re.sub(r"```.*?```", "", body, flags=re.DOTALL)
+                        headings = re.findall(r"^#{1,6} +(.+)$", prose, re.MULTILINE)
+                        anchors = {
+                            re.sub(r"[^\w -]", "", h.lower()).replace(" ", "-")
+                            for h in headings
+                        }
+                        self.assertIn(unquote(url.fragment), anchors, href)
 
     def test_import_keeps_project_modules_available(self):
         # A shoot can have its own blocking.py for the performers.
@@ -111,6 +121,7 @@ assert blocking.actor == 42
     def test_helpers_without_checkout_or_site_packages(self):
         for script, *args in (
             ("world.py", "plan", "--seconds", "1", "--fps", "24"),
+            ("preflight.py", "--help"),
             ("continuity.py", "--help"),
             ("receipts.py",),
             ("projection.py", "--help"),
@@ -142,6 +153,35 @@ assert blocking.actor == 42
                     check=False,
                 )
                 self.assertEqual(result.returncode, 0, result.stderr)
+
+    @unittest.skipUnless(shutil.which("blender"), "Blender unavailable")
+    def test_copyable_shot_and_material_examples(self):
+        """A builder can copy both examples into one project without rendering."""
+
+        builder = Path(__file__).resolve().parent / "fixtures/blender_examples.py"
+        with TemporaryDirectory() as folder:
+            result = subprocess.run(
+                [
+                    shutil.which("blender"),
+                    "-b",
+                    "--factory-startup",
+                    "--disable-autoexec",
+                    "-t",
+                    "1",
+                    "--python-exit-code",
+                    "2",
+                    "-P",
+                    builder,
+                ],
+                cwd=folder,
+                env=dict(os.environ, R=str(self.root)),
+                capture_output=True,
+                text=True,
+                timeout=45,
+                check=False,
+            )
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertIn("Installed examples passed", result.stdout)
 
 
 if __name__ == "__main__":

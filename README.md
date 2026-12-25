@@ -1,6 +1,6 @@
 # realistic
 
-An agent skill for building believable 3D scenes, still photographs, films and walkable places. It gives your coding agent a way to test what the camera sees, fix the physical cause of a problem and get a second opinion on the picture.
+An agent skill for building believable 3D photographs, films and walkable places. It helps your agent shape the subject, put light where the camera can see it and check the result with an independent reviewer.
 
 ## Install
 
@@ -20,6 +20,10 @@ Open a new session in that project. In Codex, mention `$realistic` in your reque
 
 > $realistic Use Blender to photograph a rain-soaked tram stop at dusk. A passenger has just stepped under the shelter, leaving a short trail of wet footprints. The red tail lights of the departing tram reflect in a puddle.
 
+For a film, add an action and timing.
+
+> $realistic Make a six-second Blender tracking shot inside a bicycle workshop at sunrise. Move past a tool rack as a turning wheel casts spoke shadows across the floor.
+
 For an existing scene, attach the source and describe what needs to change.
 
 > $realistic The chair in this Blender scene looks like it floats. Fix the contact with the floor. Keep the camera and the pattern of sunlight on the wall.
@@ -28,13 +32,24 @@ The skill checks whether the meshes meet, what the camera actually sees and whet
 
 ## What happens during a build
 
-1. **Place the camera.** Fix the scale, angle and action. For an existing film, keep the original framing, camera path and timing.
-2. **Place the light or reflection.** Choose where it belongs in the picture. [Work back from that point](skills/realistic/references/staging.md) to find a possible position for a subject or an opening. [Check for obstructions](skills/realistic/references/blocking.md) before detailing the set.
-3. **Make the difference visible.** A wet slab can reflect the tram too. Look for a reflection crossing a submerged joint and breaking at the edge of a puddle. [Build editable materials](skills/realistic/references/surfaces.md) and [check the transition](skills/realistic/references/sightline.md#does-the-boundary-read) in the saved frame.
+1. **Shape the subject.** Set scale and framing. Match the outline, support and [one distinctive section](skills/realistic/references/construction.md#shape-the-subject) before dressing the background. A folded metal edge catches light differently from a solid block.
+2. **Place the light.** [Predict where a shadow lands](skills/realistic/references/staging.md) before spending samples. For the workshop shot, [check the whole move](skills/realistic/references/staging.md#test-a-moving-camera). A tool rack can hide the shadow halfway through even when both endpoints work.
+3. **Give surfaces different responses.** [Expose steel under worn paint](skills/realistic/references/surfaces.md#worn-paint-on-a-moving-handle) and keep dust in the recesses as the object turns. For the tram stop, follow a reflection across a submerged joint and [check where it breaks](skills/realistic/references/sightline.md#does-the-boundary-read) at the water's edge.
 4. **Get a blind critique.** Each round uses one fresh, independent sub-agent. It sees only the finished pictures and a neutral question. [One command](skills/realistic/references/review-log.md#get-the-neutral-question) prepares both. The reviewer explains where the illusion breaks, suggests a physical fix and says how to check it.
 5. **Repair and check again.** Keep the strongest details intact. [Track what improved and what regressed](skills/realistic/references/learning.md). Stop on the first unanimous pass. There is no fixed round limit.
 
-For films, only two or three fixed stills are rendered per round. The complete sequence renders once after those views pass together. Motion, sound and encoding get separate checks. If independent review is unavailable or a budget runs out, approval stays pending and the full film stays on hold.
+Photographs and films share the same geometry, materials and light checks. A photograph gets one finished image per review round. For films, only two or three fixed stills are rendered per round. The complete sequence renders once after those views pass together. Motion, sound and encoding get separate checks. If independent review is unavailable or a budget runs out, approval stays pending and the full film stays on hold.
+
+## Check the setup without rendering
+
+From a clone, [inspect Blender](skills/realistic/references/preflight.md) for available Python packages, denoising support and shader inputs. Then run the installed examples test. It checks whether a post hides a shadow between two clear frames and whether the material examples produce editable nodes and masks.
+
+```sh
+blender -b --factory-startup --disable-autoexec -t 1 --python-exit-code 2 -P skills/realistic/scripts/preflight.py -- --sockets
+python3 -m unittest discover -s tests -p test_skill.py -v
+```
+
+These checks verify specific behavior. Only the independent review judges the finished picture. Results depend on the agent, scene, assets and time available.
 
 ## Try a small scene
 

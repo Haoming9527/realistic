@@ -1,27 +1,30 @@
 # Direct one photograph
 
-## Make the first view count
+## The first decision
 
-Picture the finished frame in one sentence. Choose a familiar dimension, the camera height and distance, and the strongest light. A simple object can carry a photograph through shape and light alone. For a narrative scene, show one specific consequence of what happened. Keep the brief intact.
+Set a familiar dimension, eye height and working distance. Read the horizon, overlaps, brightest area and shadow direction from a comparable photograph. Position the camera for the overlap, then use the lens for the crop. Keep a locked camera fixed. For a short deadline, [reserve time for review and delivery](local.md#leave-time-for-a-repair) now.
 
-Use the supplied reference or a comparable photograph. Read the horizon, overlaps, brightest area and shadow direction. One image can answer several questions. For a new view, position the lens for the overlap, then choose focal length for the crop. Preserve a locked view.
+Build the subject, its support, a light and the geometry that receives or blocks it. For a tabletop scene, an optional [empty window set](starter.md) provides a starting point.
 
-Build the subject, its support, the light source and the surfaces that receive or block that light. Use physical dimensions. In Blender prefer Cycles with AgX and keep geometry and materials editable. An [empty window set](starter.md) is available for tabletop subjects when it suits the brief.
-
-| If the shot depends on | Make this visible first |
-| --- | --- |
-| An object with weight | A bearing face, overlap or short shadow where it meets the support. If it floats, [separate fit from visibility](assembly.md#can-the-camera-see-the-join). |
-| Sun through an opening | Land the [cast shadow](staging.md) on an illuminated surface. Keep competing highlights away from the subject. |
-| A mirror or puddle | [Check the sightline](blocking.md) through the actual boundary. Let reflected detail change at an exposed edge. |
+| What must read | Before spending samples | In the picture |
+| --- | --- | --- |
+| Weight | [Check the joint](assembly.md#can-the-camera-see-the-join) under load and from the lens. | Follow a short contact shadow into the support. |
+| Light through a gap | [Project both ends and the middle](staging.md) onto the real receiver. | Locate the distinctive outline inside the lit patch, clear of other shadows. |
+| Reflection | [Trace through the finite opening](blocking.md) to the reflected object. | Follow a recognizable edge to where the surface changes. |
+| Worn finish | Model chips that change the silhouette. [Layer the material](surfaces.md) using the physical cause of wear. | Check that a reflection changes width or breaks at the exposed surface. |
 
 ## Spend one preview well
 
-For an unrestricted still with uncertain framing, use one inexpensive preview. In a fresh background process try a third of each dimension and 8 samples. Keep the camera, light and display transform fixed. [Example command](starter.md#optional-framing-preview). Skip this for a one-render limit, films and locked review sets.
+For uncertain framing on an unrestricted still, try [one inexpensive preview](starter.md#optional-framing-preview) in a separate process. Keep the light, camera and view transform. Skip this for a one-render limit, films and locked review sets. Another preview needs a specific unanswered question the current pixels or geometry cannot resolve.
 
-At ordinary size, what reads first? Can you point to each required effect? Resolve empty silhouettes, missing supports or competing light before dressing the set. Another preview needs a new question that the saved pixels or geometry cannot answer.
+Look at the whole image first. If the background reads before the subject, check the brightest edge, focus and silhouette overlap. Fix missing requirements now. At actual size follow a highlight across the most recognizable feature. A smooth tube with a dark stripe where two pieces should turn away from each other needs a modeled return. Fine grain alone cannot split that highlight.
 
-## Finish the picture
+## Finish and review
 
-Model edges that change the outline or catch a highlight. Match [surface scale](surfaces.md) to the real object. Keep shine out of base color. Put abrasion where a hand touches, water below a leak, dust beyond reach. Leave undisturbed surfaces quiet.
+Restore the delivery settings. Save the editable scene and one complete image. For a display-ready sRGB PNG, prepare anonymous pixels and the question together.
 
-Return to delivery settings. Save the scene and one complete image. Check the whole composition and then native detail. Use [one fresh blind reviewer](blind-review.md#neutral-reviewer-brief) per finished round. Check that the repair preserves what already worked. Keep the view stable until the first pass or a user constraint stops work. [Verify the approved pixels](review-log.md#one-photograph) and reopen the scene before handoff.
+```sh
+python3 "$R/scripts/review.py" prepare private/photo.json --still finished.png --brief
+```
+
+Send only the returned `brief` and anonymous picture to one fresh independent reviewer. [Record the actual verdict](review-log.md#one-photograph). On failure, spend the next repair on the strongest visible cause first, then address the remaining findings. Keep the composition. Compare the repaired region and one successful detail in the same view. Stop at the first pass, verify those exact pixels and reopen the scene before handoff.

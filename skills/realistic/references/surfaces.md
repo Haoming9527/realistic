@@ -1,22 +1,78 @@
 # Build the surface at the scale of the photograph
 
-Use [surfaces.py](../scripts/surfaces.py) inside Blender 4.x. It creates editable shader nodes with ordinary local image files. Keep the original scene safe. Choose maps with permission to use them, record the source and check their physical dimensions. Inspect the color map for lighting painted into the scan. Roughness, relief and highlights should follow the moving light.
-
-## Paving with wet and dry areas
-
-Set `skill_dir` to the installed `realistic` folder. Use a qualified import and restore the search path so that the helper names cannot shadow your project modules. Pass your actual filenames, lengths and material slot. The mask is black on sheltered stone, white at saturation and gray where moisture tapers off. It shares the texture coordinates. For a wetness pattern extending over many repeats, connect a separate world-space mask instead.
+Use [surfaces.py](../scripts/surfaces.py) inside Blender 4.x to build editable shaders from nodes or local maps. Work on a copy. Export `R` as the absolute path to the installed `realistic` folder and import once.
 
 ```python
+import os
 import sys
 from pathlib import Path
 import bpy
 
-sys.path.insert(0, str(Path(skill_dir).absolute().parent))
+sys.path.insert(0, str(Path(os.environ["R"]).absolute().parent))
 try:
     from realistic.scripts import surfaces
 finally:
     sys.path.pop(0)
+```
 
+## Bare clay at the foot of a glazed cup
+
+Start with one upright, 100 mm tall cup and its own glazed material. The potter leaves the bottom 3 mm unglazed to keep it from sticking to the kiln shelf. Use the cup's local height to locate that band. Fine clay grain affects only the exposed surface.
+
+```python
+mat = bpy.context.object.active_material
+new, link = mat.node_tree.nodes.new, mat.node_tree.links.new
+coords = new("ShaderNodeTexCoord")
+axes = new("ShaderNodeSeparateXYZ")
+foot = new("ShaderNodeMath")
+grain = new("ShaderNodeTexNoise")
+coords.location, axes.location = (-850, 600), (-630, 600)
+foot.location, grain.location = (-410, 600), (-410, -460)
+link(coords.outputs["Generated"], axes.inputs[0])
+link(axes.outputs["Z"], foot.inputs[0])
+foot.operation = "LESS_THAN"
+foot.inputs[1].default_value = 0.03
+link(coords.outputs["Generated"], grain.inputs["Vector"])
+grain.inputs["Scale"].default_value = 160
+
+clay = surfaces.dry_layer(
+    mat, foot.outputs[0], color=(0.34, 0.15, 0.075), roughness=0.78,
+    height=grain.outputs["Fac"], depth=0.00004,
+)
+```
+
+`dry_layer` mixes the current Surface shader with a second Principled shader and returns the new node. Give it one connected material output and scalar outputs from that material. Coverage clamps to 0–1. Zero keeps the glaze, one exposes clay and gray gives partial coverage. Color is linear RGB. Omit both `height` and `depth` for the mesh normal alone. Here the bump span is 40 µm. Generated coordinates follow the cup when it moves. Use authored UVs for directional grain or a precise repeat.
+
+## Worn paint on a moving handle
+
+Select the handle in Object Mode. Use a single-user mesh and its own painted material with one shared Cycles and Eevee output. Supply a list of weights from 0 to 1 per vertex for each process. Use hand contact for `rub` and sheltered recesses for `dust`. Check there are vertices across each transition. The second layer covers the first wherever their masks overlap.
+
+```python
+obj = bpy.context.object
+mesh, mat = obj.data, obj.active_material
+
+def mask(name, weights):
+    if len(weights) != len(mesh.vertices) or name in mesh.attributes:
+        raise ValueError("Use a fresh name and one weight per vertex")
+    field = mesh.attributes.new(name, "FLOAT", "POINT")
+    field.data.foreach_set("value", weights)
+    attr = mat.node_tree.nodes.new("ShaderNodeAttribute")
+    attr.attribute_name = field.name
+    return attr.outputs["Fac"]
+
+steel = surfaces.dry_layer(mat, mask("Contact", rub), metallic=1,
+                           color=(0.57, 0.59, 0.61), roughness=0.19)
+powder = surfaces.dry_layer(mat, mask("Recess", dust),
+                            color=(0.25, 0.19, 0.13), roughness=0.91)
+```
+
+Reopen a copy. At two frames check that a marked vertex moves in world space while its weights and connected material stay with the handle. For sparse geometry use a UV mask. In the allowed pictures, follow the highlight across the transition. Model any lifted flake that changes the outline.
+
+## Paving with wet and dry areas
+
+Use permitted maps, record their source and verify physical dimensions. Check for lighting baked into the scan. Pass your actual filenames, lengths and material slot. The moisture mask is black on sheltered stone, white at saturation and gray where moisture tapers off. For a pattern extending over many repeats on static paving, connect a separate world-space mask instead.
+
+```python
 p = Path(asset_dir)
 stone = surfaces.scan(
     "Sheltered limestone",

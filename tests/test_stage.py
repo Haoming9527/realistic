@@ -41,7 +41,10 @@ class StageTests(unittest.TestCase):
                 check=False,
             )
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-            self.assertIn("Verified camera, mirror and sunlight", result.stdout)
+            self.assertIn(
+                "Verified camera, mirror and sunlight, including forward shadows",
+                result.stdout,
+            )
 
 
 if __name__ == "__main__":

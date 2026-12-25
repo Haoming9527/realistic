@@ -1,4 +1,4 @@
-"""Build Blender 4.x materials from local maps. All distances are in metres.
+"""Build Blender 4.x materials from local maps or shader nodes. Distances are in metres.
 
 Import inside Blender. The helper neither assigns a material to an object nor
 changes a color space on an image already in use by another shader.
@@ -237,6 +237,86 @@ def relief(material, shader, height, *, depth, strength=0.65, normal=None):
         _wire(material, normal, b.inputs["Normal"])
     _wire(material, b.outputs["Normal"], target)
     return b
+
+
+def dry_layer(
+    material, coverage, *, color, roughness, metallic=0.0, height=None, depth=None
+):
+    """Mix a dry surface into the existing shader. Return its new Principled node.
+
+    Coverage and optional height are scalar outputs in this material. Zero
+    coverage keeps the original surface. Give linear RGB and a height span
+    in metres. The new surface has its own normal, independent of the base.
+    """
+    import bpy
+
+    tree = _tree(material)
+    output = tree.get_output_node("CYCLES")
+    if material.library or output is None or output != tree.get_output_node("EEVEE"):
+        raise ValueError("Choose a local material with one shared surface output")
+    surface = output.inputs["Surface"]
+    links = surface.links
+    if (
+        output.mute
+        or not surface.enabled
+        or surface.link_limit != 1
+        or len(links) != 1
+        or links[0].is_muted
+        or not links[0].is_valid
+    ):
+        raise ValueError("Connect a shader to the active Material Output surface")
+    base = links[0].from_socket
+
+    if (height is None) != (depth is None):
+        raise ValueError("Supply a height output and its depth together")
+    sources = [(base, "SHADER"), (coverage, "VALUE")]
+    if height is not None:
+        depth = positive(depth, "Height span")
+        sources.append((height, "VALUE"))
+    # Blender can silently replace links at the socket limit. A single output
+    # can supply both height and coverage, so count both uses in advance.
+    for socket, kind in sources:
+        if (
+            not isinstance(socket, bpy.types.NodeSocket)
+            or not socket.is_output
+            or socket.id_data != tree
+            or socket.type != kind
+            or not socket.enabled
+            or socket.is_unavailable
+            or len(socket.links) + sources.count((socket, kind)) > socket.link_limit
+        ):
+            raise ValueError(f"Choose an available {kind} output in this material")
+    try:
+        rgb = tuple(unit(v, "Linear RGB") for v in color)
+    except TypeError as exc:
+        raise ValueError("Supply three linear RGB values") from exc
+    if len(rgb) != 3:
+        raise ValueError("Supply three linear RGB values")
+    roughness = unit(roughness, "Roughness")
+    metallic = unit(metallic, "Metallic")
+
+    # Keep the original graph in place. Move only the output to make room.
+    x, y = output.location
+    parent = output.parent
+    while parent:
+        x, y = x + parent.location.x, y + parent.location.y
+        parent = parent.parent
+    mask = _node(material, "Clamp", "Dry coverage", x, y + 230)
+    layer = _node(material, "BsdfPrincipled", "Dry surface", x, y - 180)
+    mix = _node(material, "MixShader", "Base and dry surface", x + 300, y)
+    layer.inputs["Base Color"].default_value = (*rgb, 1.0)
+    layer.inputs["Roughness"].default_value = roughness
+    layer.inputs["Metallic"].default_value = metallic
+    if height is not None:
+        bump = relief(material, layer, height, depth=depth)
+        bump.location = x - 195, y - 660
+    _wire(material, coverage, mask.inputs["Value"])
+    _wire(material, mask.outputs[0], mix.inputs[0])
+    _wire(material, base, mix.inputs[1])
+    _wire(material, layer.outputs[0], mix.inputs[2])
+    _wire(material, mix.outputs[0], surface)
+    output.location.x += 520
+    return layer
 
 
 def wet_coat(

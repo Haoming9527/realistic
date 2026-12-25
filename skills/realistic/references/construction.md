@@ -1,5 +1,15 @@
 # From a place to a set
 
+## Shape the subject
+
+Trace the outline in a real reference. Mark the widest point, one change of direction and a characteristic gap or overlap. Build through those landmarks. Check the proportions and negative space from the working lens. Then follow one cross-section through the feature the viewer will recognize.
+
+- **An intact object** has a construction method. A pressed metal tray turns up into a rolled lip with a return underneath. A flat slab with a round bevel misses the hollow edge. Follow where a window highlight narrows and changes direction.
+- **A broken edge** exposes volume. Cut a wedge from a porcelain skirt, connect both sides with fracture faces and continue the sheltered glaze underneath. Give the exposed ceramic its own [roughness and fine relief](surfaces.md). A flush stain on intact glaze needs no missing volume.
+- **A deposit** builds up where the environment allows. Pack silt on the sheltered side of a paddle's spine and taper it toward the blade. Keep part of the varnish visible. If the ridge would catch the light or change the outline, shape it in the mesh.
+
+For Blender examples, see the turned profile in [ceramic.py](../scripts/window_study/ceramic.py) or the changing sections in [sprig.py](../scripts/window_study/sprig.py). Adapt the construction to your subject. When a feature disappears, check [size, defocus and motion](detail.md) before adding more subdivisions.
+
 ## Solve the view
 
 Establish the ground plane, horizon and two vanishing directions using edges that are actually parallel. A sloping street, a converging roof and a tilted camera produce different clues. Fit a known height and a second dimension at a different depth. Hold a third measurement or silhouette back as a check. Account for a crop, shift lens or panorama before changing the building to fit. A single picture rarely fixes both focal length and distance.

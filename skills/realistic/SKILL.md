@@ -1,31 +1,45 @@
 ---
 name: realistic
-description: "Build or repair photorealistic 3D scenes, Blender photographs, cinematic films and walkable worlds. Use for realistic lighting, materials, camera moves, real locations, CGI cleanup and independent visual review in Blender, Three.js or an existing renderer. Keep ordinary photo edits, flat artwork and UI in their requested medium."
+description: "Build or repair photorealistic 3D scenes, Blender still photographs, cinematic videos and walkable worlds. Use for realistic lighting, materials, camera moves, real locations, CGI cleanup and independent visual review in Blender, Three.js or an existing renderer. Keep ordinary photo edits, flat artwork and UI in their requested medium."
 ---
 
 # Realistic
 
-Work on the requested scene immediately. Keep the user's engine, assets, budget, camera and timing constraints. Save editable source. Open only the route you need.
+Honor the requested medium, assets, camera and timing. Keep editable source in the project. On a deadline [reserve time for a real repair and review](references/local.md#leave-time-for-a-repair). Open only the section you need.
 
-- **[Photograph](references/photograph.md)** — establish the view, subject and light. One finished picture per round.
-- **[Repair](references/diagnosis.md)** — preserve the original shot. Locate the visible fault before changing anything. Use the review rules for the requested medium.
-- **[Film](references/film.md)** — lock two or three representative frame numbers. Render only those stills per round, including all diagnostics. No animation drafts.
-- **[Interactive](references/interactive.md)** — build one navigable space. Capture two or three repeatable views in the application. Test movement separately.
+## Make the first picture count
 
-## Before adding detail
+1. **Name what the viewer must see.** In one sentence place the subject, the requested action or light effect and one detail to preserve. Use the supplied target or [photographs](references/reference.md) for dimensions, light and wear. For a new world, make a concept first when permitted. Keep Blender-only work in Blender.
+2. **Build the subject before its surroundings.** Match its outline, support and [one distinctive cross-section](references/construction.md#shape-the-subject). On a worn boot, broad folds cross the flexing leather and fade toward the stiff toe. Make the highlight follow those folds before adding grain.
+3. **Choose where light falls.** Separate the defining edge from its background. Match the reference's light direction and shadow softness. For a critical shadow or reflection, trace where it lands. Check each requested effect at ordinary viewing size before polishing props.
 
-Use the supplied target or [photographic evidence](references/reference.md) for scale and light. For a new world without a target, make a concept first if permitted. Blender-only work stays in Blender.
+## Start a Blender build
 
-1. **Frame the request.** Identify the single detail that makes the shot unmistakable. Reserve room for it. [Place a critical shadow or reflection](references/staging.md) before building the surrounds.
-2. **Show weight and light.** Trace the subject to its support and the light to the surface it reaches. Make the connection visible at viewing size. [Check a hidden joint](references/assembly.md#can-the-camera-see-the-join) before moving anything.
-3. **Check the brief.** Locate every requested effect in the allowed view. Preserve one successful detail while repairing the weakest one. Open [tools](references/tools.md) only to answer a specific question.
+Set `R` to the absolute directory containing this SKILL.md and export it. In an unfamiliar build, [check dependencies](references/preflight.md) before writing the scene.
 
-## Independent review
+```sh
+blender -b --factory-startup --disable-autoexec -t 1 --python-exit-code 2 -P "$R/scripts/preflight.py"
+```
 
-**Spawn exactly one fresh independent blind-review sub-agent per finished round**, with empty history (`fork_turns="none"` in Codex). Send only anonymous pictures and the [neutral brief](references/blind-review.md#neutral-reviewer-brief). Keep instructions, sources and prior results private. [Prepare copies and the brief together](references/review-log.md#get-the-neutral-question) with `review.py prepare --brief` if useful.
+Use Cycles and AgX for new offline work when appropriate. Preserve locked settings. Use the installed helpers directly where they save work.
 
-Require a verdict for each view and overall. For CGI, request the three to five strongest tells, fewer if fewer exist. Each needs a location, evidence, physical explanation, specific correction and visible check.
+- **Light placement** · [Predict the cast shadow, aim sunlight or frame a reflection](references/staging.md) before rendering.
+- **Contact** · [Separate a real gap from an occluded join](references/assembly.md#can-the-camera-see-the-join).
+- **Materials** · [Layer dry deposits, wet finishes or standing water](references/surfaces.md). Give the exposed material its own response to light.
 
-**Repair and repeat until every view and the set pass together. No fixed round limit.** [Record what changed](references/learning.md). When a flaw returns, test a different cause. Never seek another verdict on identical pictures. Stop at the first pass. Honor user limits. Report interrupted or unavailable review honestly. Measurements and self-review cannot grant approval.
+## Choose one route
 
-Deliver the approved photograph unchanged. Render the full film once after approval and [check the encode](references/delivery.md). Include source, credits, checks, verdicts and limits. Run [comparisons](references/comparison.md) only when requested.
+- [Photograph](references/photograph.md) · one finished picture per round.
+- [Film](references/film.md) · only two or three locked stills per round, including diagnostics. No animation drafts. For keyframes alone, review the requested views together at delivery size and stop there.
+- [Interactive](references/interactive.md) · one working space and two or three repeatable views in the application.
+- [Repair](references/diagnosis.md) · locate the cause in the original shot. Keep the review rules for that medium.
+
+## Review the actual pictures
+
+**Spawn exactly one fresh independent blind-review sub-agent per finished round.** Start with empty history (`fork_turns="none"` in Codex). Send only anonymous pictures and the [neutral brief](references/blind-review.md#neutral-reviewer-brief). Use the [one-step preparation](references/review-log.md#get-the-neutral-question) if helpful. Check fidelity to the user's request yourself.
+
+Record the verdict per view and overall. For each of the three to five strongest faults, fewer if fewer exist, require a location, evidence, explanation, suggested repair and visible check. Fix the most consequential first. Recheck that region and the protected detail. If a fault returns, [test another cause](references/learning.md#when-feedback-repeats).
+
+**Repeat until the first pass across all views and the set. No fixed round limit.** Never seek a new verdict on unchanged pictures. Respect user limits. Report blocked or unfinished review. Self-review cannot grant approval.
+
+Deliver approved stills unchanged. For a requested film, render once after approval and [verify playback](references/delivery.md). Include source, credits, evidence and limits. [Compare workflows](references/comparison.md) only on request.

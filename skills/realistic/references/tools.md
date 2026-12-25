@@ -4,6 +4,7 @@ Run examples from the installed skill directory, or use the full path of the hel
 
 ## Set up the shot
 
+- [Inspect a Blender build](preflight.md) for available modules, denoising and shader inputs before writing a builder.
 - [Stage a reflection or a shadow](staging.md) from a desired point in the picture. Solve a gap, subject position or light direction in world space.
 - [Locate an obstruction](blocking.md) on the way to the subject or the light. Check the reflection in the same camera.
 - [Check a joint](assembly.md#can-the-camera-see-the-join) on the mesh and from the camera before moving a subject that appears to float.

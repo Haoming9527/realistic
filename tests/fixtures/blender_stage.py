@@ -93,7 +93,8 @@ plane("Floor", path.hit)
 caster = plane("Hub", hub)
 bpy.ops.object.light_add(type="SUN")
 sun = bpy.context.object
-sun.rotation_euler = aim.direction.to_track_quat("Z", "Y").to_euler()
+sun.rotation_mode = "ZYX"
+sun.rotation_euler = aim.direction.to_track_quat("Z", "Y").to_euler(sun.rotation_mode)
 
 
 def lit():
@@ -105,6 +106,9 @@ def lit():
 view = lit()
 check.assertGreater(view["rays"], 0)
 check.assertEqual(view["blockers"], [("Hub", view["rays"])])
+landed = stage.shadow(scene, graph(), {"hub": hub}, floor, sun)["points"]["hub"]
+check.assertEqual((landed["state"], landed["object"]), ("clear", "Floor"))
+check.assertLess((Vector(landed["uv"]) - Vector(uv)).length, 1e-5)
 caster.location.x += 1
 check.assertEqual(lit()["lit"], view["rays"])
 
@@ -138,4 +142,214 @@ for depth, error in ((-1, "behind"), (0.01, "clip"), (2000, "clip")):
 scene.render.use_border = True
 with check.assertRaisesRegex(ValueError, "uncropped"):
     stage.reflection(scene, graph(), uv, floor)
-print("Verified camera, mirror and sunlight")
+
+
+def matrix_uv(scene, point):
+    # Independent control through Blender's homogeneous projection matrix.
+    camera = scene.camera.evaluated_get(graph())
+    r = scene.render
+    projection = camera.calc_matrix_camera(
+        graph(),
+        x=r.resolution_x,
+        y=r.resolution_y,
+        scale_x=r.pixel_aspect_x,
+        scale_y=r.pixel_aspect_y,
+    )
+    clip = projection @ camera.matrix_world.inverted() @ Vector((*point, 1))
+    return (1 + clip.x / clip.w) / 2, (1 - clip.y / clip.w) / 2
+
+
+def close(actual, expected):
+    check.assertLess((Vector(actual) - Vector(expected)).length, 1e-5)
+
+
+def check_forward(projection):
+    scene = setup(projection, (0, 0, 5), (0, 0, 0))
+    scene.camera.data.clip_start, scene.camera.data.clip_end = 1, 6
+    slope = ((0, 0, 0), (0, -3, 3))
+    target = Vector((0.9, 0.2, 0.2))
+    ramp = plane("Ramp", target, pi / 4)
+    bpy.ops.object.light_add(type="SUN", rotation=(0, pi / 4, 0))
+    sun = bpy.context.object
+    sun.scale.z = 2
+    anchors = {
+        "tip": target + Vector((1, 0, 1)),
+        "miss": (0.5, 0.5, 1.5),
+        "outside": (20, 1, 2),
+        "below": (0, 1, 0),
+    }
+
+    def cast():
+        return stage.shadow(scene, graph(), anchors, slope, sun)
+
+    report = cast()
+    points = report["points"]
+    tip = points["tip"]
+    check.assertEqual((tip["state"], tip["object"]), ("clear", "Ramp"))
+    close(tip["world"], target)
+    close(tip["uv"], matrix_uv(scene, target))
+    close(
+        stage.sunlight(scene, graph(), tip["uv"], slope, through=anchors["tip"]).hit,
+        target,
+    )
+    check.assertEqual(points["miss"]["state"], "no_surface")
+    check.assertIsNone(points["miss"]["object"])
+    check.assertEqual(points["outside"]["state"], "offscreen")
+    check.assertEqual(points["below"]["state"], "below_plane")
+    check.assertIsNone(points["below"]["world"])
+    left, _ = matrix_uv(scene, (-0.5, 0.5, 0.5))
+    right, top = matrix_uv(scene, (19, 1, 1))
+    close(report["bounds"], (left, top, right, tip["uv"][1]))
+    check.assertGreater(right, 1)
+
+    # Use the actual line to the tip. In ortho it misses the camera origin.
+    eye = Vector((0, 0, 5)) if projection == "PERSP" else Vector((0.9, 0.2, 5))
+    plane("Before near clip", eye.lerp(target, 0.1))
+    plane("Behind ramp", eye.lerp(target, 1.1))
+    screen = plane("Screen", eye.lerp(target, 0.5))
+    blocked = cast()["points"]["tip"]
+    check.assertEqual((blocked["state"], blocked["object"]), ("occluded", "Screen"))
+    check.assertEqual(cast()["bounds"], report["bounds"])
+    screen.hide_render = True
+    check.assertEqual(cast()["points"]["tip"]["object"], "Ramp")
+    screen.hide_render, screen.visible_camera = False, False
+    check.assertEqual(cast()["points"]["tip"]["object"], "Ramp")
+
+    # Marks resting on a rotated mesh can round just below its world plane.
+    ramp.rotation_euler = (0.2, -0.16, 0.25)
+    matrix = ramp.evaluated_get(graph()).matrix_world
+    surface = (matrix.translation, matrix.col[2].xyz)
+    contacts = {str(x): matrix @ Vector((x, 0, 0)) for x in (-0.1, 0.1)}
+    contacts["below"] = matrix @ Vector((0, 0, -0.001))
+    samples = stage.shadow(scene, graph(), contacts, surface, sun)["points"]
+    check.assertEqual(samples["below"]["state"], "below_plane")
+    for name in ("-0.1", "0.1"):
+        close(samples[name]["world"], contacts[name])
+        check.assertEqual(samples[name]["object"], "Ramp")
+
+    sun.rotation_euler.y = 0
+    for depth, state in (
+        (0, "behind_camera"),
+        (-1, "behind_camera"),
+        (0.5, "near_clip"),
+        (1, "no_surface"),
+        (6, "no_surface"),
+        (7, "far_clip"),
+    ):
+        point = (0, 0, 5 - depth)
+        clipped = stage.shadow(scene, graph(), {"p": point}, (point, (0, 0, 1)), sun)
+        sample = clipped["points"]["p"]
+        check.assertEqual(sample["state"], state)
+        check.assertEqual(sample["world"], point)
+        check.assertEqual(sample["uv"] is None, depth <= 0)
+        check.assertEqual(clipped["bounds"] is None, state != "no_surface")
+
+
+check_forward("PERSP")
+check_forward("ORTHO")
+
+
+def check_translated_set(offset):
+    scene = setup("PERSP", (offset, 0, 5), (0, 0, 0))
+    bpy.ops.object.light_add(type="SUN")
+    sun = bpy.context.object
+    tile = plane("Tile", (offset, 0, -0.005))
+
+    def cast():
+        anchors = {"tip": (offset, 0, 1)}
+        return stage.shadow(scene, graph(), anchors, floor, sun)["points"]["tip"]
+
+    check.assertEqual(cast()["state"], "no_surface")
+    tile.location.z = 0.005
+    check.assertEqual(cast()["state"], "occluded")
+    tile.location.z = 0
+    check.assertEqual(cast()["state"], "clear")
+    screen = plane("Blind", (offset, 0, 0.01))
+    screen.hide_render = True
+    check.assertEqual(cast()["object"], "Tile")
+
+
+def check_slope():
+    scene = setup("PERSP", (0, 0, 5), (0, 0, 0))
+    bpy.ops.object.light_add(type="SUN")
+    sun = bpy.context.object
+    marks = {"tip": (0, 0, 0.001), "below": (0, 0, -0.001)}
+    for d in (0, 1000):
+        slope = ((0, d, d), (0, -1, 1))
+        shadow = stage.shadow(scene, graph(), marks, slope, sun)["points"]
+        close(shadow["tip"]["world"], (0, 0, 0))
+        check.assertEqual(shadow["below"]["state"], "below_plane")
+
+
+def check_collections():
+    scene = setup("PERSP", (0, 0, 5), (0, 0, 0))
+    bpy.ops.object.light_add(type="SUN")
+    sun = bpy.context.object
+    tile = plane("Tile", (0, 0, 0))
+    post = plane("Post", (0, 0, 1))
+    group = bpy.data.collections.new("Hidden")
+    subgroup = bpy.data.collections.new("Child")
+    scene.collection.children.link(group)
+    group.children.link(subgroup)
+    subgroup.objects.link(post)
+    scene.collection.objects.unlink(post)
+
+    def cast():
+        anchors = {"tip": (0, 0, 1)}
+        return stage.shadow(scene, graph(), anchors, floor, sun)["points"]["tip"]
+
+    check.assertEqual(cast()["object"], "Post")
+    group.hide_render = True
+    check.assertEqual(cast()["object"], "Tile")
+    scene.collection.objects.link(post)
+    check.assertEqual(cast()["object"], "Post")
+    scene.collection.objects.unlink(post)
+    subgroup.objects.link(tile)
+    scene.collection.objects.unlink(tile)
+    check.assertEqual(cast()["state"], "no_surface")
+
+
+check_translated_set(0)
+check_translated_set(10000)
+check_slope()
+check_collections()
+scene = setup("PERSP", (0, 0, 5), (0, 0, 0))
+anchors = {"tip": (0, 0, 1)}
+plane("Tile", (0, 0, 0))
+bpy.ops.object.light_add(type="SUN")
+sun = bpy.context.object
+for frame, x, angle in ((1, 0, 0), (12, 0.25, pi / 4)):
+    scene.camera.location.x = x
+    scene.camera.keyframe_insert("location", frame=frame)
+    sun.rotation_euler.y = angle
+    sun.keyframe_insert("rotation_euler", frame=frame)
+for frame, x in ((1, 0), (12, -1)):
+    scene.frame_set(frame)
+    report = stage.shadow(scene, graph(), anchors, floor, sun)
+    check.assertEqual(report["frame"], frame)
+    check.assertEqual(
+        report["points"]["tip"]["state"], "clear" if frame == 1 else "no_surface"
+    )
+    check.assertEqual(report["points"]["tip"]["object"], "Tile" if frame == 1 else None)
+    close(report["points"]["tip"]["world"], (x, 0, 0))
+    close(report["points"]["tip"]["uv"], matrix_uv(scene, (x, 0, 0)))
+    same_floor = ((1e6, 0, 0), (0, 0, 1))
+    check.assertEqual(stage.shadow(scene, graph(), anchors, same_floor, sun), report)
+
+for bad in ({}, {"tip": (1, 2)}, {"tip": (0, 1, float("nan"))}):
+    with check.assertRaises(ValueError):
+        stage.shadow(scene, graph(), bad, floor, sun)
+with check.assertRaisesRegex(ValueError, "Sun light"):
+    stage.shadow(scene, graph(), anchors, floor, scene.camera)
+sun.animation_data_clear()
+for angle, error in ((pi / 2, "grazes"), (pi, "above")):
+    sun.rotation_euler.y = angle
+    with check.assertRaisesRegex(ValueError, error):
+        stage.shadow(scene, graph(), anchors, floor, sun)
+ceiling = ((0, 0, 2), (0, 0, -1))
+back = stage.shadow(scene, graph(), anchors, ceiling, sun)
+check.assertEqual(back["points"]["tip"]["state"], "backface")
+sun.scale.z = 0
+with check.assertRaisesRegex(ValueError, "nonzero"):
+    stage.shadow(scene, graph(), anchors, floor, sun)
+print("Verified camera, mirror and sunlight, including forward shadows")

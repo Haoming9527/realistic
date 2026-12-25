@@ -55,6 +55,12 @@ class Surfaces(unittest.TestCase):
     def test_invalid_inputs_leave_existing_material_intact(self):
         self.blender("invalid")
 
+    def test_dry_layers_survive_reopen_without_images(self):
+        self.blender("layers")
+
+    def test_invalid_dry_layers_leave_graph_intact(self):
+        self.blender("invalid-layers")
+
 
 def near(actual, expected):
     assert isclose(actual, expected, rel_tol=1e-6), (actual, expected)
@@ -71,6 +77,120 @@ def shader(mat):
     bsdf = source(output, "Surface").node
     assert bsdf.type == "BSDF_PRINCIPLED"
     return bsdf
+
+
+def check_layers(bpy):
+    obj = bpy.data.objects["Cube"]
+    scene = bpy.context.scene
+    scene.frame_set(12)
+    near(obj.location.x, 7)
+    scene.frame_set(1)
+    near(obj.location.x, 0)
+    tree = obj.active_material.node_tree
+    output = tree.get_output_node("ALL")
+    assert source(output, "Volume").node.type == "VOLUME_ABSORPTION"
+    assert source(output, "Displacement").node.type == "DISPLACEMENT"
+    assert not any(n.type == "TEX_IMAGE" for n in tree.nodes)
+
+    def unpack(mix, attribute, rgb, roughness, metallic):
+        assert mix.type == "MIX_SHADER"
+        clamp = source(mix, 0).node
+        assert clamp.type == "CLAMP"
+        near(clamp.inputs["Min"].default_value, 0)
+        near(clamp.inputs["Max"].default_value, 1)
+        mask = source(clamp, "Value")
+        assert mask.name == "Fac" and mask.node.attribute_name == attribute
+        layer = source(mix, 2).node
+        assert layer.type == "BSDF_PRINCIPLED"
+        rgba = layer.inputs["Base Color"].default_value
+        for actual, expected in zip(rgba, (*rgb, 1)):
+            near(actual, expected)
+        near(layer.inputs["Roughness"].default_value, roughness)
+        near(layer.inputs["Metallic"].default_value, metallic)
+        return source(mix, 1).node, layer
+
+    wear, dust = unpack(
+        source(output, "Surface").node, "Sheltered dust", (0.25, 0.19, 0.14), 0.82, 0
+    )
+    paint, metal = unpack(wear, "Wear", (0.55, 0.56, 0.57), 0.34, 1)
+    assert source(tree.nodes["Original finish"], "Surface").node == paint
+    assert source(paint, "Roughness").node.type == "VALUE"
+    assert not metal.inputs["Normal"].is_linked
+    bump = source(dust, "Normal").node
+    assert bump.type == "BUMP" and bump != source(paint, "Normal").node
+    assert not bump.inputs["Normal"].is_linked
+    near(bump.inputs["Distance"].default_value, 0.003)
+    grain = source(bump, "Height")
+    assert grain.name == "Fac" and grain.node.type == "TEX_NOISE"
+    assert source(grain.node, "Vector").name == "Generated"
+
+
+def check_invalid_layers(bpy, s):
+    check = unittest.TestCase()
+    mat = s.water()
+    tree = mat.node_tree
+    new = tree.nodes.new
+    shader_node = shader(mat)
+    output = tree.get_output_node("ALL")
+    surface = output.inputs["Surface"]
+    value = new("ShaderNodeValue").outputs[0]
+    foreign = s.water().node_tree.nodes.new("ShaderNodeValue").outputs[0]
+    hidden = new("ShaderNodeMix")
+    hidden.data_type = "RGBA"
+
+    def snapshot():
+        return (
+            [(n.as_pointer(), tuple(n.location)) for n in tree.nodes],
+            [(link.as_pointer(), link.is_muted) for link in tree.links],
+        )
+
+    def reject(mask=value, **kwargs):
+        before = snapshot()
+        opts = {"color": (0.1, 0.2, 0.3), "roughness": 0.8, **kwargs}
+        with check.assertRaises(ValueError):
+            s.dry_layer(mat, mask, **opts)
+        assert before == snapshot()
+
+    for invalid in (
+        None,
+        0.5,
+        foreign,
+        shader_node.inputs["Roughness"],
+        shader_node.outputs[0],
+        new("ShaderNodeRGB").outputs[0],
+        new("ShaderNodeTexCoord").outputs["Generated"],
+        hidden.outputs[0],
+    ):
+        reject(invalid)
+        reject(height=invalid, depth=0.001)
+    for bad_color in (None, 0.2, (0.1,), (0, 0, 0, 1), (True, 0, 1), (0, 0, 1.1)):
+        reject(color=bad_color)
+    reject(roughness=float("nan"))
+    reject(metallic=-0.1)
+    reject(height=value)
+    reject(height=value, depth=0)
+    reject(height=value, depth=float("inf"))
+    value.link_limit = 1
+    reject(height=value, depth=0.001)
+    value.link_limit = 4095
+    for target in ("EEVEE", "CYCLES"):
+        output.target = target
+        reject()
+    output.target = "ALL"
+    second = new("ShaderNodeOutputMaterial")
+    second.target = "CYCLES"
+    reject()
+    tree.nodes.remove(second)
+    surface.links[0].is_muted = True
+    reject()
+    tree.links.new(value, surface)
+    reject()
+    tree.links.remove(surface.links[0])
+    reject()
+    tree.nodes.remove(output)
+    reject()
+    mat.use_nodes = False
+    reject()
 
 
 def check_graphs(materials):

@@ -7,7 +7,14 @@ import bpy
 
 sys.path.insert(0, str(Path(__file__).parent))
 import surfaces as s
-from test_surfaces import check_graphs, check_invalid, shader, source
+from test_surfaces import (
+    check_graphs,
+    check_invalid,
+    check_invalid_layers,
+    check_layers,
+    shader,
+    source,
+)
 
 blend = Path(__file__).with_name("surfaces.blend")
 maps = Path(__file__).with_name("maps")
@@ -68,8 +75,62 @@ def build():
     bpy.ops.wm.save_as_mainfile(filepath=str(blend))
 
 
+def build_layers():
+    """Expose metal through paint, then dust only the sheltered areas."""
+    bpy.context.scene.unit_settings.scale_length = 0.01
+    obj = bpy.data.objects["Cube"]
+    obj.keyframe_insert("location", frame=1)
+    obj.location.x = 7
+    obj.keyframe_insert("location", frame=12)
+    mat = bpy.data.materials.new("Painted steel")
+    mat.use_nodes = True
+    obj.active_material = mat
+    tree = mat.node_tree
+    new, link = tree.nodes.new, tree.links.new
+    paint = shader(mat)
+    output = tree.get_output_node("ALL")
+    alternate = new("ShaderNodeOutputMaterial")
+    alternate.name = "Original finish"
+    link(paint.outputs[0], alternate.inputs["Surface"])
+    link(new("ShaderNodeValue").outputs[0], paint.inputs["Roughness"])
+    link(new("ShaderNodeBump").outputs[0], paint.inputs["Normal"])
+    link(new("ShaderNodeDisplacement").outputs[0], output.inputs["Displacement"])
+    link(new("ShaderNodeVolumeAbsorption").outputs[0], output.inputs["Volume"])
+
+    def mask(name, index):
+        data = obj.data.attributes.new(name, "FLOAT", "POINT")
+        data.data[index].value = 1
+        node = new("ShaderNodeAttribute")
+        node.attribute_name = name
+        return node.outputs["Fac"]
+
+    metal = s.dry_layer(
+        mat, mask("Wear", 1), color=(0.55, 0.56, 0.57), roughness=0.34, metallic=1
+    )
+    grain = new("ShaderNodeTexNoise")
+    link(new("ShaderNodeTexCoord").outputs["Generated"], grain.inputs["Vector"])
+    dust = s.dry_layer(
+        mat,
+        mask("Sheltered dust", 5),
+        color=(0.25, 0.19, 0.14),
+        roughness=0.82,
+        height=grain.outputs["Fac"],
+        depth=0.00003,
+    )
+    assert source(source(output, "Surface").node, 2).node == dust
+    assert source(metal.outputs[0].links[0].to_node, 1).node == paint
+
+
 action = sys.argv[-1]
-if action == "reopen":
+if action == "layers":
+    build_layers()
+    check_layers(bpy)
+    bpy.ops.wm.save_as_mainfile(filepath=str(blend))
+    bpy.ops.wm.open_mainfile(filepath=str(blend))
+    check_layers(bpy)
+elif action == "invalid-layers":
+    check_invalid_layers(bpy, s)
+elif action == "reopen":
     assert not maps.exists()
     bpy.ops.wm.open_mainfile(filepath=str(blend))
     check_graphs(bpy.data.materials)

@@ -1,43 +1,35 @@
 # A film through a place
 
-Use [observed render times](local.md) to budget the job. Use the [cue sheet and simulation checks](timing.md) to keep effects and sound on the shot clock. Check [camera movement](motion.md) numerically when previews are limited.
+## Lock the edit
 
-## Establish the edit
+[For an existing sequence](cinema.md#refine-an-existing-sequence), save the original. Match the subject, shot boundaries, camera transforms, lens, focus, horizon, crop and pace. Read a reference clip for changes of scale, near edges crossing far landmarks and what each cut reveals. Describe uncertainty when inferring a camera.
 
-For a live-action target, choose the relevant workflow in [cinema.md](cinema.md) and read [blind-review.md](blind-review.md) first. The stills-only limit governs testing, budgeting and review until the frames pass. Keep a timing sheet and check curves without rendering a draft. See [motion.md](motion.md) for portable camera moves and timestamped feedback.
+[For a new place](cinema.md#build-a-new-place), block real dimensions and the path before detail. Choose where a foreground object will reveal the subject and where the eye should land. Give the subject its recognizable silhouette, thickness and support. Continue the set around corners and behind the camera for reflections. Preserve single takes.
 
-Read a supplied clip for **relationships**. Count cuts and changes of altitude or scale. Watch how a near edge crosses a far landmark, what disappears and what the next shot reveals. Hear where accents and quiet fall. A compressed reference rarely establishes the exact lens or speed. Preserve its useful visual grammar while building an original scene and sound.
+Record inclusive shot frames, sensor, lens, focus target, landmarks and intended action. Specify exact frame rate, raster, color output and audio clock. At 24 fps, frames 1 through 480 play for 20 seconds. The first and last poses are 479/24 seconds apart. [Plan picture and sound](timing.md) on one timeline.
 
-Design the cut as a journey. For example, approach down a wet street, pass behind an awning, follow a reflection to a lit doorway, then turn to see the street from inside. Let scale, direction, geography, light or a sound bridge connect each cut. Do not impose a montage on a requested single take.
+## Check the path without rendering
 
-Record each shot's inclusive first and last frames, camera position and target, sensor, lens, focus, intended motion, foreground crossing and endpoint. Choose an edition with exact rational frame rate, raster, color output, audio clock and duration. Validate contiguous coverage. At 24 fps, 1 through 480 lasts 20 seconds, while the gap between the first and last poses is 479/24 seconds. Round cumulative audio boundaries once, then take differences. Avoid duplicating an endpoint when concatenating.
+Evaluate motion at endpoints, crossings, turns and between keys. [Measure screen travel](motion.md), horizon, collisions, focus and contact. Watch for a foreground edge crossing too fast, a pause at every key or foot sliding under load. Extend curves for shutter samples within shots. Never blur across cuts. For a moving highlight or shadow, [recheck its path](staging.md) with updated transforms.
 
-Block the camera in world units at final timing. Extend curves beyond cuts for shutter sampling. Use continuity in world speed and rotation rather than stopping the camera at every key. Focus on a real target. A moving shot can begin in motion. Track a stable landmark and check the speed of foreground edges in pixels per frame. Check collisions, horizon, roll, focus breathing, moving actors and strobing. Use motion samples around the correct instant. Never blur across a cut.
+## Review just two or three stills
 
-## Direct the action
+Lock two or three frame numbers that expose near detail, hard lighting and wide repetition. **These are the entire render allowance per round**, including diagnostics. Keep full framing, materials, shutter and display transform. Use 720p or 1080p and reduce samples before changing the look. No rough animation or extra angles.
 
-For a film about a place, identify the landmark, its surroundings and the path the eye should take through them. Look at the full picture at playback size. Is the first thing you notice the intended subject? If the foreground competes for attention, check relative brightness, overlapping silhouettes and focus distance against the story. Respect any locked framing and lens choices.
+Read device, denoising and effective settings from the allowed work. [Estimate cost](local.md) from setup, sampling, output and grading. A small preview cannot certify a faster production profile.
 
-When the same peripheral issue returns after a detailed repair, reconsider how the whole shot reads. For example, a highlight behind two visitors can join them into a single silhouette. A little separation in depth or a more plausible direction for the light may help both. Keep the blind review independent and record any issue that remains. Never crop the review, obscure the problem with a filter or weaken the pass criteria.
+At playback size check what reads first. At native size follow contact, reflected detail and light falloff. If the foreground competes with the subject, check overlapping silhouettes, brightness and focus. Preserve locked choices. Prepare display-ready sRGB PNGs with the same dimensions.
 
-Decide which way each person is looking and why. A skater passing a lit tree might turn to look up at it. When the subject is the place and the performance is yours to direct, that turn can guide the viewer to the main subject. If the brief needs a readable expression or a specific pose, keep it visible and resolve the likeness.
+```sh
+python3 "$R/scripts/review.py" prepare private/review.json --frame 24 near.png --frame 81 wide.png --brief
+```
 
-When a change of staging is allowed, let the head lead the shoulders. Keep the weight on the supporting foot and check the action before and after the turn. To keep a face out of view, test sightlines from the moving lens to the eyes, nose and mouth throughout the shot, including entrances, reflections and the ends of the shutter interval. Avoid changing the lens or smearing the image to hide an unresolved detail.
+Substitute your locked numbers. Send only the returned question and anonymous pictures to one fresh independent reviewer. [Record the actual decision](review-log.md#record-the-actual-decision). Repair and repeat on the same frames until all views and the set pass together. Also verify every requested effect yourself. Report any user exception and its scope.
 
-## Pay for the right things
+## Render once and check playback
 
-Before committing a long render, test the actual executable and dependencies on one of the permitted frames. Verify device, denoiser and effective overrides separately. In Blender, inspect evaluated transforms, animation overrides, shutter, sample limit, adaptive threshold, passes and view transform at the frame. A device name in preferences alone proves little.
+Freeze the approved settings, assets, grading and dependencies. Render the full sequence once. Save raw frames, developed frames and audio separately. [Validate each output](tools.md) before reusing it. Resume only missing or invalid frames.
 
-Measure launch through the first verified picture and subsequent pictures in the same process. In a blind round use only the selected keyframes. Include load, scene updates, acceleration structures, sampling, output, denoising, grading and I/O. Include a demanding view in the sample. Project a range with sample count and reserve time for failed frames, audio, encoding and playback. A different scene, filter or render size needs recalibration. Avoid unrequested remote spending.
+Inspect the first and last frames, consecutive frames through the hardest movement and a moment withheld from tuning. Watch the encode at speed for flicker, slipping textures, exposure jumps, strobing and cut errors. Listen across both ends and the transitions. Use original or cleared audio. [Check frame count, timestamps and decoded sound](delivery.md). Fix packaging from cached pictures and tracks. Verify any hosted copy separately.
 
-If setup dominates, batch static geometry and keep the process alive. If sampling dominates, reduce unnecessary light paths and test variance on a matched crop. If memory dominates, inspect evaluated instances, duplicate materials, peak allocations and processes sharing the device. After a material quality change recheck a representative view within the review budget. Inspect motion on the completed movie. A quick preview does not sign off a different final profile.
-
-## Protect the work
-
-Keep scene inputs, raw pictures, developed pictures, sound and encode separate. Fingerprint the **dependencies of each stage**, including external textures, effective device and settings, scripts and native filters. Publish a frame atomically with a checksum receipt last. Skip only fresh, validated outputs. A crash during grading should leave the raw picture reusable. Missing audio or a broken container needs a new mix or encode. See [tools.md](tools.md) for helpers.
-
-Review the shot at the first, most revealing and last frames, then several consecutive frames through a hard moment. Look at native-size crops of a highlight, joint, support and moving silhouette. Check one view or instant withheld from tuning. For a live-action brief the independent review of stills happens before this step. Keep notes by shot and edition. Separate technical pass, visual judgment and any user exception.
-
-When sound is requested or appropriate, match perspective and action. Use original or cleared material, keep stereo and headroom, and listen to the edit including both ends. Verify frame count, presentation times and decoded audio on the final deliverable. Watch the encoded result at speed. Inspect the hosted copy separately if distribution is in scope.
-
-[Inspect the finished encode](delivery.md) for unintended black frames. Compare a web copy with its master when timing or sound should match.
+Reopen the [editable source](cinema.md#handoff). Include the movie, dependencies, credits, actual findings and changes, settings and outstanding limits.
