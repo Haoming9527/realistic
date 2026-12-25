@@ -273,7 +273,12 @@ class Gallery(unittest.TestCase):
                     links,
                     [URL + "threejs/hangar-v2/" + side + "/" for side in ("without", "with")],
                 )
-            self.assertEqual(page.locator("#logs").is_visible(), scene == "demo")
+            logs = page.locator("#logs")
+            self.assertTrue(logs.is_visible())
+            name = {"demo": "station", "pier": "harbor", "hangar": "first-flight", "studio": "pottery-studio"}[scene]
+            release = f"https://github.com/Haoming9527/realistic/releases/tag/{name}-logs-v1"
+            self.assertEqual(logs.get_attribute("href"), release)
+            self.assertIn(release, (folder / "README.md").read_text())
             self.assertEqual(page.locator("#reveal").count(), 1)
             self.assertEqual(
                 page.locator(".protocol p").all_text_contents(),
