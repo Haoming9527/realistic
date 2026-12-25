@@ -44,7 +44,7 @@ Two fresh GPT-6.3 Astra Low sessions got this single line. Only the second had R
 
 The blind reviewer strongly preferred the Realistic image for photographic realism and overall. The steam connects to the chimney, the carriage has visible depth and the sunrise breaks across the wet paving. Both images still looked computer-generated.
 
-The first session worked solo. The second used four construction helpers and four independent reviewers. The sessions chose different settings and used different amounts of compute. Another run can differ.
+Neither session had a reference image or a time limit. The Realistic run used more compute. This is one comparison, and results can vary.
 
 [Drag the comparison slider](https://haoming9527.github.io/realistic/#demo) · [View Codex logs](https://github.com/Haoming9527/realistic/releases/tag/station-logs-v1) · [All benchmarks](benchmarks/)
 
