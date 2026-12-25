@@ -41,7 +41,6 @@ a:not(.pill,.brand):hover,.brief button:hover,summary:hover{text-decoration:unde
 h1{font-size:min(8.5vw,14.1svh,130px);margin:.2em 0 .25em;line-height:.95}
 em{font-weight:400}
 .night h1 em,.finish em{color:var(--gold)}
-.intro p{max-width:min(440px,39vw);font-size:clamp(17px,1.42vw,22px);line-height:1.52;color:#d4e1e4;text-wrap:pretty}
 .quick,.install{margin-top:clamp(22px,4svh,40px);background:#0014248a;border:1px solid #b1d4e145;border-radius:10px;width:max-content;color:#fffbf1;font-size:clamp(12px,1vw,16px);padding:0 18px;min-height:54px;gap:20px}
 .quick:hover,.install:has(button:hover){border-color:var(--gold)}
 .quick svg,.install svg,.install span{color:var(--gold);width:19px;height:19px}
@@ -60,7 +59,7 @@ code{font-family:ui-monospace,'SFMono-Regular',Consolas,monospace}
 .travel .front,.travel .vista{position:absolute;inset:0;height:100%}
 .travel .vista{pointer-events:none;aspect-ratio:auto;background:none}
 .travel .marker{bottom:100svh}
-.travel .vista img{will-change:transform}
+.travel .vista img{will-change:transform,opacity}
 .travel .hero-art{will-change:transform}
 .rule{border-bottom:1px solid #0c344343;min-height:52px}
 .rule span{gap:12px}
@@ -182,10 +181,9 @@ footer.wrap{width:100%;padding:28px max(var(--gutter),calc(50% - 656px));border-
   :root{--gutter:6vw}
   .front{height:max(700px,100svh)}
   .intro{margin:clamp(15px,4svh,60px) auto 0;text-align:center}
-  .intro p{margin:auto;font-size:clamp(15px,3.8vw,18px);max-width:min(100%,400px);line-height:1.45;text-wrap:balance}
   .intro .eyebrow{justify-content:center;font-size:10px;letter-spacing:.14em;gap:8px}
   h1{font-size:min(16vw,9.5svh,100px);margin:.28em 0}
-  .intro .quick{display:none}
+  .intro .quick{margin:clamp(17px,3svh,26px) auto 0;font-size:clamp(10px,3.34vw,15px);min-height:48px;padding:0 11px;gap:10px}
   .hero-art{left:50%;top:auto;bottom:-4%;translate:-50% 0;width:min(117vw,55svh);mask-image:linear-gradient(transparent,#000 8%,#000 94%,transparent)}
   .prologue h2{font-size:min(14.4vw,84px)}
   .prologue .eyebrow{font-size:10px}
@@ -228,8 +226,7 @@ footer.wrap{width:100%;padding:28px max(var(--gutter),calc(50% - 656px));border-
 @media(max-height:650px) and (min-aspect-ratio:1/1){
   .front{height:max(460px,100svh)}
   h1{font-size:min(7.8vw,13svh)}
-  .intro p{font-size:15px}
-  .quick{display:none}
+  .quick{min-height:44px;margin-top:14px}
 }
 @media(prefers-reduced-motion:reduce){
   *{transition:none!important}
@@ -239,17 +236,21 @@ footer.wrap{width:100%;padding:28px max(var(--gutter),calc(50% - 656px));border-
 .vista img{object-position:50% 86%}
 .travel .vista img{inset:50% auto auto 50%;translate:-50% -50%;width:1920px;height:1460px;max-width:none}
 .travel .prologue{opacity:0}
-.travel .vista{background:#f9b672}
 .prologue:before{content:"";position:absolute;inset:-50% -10vw -10svh;background:linear-gradient(transparent,#02142688);z-index:-1}
 .prologue{isolation:isolate}
+.terrain-credit{position:absolute;bottom:0;right:0;font-size:12px;color:var(--cream)}
+@media(max-width:660px){
+  .terrain-credit{bottom:-20px;left:0;right:auto;font-size:11px}
+}
 .mount-links,.mount-links a{display:flex;gap:12px;align-items:center}
 .mount-links{gap:24px;flex-wrap:wrap;font-size:15px}
 .mount-links a{min-height:44px}
 .guide>div>p{max-width:380px;color:#c0d1dc;margin-top:24px;font-size:17px}
 .installer{min-width:0;min-height:380px}
 .tabs{display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid #fff3;padding:18px 0}
-.tabs button{padding:0 13px;min-height:43px;border-radius:6px;white-space:nowrap;font-size:15px;color:#dae2e6;font-weight:500}
-.tabs button:hover{background:#ffffff10}
+.tabs button{padding:0 13px;min-height:44px;border-radius:6px;white-space:nowrap;font-size:15px;color:#dae2e6;font-weight:500}
+.tabs [aria-selected=false]:hover{background:#ffffff1a;color:var(--cream)}
+.tabs button:focus-visible{outline:2px solid var(--cream);outline-offset:2px}
 .tabs [aria-selected=true]{background:var(--gold);color:var(--navy);font-weight:600}
 .installer [role=tabpanel]{padding:22px 0}
 .installer .how{color:#b8c9ce;font-size:15px;margin-top:18px}
@@ -270,7 +271,12 @@ footer.wrap{width:100%;padding:28px max(var(--gutter),calc(50% - 656px));border-
   .mount-links{gap:14px;font-size:13px}
   .mount-links .pill{font-size:13px;padding:0 15px;gap:7px}
   .guide>div>p{font-size:15px}
-  .tabs{gap:2px}
   .tabs button{font-size:14px;padding:0 9px}
   .install{font-size:13px;padding:10px 13px}
+}
+@media(max-width:480px){
+  .tabs button{flex:1 0 auto;padding:0 4px;font-weight:600}
+}
+@media(max-width:350px){
+  .tabs{display:grid;grid-template-columns:repeat(2,1fr)}
 }
