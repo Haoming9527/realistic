@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import * as T from '../docs/threejs/lib/three.module.js';
+import * as T from './vendor/three/three.module.js';
 import { frameSubjects, inspectJoints, inspectShadow, visibleCoverage, reflectionPoint } from '../skills/realistic/scripts/three/framing.mjs';
 
 // A mooring line wraps only around the back of a post. Both bounds fit either way.

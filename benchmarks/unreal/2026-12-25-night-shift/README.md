@@ -6,7 +6,7 @@
 
 | Without the skill | With Realistic |
 | --- | --- |
-| [![Open engine and maintenance platforms beneath cool strip lights](../../../docs/media/gallery/night-shift/without.webp)](../../../docs/media/gallery/night-shift/without.webp) | [![Low view of the engine, exposed plumbing and reflections on concrete](../../../docs/media/gallery/night-shift/with.webp)](../../../docs/media/gallery/night-shift/with.webp) |
+| [![Open engine and maintenance platforms beneath cool strip lights](../../../web/media/gallery/night-shift/without.webp)](../../../web/media/gallery/night-shift/without.webp) | [![Low view of the engine, exposed plumbing and reflections on concrete](../../../web/media/gallery/night-shift/with.webp)](../../../web/media/gallery/night-shift/with.webp) |
 
 Two fresh GPT-6.3 Astra Low sessions started with identical empty Unreal Engine 5.8.4 projects and the same prompt. Only the second session had [Realistic 6dd674b](https://github.com/Haoming9527/realistic/tree/6dd674b70b64fbc12ca9ae1081cc297c5274e683/skills/realistic) selected. Both saved direct 1280 × 720 viewport captures. The gallery preserves every RGB pixel of each PNG.
 
@@ -22,4 +22,4 @@ Open `night-shift/` in [logs.zip](https://github.com/Haoming9527/realistic/relea
 
 The [run record](run.json) lists the test machine and renderer. After capture, we checked both scenes through Unreal MCP. We reopened the saved level for the first session and ran the second session’s scene scripts with capture disabled. MCP is optional for reproducing this comparison.
 
-[Benchmark method](../../README.md#how-to-compare) · [Previous Unreal comparison](../2026-12-25-hangar/)
+[Benchmark method](../../README.md#how-to-compare)

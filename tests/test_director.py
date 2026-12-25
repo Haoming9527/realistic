@@ -44,12 +44,12 @@ class Director(unittest.TestCase):
             self.assertLess(math.dist(actual, expected), 0.001)
 
     @unittest.skipUnless(
-        shutil.which("node") and (ROOT / "docs/threejs/lib/three.module.js").is_file(),
+        shutil.which("node") and (ROOT / "tests/vendor/three/three.module.js").is_file(),
         "Node and the site Three.js module required",
     )
     def test_three(self):
         source = """
-import * as T from './docs/threejs/lib/three.module.js';
+import * as T from './tests/vendor/three/three.module.js';
 import {director} from './skills/realistic/scripts/three/director.mjs';
 import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';

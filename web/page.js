@@ -270,6 +270,18 @@
     if (Object.hasOwn(gallery, id)) select(id);
     else if (!route.pinned && !requested) select("pier");
   }
+  for (const link of document.querySelectorAll('a[href="#install"]')) {
+    link.addEventListener("click", event => {
+      if (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey ||
+          event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      if (location.hash !== link.hash) history.pushState(null, "", link.hash);
+      const install = find("install");
+      install.focus({preventScroll: true});
+      install.scrollIntoView({block: "start", behavior: reduced.matches ? "instant" : "smooth"});
+    });
+  }
+
   function jump(id) {
     if (location.hash !== "#" + id) history.pushState(null, "", "#" + id);
     find(id).scrollIntoView({block: "start", behavior: "instant"});

@@ -107,7 +107,7 @@ class Survey(unittest.TestCase):
     @unittest.skipUnless(shutil.which("node"), "Node is required")
     def test_three(self):
         script = """
-import * as T from './docs/threejs/lib/three.module.js';
+import * as T from './tests/vendor/three/three.module.js';
 import {loadSite, checkControl} from './skills/realistic/scripts/geo/load_site.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

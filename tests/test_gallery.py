@@ -3,12 +3,13 @@
 import hashlib
 import json
 import os
+import re
 import runpy
 import unittest
 from pathlib import Path
 from urllib.parse import urlsplit
 
-SITE = Path(__file__).resolve().parents[1] / "docs"
+SITE = Path(__file__).resolve().parents[1] / "web"
 URL = "https://example.invalid/realistic/"
 
 
@@ -21,6 +22,25 @@ def serve(route):
     if file.resolve().is_relative_to(SITE) and file.is_file():
         return route.fulfill(path=file)
     return route.fulfill(status=404)
+
+
+class PublishedBenchmarks(unittest.TestCase):
+    def test_only_gallery_runs_are_published(self):
+        script = (SITE / "page.js").read_text(encoding="utf-8")
+        records = set(re.findall(r'record: "([^"]+)"', script))
+        self.assertEqual(len(records), 4)
+        directory = SITE.parent / "benchmarks"
+        for filename in ("prompt.txt", "run.json"):
+            paths = directory.glob(f"*/*/{filename}")
+            self.assertEqual(
+                {p.parent.relative_to(directory).as_posix() for p in paths}, records
+            )
+        html = (SITE / "index.html").read_text(encoding="utf-8")
+        images = set(re.findall(r'media/gallery/[\w./-]+\.webp', script + html))
+        self.assertEqual(
+            {p.relative_to(SITE).as_posix() for p in (SITE / "media/gallery").rglob("*.webp")},
+            images,
+        )
 
 
 @unittest.skipUnless(os.getenv("REALISTIC_BROWSER_TEST"), "Set REALISTIC_BROWSER_TEST for Chromium")
@@ -37,40 +57,41 @@ class Gallery(unittest.TestCase):
             for width in (375, 1440):
                 with self.subTest(width=width):
                     self.check_viewport(browser, width)
+            self.check_install_links(browser)
             self.check_scroll(browser)
-            self.check_return_links(browser)
             browser.close()
 
-    def check_return_links(self, browser):
-        # Exercise navigation without starting either WebGL build.
-        page = browser.new_page(java_script_enabled=False)
-        page.route("**/*", serve)
-        log = SITE.parent / "benchmarks/threejs/2026-12-25-hangar-v2/run.json"
-        records = json.loads(log.read_text(encoding="utf-8"))["runs"]
-        for side in ("with", "without"):
-            directory = "threejs/hangar-v2/" + side + "/"
-            root = SITE / directory
-            fileset = records[side + "-realistic"]["site_sha256"]
-            self.assertIn("index.html", fileset)
-            self.assertIn("LICENSE", fileset)
-            for name, digest in fileset.items():
-                asset = (root / name).resolve()
-                self.assertTrue(asset.is_relative_to(root))
-                self.assertEqual(hashlib.sha256(asset.read_bytes()).hexdigest(), digest)
-            source = (SITE / directory / "index.html").read_bytes()
-            original = source.replace(b'<link rel="stylesheet" href="../../walk.css">', b"")
-            original = original.replace(
-                b'<nav aria-label="Scene"><a href="../../../#hangar">&larr; Back to comparison</a></nav>',
-                b"",
-            )
-            self.assertEqual(
-                hashlib.sha256(original).hexdigest(),
-                records[side + "-realistic"]["original_index_sha256"],
-            )
-            page.goto(URL + directory)
-            page.locator("nav a").click(timeout=3000)
-            self.assertEqual(page.url, URL + "#hangar")
-        page.close()
+    def check_install_links(self, browser):
+        for width, motion in [(320, "reduce"), (390, "no-preference"), (1440, "no-preference")]:
+            page = browser.new_page(viewport={"width": width, "height": 844}, reduced_motion=motion)
+            page.set_default_timeout(5000)
+            page.route("**/*", serve)
+            page.goto(URL)
+            page.evaluate("document.fonts.ready")
+            link = page.get_by_role("link", name="GitHub", exact=True)
+            self.assertEqual(link.get_attribute("href"), "https://github.com/Haoming9527/realistic")
+            self.assertTrue(link.locator("svg").is_visible())
+            self.assertLessEqual(page.locator("header .brand").bounding_box()["x"] +
+                                 page.locator("header .brand").bounding_box()["width"],
+                                 page.locator("header nav").bounding_box()["x"])
+            for selector in ("header", ".demo .rule"):
+                button = page.locator(selector + ' a[href="#install"]')
+                button.scroll_into_view_if_needed()
+                page.evaluate("""() => {
+                  window.steps = [];
+                  window.onscroll = () => steps.push(scrollY);
+                }""")
+                button.click()
+                page.wait_for_function("""() => location.hash === '#install' &&
+                    document.activeElement.id === 'install' &&
+                    document.querySelector('#tab-agent').getBoundingClientRect().bottom <= innerHeight &&
+                    (Math.abs(document.querySelector('#install').getBoundingClientRect().top) < 2 ||
+                     innerHeight + scrollY >= document.documentElement.scrollHeight - 1)""")
+                if motion == "no-preference":
+                    self.assertGreater(page.evaluate("steps.length"), 1)
+                page.go_back()
+                self.assertEqual(page.url, URL)
+            page.close()
 
     def check_scroll(self, browser):
         install_command = "npx skills add Haoming9527/realistic"

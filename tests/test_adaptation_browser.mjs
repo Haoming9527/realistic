@@ -13,8 +13,8 @@ try {
     if (url.origin !== 'https://scene.invalid') return route.abort();
     if (url.pathname === '/') return route.fulfill({ body: '<html></html>', contentType: 'text/html' });
     const path = {
-      '/three.module.js': 'docs/threejs/lib/three.module.js',
-      '/three.core.js': 'docs/threejs/lib/three.core.js',
+      '/three.module.js': 'tests/vendor/three/three.module.js',
+      '/three.core.js': 'tests/vendor/three/three.core.js',
       '/adaptation.mjs': 'skills/realistic/scripts/camera/adaptation.mjs',
     }[url.pathname];
     return path ? route.fulfill({ path, contentType: 'text/javascript' }) : route.abort();

@@ -1,4 +1,4 @@
-import * as T from '../docs/threejs/lib/three.module.js';
+import * as T from './vendor/three/three.module.js';
 import { director } from '../skills/realistic/scripts/three/director.mjs';
 import {
   Response,

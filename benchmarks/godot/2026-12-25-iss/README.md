@@ -6,7 +6,7 @@
 
 | Without the skill | With Realistic |
 | :---: | :---: |
-| [![The station’s white modules between golden solar arrays above Earth](../../../docs/media/gallery/iss/without.webp)](../../../docs/media/gallery/iss/without.webp) | [![Sunrise to the left of the ISS and shadows across the right solar array](../../../docs/media/gallery/iss/with.webp)](../../../docs/media/gallery/iss/with.webp) |
+| [![The station’s white modules between golden solar arrays above Earth](../../../web/media/gallery/iss/without.webp)](../../../web/media/gallery/iss/without.webp) | [![Sunrise to the left of the ISS and shadows across the right solar array](../../../web/media/gallery/iss/with.webp)](../../../web/media/gallery/iss/with.webp) |
 
 ## How we ran it
 
@@ -18,4 +18,4 @@ Each session chose its own camera and render settings. The baseline captured a 1
 
 Open `iss/` in [logs.zip](https://github.com/Haoming9527/realistic/releases/download/logs-v1/logs.zip). It contains the prompt, run record and the two completed sessions’ messages and selected events. Each `public_events_sha256` in [run.json](run.json) verifies the corresponding extracted `events.jsonl`. The `events_sha256` values identify the original private recordings.
 
-[Benchmark method](../../README.md#how-to-compare) · [Previous Godot comparison](../2026-12-25-orbit/)
+[Benchmark method](../../README.md#how-to-compare)

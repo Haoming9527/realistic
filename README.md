@@ -37,13 +37,13 @@ Same prompt, same model. Only the right side uses Realistic. Start with the rail
 
 | Without the skill | With Realistic |
 | :---: | :---: |
-| [![Steam train beside a green carriage at sunrise](docs/media/without.png)](https://haoming9527.github.io/realistic/#demo) | [![Steam over the locomotive, red carriage and wet platform](docs/media/with.png)](https://haoming9527.github.io/realistic/#demo) |
+| [![Steam train beside a green carriage at sunrise](web/media/without.png)](https://haoming9527.github.io/realistic/#demo) | [![Steam over the locomotive, red carriage and wet platform](web/media/with.png)](https://haoming9527.github.io/realistic/#demo) |
 | [**The 6:18 departure ↗**](https://haoming9527.github.io/realistic/#demo) | Blender |
-| [![Turquoise boat behind a mooring bollard](docs/media/gallery/pier-v2/without.webp)](https://haoming9527.github.io/realistic/#pier) | [![Orange floats on a blue boat beyond a wet quay](docs/media/gallery/pier-v2/with.webp)](https://haoming9527.github.io/realistic/#pier) |
+| [![Turquoise boat behind a mooring bollard](web/media/gallery/pier-v2/without.webp)](https://haoming9527.github.io/realistic/#pier) | [![Orange floats on a blue boat beyond a wet quay](web/media/gallery/pier-v2/with.webp)](https://haoming9527.github.io/realistic/#pier) |
 | [**Harbor ↗**](https://haoming9527.github.io/realistic/#pier) | Three.js |
-| [![Boeing 747-400 beside service platforms](docs/media/gallery/night-shift/without.webp)](https://haoming9527.github.io/realistic/#hangar) | [![Amber work lamps inside the open engine cowling](docs/media/gallery/night-shift/with.webp)](https://haoming9527.github.io/realistic/#hangar) |
+| [![Boeing 747-400 beside service platforms](web/media/gallery/night-shift/without.webp)](https://haoming9527.github.io/realistic/#hangar) | [![Amber work lamps inside the open engine cowling](web/media/gallery/night-shift/with.webp)](https://haoming9527.github.io/realistic/#hangar) |
 | [**Night Shift ↗**](https://haoming9527.github.io/realistic/#hangar) | Unreal Engine 5 |
-| [![International Space Station with golden solar arrays above Earth’s blue horizon](docs/media/gallery/iss/without.webp)](https://haoming9527.github.io/realistic/#iss) | [![Sunrise behind the ISS with the truss casting shadows across the solar arrays](docs/media/gallery/iss/with.webp)](https://haoming9527.github.io/realistic/#iss) |
+| [![International Space Station with golden solar arrays above Earth’s blue horizon](web/media/gallery/iss/without.webp)](https://haoming9527.github.io/realistic/#iss) | [![Sunrise behind the ISS with the truss casting shadows across the solar arrays](web/media/gallery/iss/with.webp)](https://haoming9527.github.io/realistic/#iss) |
 | [**ISS at sunrise ↗**](https://haoming9527.github.io/realistic/#iss) | Godot 4 |
 
 [Drag the divider ↗](https://haoming9527.github.io/realistic/#demo) · [How we ran the comparisons](benchmarks/#how-to-compare) · [Download the logs](https://github.com/Haoming9527/realistic/releases/download/logs-v1/logs.zip)
@@ -158,6 +158,12 @@ These checks verify specific behavior. Only the independent review judges the fi
 Run the offline tests from the repository root with `python3 -m unittest discover -s tests`. Check the summary for skipped tests if Blender or FFmpeg is missing.
 
 </details>
+
+## Deploy the website
+
+Publish [`web/`](web/) as a static directory at any root or subpath. No build is required. To preview it locally, run `python3 -m http.server 8000 --directory web` and open [localhost:8000](http://localhost:8000/).
+
+GitHub Pages deploys this directory automatically. For a different domain, update the social preview URL (`og:image`) in `web/index.html`.
 
 ---
 

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import * as T from '../docs/threejs/lib/three.module.js';
+import * as T from './vendor/three/three.module.js';
 import { walk } from '../skills/realistic/scripts/three/walk.mjs';
 
 const win = new EventTarget();

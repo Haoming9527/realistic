@@ -280,7 +280,7 @@ class BrowserCheck(unittest.TestCase):
         from PIL import Image, ImageStat
 
         root = Path(__file__).resolve().parents[1]
-        shutil.copytree(root / "docs/threejs/lib", self.site / "lib")
+        shutil.copytree(root / "tests/vendor/three", self.site / "lib")
         shutil.copyfile(root / "tests/visual/three/bounce.html", self.entry)
         shutil.copyfile(SCRIPT.parent / "bounce.mjs", self.site / "bounce.mjs")
         self.run_cli(

@@ -18,7 +18,7 @@ class Puddles(unittest.TestCase):
         helpers = root / "skills/realistic/scripts/three"
         with TemporaryDirectory() as folder:
             site = Path(folder) / "site"
-            shutil.copytree(root / "docs/threejs/lib", site / "lib")
+            shutil.copytree(root / "tests/vendor/three", site / "lib")
             shutil.copyfile(helpers / "puddles.mjs", site / "puddles.mjs")
             shutil.copyfile(Path(__file__).with_suffix(".html"), site / "index.html")
             run = subprocess.run(

@@ -9,15 +9,13 @@
 | [Unreal Engine](unreal/2026-12-25-night-shift/) | Native viewport captures | [Night Shift · Boeing 747-400](unreal/2026-12-25-night-shift/) |
 | [Godot](godot/2026-12-25-iss/) | Native 3D stills | [International Space Station](godot/2026-12-25-iss/) |
 
-Earlier comparisons · [Orbit in Godot](godot/2026-12-25-orbit/) · [First flight in Unreal](unreal/2026-12-25-hangar/) · [First flight in Three.js](threejs/2026-12-25-hangar-v2/) · [Pottery studio in Godot](godot/2026-12-25-studio/) · [Pottery studio in Three.js](threejs/2026-12-25-studio/)
-
 ## How to compare
 
 Open two fresh Codex sessions in separate projects on one machine. Use GPT-6.3 Astra Low for both. Select Realistic only in the second and send the same line from `prompt.txt` to each. Each session chooses its own camera and tools.
 
 The gallery shows one completed pair per prompt. Three.js opening views were captured in Chrome at 1280 × 720, DPR 1, after the first WebGL draw and a 2.5-second pause. The WebP images preserve the source RGB pixels. Each run record identifies the skill revision and file hashes.
 
-The gallery excludes interrupted runs, including two extra Blender scenes. For the harbor, the final shared prompt specified 3D geometry and procedural materials. [Rendering tests](../tests/visual/) check individual tools separately.
+[Rendering tests](../tests/visual/) check individual tools separately.
 
 ## Recording future runs
 
@@ -36,4 +34,4 @@ Each command starts a Codex session with workspace write access and archives tha
 
 The private `local/capture/` folder stores the exact thread and turn requests, their responses, native thread, turn and item notifications, and a separate readable transcript. The recorder skips standalone reasoning events and unrelated account and setup traffic. Only the primary turn can finish the recording. Keep these files private. They can contain commands, paths and sensitive output. Review and redact any extracts before sharing.
 
-With both private recordings available, run `python3 verify_pair.py RUN`. It checks for matching sandbox settings, verifies the saved request and response for each thread and requires exactly one matching user message and a completed primary turn. The printed hashes identify the recorded files. They do not prove which software generated a picture. The older Blender station run has [its own verifier](blender/2026-12-25-station/verify.py).
+With both private recordings available, run `python3 verify_pair.py RUN`. It checks for matching sandbox settings, verifies the saved request and response for each thread and requires exactly one matching user message and a completed primary turn. The printed hashes identify the recorded files. They do not prove which software generated a picture. The Blender station run has [its own verifier](blender/2026-12-25-station/verify.py).

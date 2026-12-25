@@ -83,8 +83,8 @@ def measure(reference, landscape, match_palette=False):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("image", type=Path, nargs="?", default=ROOT / "docs/media/mountains.webp")
-    parser.add_argument("--reference", type=Path, default=ROOT / "docs/media/arch.png")
+    parser.add_argument("image", type=Path, nargs="?", default=ROOT / "web/media/mountains.webp")
+    parser.add_argument("--reference", type=Path, default=ROOT / "web/media/arch.png")
     parser.add_argument(
         "--match-palette",
         action="store_true",

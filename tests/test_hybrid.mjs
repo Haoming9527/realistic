@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import * as T from '../docs/threejs/lib/three.module.js';
+import * as T from './vendor/three/three.module.js';
 import { bakeHybrid, probeMaterial } from '../skills/realistic/scripts/three/hybrid.mjs';
 
 function plane(position, rx = 0) {

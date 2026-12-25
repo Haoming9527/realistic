@@ -153,7 +153,7 @@ def noise(x, y, seed):
     return a * (1 - v) + b * v
 
 
-# Surveyed crest samples from docs/media/arch.png in its own coordinates.
+# Surveyed crest samples from web/media/arch.png in its own coordinates.
 PROFILE = [
     817,
     815,

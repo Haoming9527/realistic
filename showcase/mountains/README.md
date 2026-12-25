@@ -17,7 +17,7 @@ uv run --with numpy --with pillow python showcase/mountains/terrain.py ./out
 blender -b --factory-startup --python-exit-code 1 -P showcase/mountains/range.py -- ./out
 ```
 
-Append `--cuda` to the Blender command on a CUDA build with a supported GPU. It writes an editable project and one 1920 × 1460 PNG. To encode the same pixels for the web and check registration against the [arch](../../docs/media/arch.png), run
+Append `--cuda` to the Blender command on a CUDA build with a supported GPU. It writes an editable project and one 1920 × 1460 PNG. To encode the same pixels for the web and check registration against the [arch](../../web/media/arch.png), run
 
 ```sh
 ffmpeg -i out/mountains.png -c:v libwebp -lossless 1 -compression_level 5 out/mountains.webp

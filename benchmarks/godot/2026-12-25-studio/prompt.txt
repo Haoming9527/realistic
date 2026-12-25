@@ -1,1 +1,0 @@
-Use Godot 4.5 with only native 3D geometry and procedural materials to render a realistic sunlit pottery studio with a teal glazed jug, terracotta vessels and brushes on a worn workbench beside a divided window, saving the 1280 × 720 opening view as view.png.

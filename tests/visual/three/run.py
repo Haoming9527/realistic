@@ -38,7 +38,7 @@ def main():
         stage = Path(folder)
         for file in ("index.html", "scenes.mjs"):
             shutil.copy2(HERE / file, stage)
-        shutil.copytree(ROOT / "docs/threejs/lib", stage / "lib")
+        shutil.copytree(ROOT / "tests/vendor/three", stage / "lib")
         shutil.copy2(SCRIPTS / "three/kit.mjs", stage)
         for scene in ("studio", "pier"):
             for variant in ("before", "after"):

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import * as T from '../docs/threejs/lib/three.module.js';
+import * as T from './vendor/three/three.module.js';
 const { lightScene, surface, contactShade } = await import(process.argv[2] ?? '../skills/realistic/scripts/three/kit.mjs');
 const scene = new T.Scene();
 const renderer = {

@@ -26,6 +26,7 @@ header{height:clamp(72px,12svh,114px)}
 .brand svg{width:30px;height:30px;stroke-width:1.65;color:var(--gold)}
 nav{gap:clamp(18px,2.6vw,48px);font-size:15px}
 nav a,.detail,.rule a,.brief button{min-height:42px}
+.github svg{width:20px;height:20px;fill:currentColor;stroke:none}
 a:not(.pill,.brand):hover,.brief button:hover{text-decoration:underline;text-underline-offset:5px}
 .pill{font-size:15px;font-weight:600;line-height:1;background:var(--cream);color:var(--navy);gap:14px;padding:0 22px;min-height:44px;border-radius:100px;width:max-content;transition:background .15s}
 .pill:hover{background:var(--gold)}
@@ -197,11 +198,14 @@ footer.wrap{width:100%;padding:28px max(var(--gutter),calc(50% - 656px));border-
   .brief button,.detail{font-size:13px}
   #shared{font-size:14px}
   .guide h2{font-size:18vw}
-  header a[href*="github"] svg{display:none}
+  .github span{display:none}
+  .github{justify-content:center;min-width:32px}
 }
 @media(max-width:360px){
   nav{gap:10px}
-  header a[href*="github"]{display:none}
+  header .brand{font-size:24px;gap:4px}
+  header .pill{padding:0 9px}
+  header nav{gap:7px}
   .rule{font-size:9px}
   .scenes span{font-size:10px}
 }

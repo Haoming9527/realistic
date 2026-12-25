@@ -130,7 +130,7 @@ sun.data.angle = 0
 """)
         cycles = json.loads((self.path / "mean.json").read_text())
         js = """
-import * as T from './docs/threejs/lib/three.module.js';
+import * as T from './tests/vendor/three/three.module.js';
 import {bakeHybrid} from './skills/realistic/scripts/three/hybrid.mjs';
 const sun = new T.DirectionalLight(0xffffff, 1);
 sun.position.set(0, 1, 1);

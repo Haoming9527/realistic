@@ -24,7 +24,7 @@ class Hybrid(unittest.TestCase):
         with TemporaryDirectory() as folder:
             site = Path(folder) / "site"
             views = Path(folder) / "views"
-            shutil.copytree(ROOT / "docs/threejs/lib", site / "lib")
+            shutil.copytree(ROOT / "tests/vendor/three", site / "lib")
             shutil.copyfile(HELPERS / "hybrid.mjs", site / "hybrid.mjs")
             shutil.copyfile(Path(__file__).with_suffix(".html"), site / "index.html")
             subprocess.run(

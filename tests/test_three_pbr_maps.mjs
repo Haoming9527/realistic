@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import * as T from '../docs/threejs/lib/three.module.js';
+import * as T from './vendor/three/three.module.js';
 import { pbrMaterial } from '../skills/realistic/scripts/three/pbr-maps.mjs';
 
 const tex = () => new T.DataTexture(new Uint8Array([30, 80, 140, 255]), 1, 1);
