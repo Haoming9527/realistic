@@ -46,7 +46,7 @@ The blind reviewer strongly preferred the Realistic image for photographic reali
 
 The first session worked solo. The second used four construction helpers and four independent reviewers. The sessions chose different settings and used different amounts of compute. Another run can differ.
 
-[Drag the comparison slider](https://haoming9527.github.io/realistic/#demo) · [View Codex logs](https://gist.github.com/Haoming9527/60df11887de959f3281bcbb06810695e) · [All benchmarks](benchmarks/)
+[Drag the comparison slider](https://haoming9527.github.io/realistic/#demo) · [See benchmark settings](benchmarks/blender/2026-12-25-station/) · [All benchmarks](benchmarks/)
 
 For large spaces, [share dimensions and split up the build](skills/realistic/references/large-scenes.md). The installed mesh helpers make editable parts, link them to separate collections and batch repeated pieces.
 

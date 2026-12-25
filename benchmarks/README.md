@@ -13,7 +13,7 @@ Each run has a dated folder. Start with the exact text in `prompt.txt`. The run 
 
 Compare the complete pictures at the same width before looking at details. An independent judge can prefer either result or call a tie. A single pair illustrates what happened on that prompt. It cannot predict a win rate, a typical cost or the outcome of a new session.
 
-Machine-specific files and raw session logs stay in the ignored `local/` directory of each run. The [station Gist](https://gist.github.com/Haoming9527/60df11887de959f3281bcbb06810695e) is a one-time public snapshot of the reviewed extracts. The recorder never uploads logs.
+Machine-specific files and raw session logs stay in the ignored `local/` directory of each run.
 
 ## Recording future runs
 
