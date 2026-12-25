@@ -3,6 +3,7 @@
 <p align="center">
   <a href="README_zh-CN.md">Simplified Chinese</a> ·
   <a href="https://haoming9527.github.io/realistic/"><strong>Demo ↗</strong></a> ·
+  <a href="#how-it-works">How it works</a> ·
   <a href="#benchmarks">Benchmarks</a> ·
   <a href="#try-a-prompt">Prompts</a> ·
   <a href="skills/realistic/SKILL.md">Guide</a>
@@ -31,6 +32,16 @@ Each installation uses the same [skill folder](skills/realistic/). The [installa
 To target one agent directly, append `--skill realistic -a codex`, `--skill realistic -a claude-code` or `--skill realistic -a cursor` to the install command.
 
 </details>
+
+## How it works
+
+Realistic turns your prompt into an editable 3D scene and a set of visual checks. Your coding agent uses [scripts for your renderer](skills/realistic/references/tools.md) to build the scene, test it and fix what looks wrong.
+
+A window reflection painted onto a glazed jug can look convincing in a still. Walk past it and the illusion breaks. The reflection should slide across the glaze while the speckles stay put.
+
+1. **Build an editable scene.** The agent uses your references or a shot plan to set scale, framing and light. It builds or repairs the geometry and materials in your project.
+2. **Test what should change.** The agent [checks the scene](skills/realistic/references/workflow/interactive.md) from repeatable views. For the jug, it moves the camera and checks that the reflection moves independently of the surface texture.
+3. **Get a second opinion.** Each round, one [independent reviewer](#how-the-review-works) sees the renders without the prompt or build history. The agent fixes the most visible flaws and checks the same views again until they pass or you approve them.
 
 ## Benchmarks
 
@@ -105,7 +116,7 @@ In the workshop shot, the wheel’s shadow can look perfect at both ends of the 
 
 1. **Frame the shot.** Use a reference to set the scale, camera and light. Choose a visible detail that will show whether the effect works.
 2. **Check the image.** For a still, review one finished picture. For a film, check two or three fixed frames. For a walkthrough, [capture the view](skills/realistic/references/three/browser-check.md) as the camera moves.
-3. **Get a blind review.** One fresh reviewer sees the images and a [neutral question](skills/realistic/references/review/review-log.md#get-the-neutral-question). It identifies the strongest signs of CGI, suggests a physical fix and explains how to verify it.
+3. **Get a blind review.** Each round, one fresh reviewer sees only the images and a [neutral question](skills/realistic/references/review/review-log.md#get-the-neutral-question). It gives a verdict and confidence estimate, identifies the strongest signs of CGI and explains how to fix and verify them.
 4. **Check the repair.** Repeat on the same views until the set passes or [you approve it](skills/realistic/references/review/blind-review.md#ask-for-human-review). For films, render the full sequence once, then check motion, sound and encoding.
 
 ## What the agent can check

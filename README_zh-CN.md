@@ -3,6 +3,7 @@
 <p align="center">
   <a href="README.md">English</a> ·
   <a href="https://haoming9527.github.io/realistic/"><strong>在线演示 ↗</strong></a> ·
+  <a href="#工作原理">工作原理</a> ·
   <a href="#效果对比">效果对比</a> ·
   <a href="#示例提示词">示例提示词</a> ·
   <a href="skills/realistic/SKILL.md">使用指南</a>
@@ -37,6 +38,16 @@ npx skills add Haoming9527/realistic
 各安装方式使用同一份[技能目录](skills/realistic/)。[集成测试](tests/integration/)会核对三种工具安装后的文件，并检查 Codex 和 Claude Code 能否自动发现技能。
 
 </details>
+
+## 工作原理
+
+Realistic 将你的描述转化为可编辑的 3D 场景和一组画面检查项。编程智能体使用[适合渲染器的脚本](skills/realistic/references/tools.md)搭建场景、验证效果并修复不自然的细节。
+
+把窗户的倒影画在陶壶贴图上，静止时也许能以假乱真。可一旦从壶边走过，就会发现倒影和釉面上的斑点粘在了一起。真实的倒影应该随视角移动，斑点则留在原处。
+
+1. **搭建可编辑的场景**。智能体根据参考图或镜头规划确定比例、构图和光照，在你的项目中搭建或修复几何结构与材质。
+2. **验证画面变化**。智能体从可重复的机位[检查场景](skills/realistic/references/workflow/interactive.md)。以陶壶为例，它会移动相机，检查倒影是否相对釉面纹理移动。
+3. **独立盲评**。每轮由一名新的[独立评审智能体](#如何检查画面)查看渲染图，不提供原始提示词或制作记录。制作智能体修复最明显的问题，再用相同机位复查，直到画面通过盲评或得到你的认可。
 
 ## 效果对比
 
@@ -111,7 +122,7 @@ npx skills add Haoming9527/realistic
 
 1. **确定构图**。根据参考图设定场景尺度、机位和光照，选一个能验证效果的细节，例如地板上的辐条投影。
 2. **采集画面**。每轮检查一张完整静帧。短片选取两到三个固定时间点，交互场景则在移动过程中[截取实际视图](skills/realistic/references/three/browser-check.md)。
-3. **独立盲评**。一名没有参与制作的智能体只看到图片和一个[中立的问题](skills/realistic/references/review/review-log.md#get-the-neutral-question)。它会指出最明显的人工渲染痕迹，从光照、材质或几何结构等方面分析原因，并给出修复和验证方法。
+3. **独立盲评**。每轮由一名新的独立智能体评审。它只看到图片和一个[中立的问题](skills/realistic/references/review/review-log.md#get-the-neutral-question)，给出判断和置信度，指出最明显的人工渲染痕迹，并说明如何修复和验证。
 4. **复查修改**。用相同的视角和时间点复查，直到画面通过评审或[由你确认](skills/realistic/references/review/blind-review.md#ask-for-human-review)。短片通过后再一次性渲染完整序列，检查运动、声音和编码。
 
 ## 渲染器指南
