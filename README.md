@@ -2,6 +2,8 @@
 
 An agent skill for building believable 3D photographs, films and walkable places. It helps your agent shape the subject, put light where the camera can see it and check the result with an independent reviewer.
 
+[Explore the moving camera demo](https://haoming9527.github.io/realistic/#demo) · [Read the skill](skills/realistic/SKILL.md)
+
 ## Install
 
 From your project folder, run

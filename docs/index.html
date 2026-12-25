@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#041d31">
+  <meta name="description" content="Realistic is an agent skill for making stills, films and walkable 3D spaces. Explore a moving camera test, copy a prompt and install the skill.">
+  <meta property="og:title" content="Realistic · A skill for 3D worlds">
+  <meta property="og:description" content="Build a scene in Blender or a browser. Check what the lens sees as the camera moves.">
+  <meta property="og:image" content="https://haoming9527.github.io/realistic/media/arch.png">
+  <title>Realistic · A skill for 3D worlds</title>
+  <link rel="icon" type="image/png" href="media/mark.png">
+  <link rel="preload" as="font" type="font/woff2" href="fonts/Instrument-Regular.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="fonts/Instrument-Italic.woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script src="page.js" defer></script>
+  <script src="shadow.js" defer></script>
+</head>
+<body>
+  <svg width="0" height="0" aria-hidden="true" class="sprites">
+    <symbol id="arch" viewBox="0 0 32 32"><path d="M4 28V14a12 12 0 0 1 24 0v14M10 28V14a6 6 0 0 1 12 0v14M1 28h30"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16H3V5q0-2 2-2h11v1"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 20 19 5M5 5h14v14"/></symbol>
+    <symbol id="tick" viewBox="0 0 24 24"><path d="m3 13 6 6L21 5"/></symbol>
+  </svg>
+  <main>
+    <div class="night" id="top">
+      <div class="stage">
+        <img class="hero-art" src="media/arch.png" alt="Illustrated arch framing the sun above a distant ridge, with a shaft of amber light reaching across the floor." width="1254" height="1254" fetchpriority="high">
+        <div class="wrap">
+          <header>
+            <a class="brand" href="#top" aria-label="Realistic home"><svg aria-hidden="true"><use href="#arch"/></svg>Realistic</a>
+            <nav aria-label="Main">
+              <a href="#demo">Demo</a><a href="#workflow">Workflow</a>
+              <a href="https://github.com/Haoming9527/realistic">GitHub <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+            </nav>
+          </header>
+          <div class="intro">
+            <div class="eyebrow"><i></i> An agent skill for 3D worlds</div>
+            <h1>Light a world.<br><em>Move through it.</em></h1>
+            <p>Turn a short prompt into an editable 3D scene. Make a photograph, shoot a film or walk through a place in your browser.</p>
+            <div class="install" id="install">
+              <span aria-hidden="true">$</span><code id="command">npx skills add Haoming9527/realistic</code>
+              <button type="button" data-target="command" aria-label="Copy install command"><svg aria-hidden="true"><use href="#copy"/></svg></button>
+            </div>
+            <p class="hint">Run in your project folder, then select your agent.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <section class="wrap demo" id="demo" aria-labelledby="title-test">
+      <div class="rule"><span>01 &nbsp;/&nbsp; Camera test</span><span>Blender &nbsp;·&nbsp; 40 mm &nbsp;·&nbsp; 24 fps</span></div>
+      <div class="lead">
+        <h2 id="title-test">The missing <em>shadow.</em></h2>
+        <p>The first and last frames look clear. Halfway through the move, a post hides the bracket’s shadow. Moving the post 77.1 cm restores the view without changing the camera or sun.</p>
+      </div>
+      <div class="plates">
+        <figure>
+          <svg class="projection" id="before-plot" viewBox="0 0 640 360" role="img" aria-label="Original position of the post, which hides some of the projected shadow during the move"></svg>
+          <figcaption><strong>Original layout</strong><span><b id="before-num">15</b> / 51 visible</span></figcaption>
+        </figure>
+        <figure>
+          <svg class="projection" id="after-plot" viewBox="0 0 640 360" role="img" aria-label="Corrected position of the post, with all sampled points visible"></svg>
+          <figcaption><strong>Post moved</strong><span><b id="after-num">51</b> / 51 visible</span></figcaption>
+        </figure>
+      </div>
+      <div class="scrub">
+        <button type="button" id="play" aria-label="Play camera move">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path class="play" d="M5 2l12 8-12 8Z"/><path class="pause" d="M4 2h4v16H4zM12 2h4v16h-4z"/></svg>
+        </button>
+        <input type="range" id="frame" aria-label="Camera frame" min="1" max="73" value="37" step="1">
+        <label for="frame">Frame <b id="frame-num">37</b> / 73</label>
+      </div>
+      <div class="caption">
+        <p>Geometry check · Each dot marks a point sampled on the projected shadow. Both diagrams use the same Blender scene. Visibility alone can’t tell you how real the picture looks.</p>
+        <a class="detail" href="https://github.com/Haoming9527/realistic/blob/main/skills/realistic/references/staging.md#test-a-moving-camera">Try the check <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+      </div>
+      <noscript>Enable JavaScript to scrub the diagrams. At frame 37 the move exposed 36 more sample points.</noscript>
+    </section>
+    <section class="guide" id="workflow" aria-labelledby="title-guide">
+      <div class="wrap">
+        <div class="rule"><span>02 &nbsp;/&nbsp; Workflow</span><a class="detail" href="https://github.com/Haoming9527/realistic/blob/main/skills/realistic/SKILL.md">Read the skill <svg aria-hidden="true"><use href="#arrow"/></svg></a></div>
+        <div class="methods">
+          <div>
+            <h2 id="title-guide">Behind <em>the shot.</em></h2>
+            <p>Start with a prompt in Codex. Keep the scene, cameras and materials editable as the work develops.</p>
+            <div class="sample">
+              <div class="sampleTop"><span>Try in Codex</span><button type="button" data-target="prompt">Copy prompt <svg aria-hidden="true"><use href="#copy"/></svg></button></div>
+              <p id="prompt">$realistic Use Blender to photograph a bicycle workshop at sunrise. A wheel casts spoke shadows across a worn wooden floor.</p>
+            </div>
+          </div>
+          <ol>
+            <li><h3>Build the subject first</h3><p>Establish scale, support and shape. Follow a highlight across the rounded rim of a wheel before adding scratches to the paint.</p></li>
+            <li><h3>Check the light path</h3><p>Trace the sunlight through the window. Check where the shadow lands and whether the camera sees it as it moves.</p></li>
+            <li><h3>Ask a fresh reviewer</h3><p>One independent agent sees only the anonymous picture or two to three locked film frames. It explains the strongest visible flaws, suggests repairs and says how to verify them.</p></li>
+            <li><h3>Check the repair</h3><p>Revisit each issue in the same view. After a pass, deliver the photograph or render the film once and check playback. If a budget runs out, report the unresolved issues.</p></li>
+          </ol>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap">
+    <a class="brand" href="#top"><svg aria-hidden="true"><use href="#arch"/></svg>Realistic</a>
+    <nav aria-label="Reference">
+      <a href="https://github.com/Haoming9527/realistic/blob/main/skills/realistic/references/photograph.md">Photo</a>
+      <a href="https://github.com/Haoming9527/realistic/blob/main/skills/realistic/references/film.md">Film</a>
+      <a href="https://github.com/Haoming9527/realistic/blob/main/skills/realistic/references/interactive.md">Interactive</a>
+    </nav>
+  </footer>
+  <div id="notice" role="status" aria-live="polite" hidden></div>
+</body>
+</html>
