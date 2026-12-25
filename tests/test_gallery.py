@@ -273,8 +273,7 @@ class Gallery(unittest.TestCase):
                     [URL + "threejs/hangar-v2/" + side + "/" for side in ("without", "with")],
                 )
             self.assertEqual(page.locator('a[href*="/releases/"]').count(), 0)
-            name = {"demo": "station", "pier": "harbor", "hangar": "first-flight", "studio": "pottery-studio"}[scene]
-            release = f"https://github.com/Haoming9527/realistic/releases/tag/{name}-logs-v1"
+            release = "https://github.com/Haoming9527/realistic/releases/download/logs-v1/logs.zip"
             self.assertIn(release, (folder / "README.md").read_text())
             self.assertEqual(page.locator("#reveal").count(), 1)
             self.assertEqual(page.evaluate("document.body.scrollWidth"), width)

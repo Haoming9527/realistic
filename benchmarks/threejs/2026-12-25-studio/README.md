@@ -1,6 +1,6 @@
 # Pottery studio
 
-[Compare on the site](https://haoming9527.github.io/realistic/#studio) · [Copy the exact prompt](prompt.txt) · [Run record](run.json) · [Codex logs](https://github.com/Haoming9527/realistic/releases/tag/pottery-studio-logs-v1)
+[Compare on the site](https://haoming9527.github.io/realistic/#studio) · [Copy the exact prompt](prompt.txt) · [Run record](run.json) · [Download all benchmark logs](https://github.com/Haoming9527/realistic/releases/download/logs-v1/logs.zip)
 
 > Use Three.js to create a realistic sunlit pottery studio with a teal glazed jug, terracotta vessels and brushes on a worn workbench beside a divided window.
 

@@ -61,7 +61,7 @@ GPT-6.3 Astra Low · Blender · [Method](benchmarks/README.md#how-to-compare)
 | --- | --- |
 | [![A black locomotive beside a green carriage, two brown cases and a clock above a bright wet platform.](docs/media/without.png)](docs/media/without.png) | [![A green steam locomotive opposite a red carriage, with a brass clock and two cases silhouetted against the wet platform.](docs/media/with.png)](docs/media/with.png) |
 
-[Drag the comparison slider](https://haoming9527.github.io/realistic/#demo) · [View all benchmark logs](https://github.com/Haoming9527/realistic/releases) · [All benchmarks](benchmarks/)
+[Drag the comparison slider](https://haoming9527.github.io/realistic/#demo) · [Download all benchmark logs](https://github.com/Haoming9527/realistic/releases/download/logs-v1/logs.zip) · [All benchmarks](benchmarks/)
 
 For large spaces, [share dimensions and split up the build](skills/realistic/references/scene/large-scenes.md). The installed mesh helpers make editable parts, link them to separate collections and batch repeated pieces.
 

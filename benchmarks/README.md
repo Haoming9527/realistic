@@ -1,5 +1,7 @@
 # Realistic benchmarks
 
+[Download all benchmark logs](https://github.com/Haoming9527/realistic/releases/download/logs-v1/logs.zip) · [Archive contents and checksum](https://github.com/Haoming9527/realistic/releases/tag/logs-v1)
+
 | Renderer | What to compare | Runs |
 | --- | --- | --- |
 | [Blender](blender/) | Independently composed stills | [The 6:18 departure](blender/2026-12-25-station/) |

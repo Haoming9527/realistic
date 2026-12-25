@@ -1,5 +1,7 @@
 # The 6:18 departure
 
+[Download all benchmark logs](https://github.com/Haoming9527/realistic/releases/download/logs-v1/logs.zip)
+
 Both sessions used GPT-6.3 Astra Low and received this exact line. We selected Realistic separately for the second session.
 
 > Use Blender to photograph a vast 1930s railway station at sunrise. Steam drifts above a locomotive under a glass roof. A brass clock reads 6:18. Two worn suitcases sit on the wet platform between the trains.
@@ -27,8 +29,6 @@ The second builder kept revising after feedback. Follow the steam from the chimn
 **Which image did the judge prefer?** A separate [blind comparison](review.md) favored Realistic. Both images still looked computer-generated. The second session took about 2.75 times as long and used more agents, so the pair cannot isolate the effect of the skill alone.
 
 ## Where the records came from
-
-[View Codex logs](https://github.com/Haoming9527/realistic/releases/tag/station-logs-v1) or download the release ZIP and verify it with `sha256sum -c SHA256SUMS.txt`.
 
 The recorder saved visible messages and event metadata locally. The summaries here are editorial.
 
