@@ -12,13 +12,12 @@
   <link rel="icon" type="image/png" href="media/mark.png">
   <link rel="preload" as="font" type="font/woff2" href="fonts/Instrument-Regular.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="fonts/Instrument-Italic.woff2" crossorigin>
-  <link rel="stylesheet" href="style.css">
-  <script src="page.js" defer></script>
+  <link rel="stylesheet" href="style.css?v=inline">
+  <script src="page.js?v=inline" defer></script>
 </head>
 <body>
   <svg width="0" height="0" aria-hidden="true" class="sprites">
     <symbol id="arch" viewBox="0 0 32 32"><path d="M4 28V14a12 12 0 0 1 24 0v14M10 28V14a6 6 0 0 1 12 0v14M1 28h30"/></symbol>
-    <symbol id="expand-icon" viewBox="0 0 24 24"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6"/></symbol>
     <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16H3V5q0-2 2-2h11v1"/></symbol>
     <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 20 19 5M5 5h14v14"/></symbol>
     <symbol id="tick" viewBox="0 0 24 24"><path d="m3 13 6 6L21 5"/></symbol>
@@ -70,16 +69,9 @@
             <div class="divider" aria-hidden="true">
               <svg viewBox="0 0 32 32"><path d="m12 10-6 6 6 6m8-12 6 6-6 6"/></svg>
             </div>
-            <button id="expand" type="button" aria-label="Enlarge comparison" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#expand-icon"/></svg></button>
           </div>
         </figure>
       </div>
-      <dialog id="inspection" aria-label="Enlarged station comparison">
-        <div class="inspection-head">
-          <span>One line. Two stations.</span>
-          <button type="button" id="dismiss" aria-label="Close comparison" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14m0-14L5 19"/></svg></button>
-        </div>
-      </dialog>
       <div class="brief">
         <div>
           <span>Shared prompt</span>

@@ -35,8 +35,7 @@
   const pair = find("pair");
   const reveal = find("reveal");
   const ends = [...pair.querySelectorAll("[data-position]")];
-  const viewer = find("inspection");
-  const expand = find("expand");
+  const frames = find("frames");
 
   function show(amount) {
     // A right-to-left range reveals the right-hand image as the divider moves left.
@@ -56,25 +55,19 @@
   show(reveal.value);
   pair.classList.add("ready");
 
-  const home = find("pair-home");
-  expand.hidden = !viewer.showModal;
-  expand.addEventListener("click", () => {
-    // Keep one slider and its current position in both views.
-    home.style.height = pair.offsetHeight + "px";
-    viewer.append(pair);
-    viewer.showModal();
-    reveal.focus({preventScroll: true});
+  // Track the entire image, even when a drag continues past its edges.
+  function scrub(event) {
+    const bounds = frames.getBoundingClientRect();
+    show(100 * (bounds.right - event.clientX) / bounds.width);
+  }
+  frames.addEventListener("pointerdown", event => {
+    if (!event.isPrimary || event.button !== 0) return;
+    frames.setPointerCapture(event.pointerId);
+    if (event.pointerType === "mouse") scrub(event);
   });
-  find("dismiss").addEventListener("click", () => viewer.close());
-  viewer.addEventListener("click", event => {
-    if (event.target !== viewer) return;
-    const box = viewer.getBoundingClientRect();
-    if (event.clientX < box.left || event.clientX > box.right ||
-        event.clientY < box.top || event.clientY > box.bottom) viewer.close();
-  });
-  viewer.addEventListener("close", () => {
-    home.append(pair);
-    home.style.removeProperty("height");
-    expand.focus({preventScroll: true});
-  });
+  for (const type of ["pointermove", "pointerup"]) {
+    frames.addEventListener(type, event => {
+      if (frames.hasPointerCapture(event.pointerId)) scrub(event);
+    });
+  }
 })();
