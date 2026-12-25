@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 from tempfile import TemporaryDirectory
 import unittest
 
@@ -85,8 +86,10 @@ class GodotFrames(unittest.TestCase):
         for file in ("kit", "capture"):
             self.run_engine(["--headless", "--script", f"res://{file}.gd", "--check-only"])
 
-    @unittest.skipUnless(os.getenv("DISPLAY") or os.getenv("WAYLAND_DISPLAY"),
-                         "Use xvfb-run or a graphical session for viewport checks")
+    @unittest.skipUnless(
+        sys.platform in ("darwin", "win32") or os.getenv("DISPLAY") or os.getenv("WAYLAND_DISPLAY"),
+        "Use a graphical session or virtual display for viewport checks",
+    )
     def test_compatibility_render(self):
         def shoot(name, output, expected=0):
             return self.run_engine([

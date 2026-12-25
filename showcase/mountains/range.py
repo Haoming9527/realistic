@@ -1,6 +1,6 @@
 """Build the opening landscape with Blender 4 and NumPy.
-uv run --with pillow --with numpy python showcase/mountains/terrain.py /tmp/range
-blender -b --factory-startup --python-exit-code 1 -P showcase/mountains/range.py -- /tmp/range [--cuda]
+uv run --with pillow --with numpy python showcase/mountains/terrain.py ./out
+blender -b --factory-startup --python-exit-code 1 -P showcase/mountains/range.py -- ./out [--cuda]
 """
 
 import sys

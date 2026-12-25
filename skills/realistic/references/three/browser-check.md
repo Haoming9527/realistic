@@ -8,12 +8,14 @@ From your project folder, replace `SITE` with the build directory and `ROUND` wi
 python3 "$R/scripts/three/browser_check.py" SITE ROUND --view / --view key:w:800 --view drag:360:0
 ```
 
-If using uv with a local dependency cache, replace `python3` with `uv run --offline --with playwright --with pillow python`. Set `--chrome PATH` for a specific executable. Browser startup may still be unavailable in a restricted host. Report the limitation and move capture to a permitted browser environment. Never substitute generated artwork, static analysis or a WebGL mock for a working preview.
+If using uv with a local dependency cache, replace `python3` with `uv run --offline --with playwright --with pillow python`. The helper checks the command path and common Windows and macOS Chrome locations, then falls back to Playwright's Chromium. Use `--chrome "PATH"` to select a specific browser executable. For a macOS app, point to the executable inside the bundle. If browser startup fails in a restricted host, report the limitation and move capture to a permitted browser environment. Never substitute generated artwork, static analysis or a WebGL mock for a working preview.
 
 ## Choose two or three views
 
 - For a control check, give a root-relative URL first. A key action holds one key for the specified milliseconds. A drag moves across the viewport center by horizontal and vertical pixel offsets. Inputs accumulate until the next URL. Verify the intended pose visually. Animated clouds can change pixels while the camera stands still.
 - For repeatable views, expose development camera poses in the scene and pass their actual URLs. Lock the seed, time of day, exposure and moving elements. Verify that the site handles the parameter. Select views where a defect would be obvious, including one off-axis view. Remove debug controls before shipping.
+
+The default `--gpu auto` lets Chromium select a driver. For a hardware-specific check, require a recognized GPU explicitly.
 
 ```sh
 python3 "$R/scripts/three/browser_check.py" SITE ROUND --view '/?camera=door' --view '/?camera=side' --settle 900 --gpu require
@@ -34,4 +36,4 @@ Inspect `view-1.png`, `view-2.png` and any third view. Send only the anonymous p
 
 ### Compare a locked view
 
-For regression testing, repeat a locked route with a new output folder and add `--baseline ROUND`. This reports the average absolute RGB channel change as a fraction of full scale. Add `--max-change` with a limit established from repeated captures of the unchanged scene on the same browser and device. Match the baseline browser version, actions, viewport, delay, renderer and framebuffer size. If Chromium changes, establish a fresh baseline with the original scene before comparing revisions. Retain the original PNGs and report. For a small localized defect use a [patch comparison](../../scripts/patches.py) too. For a requested blind [comparison](../review/regression.md), use the matching view stems such as `view-1 view-2`. A visual change can be intentional. Never score photographic quality from pixel deltas alone.
+For regression testing, repeat a locked route with a new output folder and add `--baseline ROUND`. This reports the average absolute RGB channel change as a fraction of full scale. Add `--max-change` with a limit established from repeated captures of the unchanged scene on the same browser and device. Match the baseline browser version, actions, viewport, delay, renderer and framebuffer size. If the browser, graphics driver or device changes, establish a fresh baseline with the original scene before comparing revisions. Retain the original PNGs and report. For a small localized defect use a [patch comparison](../../scripts/patches.py) too. For a requested blind [comparison](../review/regression.md), use the matching view stems such as `view-1 view-2`. A visual change can be intentional. Never score photographic quality from pixel deltas alone.

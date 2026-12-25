@@ -113,13 +113,15 @@ class MockEditor(unittest.TestCase):
 
     def test_async_capture_contract(self):
         with tempfile.TemporaryDirectory() as folder:
-            path = Path(folder) / "a.png"
+            path = Path(folder) / "preview café.png"
             rig = stage.Rig(self.shot)
             path.write_bytes(b"previous")
             with self.assertRaises(FileExistsError):
                 rig.capture(path)
             path.unlink()
             task = rig.capture(path)
+            call = self.ue.AutomationLibrary.take_high_res_screenshot.call_args
+            self.assertEqual(call.args[2], path.resolve().as_posix())
             task.is_task_done.return_value = False
             with self.assertRaises(RuntimeError):
                 rig.close()

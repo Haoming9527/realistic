@@ -16,6 +16,31 @@ from urllib.parse import unquote, urlsplit
 
 ORIGIN = "https://scene.invalid"
 
+
+def find_chrome(explicit=None):
+    """Prefer an explicit executable, then installed browsers, then Playwright."""
+    if explicit:
+        return os.path.expanduser(explicit)
+    for name in ("google-chrome", "chromium", "chromium-browser"):
+        found = shutil.which(name)
+        if found:
+            return found
+    if sys.platform == "win32":
+        folders = ("PROGRAMFILES", "PROGRAMFILES(X86)", "LOCALAPPDATA")
+        candidates = (
+            Path(os.environ[key]) / "Google/Chrome/Application/chrome.exe"
+            for key in folders if os.environ.get(key)
+        )
+    elif sys.platform == "darwin":
+        candidates = (
+            root / "Google Chrome.app/Contents/MacOS/Google Chrome"
+            for root in (Path("/Applications"), Path.home() / "Applications")
+        )
+    else:
+        return None
+    return next((str(path) for path in candidates if path.is_file()), None)
+
+
 # Observe the first submitted WebGL2 screen draw, then remove the draw hooks.
 PROBE = """
 (() => {
@@ -236,16 +261,18 @@ def run(play, options, report):
                 f"Missing or blocked {route.request.resource_type} at {target}"
             )
             return route.abort()
+        # JavaScript module loading must not depend on the host MIME registry.
+        if path.suffix.lower() in (".js", ".mjs"):
+            return route.fulfill(path=path, content_type="text/javascript")
         route.fulfill(path=path)
 
     args = ["--enable-gpu"]
     if options.gpu == "software":
         args += ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"]
-    elif sys.platform.startswith("linux"):
+    elif options.gpu == "require" and sys.platform.startswith("linux"):
         args += ["--use-gl=angle", "--use-angle=gl"]
-    exe = options.chrome or shutil.which("google-chrome") or shutil.which("chromium")
     browser = play.chromium.launch(
-        executable_path=exe, args=args, chromium_sandbox=True
+        executable_path=find_chrome(options.chrome), args=args, chromium_sandbox=True
     )
     try:
         report["browser"] = browser.version
@@ -358,7 +385,7 @@ def main():
     os.umask(0o077)
     try:
         if args.baseline:
-            old = json.loads((args.baseline / "report.json").read_text())
+            old = json.loads((args.baseline / "report.json").read_text(encoding="utf-8"))
             if (
                 not old["passed"]
                 or [v["action"] for v in old["views"]] != args.view
@@ -392,7 +419,7 @@ def main():
         )
     report["passed"] = not report["errors"]
     data = json.dumps(report, indent=2)
-    (args.out / "report.json").write_text(data + "\n")
+    (args.out / "report.json").write_text(data + "\n", encoding="utf-8")
     print(data)
     return 0 if report["passed"] else 1
 

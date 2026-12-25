@@ -11,7 +11,7 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "skills/realistic/scripts/media"
-BLENDER = shutil.which("blender")
+BLENDER = os.environ.get("BLENDER") or shutil.which("blender")
 OIDN = os.environ.get("REALISTIC_OIDN")
 
 
@@ -99,6 +99,31 @@ def check_blender():
 
 
 class FinishTests(unittest.TestCase):
+    def test_worker_uses_host_library_path_without_changing_blender(self):
+        with patch.object(sys, "path", [str(SCRIPTS), *sys.path]):
+            import guided
+
+        with TemporaryDirectory() as d:
+            lib = Path(d).resolve() / "OIDN runtime"
+            lib.mkdir()
+            parent = {"PATH": "host", "LD_LIBRARY_PATH": "blender"}
+            with patch.dict(os.environ, parent, clear=True):
+                self.assertEqual(guided._worker_environment(None), parent)
+                for platform, key in (
+                    ("linux", "LD_LIBRARY_PATH"),
+                    ("darwin", "DYLD_LIBRARY_PATH"),
+                    ("win32", "PATH"),
+                ):
+                    with self.subTest(platform=platform), patch.object(sys, "platform", platform):
+                        env = guided._worker_environment(lib)
+                        expected = str(lib)
+                        if platform == "win32":
+                            expected += os.pathsep + "host"
+                        self.assertEqual(env, {**parent, key: expected})
+                        self.assertEqual(dict(os.environ), parent)
+                with self.assertRaisesRegex(ValueError, "trusted"):
+                    guided._worker_environment(Path(__file__))
+
     @unittest.skipUnless(BLENDER, "Blender not installed")
     def test_passes(self):
         with TemporaryDirectory() as d:
@@ -129,9 +154,13 @@ class FinishTests(unittest.TestCase):
         "Set REALISTIC_OIDN to a trusted local OIDN 2 development prefix",
     )
     def test_hdr_worker(self):
+        with patch.object(sys, "path", [str(SCRIPTS), *sys.path]):
+            import guided
+
         with TemporaryDirectory() as d:
             lib = Path(OIDN).resolve() / "lib"
-            binary = Path(d) / "denoise_hdr"
+            runtime = lib.parent / "bin" if os.name == "nt" else lib
+            binary = Path(d) / ("denoise_hdr.exe" if os.name == "nt" else "denoise_hdr")
             subprocess.run(
                 [
                     "c++",
@@ -153,7 +182,7 @@ class FinishTests(unittest.TestCase):
                     [str(binary), "64", "64", "1"],
                     check=False,
                     input=data,
-                    env=dict(os.environ, LD_LIBRARY_PATH=str(lib)),
+                    env=guided._worker_environment(runtime),
                     capture_output=True,
                     timeout=60,
                 )

@@ -22,11 +22,13 @@ func _run() -> void:
 		return _fail("Seed must be an integer.")
 	var frames := int(args[2]) if args.size() > 2 else 4
 	var scene_seed := int(args[3]) if args.size() > 3 else 17
-	var path := args[1]
+	# Godot resource and file APIs use forward slashes, including on Windows.
+	var scene_path := args[0].replace("\\", "/")
+	var path := args[1].replace("\\", "/")
 	if FileAccess.file_exists(path) or FileAccess.file_exists(path + ".json"):
 		return _fail("Choose an unused output name.")
 	seed(scene_seed)
-	var packed := load(args[0]) as PackedScene
+	var packed := load(scene_path) as PackedScene
 	if not packed:
 		return _fail("Unable to load scene.")
 	var scene := packed.instantiate()
@@ -59,7 +61,7 @@ func _run() -> void:
 	metadata.store_string(JSON.stringify({
 		"engine": Engine.get_version_info().string,
 		"renderer": RenderingServer.get_current_rendering_method(),
-		"scene": args[0], "seed": scene_seed, "frames": frames,
+		"scene": scene_path, "seed": scene_seed, "frames": frames,
 		"camera": str(view.get_path()), "transform": str(view.global_transform),
 		"fov": view.fov, "width": image.get_width(), "height": image.get_height(),
 		"sampled_luma": [low, high], "sha256": FileAccess.get_sha256(path)

@@ -32,6 +32,13 @@ godot --audio-driver Dummy --fixed-fps 60 --script res://capture.gd -- \
   res://main.tscn "$PWD/../view.png" 6 12
 ```
 
-Use a desktop or a virtual display such as `xvfb-run -a` for capture. A headless display cannot produce these pixels. The two trailing integers select the number of drawn frames to wait and the global random seed. Fix independent random generators, animation time, streaming and exposure separately. Keep the same engine, renderer, aspect ratio and frame count across revisions. Use a fixed, loaded review scene without startup transitions or HUD. For SDR comparisons use a standard non-HDR root viewport.
+Use `--headless` for import only. Capture in a graphical session with a working renderer. On Linux with X11, a virtual display such as `xvfb-run -a` is another option. In PowerShell, with the executable path in `$Godot`, capture after import using
+
+```powershell
+$out = Join-Path (Split-Path -Parent $PWD.Path) 'view.png'
+& $Godot --audio-driver Dummy --fixed-fps 60 --script res://capture.gd -- res://main.tscn $out 6 12
+```
+
+The two trailing integers select the number of drawn frames to wait and the global random seed. Fix independent random generators, animation time, streaming and exposure separately. Keep the same engine, renderer, aspect ratio and frame count across revisions. Use a fixed, loaded review scene without startup transitions or HUD. For SDR comparisons use a standard non-HDR root viewport.
 
 Inspect errors and the PNG alongside its JSON record. The helper checks for an active root camera and sampled luminance spread. A blank wall or sky gradient can still fool this check, and an intentionally uniform frame may be rejected. Check composition, contact, reflection shifts and shot-to-shot continuity on the actual images. For interactive scenes repeat a [doorway crossing](../scene/experiments.md) from both sides and measure the same patches. For film stay within the requested two or three locked views per round. Follow [blind review](../review/blind-review.md) before final production.

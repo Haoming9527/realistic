@@ -98,6 +98,27 @@ def _load(path, images, size):
     return image
 
 
+def _worker_environment(library_dir):
+    """Set the dynamic loader path only for the external denoiser."""
+    environment = os.environ.copy()
+    if library_dir is None:
+        return environment
+    libraries = Path(library_dir).expanduser().resolve(strict=True)
+    if not libraries.is_dir() or os.pathsep in str(libraries):
+        raise ValueError("Choose a single trusted library directory")
+    if sys.platform == "win32":
+        # Windows uses PATH for DLLs too, so retain its executable search path.
+        previous = environment.get("PATH")
+        environment["PATH"] = str(libraries) + (
+            os.pathsep + previous if previous else ""
+        )
+    elif sys.platform == "darwin":
+        environment["DYLD_LIBRARY_PATH"] = str(libraries)
+    else:
+        environment["LD_LIBRARY_PATH"] = str(libraries)
+    return environment
+
+
 def finish(scene, passes, worker, output, *, threads=1, library_dir=None, depth=16):
     """Apply one display transform to the HDR result, preserving source files."""
     import bpy
@@ -114,14 +135,7 @@ def finish(scene, passes, worker, output, *, threads=1, library_dir=None, depth=
     settings = scene.render.image_settings
     if settings.color_management != "FOLLOW_SCENE":
         raise ValueError("Use output color management following the scene")
-    environment = os.environ.copy()
-    if library_dir:
-        if not sys.platform.startswith("linux"):
-            raise ValueError("--library-dir is for the Linux worker only")
-        libraries = Path(library_dir).resolve(strict=True)
-        if not libraries.is_dir() or os.pathsep in str(libraries):
-            raise ValueError("Choose a single trusted library directory")
-        environment["LD_LIBRARY_PATH"] = str(libraries)
+    environment = _worker_environment(library_dir)
     images = []
     old = (settings.file_format, settings.color_mode, settings.color_depth)
     try:
@@ -171,7 +185,11 @@ def main():
 
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--worker", type=Path, required=True)
-    cli.add_argument("--library-dir", type=Path)
+    cli.add_argument(
+        "--library-dir",
+        type=Path,
+        help="Trusted OIDN runtime directory (typically bin on Windows, lib on macOS/Linux)",
+    )
     cli.add_argument("--threads", type=int, default=1)
     cli.add_argument("--depth", type=int, default=16, choices=(8, 16))
     for name in NAMES:

@@ -24,7 +24,9 @@ Use the supplied view first. Otherwise choose [photographic evidence or a planni
 
 ## Keep each project together
 
-Set `R` to the absolute directory containing this SKILL.md. Export it in a POSIX shell so Blender can read it too. Run examples from your project folder and keep outputs there. The examples use `python3`. Substitute your virtual environment’s Python or your platform’s Python 3 launcher as needed.
+Check the host OS, CPU architecture, installed engine and graphics device. Use the project’s supported renderer. Resolve tools from PATH or installed applications and match native libraries to the process architecture. Keep requested settings fixed and report the device actually used.
+
+Set `R` to the folder containing this SKILL.md. Run examples from the project. For a project install under `.agents/skills`, use `export R="$PWD/.agents/skills/realistic"` in a POSIX shell. In PowerShell set `$R = (Resolve-Path '.agents/skills/realistic').Path` then `$env:R = $R`. Adjust for other install locations. Use `py -3` or your environment’s Python in place of `python3` as needed. In PowerShell join continued lines, use `&` before a quoted executable path and save inputs as UTF-8.
 
 Respect an existing project's layout. For a new project run `python3 "$R/scripts/project.py" my-scene` with a name based on the brief, or [create the folders](scripts/project.py) with the host's file tools. Then enter the new project folder. Keep editable files in `source/`, inputs and credits in `assets/`, intermediate images in `previews/`, private review records in `reviews/` and portable final files in `deliverables/`. Keep previews and review notes out of the published site. Check packed assets or relative paths from the delivery folder.
 

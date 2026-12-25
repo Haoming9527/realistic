@@ -40,7 +40,9 @@ Each installation uses the same [skill folder](skills/realistic/). The [installa
 | [Godot 4](skills/realistic/references/godot/guide.md) | GDScript camera and lighting setup, surface controls and repeatable viewport captures |
 | [Unreal Engine 5](skills/realistic/references/unreal/guide.md) | Editor Python camera staging, visibility and material checks, and a native capture procedure |
 
-Use your own engine installation. The [site importer](skills/realistic/references/scene/geography.md) and [adaptive camera](skills/realistic/references/camera/adaptation.md) target Blender and Three.js. The [image checks](skills/realistic/references/scene/validation.md) can use captures from any renderer. See the individual guides for requirements and test coverage.
+Use the engine and graphics backend supported by your machine. The [setup guide](skills/realistic/SKILL.md#keep-each-project-together) covers POSIX shells and PowerShell. The [portability tests](https://github.com/Haoming9527/realistic/actions/workflows/portability.yml) check the package and standalone helpers on Windows, macOS and Linux.
+
+The [site importer](skills/realistic/references/scene/geography.md) and [adaptive camera](skills/realistic/references/camera/adaptation.md) target Blender and Three.js. The [image checks](skills/realistic/references/scene/validation.md) can use captures from any renderer. See the individual guides for requirements and test coverage.
 
 ## Try a brief
 

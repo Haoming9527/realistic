@@ -67,6 +67,17 @@ class Survey(unittest.TestCase):
             self.assertEqual(result.returncode, 2)
             self.assertFalse((self.sites[0].parent / "bad.json").exists())
 
+    def test_utf8_csv_with_bom_and_crlf(self):
+        path = self.root / "survey test.csv"
+        path.write_bytes("139.76,35.68,31 # façade\r\n139.76,35.68,43\r\n".encode("utf-8-sig"))
+        subprocess.run(
+            [sys.executable, GEO / "align.py", "--origin", "139.76", "35.68", "31",
+             "--lidar", path.name, "--lidar-order", "xy", "--lidar-crs", "EPSG:4326",
+             "--out", "survey.json"], cwd=self.root, check=True, capture_output=True,
+        )
+        cloud = json.loads((self.root / "survey.json").read_bytes())["objects"][0]
+        self.assertEqual(cloud["vertices"], [[0, 0, 0], [0, 0, 12]])
+
     def test_missing_and_invalid_heights(self):
         base = self.sites[0].parent
         osm = (base / "ways.osm").read_text()

@@ -3,6 +3,7 @@
 import argparse
 import json
 import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -14,7 +15,7 @@ def run(
     folder.mkdir(mode=0o700, parents=True, exist_ok=False)
     with (
         (folder / "events.jsonl").open("xb", buffering=0) as events,
-        (folder / "messages.md").open("x", buffering=1) as transcript,
+        (folder / "messages.md").open("x", buffering=1, encoding="utf-8") as transcript,
     ):
 
         def send(message):
@@ -138,7 +139,7 @@ if __name__ == "__main__":
     )
     parser.add_argument("--model", default="gpt-6.3-astra")
     args = parser.parse_args()
-    prompt = args.prompt.read_text().removesuffix("\n")
+    prompt = args.prompt.read_text(encoding="utf-8-sig").removesuffix("\n")
     if not prompt.strip() or len(prompt.splitlines()) != 1:
         parser.error("Expected one prompt line")
     os.umask(0o077)
@@ -146,8 +147,13 @@ if __name__ == "__main__":
     folder = args.output.resolve() / "local" / "capture"
     if Path(workspace) in folder.parents:
         parser.error("Keep recordings outside the workspace")
+    # npm also installs a POSIX shell script named codex on Windows.
+    launchers = ("codex.exe", "codex.cmd", "codex.bat") if os.name == "nt" else ("codex",)
+    launcher = next((path for name in launchers if (path := shutil.which(name))), None)
+    if not launcher:
+        parser.error("Install Codex CLI or add its launcher to PATH")
     with subprocess.Popen(
-        ["codex", "app-server", "--stdio", "-c", 'model_reasoning_effort="low"'],
+        [launcher, "app-server", "--stdio", "-c", 'model_reasoning_effort="low"'],
         cwd=workspace,
         env={**os.environ, "PWD": workspace},
         stdin=subprocess.PIPE,

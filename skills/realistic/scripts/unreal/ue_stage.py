@@ -206,7 +206,7 @@ class Rig:
             raise RuntimeError("Enable Exact Camera View to respect the filmback")
         path.parent.mkdir(parents=True, exist_ok=True)
         task = self.ue.AutomationLibrary.take_high_res_screenshot(
-            *self.shot.resolution, str(path), camera=self.camera, delay=delay,
+            *self.shot.resolution, path.as_posix(), camera=self.camera, delay=delay,
             force_game_view=True, capture_hdr=False,
         )
         # UE can return an unbound wrapper. Its is_task_done() stays false.

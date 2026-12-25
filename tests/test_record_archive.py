@@ -17,11 +17,15 @@ class Archive(unittest.TestCase):
     def record(self, *, archive=True, status="completed", refused=False, network=False):
         child = {"threadId": "helper", "turn": {"id": "child", "status": "completed"}}
         root = {"threadId": "root", "turn": {"id": "job", "status": status}}
+        reply = "747 · 1280 × 720 — café"
         rows = [
             {"id": 1, "result": {}},
             {"id": 2, "result": {"data": [{"skills": []}]}},
             {"id": 3, "result": {"model": "test", "thread": {"id": "root"}}},
             {"id": 4, "result": {"turn": {"id": "job"}}},
+            {"method": "item/completed", "params": {
+                "threadId": "root", "item": {"type": "agentMessage", "text": reply},
+            }},
             {"method": "turn/completed", "params": child},
             {"method": "turn/completed", "params": root},
             {"method": "thread/archived", "params": {"threadId": "root"}},
@@ -49,6 +53,7 @@ class Archive(unittest.TestCase):
                 self.requests = [
                     json.loads(line) for line in server.stdin.getvalue().splitlines()
                 ]
+            self.assertIn(reply, (target / "messages.md").read_text(encoding="utf-8"))
             return (target / "events.jsonl").read_bytes()
 
     def test_only_the_completed_root_is_archived(self):

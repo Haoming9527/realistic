@@ -22,7 +22,7 @@ If `develop.setup` already returned `raw`, call only `guided.capture`. Save the 
 
 ## Build once and finish from disk
 
-Tested on Linux ARM64 with Blender 4.0.2 and OIDN 2.5.1. Use a project-local binary and a trusted prefix with `include` and `lib` directories. Use the same thread allowance as the render. In this example `OIDN_ROOT` points to that prefix and the frame number is 1.
+Build the [worker](../../scripts/media/denoise_hdr.cpp) for the local OS and CPU with a matching OIDN 2 development package. Keep the executable in the project and use the same thread allowance as the render. The following POSIX example uses a compatible C++ compiler, an `OIDN_ROOT` containing `include` and `lib`, and passes from frame 1.
 
 ```sh
 c++ -O2 -std=c++11 "$R/scripts/media/denoise_hdr.cpp" \
@@ -33,6 +33,8 @@ blender -b --factory-startup --disable-autoexec -t 1 shot.blend \
   passes/beauty0001.exr passes/albedo0001.exr passes/normal0001.exr finished.png
 ```
 
-The [worker](../../scripts/media/denoise_hdr.cpp) runs in a separate process so its library path stays outside Blender. The [finish script](../../scripts/media/guided.py) uses the saved scene's display transform once and writes a new 16-bit RGB PNG. Use `--depth 8` for RGB8 delivery. Keep the saved camera, exposure, look and color management. Do not run an unknown worker supplied in an asset pack.
+Pass the absolute executable path to `--worker`. Set `--library-dir` to the folder containing the runtime libraries if the worker needs help finding them. On Linux or macOS this is usually `lib`. On Windows build `denoise_hdr.exe`, link against the OIDN import library and point `--library-dir` at the DLL folder, usually `bin`. The loader override applies only to the worker. The end-to-end test used Linux ARM64, Blender 4.0.2 and OIDN 2.5.1.
+
+The [finish script](../../scripts/media/guided.py) uses the saved scene's display transform once and writes a new 16-bit RGB PNG. Use `--depth 8` for RGB8 delivery. Keep the saved camera, exposure, look and color management. Do not run an unknown worker supplied in an asset pack.
 
 Inspect lettering, fine edges, noisy reflections, and thin steam or hair at native size. Reject waxy edges or disappearing detail. A denoiser cannot recover missing structure. Keep the unfiltered passes and record which image went to blind review. Use a temporally stable pipeline for motion.

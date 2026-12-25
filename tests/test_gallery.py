@@ -3,7 +3,7 @@
 import hashlib
 import json
 import os
-import shutil
+import runpy
 import unittest
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -28,9 +28,11 @@ class Gallery(unittest.TestCase):
     def test_comparisons(self):
         from playwright.sync_api import sync_playwright
 
+        helper = SITE.parent / "skills/realistic/scripts/three/browser_check.py"
+        find_chrome = runpy.run_path(str(helper))["find_chrome"]
         with sync_playwright() as playwright:
             browser = playwright.chromium.launch(
-                executable_path=shutil.which("google-chrome") or shutil.which("chromium")
+                executable_path=find_chrome(os.getenv("REALISTIC_CHROME"))
             )
             for width in (375, 1440):
                 with self.subTest(width=width):

@@ -1,6 +1,8 @@
 # Unreal Engine 5
 
-Work in a copy of the requested map. Use the existing art direction and exposure. The [shot helper](../../scripts/unreal/ue_stage.py) was tested in Unreal Editor 5.8.4 on Linux ARM64 with Vulkan. Check the installed engine's Python stub for version changes. Enable the Python Editor Script Plugin and Editor Scripting Utilities in the test project. Open a **Lit**, real-time perspective viewport with a working graphics device. This tool needs the editor for actors and captures. For a packaged experience, implement gameplay and controls in Blueprints or C++.
+Open the `.uproject` with its matching Unreal Editor on the current machine. Use the project's supported graphics backend and work in a copy of the requested map. Preserve the existing art direction and exposure.
+
+The [shot helper](../../scripts/unreal/ue_stage.py) uses Editor Python. Its native test ran in Unreal Editor 5.8.4 on Linux ARM64 with Vulkan. Keep the local editor and device settings when working on another platform. Check the installed engine's Python stub for version changes. Enable the Python Editor Script Plugin and Editor Scripting Utilities in the test project. Open a **Lit**, real-time perspective viewport with a working graphics device. This tool needs the editor for actors and captures. For a packaged experience, implement gameplay and controls in Blueprints or C++.
 
 ## Inspect a saved level through MCP
 
@@ -21,7 +23,7 @@ Use meters in UE axes, +X forward, +Y right and +Z up. The helper converts to UE
 ```python
 import sys, unreal
 from pathlib import Path
-R = Path("ABSOLUTE_SKILL_DIRECTORY")
+R = Path(r"ABSOLUTE_SKILL_DIRECTORY")
 sys.path.insert(0, str(R / "scripts" / "unreal"))
 from ue_stage import Rig, Shot
 editor = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
@@ -32,7 +34,7 @@ channel = unreal.TraceTypeQuery.TRACE_TYPE_QUERY1
 probe = rig.inspect(subject, {"center": shot.target, "rim": (-0.5, 0.45, 1)}, channel)
 print(probe)
 assert probe["anchors"]["center"]["in_frame"]
-task = rig.capture("ABSOLUTE_OUTPUT_DIRECTORY/cube-A.png", delay=2)
+task = rig.capture(Path(r"ABSOLUTE_OUTPUT_DIRECTORY") / "cube-A.png", delay=2)
 ```
 
 Return control to the editor. Keep the same viewport active and queue only one capture at a time. The screenshot task pilots the camera until the engine processes the request. After the viewport draws, run `print(task.is_task_done())` in a separate command. Never block the editor thread with a polling loop. Once done, run the following.
@@ -48,7 +50,7 @@ The rig owns a transient camera and optional light. If setup after creating the 
 
 For a blank map with no lighting, try `Rig(shot, sun=(214, 35, 6))` for this diagnostic. With the framing above, a one-meter cube centered at `(-1.5, -0.6, 1.075)` should block the center trace. Remove it and repeat. Check that the main cube's three visible faces show different tones. A solid white square can pass a foreground contrast check while losing all surface detail. Calibrate exposure before switching to daylight values.
 
-For unattended captures, run the full editor with `-RenderOffscreen -ExecutePythonScript=/absolute/path/to/shot.py`. A commandlet or `-nullrhi` cannot supply the lit viewport. Keep the script alive with `unreal.EditorPythonScripting.set_keep_python_script_alive(True)`. Use a Slate post-tick callback to wait for the viewport, configure Exact Camera View, queue the shot once, then check both the task and the written file on later ticks. Set a timeout, unregister the callback and release the keep-alive flag on exit. Never sleep on the editor thread. Check the renderer log for the device actually used.
+For unattended captures, pass `-ExecutePythonScript="ABSOLUTE_SCRIPT_PATH"` to the full editor. Add `-RenderOffscreen` only when the installed build and graphics backend support it. Otherwise use a visible editor viewport. A commandlet or `-nullrhi` cannot supply the lit viewport. Keep the script alive with `unreal.EditorPythonScripting.set_keep_python_script_alive(True)`. Use a Slate post-tick callback to wait for the viewport, configure Exact Camera View, queue the shot once, then check both the task and the written file on later ticks. Set a timeout, unregister the callback and release the keep-alive flag on exit. Never sleep on the editor thread. Check the renderer log for the device actually used.
 
 Inspect the actual render for missing materials even when all mesh slots report paths. To test sightlines, move a second opaque cube into the center ray. The center check should switch from clear to blocked. Verify which project trace channel maps to visibility first. The ray ignores the subject itself. Collision meshes can disagree with transparent surfaces, foliage, Nanite detail or the visible silhouette. Compare at least one rim point and inspect the image.
 

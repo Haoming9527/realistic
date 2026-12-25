@@ -148,7 +148,8 @@ class Site:
                     points.extend(convert(*v) for v in zip(block.x[keep], block.y[keep], block.z[keep]))
                     offset += len(block)
         else:
-            with path.open() as stream:
+            # CSV and XYZ exported by desktop tools can start with a UTF-8 BOM.
+            with path.open(encoding="utf-8-sig") as stream:
                 rows = (line.split("#")[0].strip() for line in stream)
                 for i, row in enumerate(filter(None, rows)):
                     if i % stride == 0:

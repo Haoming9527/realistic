@@ -7,10 +7,40 @@ import subprocess
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from unittest.mock import patch
+
+if __package__:
+    from .integration.install_env import npm_cache, npm_command, offline_env
+else:
+    from integration.install_env import npm_cache, npm_command, offline_env
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "skills/realistic"
 CLI = ROOT / "tools/install.mjs"
+
+
+class InstallEnvironment(unittest.TestCase):
+    def test_windows_launchers_and_cache(self):
+        with patch.object(shutil, "which", side_effect=lambda name: name):
+            self.assertEqual(npm_command("npx", windows=True), "npx.cmd")
+            self.assertEqual(npm_command("npm", windows=False), "npm")
+        home = Path("test user")
+        local = home / "Local cache"
+        env = {"LOCALAPPDATA": str(local)}
+        self.assertEqual(npm_cache(env, home, windows=True), local / "npm-cache")
+        self.assertEqual(npm_cache(env, home, windows=False), home / ".npm")
+        env["NPM_CONFIG_CACHE"] = "override"
+        self.assertEqual(npm_cache(env, home, windows=True), Path("override"))
+
+    def test_windows_profile_is_isolated(self):
+        root = Path("scratch")
+        home = root / "test user"
+        with patch.dict(os.environ, SYSTEMROOT="system", USERPROFILE="real user"):
+            env = offline_env(root, home, windows=True)
+        self.assertEqual(env["SYSTEMROOT"], "system")
+        self.assertEqual(env["USERPROFILE"], str(home))
+        for key in ("APPDATA", "LOCALAPPDATA", "TMP", "TEMP", "npm_config_cache"):
+            self.assertTrue(Path(env[key]).is_relative_to(root))
 
 
 @unittest.skipUnless(shutil.which("node"), "Requires Node.js")
@@ -30,24 +60,19 @@ class InstallCLI(unittest.TestCase):
             args,
             cwd=cwd or self.project,
             check=False,
-            env={
-                "HOME": str(self.home),
-                "PATH": os.environ["PATH"],
-                "npm_config_offline": "true",
-                "npm_config_update_notifier": "false",
-            },
+            env=offline_env(self.root, self.home),
             stdin=subprocess.DEVNULL,
-            text=True,
+            encoding="utf-8",
             capture_output=True,
             timeout=30,
         )
         self.assertEqual(result.returncode, status, result.stdout + result.stderr)
         return result.stdout
 
-    @unittest.skipUnless(shutil.which("npm") and shutil.which("npx"), "Requires npm")
+    @unittest.skipUnless(npm_command("npm") and npm_command("npx"), "Requires npm")
     def test_local_package(self):
         output = self.command(
-            "npm", "pack", "--json", "--pack-destination", self.root, cwd=ROOT
+            npm_command("npm"), "pack", "--json", "--pack-destination", self.root, cwd=ROOT
         )
         (package,) = json.loads(output)
         paths = (p.relative_to(SOURCE) for p in SOURCE.rglob("*") if p.is_file())
@@ -63,7 +88,7 @@ class InstallCLI(unittest.TestCase):
             | {f"skills/realistic/{p.as_posix()}" for p in files},
         )
         tarball = (self.root / package["filename"]).as_uri()
-        self.command("npx", "--yes", tarball, "install")
+        self.command(npm_command("npx"), "--yes", tarball, "install")
         for path in files:
             self.assertEqual(
                 (self.target / path).read_bytes(), (SOURCE / path).read_bytes(), path
@@ -72,7 +97,7 @@ class InstallCLI(unittest.TestCase):
 
         entry = self.target / "SKILL.md"
         entry.write_text("my changes")
-        self.command("npx", "--yes", tarball, "install", status=1)
+        self.command(npm_command("npx"), "--yes", tarball, "install", status=1)
         self.assertEqual(entry.read_text(), "my changes")
 
     def test_no_writes_for_help_or_unknown_options(self):
@@ -84,11 +109,23 @@ class InstallCLI(unittest.TestCase):
         for path in [self.project / ".agents", self.target.parent, self.target]:
             with self.subTest(path=path):
                 path.parent.mkdir(parents=True, exist_ok=True)
-                path.symlink_to(self.home, target_is_directory=True)
+                if os.name == "nt":
+                    # NTFS junctions work without Developer Mode or elevation.
+                    self.command(
+                        "node", "-e",
+                        "require('node:fs').symlinkSync(process.argv[1], process.argv[2], 'junction')",
+                        self.home, path,
+                    )
+                else:
+                    path.symlink_to(self.home, target_is_directory=True)
                 self.command("node", CLI, "install", status=1)
                 self.assertEqual(list(self.home.iterdir()), [])
-                self.assertTrue(path.is_symlink())
-                path.unlink()
+                if os.name == "nt":
+                    self.assertTrue(path.samefile(self.home))
+                    path.rmdir()
+                else:
+                    self.assertTrue(path.is_symlink())
+                    path.unlink()
 
 
 if __name__ == "__main__":

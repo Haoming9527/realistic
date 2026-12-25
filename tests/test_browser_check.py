@@ -9,7 +9,7 @@ import sys
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 SCRIPT = (
     Path(__file__).resolve().parents[1]
@@ -64,6 +64,45 @@ class BrowserCheck(unittest.TestCase):
             "http://scene.invalid/index.html",
         ]:
             self.assertIsNone(check.local_asset(self.site, url))
+
+    @patch.object(shutil, "which", return_value=None)
+    def test_browser_discovery(self, which):
+        # Simulate desktop installations without requiring a browser or display.
+        self.assertEqual(check.find_chrome("chosen browser"), "chosen browser")
+        which.assert_not_called()
+        with patch.object(sys, "platform", "win32"), patch.dict(
+            os.environ, {"PROGRAMFILES": str(self.root / "Program Files")}, clear=True
+        ):
+            self.assertIsNone(check.find_chrome())
+            chrome = self.root / "Program Files/Google/Chrome/Application/chrome.exe"
+            chrome.parent.mkdir(parents=True)
+            chrome.touch()
+            self.assertEqual(check.find_chrome(), str(chrome))
+        with patch.object(sys, "platform", "darwin"), patch.object(
+            Path, "home", return_value=self.root
+        ), patch.object(Path, "is_file", new=lambda path: path.is_relative_to(self.root)):
+            chrome = self.root / "Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+            self.assertEqual(check.find_chrome(), str(chrome))
+        which.side_effect = lambda name: "/browser" if name == "chromium-browser" else None
+        self.assertEqual(check.find_chrome(), "/browser")
+
+    def test_portable_module_route_and_native_defaults(self):
+        play = Mock()
+        browser = play.chromium.launch.return_value
+        browser.new_context.return_value.new_page.side_effect = ValueError("stop before drawing")
+        options = Mock(site=self.site, gpu="auto", chrome="chosen", baseline=None)
+        with self.assertRaisesRegex(ValueError, "stop before drawing"):
+            check.run(play, options, {"errors": []})
+        self.assertEqual(play.chromium.launch.call_args.kwargs["args"], ["--enable-gpu"])
+        handler = browser.new_context.return_value.route.call_args.args[1]
+        for filename in ("entry.js", "helper.mjs"):
+            path = self.site / filename
+            path.touch()
+            route = Mock()
+            route.request.url = check.ORIGIN + "/" + filename
+            route.request.method = "GET"
+            handler(route)
+            route.fulfill.assert_called_once_with(path=path, content_type="text/javascript")
 
     def test_hardware_requires_an_identified_device(self):
         page = Mock()

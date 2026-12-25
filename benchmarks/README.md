@@ -28,6 +28,8 @@ python3 record.py RUN/prompt.txt /path/to/first RUN/without-realistic
 python3 record.py RUN/prompt.txt /path/to/second RUN/with-realistic --realistic
 ```
 
+On Windows use `py -3` or your Python environment and quote paths containing spaces. Save the prompt as UTF-8. Keep the OS, renderer and device consistent within a pair. The hardware in a published record describes that run.
+
 Before a Three.js pair, test the same browser and WebGL preview in both environments. If browser sockets need network access and that is permitted, add `--network` to both commands. It enables network access for each benchmark turn while keeping file writes scoped to the workspace and temporary directories.
 
 Each command starts a Codex session with workspace write access and archives that chat after completion. Use `--keep-open` to leave it in the sidebar.
