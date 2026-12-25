@@ -23,22 +23,115 @@ def serve(route):
     return route.fulfill(status=404)
 
 
-@unittest.skipUnless(
-    os.getenv("REALISTIC_BROWSER_TEST"), "Set REALISTIC_BROWSER_TEST for Chromium"
-)
+@unittest.skipUnless(os.getenv("REALISTIC_BROWSER_TEST"), "Set REALISTIC_BROWSER_TEST for Chromium")
 class Gallery(unittest.TestCase):
     def test_comparisons(self):
         from playwright.sync_api import sync_playwright
 
         with sync_playwright() as playwright:
             browser = playwright.chromium.launch(
-                executable_path=shutil.which("google-chrome")
-                or shutil.which("chromium")
+                executable_path=shutil.which("google-chrome") or shutil.which("chromium")
             )
             for width in (375, 1440):
                 with self.subTest(width=width):
                     self.check_viewport(browser, width)
+            self.check_scroll(browser)
+            self.check_return_links(browser)
             browser.close()
+
+    def check_return_links(self, browser):
+        # Exercise navigation without starting either WebGL build.
+        page = browser.new_page(java_script_enabled=False)
+        page.route("**/*", serve)
+        log = SITE.parent / "benchmarks/threejs/2026-12-25-hangar-v2/run.json"
+        records = json.loads(log.read_text())["runs"]
+        for side in ("with", "without"):
+            directory = "threejs/hangar-v2/" + side + "/"
+            source = (SITE / directory / "index.html").read_bytes()
+            original = source.replace(b'<link rel="stylesheet" href="../../walk.css">', b"")
+            original = original.replace(
+                b'<nav aria-label="Scene"><a href="../../../#hangar">&larr; Back to comparison</a></nav>',
+                b"",
+            )
+            self.assertEqual(
+                hashlib.sha256(original).hexdigest(),
+                records[side + "-realistic"]["original_index_sha256"],
+            )
+            page.goto(URL + directory)
+            page.locator("nav a").click(timeout=3000)
+            self.assertEqual(page.url, URL + "#hangar")
+        page.close()
+
+    def check_scroll(self, browser):
+        for width, height in [(390, 844), (1366, 820)]:
+            page = browser.new_page(viewport={"width": width, "height": height})
+            page.set_default_timeout(4000)
+            page.route("**/*", serve)
+            page.goto(URL)
+            page.wait_for_selector("html.travel.chapters")
+            # Evaluate the painted opening at fixed positions in both directions.
+            # Resize recalculates from the exact scroll offset without wheel easing.
+            page.evaluate("document.querySelector('.vista img').decode()")
+            samples = page.evaluate("""() => {
+              const img = document.querySelector('.vista img');
+              const stage = document.querySelector('.stage');
+              const door = document.querySelector('.hero-art');
+              const distance = document.querySelector('#top').offsetHeight - stage.offsetHeight;
+              const results = [];
+              for(let i=0;i<=80;i++) {
+                scrollTo(0, distance * (1 - Math.abs(i - 40) / 40));
+                dispatchEvent(new Event("resize"));
+                const aperture = door.getBoundingClientRect(), box = img.getBoundingClientRect();
+                const x = aperture.left, y = aperture.top, s = aperture.width;
+                const coverage = Math.min(
+                  Math.max(0,x+.284*s)-box.left, box.right-Math.min(innerWidth,x+.710*s),
+                  Math.max(0,y+.213*s)-box.top, box.bottom-Math.min(innerHeight,y+.757*s));
+                results.push([img.currentSrc, getComputedStyle(img.parentElement).opacity,
+                  box.x+box.width*1022.5/1920,box.y+box.height*574/1460,box.width,coverage]);
+              }
+              return results;
+            }""")
+            self.assertEqual(len({s[0] for s in samples}), 1)
+            self.assertTrue(all(s[1] == "1" and s[5] >= -1 for s in samples))
+            for i in range(40):
+                self.assertEqual(samples[i], samples[-i - 1])
+                self.assertGreaterEqual(samples[i + 1][4], samples[i][4] - 0.1)
+                self.assertLess(abs(samples[i + 1][3] - samples[i][3]), height * 0.05)
+                self.assertLess(abs(samples[i + 1][2] - samples[i][2]), width * 0.05)
+            page.mouse.wheel(0, int(1.45 * height))
+            page.wait_for_function("document.querySelector('.vista').style.clipPath === 'none'")
+            page.locator(".prologue .pill").click()
+            for scene in ("pier", "demo", "hangar", "studio", "hangar", "demo", "pier"):
+                page.evaluate("id => document.getElementById(id).scrollIntoView()", scene)
+                page.wait_for_selector(f'[data-scene="{scene}"][aria-pressed="true"]')
+                page.wait_for_function("!document.querySelector('#pair').hasAttribute('aria-busy')")
+                rect = page.locator(".demo").bounding_box()
+                self.assertGreaterEqual(rect["y"], -1)
+                self.assertLessEqual(rect["y"] + rect["height"], height + 1)
+            page.locator(".demo .rule a").click()
+            page.evaluate("""() => {
+              navigator.clipboard.writeText = async text => { window.lastCopy = text }
+            }""")
+            for method in ("agent", "cli", "codex", "claude", "skills"):
+                page.locator("#tab-" + method).click()
+                self.assertEqual(page.locator('[role="tabpanel"]:visible').count(), 1)
+                panel = page.locator("#via-" + method)
+                self.assertTrue(panel.is_visible())
+                for button in panel.locator("button").all():
+                    code = button.get_attribute("data-target")
+                    button.click()
+                    self.assertEqual(
+                        page.evaluate("window.lastCopy"), page.locator("#" + code).inner_text()
+                    )
+                self.assertEqual(page.evaluate("document.body.scrollWidth"), width)
+            page.locator("#via-skills button").click()
+            page.wait_for_selector("#notice")
+            self.assertEqual(page.locator("#notice").inner_text(), "Install instructions copied")
+            self.assertEqual(
+                page.locator("#command").inner_text(),
+                "npx skills add Haoming9527/realistic",
+            )
+            page.close()
 
     def check_viewport(self, browser, width):
         page = browser.new_page(
@@ -58,18 +151,12 @@ class Gallery(unittest.TestCase):
 
         def check(scene):
             page.wait_for_selector(f'[data-scene="{scene}"][aria-pressed="true"]')
-            page.wait_for_function(
-                "!document.querySelector('#pair').hasAttribute('aria-busy')"
-            )
-            page.evaluate(
-                "Promise.all([...document.querySelectorAll('#frames img')].map(i=>i.decode()))"
-            )
+            page.wait_for_function("!document.querySelector('#pair').hasAttribute('aria-busy')")
+            page.evaluate("Promise.all([...document.querySelectorAll('#frames img')].map(i=>i.decode()))")
             files = page.locator("#frames img").evaluate_all("imgs=>imgs.map(i=>i.src)")
             self.assertEqual(
                 files,
-                page.locator(".downloads a").evaluate_all(
-                    "a=>a.slice(0,2).map(x=>x.href)"
-                ),
+                page.locator(".downloads a").evaluate_all("a=>a.slice(0,2).map(x=>x.href)"),
             )
             engine = "blender" if scene == "demo" else "threejs"
             label = "station" if scene == "demo" else scene
@@ -83,9 +170,7 @@ class Gallery(unittest.TestCase):
             folder = SITE.parent / record
             text = (folder / "prompt.txt").read_text().strip()
             self.assertEqual(page.locator("#shared").inner_text(), text)
-            self.assertEqual(
-                page.locator("#test-type").inner_text().upper(), "GPT-6.3 ASTRA LOW"
-            )
+            self.assertEqual(page.locator("#test-type").inner_text().upper(), "GPT-6.3 ASTRA LOW")
             for side, url in zip(("without-realistic", "with-realistic"), files):
                 image = SITE / url.removeprefix(URL)
                 if scene == "demo":
@@ -100,16 +185,12 @@ class Gallery(unittest.TestCase):
                     self.assertEqual(item["prompt"], text)
                     arm = item["runs"][side]
                     expected_hash = arm["webp_sha256"]
-                    self.assertEqual(
-                        hashlib.sha256(image.read_bytes()).hexdigest(), expected_hash
-                    )
+                    self.assertEqual(hashlib.sha256(image.read_bytes()).hexdigest(), expected_hash)
                     self.assertEqual(
                         arm["inputs"],
                         ["text"] if side == "without-realistic" else ["text", "skill"],
                     )
-                self.assertEqual(
-                    (item["model"], item["effort"]), ("gpt-6.3-astra", "low")
-                )
+                self.assertEqual((item["model"], item["effort"]), ("gpt-6.3-astra", "low"))
                 if scene == "hangar":
                     branch = side.removesuffix("-realistic")
                     root = SITE / "threejs" / "hangar-v2" / branch
@@ -119,18 +200,13 @@ class Gallery(unittest.TestCase):
                     for name, digest in fileset.items():
                         asset = (root / name).resolve()
                         self.assertTrue(asset.is_relative_to(root))
-                        self.assertEqual(
-                            hashlib.sha256(asset.read_bytes()).hexdigest(), digest
-                        )
+                        self.assertEqual(hashlib.sha256(asset.read_bytes()).hexdigest(), digest)
             self.assertEqual(page.locator(".models").is_visible(), scene == "hangar")
             if scene == "hangar":
                 links = page.locator(".models a").evaluate_all("a=>a.map(i=>i.href)")
                 self.assertEqual(
                     links,
-                    [
-                        URL + "threejs/hangar-v2/" + side + "/"
-                        for side in ("without", "with")
-                    ],
+                    [URL + "threejs/hangar-v2/" + side + "/" for side in ("without", "with")],
                 )
             self.assertEqual(page.locator("#logs").is_visible(), scene == "demo")
             self.assertEqual(page.locator("#reveal").count(), 1)
@@ -141,12 +217,10 @@ class Gallery(unittest.TestCase):
             self.assertEqual(page.evaluate("document.body.scrollWidth"), width)
 
         check("studio")
-        scenes = page.locator("[data-scene]").evaluate_all(
-            "tabs => tabs.map(t=>t.dataset.scene)"
-        )
+        scenes = page.locator("[data-scene]").evaluate_all("tabs => tabs.map(t=>t.dataset.scene)")
         self.assertEqual(len(scenes), len(set(scenes)))
-        self.assertEqual(scenes, ["demo", "hangar", "studio", "pier"])
-        for scene in [id for id in scenes if id != "studio"]:
+        self.assertEqual(scenes, ["pier", "demo", "hangar", "studio"])
+        for scene in scenes:
             page.locator(f'[data-scene="{scene}"]').click()
             check(scene)
         page.go_back()
@@ -184,9 +258,7 @@ class Gallery(unittest.TestCase):
                         "y": rect["y"] + rect["height"] / 4,
                     }
                 )
-            session.send(
-                "Input.dispatchTouchEvent", {"type": kind, "touchPoints": points}
-            )
+            session.send("Input.dispatchTouchEvent", {"type": kind, "touchPoints": points})
 
         touch("touchStart", 0.15)
         for i in range(2, 10):

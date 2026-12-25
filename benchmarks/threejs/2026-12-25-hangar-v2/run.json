@@ -34,9 +34,10 @@
         "asset_count": 1
       },
       "site_sha256": {
-        "index.html": "4ecd0859ca4bec5aadef679db825e5f6f028a3cb624824b5e92ce4abe1e7d1f2",
+        "index.html": "cb337ec8ad364a875ed9f51201f3e3368280c259991c2c9959405f98fd47f13a",
         "LICENSE": "bfe119ea4fd413f5f7ca3fcd63adb0c4a073ed39daa2fe7d3e6b769e21272601"
-      }
+      },
+      "original_index_sha256": "4ecd0859ca4bec5aadef679db825e5f6f028a3cb624824b5e92ce4abe1e7d1f2"
     },
     "with-realistic": {
       "inputs": [
@@ -70,9 +71,10 @@
         "asset_count": 1
       },
       "site_sha256": {
-        "index.html": "6500d4dbe73a3bf48924c40cfaf82fb1c8f9172f0d1c571e5094681a7019c43d",
+        "index.html": "cbaa4c9e5c8e02867128224eddd517d2798f47a3f487dfe76760aac0aa792a7e",
         "LICENSE": "bfe119ea4fd413f5f7ca3fcd63adb0c4a073ed39daa2fe7d3e6b769e21272601"
-      }
+      },
+      "original_index_sha256": "6500d4dbe73a3bf48924c40cfaf82fb1c8f9172f0d1c571e5094681a7019c43d"
     }
   }
 }

@@ -27,10 +27,34 @@
         selection.removeAllRanges();
       }
       icon.setAttribute("href", "#tick");
-      announce(source.id === "command" ? "Install command copied" : "Prompt copied");
+      announce(source.id === "shared" ? "Prompt copied" : "Install instructions copied");
       setTimeout(() => icon.setAttribute("href", "#copy"), 2000);
     });
   }
+
+  const tabs = [...document.querySelectorAll('[role="tab"]')];
+  function installVia(chosen) {
+    for (const tab of tabs) {
+      const active = tab === chosen;
+      tab.setAttribute("aria-selected", active);
+      tab.tabIndex = active ? 0 : -1;
+      find(tab.getAttribute("aria-controls")).hidden = !active;
+    }
+  }
+  tabs.forEach((tab, i) => {
+    tab.addEventListener("click", () => installVia(tab));
+    tab.addEventListener("keydown", event => {
+      const key = event.key;
+      const index = {ArrowLeft: i - 1, ArrowRight: i + 1, Home: 0, End: tabs.length - 1}[key];
+      if (index === undefined) return;
+      event.preventDefault();
+      const chosen = tabs[(index + tabs.length) % tabs.length];
+      installVia(chosen);
+      chosen.focus();
+    });
+  });
+  installVia(tabs[0]);
+  document.querySelector(".tabs").hidden = false;
 
   const pair = find("pair");
   const reveal = find("reveal");
@@ -92,13 +116,13 @@
       record: "threejs/2026-12-25-pier-v2",
     },
   };
-  let generation = 0;
-  async function select(id, navigate = false) {
+  let generation = 0, requested = "";
+  async function select(id) {
     if (!Object.hasOwn(gallery, id)) return;
     const item = gallery[id];
     const tab = scenes.find(button => button.dataset.scene === id);
     const ticket = ++generation;
-    const requestedFrom = location.href;
+    requested = id;
     pair.setAttribute("aria-busy", "true");
     // Decode both files before changing any label, link or visible image.
     let loaded;
@@ -115,12 +139,12 @@
       announce("Couldn’t load this pair. Try again.");
       return;
     }
-    if (ticket !== generation || location.href !== requestedFrom) return;
+    if (ticket !== generation) return;
     scenes.forEach(button => button.setAttribute("aria-pressed", button === tab));
-    const box = tab.getBoundingClientRect(), rail = strip.getBoundingClientRect();
-    if (box.left < rail.left || box.right > rail.right) {
-      strip.scrollLeft += box.left + box.width / 2 - rail.left - rail.width / 2;
-    }
+    details.open = false;
+    find("pair-title").textContent = tab.querySelector("span").textContent;
+    find("chapter").textContent = "0" + (scenes.indexOf(tab) + 1) + " / 0" + scenes.length;
+    find("engine").textContent = tab.querySelector("small").textContent;
     // Preserve the whole image when the two sessions choose different aspect ratios.
     const ratios = loaded.map(image => image.naturalWidth / image.naturalHeight);
     frames.style.aspectRatio = Math.sqrt(ratios[0] * ratios[1]);
@@ -139,20 +163,144 @@
     show(50);
     pair.removeAttribute("aria-busy");
     find("status").textContent = tab.innerText;
-    if (navigate && location.hash !== "#" + id) history.pushState(null, "", "#" + id);
   }
 
-  strip.hidden = false;
-  scenes.forEach(button => button.addEventListener("click", () => select(button.dataset.scene, true)));
-  function fromURL() {
-    generation++;
-    pair.removeAttribute("aria-busy");
-    select(location.hash === "#threejs" ? "hangar" : location.hash.slice(1));
+  const root = document.documentElement;
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const night = find("top"), stage = document.querySelector(".stage");
+  const poster = document.querySelector(".hero-art");
+  const vista = document.querySelector(".vista");
+  const front = document.querySelector(".front .wrap");
+  const caption = document.querySelector(".prologue");
+  const range = vista.querySelector("img");
+  const journey = document.querySelector(".journey");
+  const details = document.querySelector(".protocol");
+  const clamp = x => Math.min(1, Math.max(0, x));
+  const smooth = x => x * x * (3 - 2 * x);
+  let route, frame = 0, previous = -1, lastTime = 0;
+
+  function measure() {
+    const width = root.clientWidth, height = window.innerHeight;
+    const moving = !reduced.matches && height >= 540 && (width > 760 || height >= 635);
+    const stacked = width <= 900;
+    // Short and reduced-motion screens use the very same controls without pinning.
+    const pinned = !reduced.matches && height >= (stacked
+      ? 534 + Math.min(width * .94, 660) / 1.65 : 670);
+    root.classList.toggle("travel", moving);
+    root.classList.toggle("chapters", pinned);
+    for (const node of [front, poster, vista, range, caption]) node.removeAttribute("style");
+    front.inert = false;
+    caption.inert = false;
+    const box = poster.getBoundingClientRect();
+    const scene = stage.getBoundingClientRect();
+    route = {
+      moving, pinned, width, height: scene.height,
+      size: box.width, x: box.left + box.width / 2, y: box.top - scene.top + box.height / 2,
+      length: night.offsetHeight - scene.height, step: find("demo").offsetTop,
+    };
+    if (frame) cancelAnimationFrame(frame);
+    previous = -1;
+    update();
   }
-  window.addEventListener("hashchange", fromURL);
-  fromURL();
-  show(reveal.value);
+
+  function enter(progress) {
+    if (progress === previous) return;
+    previous = progress;
+    const {width, height, x, y, size} = route;
+    // Both the doorway and the landscape follow one continuous path. Move
+    // to the center before the near rim sweeps past. Never swap backgrounds.
+    const move = smooth(clamp(progress / .77));
+    const dx = (width / 2 - x) * move, dy = (height / 2 - y) * move;
+    const end = Math.max(width * 3.4, height * 3.25);
+    const side = size + (end - size) * Math.pow(smooth(clamp(progress / .86)), 2.7);
+    poster.style.transform = 'translate(' + dx + 'px,' + dy + 'px) scale(' + side / size + ')';
+    poster.style.visibility = progress >= .86 ? "hidden" : "visible";
+
+    // The inner rim is centered 4px to the left of the 1254px artwork center.
+    const left = x + dx - .216 * side, top = y + dy - .287 * side;
+    const right = width - left - .426 * side, bottom = height - top - .544 * side;
+    const radius = .213 * side;
+    vista.style.clipPath = progress >= .86 ? "none" :
+      'inset(' + [top, right, bottom, left].join('px ') + 'px round ' + radius + 'px ' + radius + 'px 0 0)';
+
+    // Row 490 in the full Blender image passes through the center of the
+    // opening. The 66px solar disk stays fixed relative to the same summit.
+    const start = .544 * size / 910;
+    const finish = Math.max(width / 1860, height / 1140) * (1 + .04 * smooth(progress));
+    const zoom = start * (1 - move) + finish * move;
+    const cx = x + dx - width / 2 - .003 * size * (1 - move);
+    const cy = y + dy - height / 2 + (240 * start - .015 * size) * (1 - move)
+      + (156 * zoom - .215 * height) * move;
+    range.style.transform = 'translate(' + cx + 'px,' + cy + 'px) scale(' + zoom + ')';
+    const leaving = smooth(clamp(progress / .23)), arriving = smooth(clamp((progress - .7) / .25));
+    front.style.opacity = 1 - leaving;
+    front.style.transform = 'translateY(' + -36 * leaving + 'px)';
+    if (front.inert !== (leaving === 1)) front.inert = leaving === 1;
+    caption.style.opacity = arriving;
+    caption.style.transform = 'translateY(' + 40 * (1 - arriving) + 'px)';
+    if (caption.inert !== (arriving === 0)) caption.inert = arriving === 0;
+  }
+
+  function update(time) {
+    frame = 0;
+    const offset = -journey.getBoundingClientRect().top;
+    if (route.moving) {
+      const target = clamp(-night.getBoundingClientRect().top / route.length);
+      // Damp wheel steps independently of display refresh. Leave native page
+      // scroll, anchors and vertical touch gestures under browser control.
+      const interpolate = previous >= 0 && Number.isFinite(time) && offset < -innerHeight * .96;
+      const dt = Math.min(32, (time - lastTime) || 16);
+      const delta = target - previous;
+      if (interpolate && Math.abs(delta) > .0002) {
+        enter(previous + delta * (1 - Math.exp(-dt / 62)));
+        frame = requestAnimationFrame(update);
+      } else enter(target);
+      lastTime = time;
+    }
+    if (!route.pinned || offset < -innerHeight) return;
+    const chapter = Math.round(clamp(offset / (route.step * (scenes.length - 1))) * (scenes.length - 1));
+    const id = scenes[chapter].dataset.scene;
+    if (id !== requested) select(id);
+  }
+
+  function fromURL() {
+    const id = location.hash === "#threejs" ? "hangar" : location.hash.slice(1);
+    if (Object.hasOwn(gallery, id)) select(id);
+    else if (!route.pinned && !requested) select("pier");
+  }
+  function jump(id) {
+    if (location.hash !== "#" + id) history.pushState(null, "", "#" + id);
+    find(id).scrollIntoView({block: "start", behavior: "instant"});
+    select(id);
+  }
+  scenes.forEach(button => button.addEventListener("click", () => jump(button.dataset.scene)));
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && details.open) {
+      details.open = false;
+      details.querySelector("summary").focus();
+    }
+  });
+  document.addEventListener("click", event => {
+    if (!details.contains(event.target)) details.open = false;
+  });
+  strip.hidden = false;
   pair.classList.add("ready");
+  show(reveal.value);
+  measure();
+  fromURL();
+  window.addEventListener("hashchange", fromURL);
+  window.addEventListener("resize", event => {
+    // Mobile browser chrome can animate innerHeight during a scroll even
+    // while the small viewport and hence the whole camera path stay fixed.
+    if (event.isTrusted && route.moving && root.clientWidth === route.width &&
+        Math.abs(stage.offsetHeight - route.height) < 1) return;
+    measure();
+  });
+  window.addEventListener("pageshow", () => update());
+  reduced.addEventListener("change", measure);
+  window.addEventListener("scroll", () => {
+    if (!frame) frame = requestAnimationFrame(update);
+  }, {passive: true});
 
   // Track the entire image, even when a drag continues past its edges.
   function scrub(event) {

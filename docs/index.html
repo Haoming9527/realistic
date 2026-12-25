@@ -1,155 +1,233 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#041d31">
-  <meta name="description" content="Realistic is an agent skill for making stills, films and walkable 3D spaces. Compare lighting, surfaces and camera views in Blender and Three.js benchmarks.">
-  <meta property="og:title" content="Realistic · A skill for 3D worlds">
-  <meta property="og:description" content="Compare the airplane hangar, pottery studio, harbor and railway station made with and without Realistic.">
-  <meta property="og:image" content="https://haoming9527.github.io/realistic/media/station-comparison.png">
-  <title>Realistic · A skill for 3D worlds</title>
-  <link rel="icon" type="image/png" href="media/mark.png">
-  <link rel="preload" as="font" type="font/woff2" href="fonts/Instrument-Regular.woff2" crossorigin>
-  <link rel="preload" as="font" type="font/woff2" href="fonts/Instrument-Italic.woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=gallery3">
-  <script src="page.js?v=gallery3" defer></script>
-</head>
-<body>
-  <svg width="0" height="0" aria-hidden="true" class="sprites">
-    <symbol id="arch" viewBox="0 0 32 32"><path d="M4 28V14a12 12 0 0 1 24 0v14M10 28V14a6 6 0 0 1 12 0v14M1 28h30"/></symbol>
-    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16H3V5q0-2 2-2h11v1"/></symbol>
-    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 20 19 5M5 5h14v14"/></symbol>
-    <symbol id="tick" viewBox="0 0 24 24"><path d="m3 13 6 6L21 5"/></symbol>
-  </svg>
-  <main>
-    <div class="night" id="top">
-      <div class="stage">
-        <img class="hero-art" src="media/arch.png" alt="Illustrated arch framing the sun above a distant ridge, with a shaft of amber light reaching across the floor." width="1254" height="1254" fetchpriority="high">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="#041d31">
+    <meta name="description" content="Realistic is an agent skill for making stills, films and walkable 3D spaces. Compare lighting, surfaces and camera views in Blender and Three.js benchmarks.">
+    <meta property="og:title" content="Realistic · A skill for 3D worlds">
+    <meta property="og:description" content="Compare the airplane hangar, pottery studio, harbor and railway station made with and without Realistic.">
+    <meta property="og:image" content="https://haoming9527.github.io/realistic/media/station-comparison.png">
+    <title>Realistic · A skill for 3D worlds</title>
+    <link rel="icon" type="image/png" href="media/mark.png">
+    <link rel="preload" as="font" type="font/woff2" href="fonts/Instrument-Regular.woff2" crossorigin>
+    <link rel="preload" as="font" type="font/woff2" href="fonts/Instrument-Italic.woff2" crossorigin>
+    <link rel="stylesheet" href="style.css?v=mountain2">
+    <script src="page.js?v=mountain2" defer></script>
+  </head>
+  <body>
+    <svg width="0" height="0" aria-hidden="true" class="sprites">
+      <symbol id="arch" viewBox="0 0 32 32"><path d="M4 28V14a12 12 0 0 1 24 0v14M10 28V14a6 6 0 0 1 12 0v14M1 28h30"/></symbol>
+      <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16H3V5q0-2 2-2h11v1"/></symbol>
+      <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 20 19 5M5 5h14v14"/></symbol>
+      <symbol id="tick" viewBox="0 0 24 24"><path d="m3 13 6 6L21 5"/></symbol>
+      <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v17m-7-7 7 7 7-7"/></symbol>
+      <symbol id="star" viewBox="0 0 24 24"><path d="M12 0C13 10 14 11 24 12C14 13 13 14 12 24C11 14 10 13 0 12C10 11 11 10 12 0Z" fill="currentColor" stroke="none"/></symbol>
+    </svg>
+    <main>
+      <div class="night" id="top">
+        <div class="stage">
+          <div class="front">
+            <div class="hero-art"><img class="arch-original" src="media/arch.png" alt="" width="1254" height="1254" fetchpriority="high"></div>
+            <div class="wrap">
+              <header>
+                <a class="brand" href="#top" aria-label="Realistic home"><svg aria-hidden="true"><use href="#arch"/></svg>Realistic</a>
+                <nav aria-label="Main">
+                  <a href="#pier">Scenes</a>
+                  <a href="https://github.com/Haoming9527/realistic">GitHub <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+                  <a href="#install" class="pill">Install <svg aria-hidden="true"><use href="#down"/></svg></a>
+                </nav>
+              </header>
+              <div class="intro">
+                <div class="eyebrow"><svg aria-hidden="true"><use href="#star"/></svg> An agent skill for 3D worlds</div>
+                <h1>Build a world.<br><em>Step inside.</em></h1>
+                <p>Create editable 3D scenes in Blender and Three.js. Shoot a still, make a film or walk through a world in your browser.</p>
+                <button class="quick" type="button" data-target="quick-command" aria-label="Copy install command"><code id="quick-command">npx skills add Haoming9527/realistic</code><svg aria-hidden="true"><use href="#copy"/></svg></button>
+              </div>
+            </div>
+          </div>
+          <div class="vista" role="img" aria-label="A low sun lights successive mountain ridges in amber haze.">
+            <img src="media/mountains.webp" width="1920" height="1460" alt="" fetchpriority="high">
+          </div>
+          <div class="prologue wrap">
+            <span class="eyebrow"><svg aria-hidden="true"><use href="#star"/></svg> Blender · Made with Realistic</span>
+            <h2>Mountain</h2>
+            <div class="mount-links">
+              <a href="#pier" class="pill">Compare four scenes <svg aria-hidden="true"><use href="#down"/></svg></a>
+              <a href="https://github.com/Haoming9527/realistic/tree/main/showcase/mountains">Scene source <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+            </div>
+          </div>
+        </div>
+        <i id="mountains" class="marker"></i>
+      </div>
+      <section class="journey" aria-label="Compare four scenes">
+        <div class="markers" aria-hidden="true">
+          <i id="pier"></i><i id="demo"></i><i id="hangar"><i id="threejs"></i></i><i id="studio"></i>
+        </div>
+        <div class="gallery">
+          <div class="wrap demo">
+            <div class="rule">
+              <span><svg aria-hidden="true"><use href="#star"/></svg> One prompt, two takes</span>
+              <span id="test-type">GPT-6.3 Astra Low</span>
+              <a href="#install">Install <svg aria-hidden="true"><use href="#down"/></svg></a>
+            </div>
+            <div class="lead">
+              <div class="eyebrow"><span id="chapter">02 / 04</span> <span id="engine">Blender</span></div>
+              <h2 id="pair-title">Departure</h2>
+            </div>
+            <div class="screen">
+              <div id="status" class="sr-only" role="status"></div>
+              <div id="pair-home">
+                <figure class="pair" id="pair">
+                  <figcaption class="views">
+                    <button type="button" data-position="0" aria-pressed="false">Without the skill</button>
+                    <button type="button" data-position="100" aria-pressed="false">With Realistic</button>
+                  </figcaption>
+                  <div class="frames" id="frames">
+                    <img src="media/without.png" alt="Without the skill. A black locomotive beside a green carriage, two brown cases and a clock above a bright wet platform." width="1500" height="900" draggable="false" loading="lazy">
+                    <img class="after" src="media/with.png" alt="With Realistic. A green steam locomotive opposite a red carriage, with a brass clock and two cases silhouetted against the wet platform." width="1152" height="698" draggable="false" loading="lazy">
+                    <input type="range" dir="rtl" id="reveal" min="0" max="100" value="50" step="1" aria-label="Reveal the image made with Realistic" aria-valuetext="Half of each image">
+                    <div class="divider" aria-hidden="true">
+                      <svg viewBox="0 0 32 32"><path d="m12 10-6 6 6 6m8-12 6 6-6 6"/></svg>
+                    </div>
+                  </div>
+                </figure>
+              </div>
+              <div class="caption">Drag to compare or tap a label</div>
+            </div>
+            <div class="notes">
+              <div class="models" hidden>
+                <div class="models-links">
+                  <a href="threejs/hangar-v2/without/">Orbit without <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+                  <a href="threejs/hangar-v2/with/">Orbit with Realistic <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+                </div>
+              </div>
+              <div class="brief">
+                <div>
+                  <span id="brief-type">Shared prompt</span>
+                  <button type="button" data-target="shared">Copy prompt <svg aria-hidden="true"><use href="#copy"/></svg></button>
+                </div>
+                <div class="promptText">
+                  <p id="shared">Use Blender to photograph a vast 1930s railway station at sunrise. Steam drifts above a locomotive under a glass roof. A brass clock reads 6:18. Two worn suitcases sit on the wet platform between the trains.</p>
+                </div>
+              </div>
+              <div class="extra">
+                <a id="logs" class="detail" href="https://github.com/Haoming9527/realistic/releases/tag/station-logs-v1">Codex logs <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+                <details class="protocol">
+                  <summary>Benchmark details</summary>
+                  <p>Same prompt, model and effort. Only the right side used Realistic.</p>
+                  <a href="https://github.com/Haoming9527/realistic/tree/main/benchmarks/blender/2026-12-25-station" class="detail">See benchmark settings <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+                  <div class="downloads">
+                    <a href="media/without.png" class="detail">Without the skill · PNG <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+                    <a href="media/with.png" class="detail">With Realistic · PNG <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+                    <a href="media/station-comparison.png" class="detail" download="realistic-station.png">Download both side by side <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+                  </div>
+                </details>
+              </div>
+            </div>
+            <div class="scenes" role="group" aria-label="Choose a benchmark" hidden>
+              <button type="button" data-scene="pier" aria-pressed="false">
+                <img src="media/gallery/pier-v2/thumb.webp" alt="" loading="lazy" width="448" height="252">
+                <span>Harbor</span><small>Three.js</small>
+              </button>
+              <button type="button" data-scene="demo" aria-pressed="true">
+                <img src="media/gallery/station-thumb.webp" alt="" loading="lazy" width="448" height="252">
+                <span>Departure</span><small>Blender</small>
+              </button>
+              <button type="button" data-scene="hangar" aria-pressed="false">
+                <img src="media/gallery/hangar-v2/thumb.webp" alt="" loading="lazy" width="448" height="252">
+                <span>First flight</span><small>Three.js</small>
+              </button>
+              <button type="button" data-scene="studio" aria-pressed="false">
+                <img src="media/gallery/studio/thumb.webp" alt="" loading="lazy" width="448" height="252">
+                <span>Pottery studio</span><small>Three.js</small>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section id="install" class="finish">
         <div class="wrap">
-          <header>
-            <a class="brand" href="#top" aria-label="Realistic home"><svg aria-hidden="true"><use href="#arch"/></svg>Realistic</a>
-            <nav aria-label="Main">
-              <a href="#demo">Benchmarks</a><a href="#workflow">Workflow</a>
-              <a href="https://github.com/Haoming9527/realistic">GitHub <svg aria-hidden="true"><use href="#arrow"/></svg></a>
-            </nav>
-          </header>
-          <div class="intro">
-            <div class="eyebrow"><i></i> An agent skill for 3D worlds</div>
-            <h1>Light a world.<br><em>Move through it.</em></h1>
-            <p>Turn a short prompt into an editable 3D scene. Make a photograph, shoot a film or walk through a place in your browser.</p>
-            <div class="install" id="install">
-              <span aria-hidden="true">$</span><code id="command">npx skills add Haoming9527/realistic</code>
-              <button type="button" data-target="command" aria-label="Copy install command"><svg aria-hidden="true"><use href="#copy"/></svg></button>
-            </div>
-            <p class="hint">Choose Codex, Claude Code or another supported agent.</p>
+          <div class="rule" id="workflow">
+            <span><svg aria-hidden="true"><use href="#star"/></svg> Installation</span>
+            <a href="https://github.com/Haoming9527/realistic/blob/main/skills/realistic/SKILL.md">Read the skill <svg aria-hidden="true"><use href="#arrow"/></svg></a>
           </div>
-        </div>
-      </div>
-    </div>
-    <section class="wrap demo" id="demo" aria-labelledby="pair-title">
-      <div class="anchors" aria-hidden="true"><i id="hangar"></i><i id="threejs"></i><i id="studio"></i><i id="pier"></i></div>
-      <div class="rule">
-        <span>01 &nbsp;/&nbsp; Benchmarks</span>
-        <span id="test-type">GPT-6.3 Astra Low</span>
-      </div>
-      <div class="lead">
-        <h2 id="pair-title">One prompt. <em>Two takes.</em></h2>
-        <p>Drag to compare. <span>Tap either label.</span></p>
-      </div>
-      <div class="scenes" role="group" aria-label="Choose a benchmark" hidden>
-        <button type="button" data-scene="demo" aria-pressed="true">
-          <img src="media/gallery/station-thumb.webp" alt="" loading="lazy" width="448" height="252">
-          <span>Departure</span><small>Blender</small>
-        </button>
-        <button type="button" data-scene="hangar" aria-pressed="false">
-          <img src="media/gallery/hangar-v2/thumb.webp" alt="" loading="lazy" width="448" height="252">
-          <span>First flight</span><small>Three.js</small>
-        </button>
-        <button type="button" data-scene="studio" aria-pressed="false">
-          <img src="media/gallery/studio/thumb.webp" alt="" loading="lazy" width="448" height="252">
-          <span>Pottery studio</span><small>Three.js</small>
-        </button>
-        <button type="button" data-scene="pier" aria-pressed="false">
-          <img src="media/gallery/pier-v2/thumb.webp" alt="" loading="lazy" width="448" height="252">
-          <span>Harbor</span><small>Three.js</small>
-        </button>
-      </div>
-      <div id="status" class="sr-only" role="status"></div>
-      <div id="pair-home">
-        <figure class="pair" id="pair">
-          <figcaption class="views">
-            <button type="button" data-position="0" aria-pressed="false">Without the skill</button>
-            <button type="button" data-position="100" aria-pressed="false">With Realistic</button>
-          </figcaption>
-          <div class="frames" id="frames">
-            <img src="media/without.png" alt="Without the skill. A black locomotive beside a green carriage, two brown cases and a clock above a bright wet platform." width="1500" height="900" draggable="false">
-            <img class="after" src="media/with.png" alt="With Realistic. A green steam locomotive opposite a red carriage, with a brass clock and two cases silhouetted against the wet platform." width="1152" height="698" draggable="false">
-            <input type="range" dir="rtl" id="reveal" min="0" max="100" value="50" step="1" aria-label="Reveal the image made with Realistic" aria-valuetext="Half of each image">
-            <div class="divider" aria-hidden="true">
-              <svg viewBox="0 0 32 32"><path d="m12 10-6 6 6 6m8-12 6 6-6 6"/></svg>
+          <div class="guide">
+            <div>
+              <h2>Your world<br><em>starts here.</em></h2>
+              <p>Give your agent tools for materials, lighting and camera moves, plus a workflow for independent visual review.</p>
             </div>
-          </div>
-        </figure>
-      </div>
-      <div class="models" hidden>
-        <div class="models-links">
-          <a href="threejs/hangar-v2/without/">Open without the skill <svg aria-hidden="true"><use href="#arrow"/></svg></a>
-          <a href="threejs/hangar-v2/with/">Open with Realistic <svg aria-hidden="true"><use href="#arrow"/></svg></a>
-        </div>
-        <p>In either scene, drag to orbit the plane.</p>
-      </div>
-      <div class="brief">
-        <div>
-          <span id="brief-type">Shared prompt</span>
-          <button type="button" data-target="shared">Copy prompt <svg aria-hidden="true"><use href="#copy"/></svg></button>
-        </div>
-        <div class="promptText">
-          <p id="shared">Use Blender to photograph a vast 1930s railway station at sunrise. Steam drifts above a locomotive under a glass roof. A brass clock reads 6:18. Two worn suitcases sit on the wet platform between the trains.</p>
-          <a id="logs" class="detail" href="https://github.com/Haoming9527/realistic/releases/tag/station-logs-v1">View saved Codex logs <svg aria-hidden="true"><use href="#arrow"/></svg></a>
-        </div>
-      </div>
-      <details class="protocol">
-        <summary>How we ran the comparison</summary>
-        <p>Same prompt, model and effort. Only the right side used Realistic.</p>
-        <a href="https://github.com/Haoming9527/realistic/tree/main/benchmarks/blender/2026-12-25-station" class="detail">See benchmark settings <svg aria-hidden="true"><use href="#arrow"/></svg></a>
-        <div class="downloads">
-          <a href="media/without.png" class="detail">Without the skill · PNG <svg aria-hidden="true"><use href="#arrow"/></svg></a>
-          <a href="media/with.png" class="detail">With Realistic · PNG <svg aria-hidden="true"><use href="#arrow"/></svg></a>
-          <a href="media/station-comparison.png" class="detail" download="realistic-station.png">Download both side by side <svg aria-hidden="true"><use href="#arrow"/></svg></a>
-        </div>
-      </details>
-    </section>
-    <section class="guide" id="workflow" aria-labelledby="title-guide">
-      <div class="wrap">
-        <div class="rule"><span>02 &nbsp;/&nbsp; Workflow</span><a class="detail" href="https://github.com/Haoming9527/realistic/blob/main/skills/realistic/SKILL.md">Read the skill <svg aria-hidden="true"><use href="#arrow"/></svg></a></div>
-        <div class="methods">
-          <div>
-            <h2 id="title-guide">Behind <em>the shot.</em></h2>
-            <p>Start with a subject, a light source and one detail the camera should catch.</p>
-            <div class="sample">
-              <div class="sampleTop"><span>Try this prompt</span><button type="button" data-target="shared">Copy prompt <svg aria-hidden="true"><use href="#copy"/></svg></button></div>
-              <p>Try changing the time of day. Watch where the shadows fall and how the reflections shift.</p>
+            <div class="installer">
+              <h3 id="via">Install via</h3>
+              <div class="tabs" role="tablist" aria-labelledby="via" hidden>
+                <button type="button" role="tab" id="tab-agent" aria-controls="via-agent" aria-selected="true" tabindex="0">Your agent</button>
+                <button type="button" role="tab" id="tab-cli" aria-controls="via-cli" aria-selected="false" tabindex="-1">CLI</button>
+                <button type="button" role="tab" id="tab-codex" aria-controls="via-codex" aria-selected="false" tabindex="-1">Codex</button>
+                <button type="button" role="tab" id="tab-claude" aria-controls="via-claude" aria-selected="false" tabindex="-1">Claude plugin</button>
+                <button type="button" role="tab" id="tab-skills" aria-controls="via-skills" aria-selected="false" tabindex="-1">skills.sh</button>
+              </div>
+              <div id="via-agent" role="tabpanel" aria-labelledby="tab-agent">
+                <noscript><h3>Your agent</h3></noscript>
+                <p>Paste this into a coding agent in your project folder.</p>
+                <div class="install">
+                  <code id="setup">Install Realistic from https://github.com/Haoming9527/realistic/tree/main/skills/realistic for this project using your native skills folder. Verify that you can find SKILL.md and its scripts.</code>
+                  <button type="button" data-target="setup" aria-label="Copy setup prompt"><svg aria-hidden="true"><use href="#copy"/></svg></button>
+                </div>
+                <p class="how">Start a new session and select Realistic.</p>
+              </div>
+              <div id="via-cli" role="tabpanel" aria-labelledby="tab-cli">
+                <noscript><h3>CLI</h3></noscript>
+                <p>Run in your project folder with Node.js 18 or later.</p>
+                <div class="install">
+                  <code id="cli-command">npx github:Haoming9527/realistic install</code>
+                  <button type="button" data-target="cli-command" aria-label="Copy CLI command"><svg aria-hidden="true"><use href="#copy"/></svg></button>
+                </div>
+                <p class="how">The CLI installs Realistic in this project’s .agents/skills folder.</p>
+              </div>
+              <div id="via-codex" role="tabpanel" aria-labelledby="tab-codex">
+                <noscript><h3>Codex</h3></noscript>
+                <p>Paste this into a Codex session to install for your account.</p>
+                <div class="install">
+                  <code id="codex-command">$skill-installer install https://github.com/Haoming9527/realistic/tree/main/skills/realistic</code>
+                  <button type="button" data-target="codex-command" aria-label="Copy Codex prompt"><svg aria-hidden="true"><use href="#copy"/></svg></button>
+                </div>
+                <p class="how">Restart Codex, then type $realistic followed by your brief.</p>
+              </div>
+              <div id="via-claude" role="tabpanel" aria-labelledby="tab-claude">
+                <noscript><h3>Claude plugin</h3></noscript>
+                <p>In Claude Code, run these commands one at a time.</p>
+                <div class="install">
+                  <code id="marketplace">/plugin marketplace add Haoming9527/realistic</code>
+                  <button type="button" data-target="marketplace" aria-label="Copy Claude plugin marketplace"><svg aria-hidden="true"><use href="#copy"/></svg></button>
+                </div>
+                <div class="install">
+                  <code id="plugin">/plugin install realistic@realistic</code>
+                  <button type="button" data-target="plugin" aria-label="Copy Claude plugin plugin"><svg aria-hidden="true"><use href="#copy"/></svg></button>
+                </div>
+                <p class="how">Run /reload-plugins if needed. Start your brief with /realistic.</p>
+              </div>
+              <div id="via-skills" role="tabpanel" aria-labelledby="tab-skills">
+                <noscript><h3>skills.sh</h3></noscript>
+                <p>Run in your project folder and choose your agent.</p>
+                <div class="install">
+                  <code id="command">npx skills add Haoming9527/realistic</code>
+                  <button type="button" data-target="command" aria-label="Copy skills.sh command"><svg aria-hidden="true"><use href="#copy"/></svg></button>
+                </div>
+                <p class="how">Select Realistic, then start a fresh session in your project.</p>
+              </div>
             </div>
           </div>
-          <ol>
-            <li><h3>Build the subject first</h3><p>Shape the wing and check where the tires touch the floor.</p></li>
-            <li><h3>Check the light path</h3><p>Trace the view into the puddle to find where the plane’s red nose should appear.</p></li>
-            <li><h3>Ask a fresh reviewer</h3><p>A reviewer sees only the images and points out what breaks the illusion.</p></li>
-            <li><h3>Check the repair</h3><p>Return to the same view and check that the fix holds up.</p></li>
-          </ol>
         </div>
-      </div>
-    </section>
-  </main>
-  <footer class="wrap">
-    <a class="brand" href="#top"><svg aria-hidden="true"><use href="#arch"/></svg>Realistic</a>
-    <nav aria-label="Reference">
-      <a href="https://github.com/Haoming9527/realistic/blob/main/skills/realistic/references/workflow/photograph.md">Photo</a>
-      <a href="https://github.com/Haoming9527/realistic/blob/main/skills/realistic/references/workflow/film.md">Film</a>
-      <a href="https://github.com/Haoming9527/realistic/blob/main/skills/realistic/references/workflow/interactive.md">Interactive</a>
-    </nav>
-  </footer>
-  <div id="notice" role="status" aria-live="polite" hidden></div>
-</body>
+      </section>
+    </main>
+    <footer class="wrap">
+      <a class="brand" href="#top"><svg aria-hidden="true"><use href="#arch"/></svg>Realistic</a>
+      <nav aria-label="Reference">
+        <a href="https://github.com/Haoming9527/realistic/blob/main/skills/realistic/references/workflow/photograph.md">Photo</a>
+        <a href="https://github.com/Haoming9527/realistic/blob/main/skills/realistic/references/workflow/film.md">Film</a>
+        <a href="https://github.com/Haoming9527/realistic/blob/main/skills/realistic/references/workflow/interactive.md">Interactive</a>
+      </nav>
+    </footer>
+    <div id="notice" role="status" aria-live="polite" hidden></div>
+  </body>
 </html>
