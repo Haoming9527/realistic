@@ -23,8 +23,8 @@ Open a new session in that project. In Codex, mention `$realistic` in your reque
 ## What happens during a build
 
 1. **Place the camera.** Fix the scale, angle and action. For an existing film, keep the original framing, camera path and timing.
-2. **Trace the visible effect.** Can the puddle reflect the tail lights from this angle? Is a wall blocking the light that should reach the floor? [Check the paths](skills/realistic/references/blocking.md) before detailing the set.
-3. **Build the surfaces.** Dry pavement, damp pores and standing water each return light differently. [Build editable materials](skills/realistic/references/surfaces.md) at the scale the lens will resolve.
+2. **Place the light or reflection.** Choose where it belongs in the picture. [Work back from that point](skills/realistic/references/staging.md) to find a possible position for a subject or an opening. [Check for obstructions](skills/realistic/references/blocking.md) before detailing the set.
+3. **Make the difference visible.** A wet slab can reflect the tram too. Look for a reflection crossing a submerged joint and breaking at the edge of a puddle. [Build editable materials](skills/realistic/references/surfaces.md) and [check the transition](skills/realistic/references/sightline.md#does-the-boundary-read) in the saved frame.
 4. **Get a blind critique.** Each round uses one fresh, independent sub-agent. It sees only the finished picture or pictures. It explains where the illusion breaks, suggests a physical fix and says how to check it.
 5. **Repair and check again.** Keep the strongest details intact. [Track what improved and what regressed](skills/realistic/references/learning.md). Stop on the first unanimous pass. There is no fixed round limit.
 

@@ -1,26 +1,27 @@
 # Direct one photograph
 
-1. **Place the photographer.** Pick a moment, a place to stand and the first thing the eye should find. Set camera height and distance for the overlap you want, then choose sensor, lens and crop. Keep a supplied view locked. For a short prompt, one trace of recent activity can explain the scene. Wet footprints fade as they cross a sheltered floor.
-2. **Check real photographs.** Look for [a comparable viewpoint and a close view](reference.md) under similar light. Use a familiar dimension to [estimate visible scale](detail.md). If a 90 cm threshold spans 240 pixels, a 10 cm print across that same line spans about 27 pixels. A 2 mm tread groove gets half a pixel. Spend effort on the shape and spacing of the prints first.
-3. **Block an actual 3D set.** Sketch the horizon, silhouettes and the area where the requested effect must read. Build the major shapes at real scale, including supports, openings and anything off camera that casts a shadow or appears in a reflection. In Blender start with Cycles, scene-linear light and AgX when available.
-4. **Test the picture before adding detail.** When permitted, render a cheap preview from the intended camera. Otherwise use projected outlines and [trace both camera and light obstructions](blocking.md). Follow the light from source past blocker to receiver. Does the bright doorway reflect in the wet tread while the dry boards stay matte? A low view can strengthen the reflection yet collapse the spacing between prints. If the effect is tiny, hidden or lost against the floor, adjust the allowed viewpoint, lighting or layout now. A successful ray test says nothing about contrast.
+## Pick the picture before building the set
 
-For a [film](film.md), follow the [film review limits](blind-review.md#lock-the-film-before-improving-the-look). Use only the same two or three production stills per round. Skip preview renders and extra angles.
+One sentence is enough. Where is the camera, what draws the eye, and what visible detail explains the moment? For a quiet workshop at opening time, the wheel and its long shadow can carry the shot. Keep the bright strip beneath the shutter from stealing attention. Let the rest of the shop fall into softer light.
 
-For a tabletop shot that needs warm side light, try the [editable window set](starter.md) with its empty ledge. Use a new set if the subject belongs elsewhere. If the backdrop is visible but the subject is hidden, [locate the obstruction](blocking.md) before working on the subject. When only the reflection matters, check that path separately in its intended part of the frame.
+Compare [real photographs](reference.md) under similar light. Assign each a specific job. Use one to place the horizon and judge the size of the subject. Use a close view for the rim profile, spoke attachments and shape of the rubber at the floor. For a locked shot preserve the camera. For a new one, choose height and distance for the overlap, then lens and crop.
 
-## Resolve the hardest surface
+## Solve the hard part first
 
-Choose the material most likely to give away the shot. Find one boundary where its behavior changes. Damp wood darkens along the grain while standing water bridges grooves and reflects the doorway. Build a bed beneath clear water and a real view beyond glass. Check what shows through near normal incidence and what reflects at grazing angles.
+Build only the receiver, light, main silhouette and anything that blocks or reflects them. Use real dimensions, Cycles, scene-linear light and AgX when available. Keep sources and receivers editable.
 
-Use [Blender material maps](surfaces.md) at known scale. Model breaks that change the silhouette or interrupt a highlight. Align grain with each piece and wear with contact. Avoid painted reflections, pasted scenery and blur that conceals missing construction.
+| What has to read? | How to stage it | What could fool you? |
+| --- | --- | --- |
+| Sun shining through an opening | [Work back from the desired shadow](staging.md#land-a-wheels-shadow-on-the-floor) through the hub to the shutter. Check the ray clears the opening. | A dark wheel shape in existing shade is invisible. Put the shadow on sunlit floor and keep the tire contact readable. |
+| A subject visible only in a mirror | [Place both sides of the gap](staging.md#frame-a-doorway-in-a-mirror) from the reflected sightlines. Check the finite glass. | A ray reaches the subject but the frame clips its identifying feature. |
+| Standing water after rain | Sink part of the paving beneath one [water level](surfaces.md#standing-water-needs-a-bed). | Glossy stone also reflects. Find a submerged joint and an exposed edge in the same view. |
 
-## Inspect and finish
+Use an inexpensive framing preview for an unconstrained still. At viewing size identify the main event and its cause without the prompt. Compare large bright and dark shapes with the chosen reference. Fix a missing event or a competing highlight now. Repeat an exploratory preview only when it answers a new question. For [film](film.md) count every test within the same two or three selected stills.
 
-At normal size, point to each requested effect without the prompt. Remove the strongest competing distraction. At native resolution, check contacts, repeated patterns, noisy highlights and seams lost to denoising. Compare [matching patches of existing frames](patches.md) to catch detail lost during repairs.
+## Spend the remaining detail where the eye lands
 
-For each finished round, spawn **exactly one fresh independent blind sub-agent** with empty history. Supply only the anonymous finished image at delivery resolution and the [neutral photograph brief](blind-review.md#neutral-reviewer-brief). Fix the visible causes and repeat with the same view until the first pass or an explicit constraint stops work. No fixed round limit. If independent review is unavailable, leave approval pending and label the image unreviewed. After a pass, [verify the approved pixels](review-log.md#one-photograph), reopen the editable scene and deliver both unchanged.
+Connect supports and build silhouettes before surface texture. [Estimate the pixels](detail.md) across a seam or groove. Model breaks that interrupt the outline or highlight. Align wear with actual use. A clean arc beside the door can explain a dusty threshold better than scattered objects. Keep the quiet side of the frame quiet.
 
-## When the user sets a deadline
+At native resolution inspect contacts, repeated patterns and denoised highlights. After each fix compare the same part of the picture and a protected detail. Check [a boundary](sightline.md#does-the-boundary-read) if smoothing erased the material transition.
 
-Reserve review time up front. Time loading, sampling and finishing separately on the actual device. Estimate sampling cost from pixel count times samples. Simplify distant construction first. If dimensions are flexible, choose a sustainable resolution before review. Trade excess pixels for more samples if reflections still sparkle with noise. Save a complete fallback with its scene and settings early enough for repairs. Stop on time. Report unresolved findings and mark any version awaiting a verdict as unreviewed.
+Reserve review time up front. Save a complete scene and image early when a deadline applies. For every finished round spawn **exactly one fresh independent blind sub-agent** with empty history. Give only the anonymous delivery image and [neutral brief](blind-review.md#neutral-reviewer-brief). Repair and repeat with the same view until the first pass or a user constraint stops work. No fixed round limit. Preserve failures. If review is unavailable leave approval pending. After approval [verify the pixels](review-log.md#one-photograph), reopen the editable scene and deliver both unchanged.

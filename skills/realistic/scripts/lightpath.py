@@ -48,7 +48,10 @@ def read_still(path, render):
         stream.seek(0)
         # Feed a single file descriptor so paths cannot denote protocols or sequences.
         command = ["ffmpeg", "-nostdin", "-v", "error", "-xerror", "-noautorotate"]
-        command += ["-err_detect", "crccheck+explode", "-max_pixels", str(area)]
+        # FFmpeg checks an aligned work buffer (e.g. 1088 columns for a
+        # 1080-wide PNG). Keep the exact header and decoded byte checks.
+        padded_area = ((width + 63) // 64) * 64 * height
+        command += ["-err_detect", "crccheck+explode", "-max_pixels", str(padded_area)]
         command += ["-f", "png_pipe", "-i", "pipe:0"]
         command += ["-frames:v", "1", "-pix_fmt", "rgba64be" if deep else "rgba"]
         command += ["-f", "rawvideo", "pipe:1"]
@@ -86,6 +89,17 @@ def surface_key(obj, point):
     return None
 
 
+def pixel_center(still, camera, cell):
+    """Map a sample from a normalized camera region to the full display."""
+    width, height, _ = still
+    columns, rows = camera["grid"]
+    left, top, right, bottom = camera["region"]
+    col, row = cell
+    x = int(width * (left + (col + 0.5) * (right - left) / columns))
+    y = int(height * (top + (row + 0.5) * (bottom - top) / rows))
+    return min(width - 1, x), min(height - 1, y)
+
+
 def paired_contrast(
     still,
     camera,
@@ -100,15 +114,10 @@ def paired_contrast(
     """Compare each sample to its nearest control on the same object and material."""
     from mathutils.kdtree import KDTree
 
-    width, height, luma = still
-    columns, rows = camera["grid"]
-    left, top, right, bottom = camera["region"]
+    _, _, luma = still
 
     def pixel(cell):
-        col, row = cell
-        x = int(width * (left + (col + 0.5) * (right - left) / columns))
-        y = int(height * (top + (row + 0.5) * (bottom - top) / rows))
-        return min(width - 1, x), min(height - 1, y), 0
+        return (*pixel_center(still, camera, cell), 0)
 
     deltas = []
     for surface, cells in samples.items():

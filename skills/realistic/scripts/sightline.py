@@ -8,6 +8,71 @@ import subprocess
 import sys
 from collections import Counter, defaultdict
 from pathlib import Path
+from statistics import median
+
+
+def boundary(camera, cells, neighbor, still=None):
+    """Compare adjacent AA|BB samples with the two same-side steps."""
+    if __package__:
+        from . import lightpath
+    else:
+        import lightpath
+
+    contacts = 0
+    spans = 0
+    gaps, inside, outside, excess = [], [], [], []
+    for x, y in cells:
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            if (x + dx, y + dy) not in neighbor:
+                continue
+            contacts += 1
+            if (x - dx, y - dy) not in cells or (
+                x + 2 * dx,
+                y + 2 * dy,
+            ) not in neighbor:
+                continue
+            spans += 1
+            if still is None:
+                continue
+            points = [
+                lightpath.pixel_center(still, camera, (x + k * dx, y + k * dy))
+                for k in (-1, 0, 1, 2)
+            ]
+            if len(set(points)) != 4:
+                continue
+            a, b, c, d = (still[2](*p) for p in points)
+            gaps.append(abs(b - c))
+            inside.append(abs(a - b))
+            outside.append(abs(c - d))
+            excess.append(gaps[-1] - (inside[-1] + outside[-1]) / 2)
+
+    result = {"neighbor_hits": len(neighbor), "contacts": contacts, "spans": spans}
+    if not contacts:
+        result["note"] = (
+            "No selected surfaces meet on this grid. Check the view and obstacles."
+        )
+    elif not spans:
+        result["note"] = (
+            "Need two cells on each side. Inspect narrow strips at finer spacing."
+        )
+    if still is None:
+        return result
+    if spans and not gaps:
+        result["note"] = "Grid too fine for four distinct pixels. Use fewer columns."
+
+    def summary(values):
+        return round(median(values), 4) if values else None
+
+    result.update(
+        measured=len(gaps),
+        units="Median absolute display luma steps (0-255). Excess is signed.",
+        across=summary(gaps),
+        within_subject=summary(inside),
+        within_neighbor=summary(outside),
+        excess=summary(excess),
+        limits="Image adjacency only. Texture, color, blur and lighting affect visibility.",
+    )
+    return result
 
 
 def inspect(
@@ -25,8 +90,9 @@ def inspect(
     *,
     image=None,
     pair_radius=None,
+    beside=None,
 ):
-    """Trace a sparse grid and optionally compare reflected cells in an aligned PNG."""
+    """Trace a sparse grid and optionally check reflections or a visible boundary."""
     if not 8 <= columns <= 512:
         raise ValueError("Use 8 to 512 columns")
     if region is None:
@@ -47,6 +113,7 @@ def inspect(
     for label, pattern in (
         ("subject", subject),
         ("reflector", reflector),
+        ("beside", beside),
         ("through", through),
     ):
         if pattern is None:
@@ -72,15 +139,18 @@ def inspect(
     rows = max(1, round(cell_rows))
     if rows * columns > 500000:
         raise ValueError("Choose fewer columns")
+    still = None
     if image is not None or pair_radius is not None:
         if __package__:
             from . import lightpath
         else:
             import lightpath
 
+        if pair_radius is not None and reflector is None and beside is not None:
+            raise ValueError("--pair-radius needs --reflector")
         pair_radius = lightpath.check_pair_radius(image, pair_radius)
-        if reflector is None:
-            raise ValueError("--image needs --reflector")
+        if reflector is None and beside is None:
+            raise ValueError("--image needs --reflector or --beside")
         still = lightpath.read_still(image, render)
         samples, controls = defaultdict(list), defaultdict(list)
     rotation = camera.matrix_world.to_quaternion()
@@ -93,6 +163,9 @@ def inspect(
     top, bottom = top - v0 * (top - bottom), top - v1 * (top - bottom)
     epsilon = max(1.0e-6, data.clip_start * 0.0001)
     targets = patterns["subject"]
+    if beside is not None:
+        neighbors = patterns["beside"]
+        cells, adjacent = set(), set()
     mirrors = patterns.get("reflector", set())
     ignore = patterns.get("through", set())
     primary = Counter()
@@ -154,6 +227,11 @@ def inspect(
                 continue
             name, point, normal = hit
             primary[name] += 1
+            if beside is not None:
+                if name in neighbors:
+                    adjacent.add((j, i))
+                elif name in targets:
+                    cells.add((j, i))
             if name in targets:
                 direct_uv.append(
                     (
@@ -238,7 +316,9 @@ def inspect(
         "main_surfaces": primary.most_common(6),
         "in_reflection": secondary.most_common(6),
     }
-    if image is not None:
+    if beside is not None:
+        result["boundary"] = boundary(result, cells, adjacent, still)
+    if image is not None and reflector is not None:
         result["reflection_contrast"] = lightpath.paired_contrast(
             still,
             result,
@@ -261,12 +341,15 @@ def main():
         "--subject", required=True, help="regular expression for object names"
     )
     parser.add_argument("--reflector")
+    parser.add_argument(
+        "--beside", help="trace where the subject meets these objects in the image"
+    )
     parser.add_argument("--through", help="treat these names as optically clear")
     parser.add_argument("--frame", type=int, help="defaults to the current frame")
     parser.add_argument(
         "--image",
         metavar="PNG",
-        help="compare reflections in an aligned full-frame PNG (requires --reflector)",
+        help="measure an aligned full-frame PNG (requires --reflector or --beside)",
     )
     parser.add_argument(
         "--pair-radius",
@@ -309,6 +392,7 @@ def main():
             args.region,
             image=args.image,
             pair_radius=args.pair_radius,
+            beside=args.beside,
         )
         minimum = (
             args.min_reflected

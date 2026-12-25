@@ -52,6 +52,10 @@ In the existing picture, compare the sole, the short shadow directly below it, t
 
 ## Standing water needs a bed
 
+At viewing size, follow a reflected feature across a submerged groove to a raised edge. Its outline can cross the groove while the bottom remains faintly visible. At the exposed stone it breaks up. Keep another exposed joint legible beyond the water.
+
+If every joint cuts through the reflection, check the actual water level and the path to the reflected subject. Separate the bed's relief from the free surface normal. If the water looks like black cutouts, inspect transmission and illumination underneath. Give the adjacent porous stone a wet margin without extending the mirror across it. [Measure the transition in the existing image](sightline.md#does-the-boundary-read) before and after a repair.
+
 Give the modeled water boundary its own material with `surfaces.water(roughness=0.035)`. Check the surface normals, nonzero depth, shoreline, and transmission bounces. Put the wet material on the bed. Keep the two surfaces separated. Look for the bottom in a near, downward view and [a real reflection](sightline.md) at grazing angles. If the surface still reads as a mirror, check the lighting under the water and the object that blocks the transmitted rays.
 
 Pack the permitted maps before handoff. Reopen a copy away from the original files and verify the image sizes, links and active material slots.

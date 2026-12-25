@@ -60,6 +60,22 @@ Read `reflection_contrast.pairs` first. Zero pairs gives a reason and null measu
 
 A value near zero can accompany a faint return, a color difference at equal brightness or a mixture of bright and dark details. Check the spread and inspect the existing picture at delivery size. Surface texture, other light, roughness, grading and blur all affect these pixels. This comparison cannot isolate the shoe's contribution and never changes `passed`.
 
+## Does the boundary read?
+
+An object can reflect correctly while its supporting surface is hard to recognize. For adjacent objects with different names, trace the meeting edge in an existing full-frame PNG. In this example the subject is the water itself. Choose the rectangle from the saved picture. Use the same camera, region and grid across revisions.
+
+```sh
+blender -b lane.blend --disable-autoexec --python-exit-code 2 -P scripts/sightline.py -- \
+  --subject '^Water' --beside '^Stone' --region .05 .6 .95 .98 \
+  --columns 120 --image lane.png
+```
+
+Start with `boundary.contacts`, the number of horizontal and vertical neighbors on opposite surfaces. A usable `span` has two consecutive cells on each side. Omit the image for this geometry check. Empty coverage can mean a blocked view, a narrow feature or a selection error. The command's `passed` field checks only the requested direct and reflected hit counts. Always read `boundary` separately.
+
+For each span covering four distinct pixels, compare the luma step **across** the boundary to the steps **within** the two sides. The report gives the number measured and the median of each absolute step in display levels from 0 to 255. For each span, subtract the mean of the two local steps from its crossing step. The median of these differences is `excess`. A flat gradient can have a large step but little excess. Missing data gives `null`, separate from a measured zero.
+
+If a repair preserves the geometry and the contrast falls sharply, look for a lost transition in the picture. Check both sides before changing anything. A harsh black cut can score high. A subtle color change can read clearly at equal luma. Never maximize this measure or use it to grant approval. It reports adjacency in projection, even across a gap in depth. It cannot locate boundaries painted within a single mesh. Blur, displacement, lens distortion and transparent geometry can move the visible boundary away from the selected samples.
+
 ## Act on the evidence
 
 - **Zero direct hits**. Inspect the most common first surfaces. Check for a wall across the view, a camera embedded in a prop, clipped near geometry or a target outside the field of view. Move an unconstrained camera into a plausible position. For a locked view repair the misplaced geometry.

@@ -19,6 +19,8 @@ For a permitted A/B evaluation, keep the person or agent judging the comparison 
 
 ### Test an ordinary copyable prompt
 
+Check whether the skill already includes the chosen scene, its composition or a worked solution. Such a pair can demonstrate a feature. For evidence of transfer choose a new setting and a different combination of materials or actions. Freeze that choice before seeing either picture. Keep the test prompt out of the installed skill.
+
 When you choose the subject, start with a moment someone could actually photograph. Check the implied time, weather, access, power and recent activity together. If the scene needs a backstory to explain why anything works, simplify it. Borrow one recognizable motif from the intended setting. A doorway at sunset can test masonry scale, occlusion, colored bounce and atmospheric depth in one ordinary view. Keep a deliberately fantastical brief when the user requests one.
 
 When the question is what happens with a short user prompt, give both sessions precisely that text. Let each decide tools, viewpoint, lighting and treatment within the request. Toggle the skill separately. Keep the user's exact wording available to copy. Do not silently add a starter scene, extra directions or a favorable example. Show both images even if the difference is slight. If the underlying tools differ, say so.

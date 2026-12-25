@@ -4,6 +4,7 @@ Run examples from the installed skill directory, or use the full path of the hel
 
 ## Set up the shot
 
+- [Stage a reflection or a shadow](staging.md) from a desired point in the picture. Solve a gap, subject position or light direction in world space.
 - [Locate an obstruction](blocking.md) on the way to the subject or the light. Check the reflection in the same camera.
 - [Build a window light study](starter.md) in Blender. Keep the ledge empty or include a ceramic vase and a sprig.
 
@@ -13,6 +14,7 @@ Run examples from the installed skill directory, or use the full path of the hel
 - [Check a light path](lightpath.md) from a visible receiver back to the source. [Measure whether its shadow shows up](lightpath.md#does-the-shadow-show-up-in-the-picture) in an existing frame.
 - [Find a missing highlight](glints.md) by tracing the reflected path to the face of a Blender area lamp.
 - [Measure the same regions in two existing frames](patches.md) to catch lost wear and changes outside a repair.
+- [Check the boundary between two surfaces](sightline.md#does-the-boundary-read) against the local texture in a saved frame.
 
 ## Find the right check
 

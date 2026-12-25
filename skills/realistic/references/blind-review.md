@@ -49,6 +49,8 @@ For example, a narrow bright line separating a loaded wheel from its own shadow 
 
 ### Turn a review into a test
 
+The builder checks the new picture twice using the same pixels. At normal size, can you still tell what just happened? At native size, did the named fault change while the protected detail survived? For example, a repair to harsh lighting can also erase the shadow that made an opening legible. Keep the improvement and recover the missing cue locally. Log that regression even if the next reviewer never mentions it. Keep these checks out of the blind brief.
+
 Keep the reviewer’s explanation and proposal distinct from the actual fix. Before changing the scene, try to disprove the proposed cause with geometry, material values, movement or the existing picture. Record why you selected a different intervention if the evidence points elsewhere. After the next independent judgment, compare the same region with the prior round. A missing mention alone does not prove a fix. Repeated findings call for a changed method and a specific check. Update a project-local checklist with findings that generalize. Keep the next reviewer blind to that record.
 
 A blind judgment describes appearance. It cannot establish provenance. Identify rendered work as such.

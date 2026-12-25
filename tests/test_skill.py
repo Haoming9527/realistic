@@ -121,6 +121,7 @@ assert blocking.actor == 42
             ("repeats.py", "--help"),
             ("outlines.py", "--help"),
             ("blocking.py", "--help"),
+            ("stage.py",),
             ("starter.py", "--help"),
             ("sightline.py", "--help"),
             ("surfaces.py",),
