@@ -128,6 +128,37 @@ class BrowserCheck(unittest.TestCase):
     @unittest.skipUnless(
         os.getenv("REALISTIC_BROWSER_TEST"), "Set REALISTIC_BROWSER_TEST for Chromium"
     )
+    def test_present_via_second_canvas(self):
+        self.entry.write_text(
+            PAGE.replace(
+                "document.querySelector('canvas')", "document.createElement('canvas')"
+            ).replace(
+                "</script>",
+                """
+              document.querySelector('canvas').getContext('2d').drawImage(gl.canvas,0,0);
+            </script>""",
+            )
+        )
+        report = self.run_cli(
+            "composite",
+            "--view",
+            "/",
+            "--view",
+            "/?side",
+            "--width",
+            "256",
+            "--height",
+            "128",
+            "--settle",
+            "20",
+            code=0,
+        )
+        self.assertEqual(report["views"][0]["framebuffer"], [300, 150])
+        self.assertEqual(report["viewport"], [256, 128])
+
+    @unittest.skipUnless(
+        os.getenv("REALISTIC_BROWSER_TEST"), "Set REALISTIC_BROWSER_TEST for Chromium"
+    )
     def test_obstruction_and_silent_shader_failure(self):
         config = [
             "--view",

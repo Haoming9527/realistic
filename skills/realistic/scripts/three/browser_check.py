@@ -39,13 +39,26 @@ PROBE = """
   };
   const names = ['drawArrays','drawElements','drawArraysInstanced','drawElementsInstanced'];
   const original = names.map(k => proto[k]);
+  const sources = new WeakMap(), flat = CanvasRenderingContext2D.prototype;
+  const draw = flat.drawImage;
+  function presented(gl) {
+    window.__sceneGL = gl;
+    window.__firstDraw = performance.now();
+    names.forEach((k,j) => proto[k] = original[j]);
+    flat.drawImage = draw;
+  }
+  // A renderer can accumulate samples from a detached WebGL canvas onto a visible canvas.
+  flat.drawImage = function(source, ...args) {
+    const result = draw.call(this, source, ...args);
+    if (this.canvas.isConnected && sources.has(source)) presented(sources.get(source));
+    return result;
+  };
   names.forEach((name,i) => {
     proto[name] = function(...args) {
       const result = original[i].apply(this, args);
-      if (this.canvas.isConnected && !this.getParameter(this.DRAW_FRAMEBUFFER_BINDING)) {
-        window.__sceneGL = this;
-        window.__firstDraw = performance.now();
-        names.forEach((k,j) => proto[k] = original[j]);
+      if (!this.getParameter(this.DRAW_FRAMEBUFFER_BINDING)) {
+        if (this.canvas.isConnected) presented(this);
+        else sources.set(this.canvas, this);
       }
       return result;
     };

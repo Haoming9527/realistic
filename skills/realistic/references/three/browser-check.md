@@ -19,7 +19,7 @@ If using uv with a local dependency cache, replace `python3` with `uv run --offl
 python3 "$R/scripts/three/browser_check.py" SITE ROUND --view '/?camera=door' --view '/?camera=side' --settle 900 --gpu require
 ```
 
-The default viewport is 1280 × 720 at DPR 1. Adjust `--width`, `--height` or the delay in milliseconds after first draw or input with `--settle`. Use `--gpu require` to require a recognized GPU device or family in the renderer string. Software drivers such as Lavapipe and SwiftShader fail this check. Masked names and unfamiliar devices stay unknown even if acceleration may be available. Use `--gpu software` only for trusted builds when checking compatibility. Record the actual renderer. Lower resolution or software runs cannot establish target-device performance.
+The default viewport is 1280 × 720 at DPR 1. The probe recognizes direct WebGL2 presentation and a detached WebGL canvas copied into a visible 2D canvas with `drawImage` on the same thread. For multisample accumulation, allow the last sample to finish before capture. Record both the source buffer and the viewport dimensions. Adjust `--width`, `--height` or the delay in milliseconds after first draw or input with `--settle`. Use `--gpu require` to require a recognized GPU device or family in the renderer string. Software drivers such as Lavapipe and SwiftShader fail this check. Masked names and unfamiliar devices stay unknown even if acceleration may be available. Use `--gpu software` only for trusted builds when checking compatibility. Record the actual renderer. Lower resolution or software runs cannot establish target-device performance.
 
 ## Read the evidence
 
