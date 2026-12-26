@@ -186,7 +186,7 @@ def validate_verdict(entry, frames, still):
             for key in ("issue", *DETAILS):
                 review_text(finding.get(key))
         else:
-            note(finding["issue"])  # Older sequence logs allow a short finding.
+            note(finding["issue"])  # Multi-picture reviews allow a short finding.
 
 
 def round_state(entry):
@@ -213,10 +213,25 @@ def baseline(rounds):
     return next((r["checkpoint"] for r in reversed(rounds) if "checkpoint" in r), None)
 
 
+def picture_sizes(log):
+    """Map every label to its locked dimensions, including fixed-size v1 logs."""
+    if log.get("mode") == "views":
+        sizes = log["sizes"]
+        require(
+            "size" not in log
+            and isinstance(sizes, dict)
+            and sizes.keys() == log["frames"].keys(),
+            "Expected one size per numbered view",
+        )
+        return sizes
+    require("sizes" not in log, "A photograph or sequence has one fixed size")
+    return dict.fromkeys(log["frames"], log["size"])
+
+
 def state(log):
     """Validate the private history, without opening any path stored in it."""
     require(isinstance(log, dict) and log.get("schema") == SCHEMA, "Invalid review log")
-    frames, size = log["frames"], log["size"]
+    frames = log["frames"]
     # Before stills were supported, two- and three-frame logs had no mode.
     mode = log.get("mode", "sequence")
     still = mode == "still"
@@ -228,17 +243,18 @@ def state(log):
         and (
             frames == {"A": 1}
             if still
-            else mode == "sequence" and len(frames) in (2, 3)
+            else mode in ("sequence", "views") and len(frames) in (2, 3)
         ),
-        "Expected one photograph or two or three numbered sequence frames",
+        "Expected one photograph or two or three numbered frames or views",
     )
-    require(
-        isinstance(size, list)
-        and len(size) == 2
-        and all(type(v) is int and v > 0 for v in size)
-        and size[0] * size[1] <= 64_000_000,
-        "Invalid review dimensions",
-    )
+    for size in picture_sizes(log).values():
+        require(
+            isinstance(size, list)
+            and len(size) == 2
+            and all(type(v) is int and v > 0 for v in size)
+            and size[0] * size[1] <= 64_000_000,
+            "Invalid review dimensions",
+        )
     rounds = log["rounds"]
     require(
         isinstance(rounds, list)
@@ -395,21 +411,24 @@ def prepare(args, log):
         require(len(args.still) == 1, "Review one finished photograph at a time")
         candidates = [(1, args.still[0])]
         mode = "still"
+    elif args.view is not None:
+        mode, candidates = "views", args.view
     else:
+        mode, candidates = "sequence", args.frame
+    unit = "view" if mode == "views" else "frame"
+    if mode != "still":
         require(
-            len(args.frame) in (2, 3),
-            "Supply exactly two or three --frame NUMBER PNG pairs",
+            len(candidates) in (2, 3),
+            f"Supply exactly two or three --{unit} NUMBER PNG pairs",
         )
-        candidates = args.frame
-        mode = "sequence"
     numbers = [int(n) for n, _ in candidates]
     require(
         min(numbers) > 0 and len(set(numbers)) == len(numbers),
-        "Use distinct positive frame numbers",
+        f"Use distinct positive {unit} numbers",
     )
     require(
         len({Path(path).resolve() for _, path in candidates}) == len(numbers),
-        "Supply a separate PNG for each frame",
+        f"Supply a separate PNG for each {unit}",
     )
     frames = dict(zip("ABC", numbers))
     changes = [note(change) for change in args.change]
@@ -420,7 +439,7 @@ def prepare(args, log):
             state(log) == "needs_changes",
             "Only a round that needs changes can be followed by another",
         )
-        require(frames == log["frames"], "Keep the original frame numbers and order")
+        require(frames == log["frames"], f"Keep the original {unit} numbers and order")
         require(changes, "Describe the corrections with --change")
         previous = log["rounds"][-1].get("inputs", {})
         require(previous.keys() <= inputs.keys(), "Keep the previous input labels")
@@ -428,6 +447,8 @@ def prepare(args, log):
         require(not changes, "Save changes for a revision")
         log["mode"] = mode
         log["frames"] = frames
+        if mode == "views":
+            log["sizes"] = {}
     choice = baseline(log["rounds"])
     require(
         args.base_round == (choice["round"] if choice else None),
@@ -438,10 +459,16 @@ def prepare(args, log):
     try:
         for label, (_, path) in zip(frames, candidates):
             size, digest, png = picture(path)
-            require(
-                log.setdefault("size", size) == size,
-                "Keep all picture dimensions identical",
-            )
+            if mode == "views":
+                require(
+                    log["sizes"].setdefault(label, size) == size,
+                    f"Keep the original dimensions of view {label}",
+                )
+            else:
+                require(
+                    log.setdefault("size", size) == size,
+                    "Keep all picture dimensions identical",
+                )
             (packet / f"{label}.png").write_bytes(png)
             hashes.append(digest)
         entry = {"packet": str(packet), "pixels": hashes, "changes": changes}
@@ -472,12 +499,14 @@ def check_copies(folder, log):
         sorted(p.name for p in folder.iterdir()) == labels,
         "Include only the anonymous pictures in this directory",
     )
-    for name, expected in zip(labels, log["rounds"][-1]["pixels"]):
+    sizes = picture_sizes(log)
+    for label, expected in zip(log["frames"], log["rounds"][-1]["pixels"]):
+        name = f"{label}.png"
         path = folder / name
         require(path.is_file() and not path.is_symlink(), f"Expected a file for {name}")
         size, digest, clean = picture(path)
         require(
-            size == log["size"] and digest == expected,
+            size == sizes[label] and digest == expected,
             f"{name} differs from the prepared pixels",
         )
         require(
@@ -515,8 +544,11 @@ def record(args, log):
         check_copies(args.packet, log)
     require(len(args.reviewer) == 1, "Use exactly one fresh independent reviewer")
     require(
-        len(args.views) == len(log["frames"]), "Supply one verdict per picture in order"
+        len(args.views) == len(args.overall) == 1,
+        "Supply --views and --overall exactly once",
     )
+    views = args.views[0]
+    require(len(views) == len(log["frames"]), "Supply one verdict per picture in order")
     if log.get("mode") == "still":
         require(args.reason is not None, "Record the rationale for this photograph")
         require(
@@ -536,8 +568,8 @@ def record(args, log):
         entry["reason"] = review_text(args.reason)
     entry.update(
         reviewer=args.reviewer[0],
-        views=dict(zip(log["frames"], args.views)),
-        overall=args.overall,
+        views=dict(zip(log["frames"], views)),
+        overall=args.overall[0],
         findings=findings,
     )
 
@@ -586,14 +618,16 @@ def run(args):
     current = state(log)
     if args.action in ("record", "ask", "human", "keep"):
         save(args.log, log)
+    mode = log.get("mode", "sequence")
+    dimensions = "sizes" if mode == "views" else "size"
     status = {
         "state": current,
         "round": len(log["rounds"]),
         "frames": log["frames"],
-        "size": log["size"],
+        dimensions: log[dimensions],
     }
-    if log.get("mode") == "still":
-        status["mode"] = "still"
+    if mode != "sequence":
+        status["mode"] = mode
     last = log["rounds"][-1]
     if current == "needs_changes" and args.action in (
         "record",
@@ -649,7 +683,7 @@ def run(args):
     elif current == "pending":
         status["packet"] = log["rounds"][-1]["packet"]
     if args.action == "status":
-        if log.get("mode") == "still":
+        if mode == "still":
             if args.still is not None or current in READY:
                 require(
                     args.still and len(args.still) == 1,
@@ -707,6 +741,14 @@ def main():
                 nargs=2,
                 action="append",
                 metavar=("NUMBER", "PNG"),
+                help="two or three sequence frames with identical dimensions",
+            )
+            choices.add_argument(
+                "--view",
+                nargs=2,
+                action="append",
+                metavar=("NUMBER", "PNG"),
+                help="two or three interactive views, each with its own fixed size",
             )
             choices.add_argument(
                 "--still",
@@ -759,9 +801,15 @@ def main():
                 "--reviewer", action="append", required=True, metavar="ALIAS"
             )
             parser.add_argument(
-                "--views", nargs="+", choices=("pass", "fail"), required=True
+                "--views",
+                nargs="+",
+                action="append",
+                choices=("pass", "fail"),
+                required=True,
             )
-            parser.add_argument("--overall", choices=("pass", "fail"), required=True)
+            parser.add_argument(
+                "--overall", action="append", choices=("pass", "fail"), required=True
+            )
             parser.add_argument(
                 "--confidence", type=float, help="reviewer's subjective percentage"
             )

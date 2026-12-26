@@ -175,7 +175,7 @@ assert blocking.actor == 42
             ("scene_look.py", "--help"),
             ("art_direction.py", "--help"),
             ("progress.py", "--help"),
-            ("lessons.py", "--help"),
+            ("repairs.py", "--help"),
             ("review.py", "--help"),
             ("media/delivery.py", "--help"),
             ("rail.py", "--help"),

@@ -14,7 +14,13 @@ python3 "$R/scripts/review.py" prepare private/photo.json --still finished.png -
 python3 "$R/scripts/review.py" prepare private/review.json --frame 24 near.png --frame 81 wide.png --brief
 ```
 
-Spawn **one fresh, independent blind reviewer** with empty history. Send only the `brief` text and the anonymous image files. Keep the JSON private because `packet` contains the absolute directory. Attach the pictures directly if the path identifies the project. Omit producer notes, log, reference, source and prior reviews. If independent review is unavailable, keep the round pending.
+```sh
+python3 "$R/scripts/review.py" prepare private/views.json --view 1 wide.png --view 2 phone.png --brief
+```
+
+The [question](blind-review.md#neutral-reviewer-brief) depends only on whether you supply one picture or a set. Both versions ask whether everything looks photographed together.
+
+Spawn **one fresh, independent blind reviewer** with empty history. Send only the `brief` text and the anonymous image files. Keep the JSON private because `packet` contains the absolute directory. Attach the pictures directly if the path identifies the project. Omit the prompt, production notes, log, reference, source and prior reviews. If independent review is unavailable, keep the round pending.
 
 To recheck a pending packet, set `PACKET` to the returned directory. Use the original log. This refuses extra files, changed copies, symlinks or added metadata. Rechecking never authorizes a second reviewer.
 
@@ -47,7 +53,12 @@ A renamed copy with identical RGB pixels can pass. Resizing or regrading invalid
 
 ## Prepare a film or interactive set
 
-Use the same two or three positive frame or pose numbers, order and dimensions in each round. A, B and C follow argument order. Use a third `--frame NUMBER PNG` only for a three-view set. Show the full images without overlays. Each label needs a distinct picture.
+Choose two or three distinct pictures. Keep the same positive numbers and order in each round. A, B and C follow argument order. Show the full images without overlays.
+
+- Use `--frame NUMBER PNG` for film frames of the same dimensions.
+- Use `--view NUMBER PNG` for fixed views of one interactive experience. Views may differ in size. Keep each view's own dimensions through repairs.
+
+The examples below follow the film log. For interactive work, substitute your log path and keep the option used in the first round, even for older logs started with `--frame`. Both use `record --views` in picture order and `--overall` for the full set.
 
 ## Record the actual decision
 

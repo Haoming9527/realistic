@@ -58,7 +58,7 @@ Start with [local planning](workflow/local.md) to estimate a render budget from 
 - [Scan a finished encode](workflow/delivery.md) for black frames, altered timing or an unexpected audio change.
 - [Line up picture, effects and audio](camera/timing.md) on one timeline.
 - [Prepare anonymous stills and record one independent decision](review/review-log.md) per round.
-- [Test lessons from failed reviews](review/learning.md) using the same pictures.
+- [Trace a recurring defect and verify a repair](review/repairs.md) using the same pictures.
 - [Design a fair comparison](review/comparison.md) from original outputs.
 
 ## Time a shoot

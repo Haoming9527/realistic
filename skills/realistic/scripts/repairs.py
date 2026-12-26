@@ -1,9 +1,5 @@
 #!/usr/bin/env python3
-"""Keep project-local hypotheses tied to real review rounds. Never issue a verdict.
-
-Only a paired transfer supports reproduction. A first-round observation and
-older unpaired transfers stay in the ledger, but cannot prove an improvement.
-"""
+"""Trace a visible defect and check a proposed repair against reviewed views."""
 
 import argparse
 import json
@@ -13,7 +9,7 @@ from pathlib import Path
 
 from review import note, require, save, state
 
-VERSION = "realistic-lessons-v1"
+VERSION = "realistic-repairs-v1"
 
 
 def reference(log, index=None, view=None, finding=None):
@@ -124,6 +120,19 @@ def observation(item, log, index, view):
     return check
 
 
+def conditions(applies, exception):
+    """Keep the boundary of a repair with the repair, even on a later project."""
+    if applies is None and exception is None:
+        return {}
+    require(
+        applies is not None and exception is not None,
+        "Give both --applies-when and --exception, or omit both",
+    )
+    applies, exception = note(applies), note(exception)
+    require(applies.casefold() != exception.casefold(), "Give a distinct counterexample")
+    return {"applies_when": applies, "exception": exception}
+
+
 def decision(item):
     results = item["checks"]
     if not results:
@@ -139,7 +148,7 @@ def decision(item):
         if check["case"] == source["case"]:
             local = True
         elif "before" in check:
-            # A missing pair is normal for older books. A broken pair is not.
+            # A missing pair is normal for older records. A broken pair is not.
             before = check["before"]
             base = check.get("base_round", check["round"] - 1)
             require(
@@ -202,13 +211,13 @@ def run(args):
             args.terms,
             args.limit,
         )
-    if args.book.exists():
-        data = json.loads(args.book.read_text(encoding="utf-8"))
-        require(data["schema"] == VERSION, "Choose a lessons file")
+    if args.records.exists():
+        data = json.loads(args.records.read_text(encoding="utf-8"))
+        require(data["schema"] == VERSION, "Choose a repair file")
     else:
-        data = {"schema": VERSION, "lessons": {}}
-    items = data["lessons"]
-    require(isinstance(items, dict), "Expected a lessons ledger")
+        data = {"schema": VERSION, "repairs": {}}
+    items = data["repairs"]
+    require(isinstance(items, dict), "Expected a map of repairs")
     if args.action == "list":
         return {
             k: {
@@ -216,6 +225,7 @@ def run(args):
                 "hypothesis": v["hypothesis"],
                 "expected": v["expected"],
                 "protect": v["protect"],
+                **conditions(v.get("applies_when"), v.get("exception")),
             }
             for k, v in items.items()
         }
@@ -236,6 +246,7 @@ def run(args):
             "hypothesis": note(args.hypothesis),
             "expected": note(args.expected),
             "protect": note(args.protect),
+            **conditions(args.applies_when, args.exception),
             "checks": [],
         }
     else:
@@ -253,7 +264,7 @@ def run(args):
             }
         )
     status = decision(items[args.key])
-    save(args.book, data)
+    save(args.records, data)
     return {"key": args.key, "status": status}
 
 
@@ -276,7 +287,7 @@ def main():
     )
     for action in ("propose", "test", "list"):
         s = sub.add_parser(action)
-        s.add_argument("book", type=Path)
+        s.add_argument("records", type=Path)
         if action == "list":
             continue
         s.add_argument("key")
@@ -289,6 +300,8 @@ def main():
         )
         if action == "propose":
             s.add_argument("--finding", required=True, type=int)
+            s.add_argument("--applies-when", help="observable case where this repair should work")
+            s.add_argument("--exception", help="counterexample where this repair would be wrong")
             for k in ("hypothesis", "expected", "protect"):
                 s.add_argument("--" + k, required=True)
         else:
@@ -301,7 +314,7 @@ def main():
     try:
         print(json.dumps(run(p.parse_args()), indent=2))
     except (OSError, TypeError, KeyError, IndexError, ValueError) as e:
-        print("Cannot update lessons:", e, file=sys.stderr)
+        print("Cannot update repairs:", e, file=sys.stderr)
         return 2
     return 0
 

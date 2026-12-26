@@ -11,7 +11,9 @@ For an exact repeat, [reopen the recorded build](references/blender/build-and-re
 
 ## Choose one route
 
-Start with what the camera should see and what should change as the subject, light or viewpoint moves. For unfamiliar physics, check a reliable reference. To depict lensing around a black hole, track how a background star appears to shift as the camera moves. Use a physical model when the brief requires accuracy. For a visual approximation, check that it preserves the observed behavior across the requested views and disclose its limits.
+Decide what the camera can see, what should change with motion and what must stay fixed. For unfamiliar physics, consult a reliable reference. Match the requested accuracy and disclose approximations.
+
+**Take the premise as given.** For an invented world, identify which ordinary rule changes and one visible consequence. Keep the rest coherent. A floating object can have a gap beneath it. If it blocks light, a cast shadow still has to agree with its height and the light direction. Do not invent extra effects to explain a deliberate choice.
 
 - [Photograph](references/workflow/photograph.md) · Choose a viewpoint and light that reveal the subject’s shape and material in one finished picture per round.
 - [Film](references/workflow/film.md) · Trace the action, shadows and reflections along the camera path. Render only two or three locked stills per round, including diagnostics. No animation drafts. For keyframes alone, review the requested views together at delivery size and stop there.
@@ -63,7 +65,7 @@ For repairs, preserve what already works. For new scenes, choose the forms and l
 
 ## Before spending more render time
 
-Use the first permitted view. At phone size, identify the place, light and main event without rereading the prompt. Compare that reading with every requested cue. At native size follow a highlight, a contact shadow and any important opening. If a cue disappears, [check its separation](references/review/patches.md#check-an-edge-at-viewing-size) from its surroundings.
+At the intended viewing size, identify the subject, light and action without rereading the prompt. Trace a cue across a boundary. Does a reflection follow the curved surface? Does one subject pass behind another in the right order? Check [separation](references/review/patches.md#check-an-edge-at-viewing-size) where a cue disappears. Detail matters most where it changes the reading of the shot.
 
 **Repair visible shortcuts before scaling up.** Compare neighboring surfaces. Watch for [copied wear](references/review/patches.md#check-for-repeated-wear), highlights that reset at each object boundary, coarse noise on small details and dark cutouts where the view should have depth. Use the relevant [physical checks](references/scene/look.md#check-the-first-view) on the existing pixels. Fix the largest visible cause and verify it alongside the best original detail. Increase samples for sampling noise. More samples cannot fix missing construction, texture scale or light placement.
 
@@ -93,21 +95,23 @@ For new offline work, [set up the camera, daylight and optional finishing nodes]
 
 ## Test the intended behavior
 
-Choose the riskiest visible effect before the first capture. [Select and run physical checks](references/scene/validation.md) from scene cues when matched captures are available. Change one variable, compare the affected region with a control and preserve failures as regression tests. For films stay within the locked still budget. Use geometry checks for missing evidence and leave untested effects open. A passing measurement cannot decide photographic quality.
+Choose the most consequential uncertainty. If several surfaces fail together, test the shared light, camera, atmosphere or finishing first. If one surface fails, compare it with a nearby working surface under the same conditions. Name two plausible causes and [choose a check](references/scene/validation.md) that distinguishes them. Predict a change in one place and protect another. Use existing views and geometry before spending another render.
+
+For film and interactive work, keep review fast with matched previews at the smallest size that still resolves the issue. Keep each crop, aspect, pose, lighting, simulation time and display transform fixed. Cache unchanged work and invalidate anything affected by the edit. For a photograph, review the finished pixels. A measurement can rule out a cause. It cannot approve an image.
 
 ## Review the actual pictures
 
-When matching a specific image, [check and record fidelity](references/scene/reference.md#compare-the-model-with-the-target) on the same finished views. Protect the defining cues during repairs.
+**One standard for every world.** If the depicted event were happening in front of the camera, would everything look photographed together? Accept fictional premises and judge their visible consequences with the same rigor. Separately [check fidelity](references/scene/reference.md#compare-the-model-with-the-target) to the user's brief and any references.
 
-**Spawn exactly one fresh independent blind-review sub-agent per finished round.** Use [the host's isolated review option](references/review/blind-review.md#run-one-independent-review) with empty history. Send only anonymous pictures and the [neutral brief](references/review/blind-review.md#neutral-reviewer-brief). Use the [one-step preparation](references/review/review-log.md#get-the-neutral-question) if helpful. Ask the reviewer to state their confidence in the verdict as a percentage. Report it with the verdict as a subjective estimate. Never use it as a pass threshold. Compare the reviewer's unprompted description with the required place, action and lighting. Resolve any mismatch in the scene without coaching the reviewer. Keep a preference between versions separate from the judgment that a camera could have captured the result.
+**Spawn exactly one fresh independent blind-review sub-agent per finished round.** Use [empty history](references/review/blind-review.md#run-one-independent-review). Send only anonymous pictures and the [neutral brief](references/review/blind-review.md#neutral-reviewer-brief). The [review helper](references/review/review-log.md#get-the-neutral-question) prepares a photograph, locked film frames or fixed interactive views. With `--view`, different screen sizes can share one review. Keep the same dimensions for each view across rounds.
 
-Record the verdict per view and overall. For each of the three to five strongest faults, fewer if fewer exist, require a location, evidence, explanation, suggested repair and visible check. Start with what changes the whole picture. Fix local faults locally. Compare the repaired area and the strongest original cue at the same size. Restore any lost cue before accepting the fix.
+Record the verdict for each view and the set, with subjective confidence and the three to five strongest faults, fewer if fewer exist. Require the location, visible evidence, explanation, repair and observable check. Compare the reviewer's unprompted reading with the requested subject, action and lighting. Resolve discrepancies in the scene without coaching the reviewer.
 
-**Repair from the strongest version.** Keep the best matching views with an editable snapshot or reproducible recipe. [Choose a baseline](references/review/learning.md#keep-the-strongest-version) before revising. Compare each attempt directly with it. Replace it only when the fault visibly recedes and protected details survive across the set. If a change makes things worse, restore the stronger source and try a different cause. Carry over only fixes that still help there.
+**Repair from the strongest version.** Keep the best matching views with an editable snapshot or reproducible recipe. [Choose a baseline](references/review/repairs.md#keep-the-strongest-version) before revising. Compare each attempt directly with it. Replace it only when the fault visibly recedes and protected details survive across the set. If a change makes things worse, restore the stronger source and try a different cause. Carry over only fixes that still help there.
 
-Between failures on the same views, lower confidence in CGI suggests progress. Flat or rising confidence calls for a regression check. Reviewers use percentages differently. Never promote a version on confidence alone, invent a missing estimate or send prior scores to a critic. Only an explicit photographic verdict passes blind review.
+A change in confidence prompts a closer comparison. Report the percentage with the verdict when supplied. Reviewers use percentages differently. Never rank versions by confidence alone, use it as a pass threshold or share previous scores with a reviewer. Every view and the set need an explicit photographic verdict.
 
-**A failed blind review calls for a repair.** If the critic identifies a correctable defect, make the change in the scene before offering approval. Preserve the camera and the strongest cue. Recheck the named area at the same scale, then submit the changed picture or set to one fresh critic. When using the review helper, follow its private `repair` guidance. Keep it out of the blind packet.
+For a correctable failure, fix the cause before offering approval. If a complaint recurs, [trace the earlier attempts](references/review/repairs.md#when-a-defect-returns). Keep only the changes that improved the affected region without hurting the protected cue. Before applying the same repair elsewhere, check that the cause is present and the apparent fault is unintended.
 
 After each verdict, consider [human review](references/review/blind-review.md#ask-for-human-review) when a real creative choice remains, further work would sacrifice a requested detail, or the user requested a checkpoint. A complete subject list alone cannot establish photographic realism. Pause if you ask. Explicit acceptance ends the loop immediately for that version. Keep the blind verdict intact.
 

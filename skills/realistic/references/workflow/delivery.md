@@ -1,8 +1,18 @@
 # Check a finished export
 
-Run [delivery.py](../../scripts/media/delivery.py) from your project folder with Python 3.9+, FFmpeg and ffprobe. It reads existing local files with one video stream. It creates no new media.
+## Match the approved views
+
+Deliver the [approved photograph](../review/review-log.md#one-photograph) with its exact pixels. If a higher resolution is requested for the photograph, use it for the finished picture in review. Keep any resized copy labeled as a derivative.
+
+For a film approved on lower-resolution stills, render the sequence once at delivery resolution. Use the corresponding frames from that export. For an [interactive release](interactive.md#check-the-release-build), revisit the recorded poses.
+
+Compare each view at its reviewed size and crop. Check landmark positions, material scale and the display transform. If a glow looks smaller, check whether its radius stayed fixed in pixels as resolution increased. Inspect native pixels for seams, sharpening halos and missing fine edges. Watch the movement for flicker or sudden changes in detail.
+
+These checks verify delivery and cannot grant approval. Keep the verdict tied to the reviewed pictures. Fix packaging from cached masters. Recover only missing or invalid frames.
 
 ## Find black flashes
+
+Run [delivery.py](../../scripts/media/delivery.py) from your project folder with Python 3.9+, FFmpeg and ffprobe. It reads existing local files with one video stream. It creates no new media.
 
 ```sh
 python3 "$R/scripts/media/delivery.py" final.mp4

@@ -28,11 +28,14 @@ Choose the split according to what changes. Use [look development](../scene/look
 
 ## Review the actual world
 
-Use [blind review](../review/blind-review.md) on two or three repeatable views from the real application, including an approach and an off-axis view. Use exactly one fresh independent reviewer each round. By default, fix visible defects and repeat until all views and the set pass. If you [ask the user to review those views](../review/blind-review.md#ask-for-human-review), wait for their decision. Even after acceptance, check controls and continuity in motion.
+Choose two or three repeatable views in the application at release display settings. Include an approach and an off-axis view. If the crop changes on a narrow screen, use one of those views for that layout. Record pose, field of view, viewport and pixel ratio. With [`prepare --view`](../review/review-log.md#prepare-a-film-or-interactive-set), keep the numbers, order and each picture’s own dimensions fixed through repairs.
 
-## Check the walk in a real browser
+Submit the set together for [blind review](../review/blind-review.md) to one fresh independent reviewer per round. By default, repair and repeat until every view and the set pass. If you [ask the user to review those views](../review/blind-review.md#ask-for-human-review), wait for their decision.
 
-1. Walk with real controls. Look down, turn back, approach a bright opening and stray from the planned route. Watch for shimmer, exposure pumping and sliding shadows. Save the failing pose, facing direction and movement that revealed it.
-2. Replay the route with project tests or a **development-only** pose setter. Lock time, seed and exposure. Disable sway, grain and jitter. Wait for assets and verify that the requested pose has rendered. Keep debug controls out of the shipped build.
-3. For a doorway blink, place the camera a tiny distance to either side of the threshold with orientation fixed. Repeat the pair facing back. A distant wall should change little more than in two captures from one pose. Isolate room culling, reflected visibility, fog and probe blending. Save the regression test and repeat the actual crossing with effects restored.
-4. Test touch on a target device, resize, pause, resume and reload cold. Show a useful view while loading and log asset or console errors. Exercise recovery for missing files, context loss and an unsupported graphics backend. Test and label any still or video fallback.
+## Check the release build
+
+1. Revisit the approved poses on the target device. [Compare framing and materials](delivery.md#match-the-approved-views) at each recorded size. For responsive layouts, resize or rotate. Check that the subject stays visible and any separate image, depth or mask layers stay aligned.
+2. Start cold at each target size. Verify which assets the release build or deployed page actually loads. For browser images check `currentSrc`. For rendered scenes inspect texture dimensions and render buffer size. Watch for a preview left in place after loading or a low-resolution fallback stretched on a dense display.
+3. Use real controls. Look down, turn back, approach a bright opening and stray from the route. Watch for shimmer, exposure pumping, sliding shadows and abrupt detail changes. Save the failing pose and movement.
+4. Isolate a glitch with project tests or a **development-only** pose setter. Lock time, seed and exposure. Disable sway, grain and jitter. Wait for assets and verify the rendered pose. For a doorway blink, compare a tiny step across the threshold with a stationary pair. Repeat facing back. Check culling, reflections, fog and probe blending. Retest the crossing with effects restored. Keep debug controls out of the shipped build.
+5. Test touch, pause, resume and reload. Show a useful view while loading and log errors. Exercise recovery for missing files, context loss and an unsupported graphics backend. Test and label any still or video fallback.

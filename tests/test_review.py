@@ -98,6 +98,7 @@ class Review(unittest.TestCase):
         self.cli("prepare", *original, *updated, code=2)
         packet = self.cli("prepare", *original)
         self.assertEqual(packet["pictures"], ["A.png"])
+        neutral = self.cli("brief", "--packet", packet["packet"])
         copy = Path(packet["packet"]) / "A.png"
         self.assertNotIn(b"private", copy.read_bytes())
         self.assertEqual(self.cli("status", code=1)["state"], "pending")
@@ -120,11 +121,13 @@ class Review(unittest.TestCase):
         finding, = status["repair"]["findings"]
         self.assertEqual(finding["suggested_repair"], fault[4])
         self.assertEqual(finding["verification"], fault[5])
-        change = ["--change", "Restored contact at the tire."]
+        change = ["--change", "Restored tire contact on the time machine."]
         self.cli("prepare", *self.frames, *change, code=2)
         self.cli("prepare", *original, *change, code=2)
         packet = self.cli("prepare", *updated, *change, "--brief")
-        self.assertNotIn("repair", packet)
+        directory = packet.pop("packet")
+        self.assertEqual(packet, neutral)
+        self.assertEqual(self.cli("brief", "--packet", directory), neutral)
         self.assertNotIn(fault[4], packet["brief"])
         passed = [
             "--views",
@@ -484,13 +487,22 @@ class Review(unittest.TestCase):
         for name in (stage.name, copy.name, "private-snapshot"):
             self.assertNotIn(name, report)
 
+    def assert_shared_review_standard(self, brief):
+        # An impossible premise still has to look like one camera capture.
+        self.assertIn("premise as given", brief)
+        self.assertIn("impossible", brief)
+        self.assertIn("photographed together", brief)
+        self.assertIn("contact", brief)
+        self.assertIn("artificial CGI", brief)
+        self.assertIn("subjective confidence", brief)
+        self.assertIn("0–100%", brief)
+
     def test_prepare_with_brief_is_one_unjudged_round(self):
         packet = self.cli("prepare", "--still", "first.png", "--brief")
         self.assertEqual(set(packet), {"packet", "pictures", "brief"})
+        self.assert_shared_review_standard(packet["brief"])
         self.assertIn("genuine camera photograph", packet["brief"])
         self.assertIn("strongest cue worth preserving", packet["brief"])
-        self.assertIn("subjective confidence", packet["brief"])
-        self.assertIn("0–100%", packet["brief"])
         self.assertNotIn("first.png", packet["brief"])
         self.assertEqual(packet["pictures"], ["A.png"])
         image = Path(packet["packet"]) / "A.png"
@@ -504,10 +516,9 @@ class Review(unittest.TestCase):
         folder = packet.pop("packet")
         self.assertEqual(packet, self.cli("brief", "--packet", folder))
         self.assertEqual(packet["pictures"], ["A.png", "B.png"])
+        self.assert_shared_review_standard(packet["brief"])
         self.assertIn("genuine live-action footage", packet["brief"])
         self.assertIn("cue to preserve across the set", packet["brief"])
-        self.assertIn("subjective confidence", packet["brief"])
-        self.assertIn("0–100%", packet["brief"])
         self.assertNotIn(str(self.log), json.dumps(packet))
         self.assertNotIn("24", packet["brief"])
 

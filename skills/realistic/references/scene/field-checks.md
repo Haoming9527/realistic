@@ -1,76 +1,63 @@
-# Lessons from the rink
+# Check what the camera sees
 
-Use these checks where the same problem occurs. Let the current evidence decide which ones matter. Keep the same camera when comparing a fix. Numerical tests can run between reviews without generating an extra picture.
+Take the premise as given and test its visible consequences. If a train floats above a track, preserve the clearance. Check that its shadow crosses the rails and that a nearer post hides the train as it passes. Use the existing views at delivery size. Keep the camera fixed across repairs. Run geometry checks without extra renders.
 
-| Visible failure | Physical repair | Check |
+| Visible fault | What to inspect | What should change |
 | --- | --- | --- |
-| A moving subject looks like a molded toy | Separate components that transmit different forces. A figure skate has a thin runner, gaps between its mounts, a heel, a stitched upper and cord under tension. Give the layers different roughness. | Pick the closest subject. Estimate projected widths at delivery size. Inspect the support, edges and material transitions on that frame. Use evaluated joint transforms to measure height over the ground during contact. |
-| A group repeats one gesture | Give people separate reasons to be there. One takes the photo while the others watch, talk or turn toward it. Vary gaze, weight, silhouette and height within each group. | Look for identical neighbors, especially hands and profiles against a bright background. Count repeated poses inside each group, even when clothes differ. |
-| Movers form a parade | Keep the principal action intact. Give extras varied paths, intervals between pushes, steering, glides and credible speed changes. | Sample trajectories over time. Check separation, distance from boundaries, stops and spikes in heading velocity. Inspect an overhead layout numerically or in the editor before committing to the fixed views. |
-| Wear looks like evenly distributed decoration | Trace wear to traffic and maintenance. On ice, cut fine marks with the loaded blade, spread rougher patches where people brake and bank loose shavings along the boards. | Measure wear beside the boards and at the center separately. Look for interrupted reflections and quiet areas. A distance map alone produces an equally artificial border. |
-| Repeated bright panes reveal a shallow facade | Build behind the opening. Set sills, returns, ceilings, fixtures and partitions at real depths. Vary blind travel and occupation by tenant. | For a low camera, trace a line through the top of a window to see which part of the ceiling the lens sees. Compare neighboring rooms. A repeated dark silhouette behind every pane usually means the room lacks depth. |
-| People look distinct in the plan and identical at screen size | Compare projected gestures, hat profiles and dominant hues across neighboring clusters. Vary base shape and activity first. | A spatial index should include neighboring cells. Project pairs into each selected view and rank repeated silhouettes by pixel distance. Changing only their color will leave the gesture. |
-| A room appears outside the building | Return the wall past every ceiling, blind and luminous panel. Include sill, soffit and top cap. | Compare the deepest interior bound with the wall extent. Cast rays from the exposed side toward the back of lit rooms. They should hit opaque cladding first. |
-| Water pours like rigid rods | Fit the trajectory to nozzle velocity and gravity. Change cross-section and break up the falling sheet. Make the receiving surface respond to each impact. | Evaluate positions at release and impact numerically. Locate each surface disturbance at its impact time and point. Check it under the locked shutter in the chosen frames. |
-| A boot bends like a solid block | Keep the sole rigid. Blend cuff and upper around the ankle. Position stitching and laces against the actual surface at rest. | Measure cord clearance from the tongue as the shin turns. During contact sample the lowest support point after all modifiers, including the raised heel or blade. |
+| A moving joint looks molded shut | Identify the rigid parts, the pivot and the flexible cover. Measure the projected gap at full bend. | The cover folds around the pivot while the rigid parts keep their shape. |
+| A boot slides or sinks | Sample the lowest point on the evaluated sole or blade in the support’s coordinates. Track clearance separately from sideways drift. | A planted heel stays put until weight rolls forward. A gliding blade follows its intended path through the turn. |
+| Independent movers form a parade | Compare speed, spacing and turns along each path. Check clearance at the closest approach and at boundaries. | Each mover accelerates or yields for a visible reason. Preserve deliberate formations. |
+| Wear forms an even border | Compare busy crossings, braking zones and sheltered strips. Trace marks to the parts that make contact. | Wear follows traffic and stops where the surface is protected. |
+| A room protrudes through a wall | Compare interior bounds with the wall returns. Cast rays from the exposed side toward fixtures and partitions. | Opaque cladding hides the interior except through intended openings. |
+| Water pours like a rigid rod | Follow the stream from its exit velocity through the scene’s gravity field. Check its cross-section, breakup and point of impact. | The receiving surface responds where and when the stream arrives, even if the water falls upward. |
 
 ## When the geometry passes and the photograph still fails
 
-**A window can be deep and look flat.** A repeated partition can intercept every oblique ray before the eye sees a single desk. Trace the first opaque hit through the top and bottom of several adjoining panes. Record the object and its distance behind the glazing, measured along the facade normal. In one test the camera saw virtually the same wall about 1.6–1.9 m back in each room. Grouping the workspaces across multiple bays exposed blinds, monitors and a corridor at depths from 0.24 to 5.14 m. Look for those differences at normal viewing scale. A larger depth range does not guarantee readable contrast.
+**Windows look flat.** Trace the first opaque hit through the top and bottom of adjacent panes. Measure depth along the facade normal. If one partition blocks every oblique view, check its position against the room layout. Look for visible separation between blinds, furniture and the far wall at viewing size.
 
-**Matching frames can carry different histories.** Keep factory profiles identical where appropriate. Route loose wires, cable ties, fabric and rain streaks from each actual anchor. To catch a copied detail, transform the landmarks of the first object into the second object's coordinates, including any intended mirror. For each landmark measure the distance to the nearest counterpart. Compare the fraction within a fastener width with what the same installation process would plausibly repeat. Preserve intentional symmetry in rigid parts. Test the irregular details separately.
+**Fixtures look copied.** Align matching frames in local coordinates, including any intended mirror. Check which fasteners, loose wires and stains coincide within a fastener width. Keep manufactured spacing. Route each cable from its anchors and each streak from its source.
 
-**Light points can crowd out their own receiver.** Check a spray of leaves at the canopy edge, a partly hidden lamp and an unlit gap. Look for light falling across the nearest surfaces, dimmer on a leaf turned away. If thousands of small lamps are impractical to sample, bake the short-range diffuse response onto the local surfaces with distance, angle and visibility. Keep reflections and occlusion responsive to viewpoint. Vary the power of one cluster as a control where additional tests are allowed. Count clipped highlights and compare nearby dark surfaces in the existing frames. Avoid washing them out with a second contribution from the same light.
+**Bright points leave their surroundings dark.** Compare a surface facing a source, one turned away and a gap behind a blocker. Check distance, angle and visibility. For many fixed lamps, bake the local diffuse response once and avoid adding it again at runtime. Keep glossy highlights responsive to the viewpoint.
 
-**Tracks need a time of contact.** Measure the evaluated edge after rigging, including the offset from the ankle to the blade. The path of a foot bone alone can leave a trail beside the actual boot. Keep the contact intervals, interpolate between the same animation keys as the subject, and reveal each segment when it is cut. Check the distance in pixels between the loaded edge and the end of the mark. Inspect the change in luminance and roughness across that path and a parallel quiet strip. Correct registration alone cannot make the effect visible.
+**Glass shows duplicate lights.** Trace glossy rays to both meshes and emitters. If a helper light approximates diffuse spill from a visible lamp, exclude that duplicate from glossy paths. Verify the lamp still appears in the glass and nearby objects stay lit.
+
+**A trail detaches from its source.** Sample the loaded edge after rigging, including its offset from the joint. Interpolate with the subject’s animation keys. Reveal marks only during contact. Measure the screen distance from the edge to the newest mark and check that the trail breaks when the tool lifts.
 
 ## When a physical repair disappears on camera
 
-A cut in ice can exist in the mesh and remain invisible from a low, moving camera. In one 1920-pixel-wide shot a 4 mm mark projected to 0.19 px across at a specific blade position. The camera moved the point 10.57 px during exposure, with 0.36 px of that travel crossing the mark. The estimated defocus diameter was 1.03 px. Turning the same mark toward the lens increased its width to 0.58 px and the motion across it to 5.64 px.
+**A groove vanishes.** Compare its [projected width](detail.md) with defocus and motion *across* the groove during exposure. Sample the centerline, a strip on each side and an untouched path. Look for a dark trough and a bright lip of displaced material. If the cut is too narrow to resolve, check the wider disturbance around it before widening the cut.
 
-Use [detail.md](detail.md) to measure the actual orientation. Preserve the narrow cut. Look for material displaced on the loaded side, a wider polished trough or a spray of loose granules. Test whether the *group* of changes is legible under the same lighting. A clean white stripe in the color map is unlikely to read as a fine physical cut.
+**A repair erases nearby detail.** Compare [local contrast](../review/patches.md) in the repaired area and an intact patch at the same scale. If both lose texture, inspect shared filtering and denoising. If only the target changes, check the edit mask. Verify the surface still reads at viewing size.
 
-**Check what a repair took away.** In one rink shot the broad marks were distracting. After thinning the marks, [local contrast](../review/patches.md) in a 302 × 138 pixel patch of blue ice fell from 7.53 to 2.69. A fixed rail stayed near 8.6. The next blind review picked out the missing fine wear. More cuts brought the ice back to 3.87, yet the reviewer still saw broad strokes near the feet. Use the number to locate a loss. Restoring it with noise or sharpening would miss the physical problem.
-
-For the next check, project the recent path of the blade into the finished frame. Follow it with parallel sampling strips on both sides. Gather the luma profile across the strips and compare it with a nearby untouched path. A cut can have a dark trough at the measured contact and a bright sliver of displaced frost a few pixels to one side. If the relief is in the right place but the mark vanishes, compare its projected width with motion **across** the cut. Verify which material the denoiser actually processed before changing its settings.
-
-**Check what the camera sees in glass.** Two distant windows had identical bright discs. The reflections came from large auxiliary lights used for the diffuse spill of small lamps. Trace the reflected ray and check for emitters as well as meshes. Keep the physical lamp and its reflection. If a second emitter only approximates diffuse bounce, exclude that duplicate from glossy paths. Confirm the nearby branches remain lit and that reflections of actual sources still cross the glass.
-
-In clothing, an elbow crease too fine to survive exposure can coexist with an obvious silhouette error. Check whether the mesh joins a sleeve directly to the waist. Verify seams at the rest pose, full bend and between keys. A [strain check](../blender/fabric.md) can distinguish a moving fold from a stretching texture. A low strain value alone cannot rule out self-intersection or a pinned arm.
-
-When a new defect recurs, save the smallest transferable check with its conditions, limits and a way to disprove the diagnosis. A change remains provisional until the next independent judgment. Keep production details and private assets out of shared examples.
+**A sleeve still pulls at the waist.** Check whether the mesh joins the sleeve to the torso below the armhole. Inspect seams at rest, at full bend and between keys. Use a [strain check](../blender/fabric.md) for stretching. Check pinning and self-intersection separately.
 
 ## Check lookalikes in camera space
 
-A crowd generator can enforce separation on the floor and still put identical outfits in neighboring pixels. Use the [camera track format](../camera/motion.md) with world anchors on heads, flag centers, window displays or props. Include enough samples to cover occlusions and turns. Override moving anchors at each sample. A separate JSON file assigns labels for visually distinctive shared traits, for example a particular pose or combination of hat and collar. Use the two anchors from the camera example to test the tool.
+Objects far apart on the ground can appear side by side. In a [camera track](../camera/motion.md#measure-framing-without-rendering), place anchors on distinctive features. Override moving anchors at each sample and use `null` for known occlusions. Tag shared traits in a separate file. For the linked `walk.json`, save this as `tags.json` beside it.
 
 ```json
-{"post": ["striped-cap"], "spire": ["striped-cap"]}
+{"post": ["pointed-cap"], "spire": ["pointed-cap"]}
 ```
-
-Save as `tags.json` beside `walk.json` in your project folder.
 
 ```sh
 python3 "$R/scripts/repeats.py" walk.json tags.json --within-px 25
 ```
 
-The first two projected centers coincide in frame 1. Frame 2 separates them by 9 pixels. The third frame separates them by 180. The tool reports one pair and two matching samples. Use `--max-depth-ratio 1.4` to narrow the search to similar apparent sizes for equally tall assets. Choose a search radius from their size on screen. The ten closest pairs appear by default. Use `--limit` to see more and `--fail-on-hit` to enforce a specific project rule.
+The projected centers are 0, 9, 18 and 180 pixels apart. A 25-pixel radius finds one pair in three samples. Set the radius from the feature’s size on screen. For equally tall objects, `--max-depth-ratio 1.4` narrows the search to similar apparent sizes. The closest ten pairs appear by default. Use `--limit` for more or `--fail-on-hit` for a specific project rule.
 
-The tool checks anchor visibility inside the frame bounds. It cannot infer occlusion, appearance, limb pose, or whether repetition is intentional. Check the named locations in the existing picture. If a pair is visible, vary the underlying stance, silhouette or use. Compare the same coordinates on the next permitted review. Use `null` for a known occluded anchor in that frame.
+The tool checks frame bounds and tags. Inspect the reported positions in the picture for occlusion, visible similarity and intended repetition.
 
 ## When different actions still look alike
 
-Two people on opposite sides of the frame can read as copies even when they follow different paths. Check the whole frame at the size it will be seen. Cover the colors mentally and look for the same negative spaces between elbow and waist, head and shoulder, and the free foot and ground. Repeat the check across the frame after changing one person. A new pose can match a different neighbor.
+Compare silhouettes across the whole frame at viewing size. Look at the gaps between elbow and waist, head and shoulder, or free foot and ground. Change the action that creates the outline. A person lifting a crate braces underneath it while someone opening the door reaches for the handle. Verify both grips through the motion. Check the new pose against distant figures as well as neighbors.
 
-Give each person a reason to move. In a rink scene, lowering one skater into a push distinguished them from the upright skater beside them, but echoed a second crouch across the rink. Having the adult guiding a child straighten and look down at their hands separated those outlines. Check the handhold over time and keep the blade paths fixed. Let a synchronized team move together when the story calls for it.
-
-**Watch what a good local fix does to the group.** A turn toward a landmark can keep an incidental visitor’s face private and draw attention to the setting. In one shot, repeating that direction across a crowd left every head facing at least 130° away from the lens. The hats looked choreographed. Keep a mix of believable activities, such as someone checking their footing, another talking to a companion and a third looking up. Hats and scarves can conceal identities in profile when appropriate. Check the entire shutter interval for a brief exposure of a face. If the brief requires no faces, keep that constraint throughout.
+Let gaze follow the task. If faces must stay hidden, vary posture and occlusion without turning every head the same way. Check the full shutter interval. Keep synchronized gestures where the action calls for them.
 
 ## Look for a repeated outline
 
-A row of plants can have thousands of unique branches and still repeat the same seven crown heights. Keep a formal planter's matches in scale and spacing. Change the pruning, direction of growth and order of the crowns when those should differ. Look for similar problems in rooflines or crowds.
+Compare the upper edges of two groups of plants, buildings or people. Look for repeated spacing and height changes, including a reversed sequence. Keep intended symmetry.
 
-In Blender, compare the two **upper edges** from the working camera. Give both groups a common name prefix or a regular expression that selects both. Use [camera rectangles](../blender/sightline.md) in the same left-to-right order as the picture. Match the span of each row, allow for perspective and leave space above both. Use the actual frame, object names and rectangles from the shot.
+In Blender, select both groups with one object name pattern. Set [camera rectangles](../blender/sightline.md) around corresponding spans, allowing for perspective and leaving space above both edges. Substitute the actual frame, names and rectangles.
 
 ```sh
 blender -b scene.blend --disable-autoexec --python-exit-code 2 -P "$R/scripts/outlines.py" -- \
@@ -78,8 +65,6 @@ blender -b scene.blend --disable-autoexec --python-exit-code 2 -P "$R/scripts/ou
   --first .12 .42 .28 .57 --second .69 .45 .83 .61
 ```
 
-[The outline check](../../scripts/outlines.py) looks for the first two consecutive visible hits down each column. It skips missing and top-clipped columns, takes a five-column median, and removes each line's overall tilt. `same_direction` compares left to right. `mirrored` reverses the second outline. Both report the number of paired columns, the remaining height variation in pixels and its correlation. Values near +1 indicate matching rises and falls. A flat edge or insufficient overlap gives no correlation. Check clipping, coverage and relief against the grid spacing before interpreting it. A coarser grid may miss thin tips or limbs.
+[The outline check](../../scripts/outlines.py) finds two consecutive visible hits down each column. It skips missing and top-clipped columns, applies a five-column median and removes overall tilt. `same_direction` compares left to right. `mirrored` reverses the second edge. A correlation near +1 locates matching rises and falls. Flat edges or insufficient overlap give no correlation.
 
-In the planter example, 140 columns across each group gave a same-direction correlation of −0.04 and a mirrored correlation of +0.79. Keeping the same set of heights but changing their order, lean and pruning brought the mirrored value to +0.16. The visible green edge in the two pictures changed from +0.78 to +0.18. The second measurement helped confirm that the difference survived lighting and focus.
-
-Use this as a way to locate a pattern, never a score to optimize. Deliberately matching architecture may be correct. Misaligned rectangles, a passing occluder or lighting that hides detail can change the conclusion. Check the silhouettes in the permitted pictures, then repeat the measurement at the original framing after a repair.
+Check paired columns, height variation and grid spacing. A coarse grid can miss thin tips. Inspect the actual silhouettes for clipping, occlusion and lighting before changing the shapes. Compare them again at the same framing. Never optimize the correlation.
