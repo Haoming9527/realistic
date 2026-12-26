@@ -164,6 +164,13 @@ class MountainModel(unittest.TestCase):
                 else:
                     button.press("ArrowLeft")
                 self.assertNotEqual(lens.evaluate("el => getComputedStyle(el).clipPath"), position)
+                if touch:
+                    scroll = page.evaluate("scrollY")
+                    drag(page, art.bounding_box(), True, dx=0, dy=.5)
+                    self.assertAlmostEqual(page.evaluate("scrollY"), scroll, delta=1)
+                    self.assertGreater(lens.evaluate("el => parseFloat(el.style.getPropertyValue('--y'))"), 70)
+                    button.tap()
+                    expect(art).to_have_css("touch-action", "auto")
                 self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
                 page.close()
 

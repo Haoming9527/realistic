@@ -321,7 +321,7 @@ footer.wrap{width:100%;padding:28px max(var(--gutter),calc(50% - 656px));border-
 .study-art[data-view=mesh] .study-light{clip-path:polygon(53% 0,100% 0,100% 100%,35% 100%)}
 .study-art[data-view=mesh] .study-mesh{opacity:1;clip-path:polygon(0 0,53% 0,35% 100%,0 100%)}
 .study-art[data-view=light] .study-shade.loaded,.study-art[data-view=inspect] .study-lens{opacity:1}
-.study-art[data-view=inspect]{cursor:crosshair}
+.study-art[data-view=inspect]{cursor:crosshair;touch-action:pinch-zoom}
 .study-lens{overflow:hidden;clip-path:circle(15% at var(--x) var(--y))}
 .study-lens img{transform-origin:var(--x) var(--y);transform:scale(2);background:var(--navy)}
 .study-lens::after{content:"";position:absolute;left:var(--x);top:var(--y);width:27.61%;aspect-ratio:1;translate:-50% -50%;box-sizing:border-box;border:2px solid var(--gold);border-radius:50%}

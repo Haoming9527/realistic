@@ -375,7 +375,7 @@
   const descriptions = {
     mesh: status.textContent,
     light: "The shadow now falls to the left, and the brass highlight shifts to the right.",
-    inspect: "Magnifier on. Point, tap or use the arrow keys to inspect the scene.",
+    inspect: "Magnifier on. Drag, tap or use the arrow keys to inspect the scene.",
     plain: "The complete render, lit from the left."
   };
   let x = .63, y = .6;
@@ -392,7 +392,7 @@
   }
   for (const button of buttons) {
     const view = button.dataset.view;
-    button.addEventListener("click", () => {
+    function toggle() {
       if (view === art.dataset.view) return select("plain");
       if (view === "light" && !art.querySelector(".study-shade")) {
         const shade = new Image();
@@ -419,15 +419,41 @@
         focusAt(x, y);
       }
       select(view);
+    }
+    // Chrome can omit the click immediately after a swipe. Handle touch
+    // release once, leaving mouse and keyboard activation on native click.
+    let handledTouch = false;
+    button.addEventListener("pointerdown", () => { handledTouch = false; });
+    button.addEventListener("pointerup", event => {
+      if (!event.isPrimary || event.pointerType !== "touch") return;
+      handledTouch = true;
+      if (button.contains(document.elementFromPoint(event.clientX, event.clientY))) toggle();
+    });
+    button.addEventListener("click", event => {
+      if (!handledTouch || event.detail === 0) toggle();
+      handledTouch = false;
     });
   }
+  // Let a finger hold the rim without snapping the lens under it.
+  let grip = null;
   function inspect(event) {
-    if (art.dataset.view !== "inspect") return;
+    if (art.dataset.view !== "inspect" || !event.isPrimary) return;
     const rect = art.getBoundingClientRect();
-    focusAt((event.clientX - rect.left) / rect.width, (event.clientY - rect.top) / rect.height);
+    const u = (event.clientX - rect.left) / rect.width;
+    const v = (event.clientY - rect.top) / rect.height;
+    if (event.type === "pointerdown") {
+      art.setPointerCapture(event.pointerId);
+      const onLens = Math.hypot((u - x) * rect.width, (v - y) * rect.height) <= rect.width * .14;
+      grip = {id: event.pointerId, dx: onLens ? u - x : 0, dy: onLens ? v - y : 0};
+    }
+    if (grip?.id === event.pointerId) focusAt(u - grip.dx, v - grip.dy);
+    else if (!grip && event.pointerType === "mouse") focusAt(u, v);
   }
   art.addEventListener("pointerdown", inspect);
   art.addEventListener("pointermove", inspect);
+  art.addEventListener("lostpointercapture", event => {
+    if (grip?.id === event.pointerId) grip = null;
+  });
   caption.querySelector('[data-view="inspect"]').addEventListener("keydown", event => {
     if (art.dataset.view !== "inspect") return;
     const step = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1]}[event.key];
