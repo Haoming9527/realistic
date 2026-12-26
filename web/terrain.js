@@ -30,13 +30,15 @@
       gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
       gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, triangles, gl.STATIC_DRAW);
-      return {vao, count: triangles.length};
+      return {vao, count: triangles.length, nearest: model.accessors[attributes.POSITION].max[2]};
     });
     gl.bindVertexArray(null);
     // Full-screen background behind the terrain, at optical infinity.
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
     gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array([0, 1, 2, 2, 1, 3]), gl.STATIC_DRAW);
-    return meshes;
+    // Let the depth buffer reject hidden surfaces before evaluating the
+    // expensive searches behind the nearer ridges. Camera looks down -Z.
+    return meshes.sort((a, b) => b.nearest - a.nearest);
   }
 
   const optics = `
@@ -44,7 +46,8 @@
     const vec2 center = vec2(960., 730.);
     const float lens = 7160., pivot = 5300.;
     uniform vec2 eye;
-    uniform float pan, zoom;
+    uniform vec2 aim;
+    uniform float zoom;
     uniform bool sky;`;
 
   const vertex = `#version 300 es
@@ -55,13 +58,13 @@
       if (sky) {
         vec2 corner = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2. - 1.;
         gl_Position = vec4(corner, 1., 1.);
-        point = vec3((corner * center - vec2(pan, 0.)) / zoom - lens * eye / pivot, 0.);
+        point = vec3((corner * center - aim) / zoom - lens * eye / pivot, 0.);
         return;
       }
       float d = -position.z;
       // The original principal point is 226 px below the center of the plate.
       vec2 pixel = lens * ((position.xy - eye) / d + eye / pivot) - vec2(0., 226.);
-      vec2 clip = (zoom * pixel + vec2(pan, 0.)) / center;
+      vec2 clip = (zoom * pixel + aim) / center;
       const float near = 1000., far = 12500.;
       float z = ((far + near) * d - 2. * near * far) / (far - near);
       gl_Position = vec4(clip * d, z, d);
@@ -167,7 +170,8 @@
       color = vec4(texture(colorMap, p / size).rgb, 1.);
     }`;
 
-  function renderer(gl, data) {
+  async function renderer(gl, data) {
+    const parallel = gl.getExtension("KHR_parallel_shader_compile");
     const program = gl.createProgram();
     for (const [type, source] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]]) {
       const shader = gl.createShader(type);
@@ -177,11 +181,15 @@
       gl.deleteShader(shader);
     }
     gl.linkProgram(program);
+    while (parallel && !gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR)) {
+      if (gl.isContextLost()) return;
+      await new Promise(requestAnimationFrame);
+    }
     if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(program));
     gl.useProgram(program);
     const meshes = terrain(gl, data);
     const uniform = name => gl.getUniformLocation(program, name);
-    const eye = uniform("eye"), pan = uniform("pan"), zoom = uniform("zoom"), sky = uniform("sky");
+    const eye = uniform("eye"), aim = uniform("aim"), zoom = uniform("zoom"), sky = uniform("sky");
     function texture(name, unit, format, filter) {
       gl.uniform1i(uniform(name), unit);
       gl.activeTexture(gl.TEXTURE0 + unit);
@@ -208,17 +216,29 @@
     }
     gl.enable(gl.DEPTH_TEST);
     gl.depthFunc(gl.LEQUAL);
+    // Never queue a backlog of old camera poses on a busy GPU.
+    let pending;
     function render(camera) {
+      if (pending) {
+        const status = gl.clientWaitSync(pending, 0, 0);
+        if (status === gl.TIMEOUT_EXPIRED) return false;
+        gl.deleteSync(pending);
+        pending = null;
+      }
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.uniform2fv(eye, camera.eye);
       gl.uniform1f(zoom, camera.zoom);
-      gl.uniform1f(pan, camera.pan);
-      // In portrait most of the plate is outside the window. Only shade
-      // visible pixels, keeping the same native texel density as the still.
-      const crop = canvas.getBoundingClientRect();
-      const scale = canvas.width / crop.width;
-      gl.enable(gl.SCISSOR_TEST);
-      gl.scissor(Math.floor(-crop.left * scale) - 20, 0, Math.ceil(vista.clientWidth * scale) + 40, canvas.height);
+      gl.uniform2f(aim, camera.pan, -camera.lift);
+      // Shade only the visible part of the sensor, including the portrait
+      // crop. In the static layout object-fit crops inside the canvas box.
+      if (document.documentElement.classList.contains("travel")) {
+        const crop = canvas.getBoundingClientRect(), box = vista.getBoundingClientRect();
+        const scale = canvas.width / crop.width;
+        gl.enable(gl.SCISSOR_TEST);
+        gl.scissor(Math.floor((box.left - crop.left) * scale) - 20,
+                   Math.floor((crop.bottom - box.bottom) * scale) - 20,
+                   Math.ceil(box.width * scale) + 40, Math.ceil(box.height * scale) + 40);
+      } else gl.disable(gl.SCISSOR_TEST);
       gl.clear(gl.DEPTH_BUFFER_BIT);
       gl.uniform1i(sky, 0);
       for (const {vao, count} of meshes) {
@@ -228,36 +248,55 @@
       gl.uniform1i(sky, 1);
       gl.bindVertexArray(null);
       gl.drawElements(gl.TRIANGLES, 6, gl.UNSIGNED_SHORT, 0);
+      pending = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+      gl.flush();
+      return true;
     }
-    return {render, update};
+    return {render, update, color};
   }
 
-  let scene, source, loading, frame = 0;
-  let offset = {x: 0, y: 0};
-  function move() {
-    const {x, y} = offset;
-    // Narrow crops have room to look along the ridge as well as orbit it.
-    const portrait = Math.max(0, Math.min(1, (1.36 - vista.clientWidth / vista.clientHeight) * 2));
-    const moving = document.documentElement.classList.contains("travel");
-    const camera = {
-      eye: [54 * x, 16 * y],
-      pan: -x * (155 * portrait + (moving ? 42 : 0) * (1 - portrait)),
-      zoom: 1 + Math.max(.16 * (1 - portrait) * Math.abs(x), .065 * Math.abs(y))
-    };
-    canvas.dispatchEvent(new CustomEvent("mountain-view", {detail: camera}));
-    if (scene && source && (x || y)) scene.render(camera);
-  }
+  let scene, source, loading, frame = 0, camera;
   function redraw() {
-    if (!frame) frame = requestAnimationFrame(() => {
+    if (!frame && camera) frame = requestAnimationFrame(() => {
       frame = 0;
-      move();
+      if (!scene || !source || !camera) return;
+      if (!scene.render(camera)) return redraw();
+      canvas.setAttribute("data-painted", "");
     });
   }
+  // A standard-density screen can still resolve the 4K source close up.
+  // Only upgrade its color texture on a sustained zoom, without allocating
+  // a larger framebuffer or changing the still used by the arch.
+  let detailTimer, fine, sharpened = false;
+  async function sharpen() {
+    if (!fine) {
+      fine = new Image();
+      fine.sizes = "3840px";
+      fine.srcset = plate.srcset;
+      fine.src = plate.src;
+    }
+    try {
+      await fine.decode();
+    } catch {
+      return; // The existing texture is still usable.
+    }
+    if (!scene || !camera || camera.zoom < 1.25 || source.includes("-4k")) return;
+    if (fine.currentSrc.includes("-4k")) {
+      scene.color(fine);
+      sharpened = true;
+      redraw();
+    }
+  }
+
   canvas.addEventListener("mountain-camera", ({detail}) => {
-    offset = detail;
+    camera = canvas.hasAttribute("data-moved") ? detail.view : null;
+    if (!camera) canvas.removeAttribute("data-painted");
+    clearTimeout(detailTimer);
+    if (camera && detail.zoom >= 1.25 && !sharpened && !navigator.connection?.saveData)
+      detailTimer = setTimeout(sharpen, 180);
+    canvas.dispatchEvent(new CustomEvent("mountain-view", {detail: detail.view}));
     redraw();
   });
-  new ResizeObserver(redraw).observe(vista);
 
   function sync() {
     const active = vista.hasAttribute("data-entered") && !!source;
@@ -280,22 +319,19 @@
     }
     if (!scene || plate.currentSrc !== next) return;
     scene.update(large, depth);
+    sharpened = large;
     source = next;
     sync();
     redraw();
   }
 
-  async function prepare() {
+  async function prepare(data) {
     // Use hardware edge coverage at standard resolution. Avoid a 4x
     // multisample buffer on high-density and touch displays.
     const antialias = matchMedia("(pointer: fine)").matches && !plate.currentSrc.includes("-4k");
     const gl = canvas.getContext("webgl2", {alpha: false, antialias});
     if (!gl) return;
-    const response = await fetch("media/mountain.glb");
-    if (!response.ok) throw Error("Terrain unavailable");
-    const data = await response.arrayBuffer();
-    if (gl.isContextLost()) return;
-    scene = renderer(gl, data);
+    scene = await renderer(gl, data);
     await surface();
   }
 
@@ -305,8 +341,22 @@
     scene = source = null;
     sync();
   }
-  function start() {
-    if (!loading) loading = prepare().catch(fallback);
+  // Download on approach, but leave the scroll path free of context creation,
+  // shader compilation, and large texture uploads. Defer them until the
+  // mountain fills the screen and the scroll gesture has settled.
+  let mesh, nearby = false, timer;
+  function schedule() {
+    clearTimeout(timer);
+    if (loading || !nearby || !vista.hasAttribute("data-entered")) return;
+    timer = setTimeout(() => {
+      if (mesh) loading = prepare(mesh).catch(fallback);
+    }, 80);
+  }
+  async function download() {
+    const response = await fetch("media/mountain.glb");
+    if (!response.ok) throw Error("Terrain unavailable");
+    mesh = await response.arrayBuffer();
+    schedule();
   }
   canvas.addEventListener("webglcontextlost", event => {
     event.preventDefault();
@@ -314,18 +364,23 @@
   });
   canvas.addEventListener("webglcontextrestored", () => {
     loading = null;
-    start();
+    schedule();
   });
   plate.addEventListener("load", () => surface().catch(fallback));
-  new MutationObserver(sync).observe(vista, {attributeFilter: ["data-entered"]});
+  new MutationObserver(() => {
+    sync();
+    schedule();
+  }).observe(vista, {attributeFilter: ["data-entered"]});
   sync();
-  // Warm the camera on the approach. Direct links to later sections should
-  // leave the mesh unloaded until the visitor comes back up to the mountain.
+  window.addEventListener("scroll", schedule, {passive: true});
+  let requested = false;
   const proximity = new IntersectionObserver(entries => {
-    if (entries.some(entry => entry.isIntersecting)) {
-      proximity.disconnect();
-      start();
+    nearby = entries[entries.length - 1].isIntersecting;
+    if (nearby && !requested) {
+      requested = true;
+      download().catch(fallback);
     }
+    schedule();
   }, {rootMargin: "0px 0px 120px 0px"});
   proximity.observe(document.getElementById("mountains"));
 })();

@@ -170,7 +170,7 @@ class Gallery(unittest.TestCase):
             for width in (375, 1440):
                 with self.subTest(width=width):
                     self.check_viewport(browser, width)
-            self.check_install_links(browser)
+            self.check_navigation(browser)
             self.check_mountain_sources(browser)
             self.check_static_mountain(browser)
             self.check_valley_mist(browser)
@@ -179,54 +179,31 @@ class Gallery(unittest.TestCase):
             self.check_scroll(browser)
             browser.close()
 
-    def check_install_links(self, browser):
+    def check_navigation(self, browser):
+        from playwright.sync_api import expect
+
         for width, motion in [(320, "reduce"), (390, "no-preference"), (1440, "no-preference")]:
             page = browser.new_page(viewport={"width": width, "height": 844}, reduced_motion=motion)
             page.set_default_timeout(5000)
             page.route("**/*", serve)
-            page.goto(URL)
+            page.goto(URL + "#install")
             page.evaluate("document.fonts.ready")
+            expect(page.locator("#tab-agent")).to_be_in_viewport()
+            page.goto(URL + "#top")
+            scenes = page.locator("header").get_by_role("link", name="Scenes", exact=True)
+            expect(scenes).to_be_in_viewport()
+            self.assertEqual(scenes.get_attribute("href"), "#pier")
             link = page.get_by_role("link", name="GitHub", exact=True)
             self.assertEqual(link.get_attribute("href"), "https://github.com/Haoming9527/realistic")
             self.assertTrue(link.locator("svg").is_visible())
             self.assertLessEqual(page.locator("header .brand").bounding_box()["x"] +
                                  page.locator("header .brand").bounding_box()["width"],
                                  page.locator("header nav").bounding_box()["x"])
-            for selector in ("header", ".demo .rule"):
-                button = page.locator(selector + ' a[href="#install"]')
-                button.scroll_into_view_if_needed()
-                if selector == ".demo .rule":
-                    # Returning from Install leaves ISS selected until the first
-                    # pair decodes. The new aspect ratio moves the gallery link.
-                    page.wait_for_selector('[data-scene="pier"][aria-pressed="true"]')
-                    page.wait_for_function("!document.querySelector('#pair').hasAttribute('aria-busy')")
-                page.evaluate("""() => {
-                  window.steps = [];
-                  window.mistOnWayToInstall = false;
-                  window.settledURL = null;
-                  document.onscrollend = () => { window.settledURL = location.href; };
-                  const air = document.querySelector('.vista-air');
-                  window.onscroll = () => {
-                    window.settledURL = null;
-                    steps.push(scrollY);
-                    if (location.hash === '#install' && !air.hidden)
-                      window.mistOnWayToInstall = true;
-                  };
-                }""")
-                button.click()
-                # The final smooth-scroll frame can still be pending within
-                # the one-pixel tolerance. Let it finish before going Back.
-                page.wait_for_function("""() => settledURL === location.href && location.hash === '#install' &&
-                    document.activeElement.id === 'install' &&
-                    document.querySelector('#tab-agent').getBoundingClientRect().bottom <= innerHeight &&
-                    (Math.abs(document.querySelector('#install').getBoundingClientRect().top) < 2 ||
-                     innerHeight + scrollY >= document.documentElement.scrollHeight - 1)""")
-                if motion == "no-preference":
-                    self.assertGreater(page.evaluate("steps.length"), 1)
-                    self.assertFalse(page.evaluate("mistOnWayToInstall"))
-                page.go_back()
-                self.assertEqual(page.url, URL)
-                page.wait_for_function("() => settledURL === location.href")
+            navigation = page.locator("header, .rule")
+            for role in ("link", "button"):
+                shortcuts = navigation.get_by_role(role, name=re.compile(r"^(Install|Benchmarks)$", re.I),
+                                                   include_hidden=True)
+                self.assertEqual(shortcuts.count(), 0)
             page.close()
 
     def check_mountain_source(self, page, src):
@@ -518,6 +495,8 @@ class Gallery(unittest.TestCase):
         page.close()
 
     def check_scroll(self, browser):
+        from playwright.sync_api import expect
+
         install_command = "npx skills add Haoming9527/realistic"
         for width, height in [(390, 844), (1366, 820)]:
             page = browser.new_page(viewport={"width": width, "height": height})
@@ -589,9 +568,7 @@ class Gallery(unittest.TestCase):
             page.wait_for_function("document.querySelector('.vista').style.clipPath === 'none'")
             page.locator(".prologue .pill").click()
             self.assertEqual(page.url, URL + "#how-it-works")
-            self.assertTrue(page.locator("#how-it-works .rule").is_visible())
-            page.locator("#how-it-works .rule a").click()
-            self.assertEqual(page.url, URL + "#pier")
+            expect(page.locator("#how-it-works .rule")).to_be_in_viewport()
             for anchor in ("pier", "demo", "hangar", "iss", "orbit", "studio", "hangar", "demo", "pier"):
                 scene = "iss" if anchor in ("orbit", "studio") else anchor
                 page.evaluate("id => document.getElementById(id).scrollIntoView()", anchor)
@@ -600,7 +577,8 @@ class Gallery(unittest.TestCase):
                 rect = page.locator(".demo").bounding_box()
                 self.assertGreaterEqual(rect["y"], -1)
                 self.assertLessEqual(rect["y"] + rect["height"], height + 1)
-            page.locator(".demo .rule a").click()
+            page.mouse.wheel(0, round(page.locator("#install").bounding_box()["y"]))
+            expect(page.locator("#tab-agent")).to_be_in_viewport()
             page.evaluate("""() => {
               navigator.clipboard.writeText = async text => { window.lastCopy = text }
             }""")

@@ -62,20 +62,27 @@ class MountainAsset(unittest.TestCase):
         self.assertLess(min(far for _, far in depths), max(near for near, _ in depths))
 
 
+def touch_gesture(page, frames):
+    session = page.context.new_cdp_session(page)
+    try:
+        for i, points in enumerate(frames):
+            session.send("Input.dispatchTouchEvent", {
+                "type": "touchMove" if i else "touchStart",
+                "touchPoints": [{"id": finger, "x": x, "y": y}
+                                for finger, (x, y) in enumerate(points)],
+            })
+        session.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+    finally:
+        session.detach()
+
+
 def drag(page, box, touch, vertical=False):
     x = box["x"] + box["width"] / 2
     y = box["y"] + box["height"] / 2
     dx = 0 if vertical else box["width"] / 10
     dy = -box["height"] / 10 if vertical else 0
     if touch:
-        session = page.context.new_cdp_session(page)
-        for i in range(4):
-            session.send("Input.dispatchTouchEvent", {
-                "type": "touchMove" if i else "touchStart",
-                "touchPoints": [{"x": x + i * dx, "y": y + i * dy}],
-            })
-        session.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
-        session.detach()
+        touch_gesture(page, [[(x + i * dx, y + i * dy)] for i in range(4)])
     else:
         page.mouse.move(x, y)
         page.mouse.down()
@@ -165,6 +172,7 @@ class MountainModel(unittest.TestCase):
         expect(canvas).to_have_attribute("data-ready", "true", timeout=30000)
         expect(canvas).to_be_in_viewport()
         expect(canvas).to_have_attribute("data-offset", "0,0")
+        expect(canvas).to_have_attribute("data-zoom", "1")
         self.assertEqual(models, [MODEL_PATH])
         scroll = page.evaluate("scrollY")
         box = page.locator(".vista").bounding_box()
@@ -185,8 +193,10 @@ class MountainModel(unittest.TestCase):
         canvas.evaluate("""c => c.addEventListener('mountain-camera', e => window.camera = e.detail)""")
         drag(page, box, phone)
         expect(canvas).not_to_have_attribute("data-offset", "0,0")
-        self.assertGreater(abs(page.evaluate("window.camera.x")), 0)
-        self.assertEqual(page.evaluate("window.camera.y"), 0)
+        camera = page.evaluate("window.camera")
+        self.assertLess(camera["x"], 0)
+        self.assertEqual(camera["y"], 0)
+        self.assertEqual(camera["zoom"], 1)
         self.assertAlmostEqual(page.evaluate("scrollY"), scroll, delta=1)
         changed = changed_pixels()
         self.assertGreater(changed, original.width * original.height / 100)
@@ -194,20 +204,63 @@ class MountainModel(unittest.TestCase):
         canvas.focus()
         page.keyboard.press("Home")
         expect(canvas).to_have_attribute("data-offset", "0,0")
-        self.assertEqual(page.evaluate("window.camera"), {"x": 0, "y": 0})
+        self.assertEqual(page.evaluate("window.camera.view"), {"eye": [0, 0], "zoom": 1, "pan": 0, "lift": 0})
         self.assertLess(changed_pixels(), changed / 5)
 
+        # Zoom alone must redraw the terrain without moving the page.
+        x = box["x"] + box["width"] / 2
+        y = box["y"] + box["height"] / 2
+        triangles = page.evaluate("window.triangles")
+        if phone:
+            gaps = [box["width"] * i / 12 for i in range(1, 5)]
+            touch_gesture(page, [[(x - gap, y), (x + gap, y)] for gap in gaps])
+        else:
+            page.mouse.move(x, y)
+            page.mouse.wheel(0, -120)
+        expect(canvas).not_to_have_attribute("data-zoom", "1")
+        zoom = page.evaluate("window.camera.zoom")
+        self.assertGreater(zoom, 1)
+        self.assertGreater(changed_pixels(), original.width * original.height / 100)
+        self.assertGreater(page.evaluate("window.triangles"), triangles)
+        self.assertAlmostEqual(page.evaluate("scrollY"), scroll, delta=1)
+        if phone:
+            self.assertGreaterEqual(zoom, 2.5)
+            self.assertEqual(page.evaluate("visualViewport.scale"), 1)
+
+        drag(page, box, phone)
+        drag(page, box, phone, vertical=True)
+        camera = page.evaluate("window.camera")
+        self.assertLess(camera["x"], 0)
+        self.assertLess(camera["y"], 0)
+        self.assertEqual(camera["zoom"], zoom)
+        self.assertAlmostEqual(page.evaluate("scrollY"), scroll, delta=1)
         if not phone:
+            page.mouse.wheel(0, 120)
+            page.wait_for_function("zoom => window.camera.zoom < zoom", arg=zoom)
+        canvas.focus()
+        page.keyboard.press("Home")
+        expect(canvas).to_have_attribute("data-zoom", "1")
+        expect(canvas).to_have_attribute("data-offset", "0,0")
+
+        if not phone:
+            page.keyboard.press("+")
+            zoom = page.evaluate("window.camera.zoom")
+            self.assertGreater(zoom, 1)
+            page.keyboard.press("-")
+            self.assertLess(page.evaluate("window.camera.zoom"), zoom)
+            page.keyboard.press("+")
             page.keyboard.press("ArrowRight")
             expect(canvas).not_to_have_attribute("data-offset", "0,0")
             page.keyboard.press("Escape")
             expect(canvas).to_have_attribute("data-offset", "0,0")
+            expect(canvas).to_have_attribute("data-zoom", "1")
+            page.keyboard.press("+")
             page.keyboard.press("ArrowUp")
             expect(canvas).not_to_have_attribute("data-offset", "0,0")
-            page.mouse.dblclick(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
+            page.mouse.dblclick(x, y)
             expect(canvas).to_have_attribute("data-offset", "0,0")
+            expect(canvas).to_have_attribute("data-zoom", "1")
 
-        if not phone:
             page.keyboard.press("End")
             expect(canvas).to_have_attribute("data-offset", "1,0")
             page.evaluate("scrollTo({top:0,behavior:'instant'})")
@@ -225,6 +278,7 @@ class MountainModel(unittest.TestCase):
             drag(page, box, touch=True, vertical=True)
             page.wait_for_function("start => scrollY > start + 10", arg=scroll)
             expect(canvas).to_have_attribute("data-offset", "0,0")
+            expect(canvas).to_have_attribute("data-zoom", "1")
         self.assertEqual(models, [MODEL_PATH])
 
     def test_keyboard_without_webgl(self):

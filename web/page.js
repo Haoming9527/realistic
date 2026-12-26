@@ -296,27 +296,6 @@
     if (Object.hasOwn(gallery, id)) select(id);
     else if (!route.pinned && !requested) select("pier");
   }
-  for (const link of document.querySelectorAll('a[href="#install"]')) {
-    link.addEventListener("click", event => {
-      if (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey ||
-          event.shiftKey || event.altKey) return;
-      event.preventDefault();
-      if (location.hash !== link.hash) history.pushState(null, "", link.hash);
-      const install = find("install");
-      install.focus({preventScroll: true});
-      if (reduced.matches) {
-        install.scrollIntoView({block: "start", behavior: "instant"});
-        return;
-      }
-      // Let the browser present the still frame after mist stops. On slower
-      // GPUs queued mist draws can otherwise consume most of the scroll.
-      requestAnimationFrame(() => requestAnimationFrame(() => {
-        if (location.hash === link.hash && document.activeElement === install)
-          install.scrollIntoView({block: "start", behavior: "smooth"});
-      }));
-    });
-  }
-
   function jump(id) {
     if (location.hash !== "#" + id) history.pushState(null, "", "#" + id);
     find(id).scrollIntoView({block: "start", behavior: "instant"});

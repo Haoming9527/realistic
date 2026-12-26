@@ -6,11 +6,13 @@ The native render is **3840 × 2920**. The extra height leaves room for the port
 
 ## Explore the model
 
-Drag the [mountain](https://haoming9527.github.io/realistic/#mountains) directly to move the camera. On a phone, swipe sideways to look around or vertically to scroll. The arrow keys move the camera. Double-click, Home or Escape restores the opening view. The original render remains visible while the [3.92 MB mesh](../../web/media/mountain.glb) loads and on devices without WebGL 2.
+Drag the [mountain](https://haoming9527.github.io/realistic/#mountains) to look around. Pinch or use the mouse wheel to zoom up to 4× around a point of interest. On a phone, swipe sideways to explore the opening view. Once zoomed in, drag in any direction. Pinch back out to scroll the page again. The arrow keys move the camera and the plus and minus keys change magnification. Double-click, Home or Escape restores the opening view. The original render remains visible while the [3.92 MB mesh](../../web/media/mountain.glb) loads and on devices without WebGL 2.
 
 [export_model.py](export_model.py) takes vertices from eight terrain surfaces and nine groups of smaller features in the saved project. The browser copy has 98,308 vertices and 192,203 triangles. It omits the cloud volume, lights and most small stones.
 
-[model.js](../../web/model.js) handles input. [terrain.js](../../web/terrain.js) projects the original render onto the mesh, so the nearby cliffs move farther than the summit. The camera can travel 54 m to either side and 16 m vertically. It stays within the surveyed view. Where a turn reveals a narrow strip hidden from the original camera, the shader estimates its color from the adjacent slope. The source mesh on the east shoulder includes overlapping faces hidden from the render camera. Check them before using the full project for a new camera route.
+[model.js](../../web/model.js) handles input. [terrain.js](../../web/terrain.js) projects the original render onto the mesh, so the nearby cliffs move farther than the summit. The camera can travel 54 m to either side and 16 m vertically. The field of view narrows near the edges to stay within the survey. Where a turn reveals a narrow strip hidden from the original camera, the shader estimates its color from the adjacent slope. The source mesh on the east shoulder includes overlapping faces hidden from the render camera. Check them before using the full project for a new camera route.
+
+The browser fetches the mesh on approach and waits for scrolling to settle before preparing the GPU. While the camera moves, the renderer draws the nearest surfaces first and drops superseded camera positions if the previous frame is still running. A close view on a standard-density display can load the 4K texture on demand.
 
 ## Mist in the browser
 
@@ -22,7 +24,7 @@ Where the two winds meet, dry air breaks the cloud into smaller lobes. One front
 
 On large displays the mist starts at up to 2304 × 1752 with the 4K depth map. After two consecutive frames finish on time, the browser can raise the resolution to 3840 × 2920. If two successive checks find the GPU still busy on the same large frame, the browser returns to the initial limit. This changes only the mist. The mountain stays at full detail. The mist limit is 1920 × 1460 when the viewport is 760 CSS pixels wide or narrower, or the primary pointer is coarse.
 
-The camera grain stays fixed as the droplets move. The shader adds a little luminance variation where thick mist would hide the grain of the underlying still. Drawing stops when the valley leaves the screen. On detected software renderers the mist waits until the valley fills the view, leaving the opening controls responsive. Visitors who prefer reduced motion or use a browser without WebGL 2 see the still.
+The camera grain stays fixed as the droplets move. The shader adds a little luminance variation where thick mist would hide the grain of the underlying still. Moving the camera pauses the live mist until the view settles. Drawing stops when the valley leaves the screen. Visitors who prefer reduced motion can move the camera manually without animated mist. Browsers without WebGL 2 display the still.
 
 ## Source and reconstruction
 

@@ -22,12 +22,16 @@ const mountainDepth = (() => {
   let draw, gl, frame = 0, last = null, elapsed = 0;
   let visible = false, loading = false, failed = false;
   let detailed = false, maxUnits = 24;
-  // Consume the latest terrain pose on the next scheduled mist draw.
-  let eyeX = 0, eyeY = 0, zoom = 1, pan = 0;
+  // Consume the latest terrain pose when the camera comes to rest.
+  let eyeX = 0, eyeY = 0, zoom = 1, pan = 0, lift = 0;
   document.querySelector("#model-canvas")?.addEventListener("mountain-view", ({detail}) => {
+    if (eyeX === detail.eye[0] && eyeY === detail.eye[1] && zoom === detail.zoom &&
+        pan === (detail.pan ?? 0) && lift === (detail.lift ?? 0)) return;
     [eyeX, eyeY] = detail.eye;
     zoom = detail.zoom;
     pan = detail.pan ?? 0;
+    lift = detail.lift ?? 0;
+    settle();
   });
 
   const vertex = `#version 300 es
@@ -47,7 +51,8 @@ const mountainDepth = (() => {
     uniform sampler2D valley;
     uniform sampler3D eddies;
     uniform float time;
-    uniform vec4 camera; // world X and height, zoom, horizontal framing in pixels
+    uniform vec3 camera; // world X and height, zoom
+    uniform vec2 aim; // plate pixels to the right and down
     in vec2 uv;
     out vec4 colour;
     float pixelAngle = 1./7160.;
@@ -730,8 +735,8 @@ const mountainDepth = (() => {
       colour = vec4(0.);
       const vec2 frame = vec2(1920.,1460.);
       vec2 base = uv;
-      if (camera.z != 1. || camera.w != 0.)
-        base = .5+(uv-.5-vec2(camera.w/1920.,0.))/camera.z;
+      if (camera.z != 1. || any(notEqual(aim,vec2(0.))))
+        base = .5+(uv-.5-aim/frame)/camera.z;
       vec2 pixel = base*frame;
       vec2 size = vec2(textureSize(terrain,0));
       vec2 halfSize = .5*fwidth(uv*size)/camera.z;
@@ -986,7 +991,8 @@ const mountainDepth = (() => {
     return field;
   }
 
-  function renderer(gl, image, shadow, relief) {
+  async function renderer(image, shadow, relief) {
+    const parallel = gl.getExtension("KHR_parallel_shader_compile");
     const program = gl.createProgram();
     for (const [type, source] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]]) {
       const shader = gl.createShader(type);
@@ -996,6 +1002,17 @@ const mountainDepth = (() => {
       gl.deleteShader(shader);
     }
     gl.linkProgram(program);
+    // Let the browser handle input while the volume shader links.
+    while (parallel && !gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR)) {
+      await new Promise(requestAnimationFrame);
+      // Loss invalidates the program even if the context is restored
+      // before the next animation frame.
+      if (!gl || gl.isContextLost()) return;
+      if (!active()) {
+        gl.deleteProgram(program);
+        return;
+      }
+    }
     if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(program));
     gl.useProgram(program);
     gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
@@ -1019,6 +1036,7 @@ const mountainDepth = (() => {
     map(relief, "valley", 3, gl.RGB8, gl.RGB);
     const time = gl.getUniformLocation(program, "time");
     const camera = gl.getUniformLocation(program, "camera");
+    const aim = gl.getUniformLocation(program, "aim");
     if (gl.getError() !== gl.NO_ERROR) throw Error("Cannot initialize air textures");
     return seconds => {
       // On a tall phone most of the wide canvas is outside the viewport.
@@ -1028,7 +1046,7 @@ const mountainDepth = (() => {
       let x0 = 0, x1 = width, y0 = 0;
       // At the closest mist sample (3160 m), vertical travel shifts the
       // upper boundary by less than one plate pixel per metre.
-      const top = 730 + zoom * (875 - 730 - Math.abs(eyeY));
+      const top = 730 + zoom * (875 - 730 - Math.abs(eyeY)) + lift;
       const y1 = Math.ceil(height * (1460-top) / 1460);
       if (document.documentElement.classList.contains("travel")) {
         const box = canvas.getBoundingClientRect();
@@ -1047,7 +1065,8 @@ const mountainDepth = (() => {
       gl.enable(gl.SCISSOR_TEST);
       gl.scissor(x0, y0, Math.max(0,x1-x0), Math.max(0,y1-y0));
       gl.uniform1f(time, seconds);
-      gl.uniform4f(camera, eyeX, eyeY, zoom, pan);
+      gl.uniform3f(camera, eyeX, eyeY, zoom);
+      gl.uniform2f(aim, pan, lift);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       gl.disable(gl.SCISSOR_TEST);
     };
@@ -1055,8 +1074,8 @@ const mountainDepth = (() => {
 
   const compact = matchMedia("(max-width: 760px), (pointer: coarse)");
 
-  // Keep at most one draw in flight. An Install jump can pause the
-  // wind clock, but the GPU must still finish its outstanding frame.
+  // Keep at most one draw in flight. Even when the wind clock pauses,
+  // the GPU must still finish its outstanding frame.
   let pending = null, misses = 0, timedFrame = false;
   let fastFrames = 0, nativeTrial = false;
   let software = false, readyAt = 0, submitted = 0;
@@ -1114,6 +1133,12 @@ const mountainDepth = (() => {
 
     timedFrame = detailed && canvas.width > 1920;
     submitted = now;
+    // Reveal only the new pose. The previous frame may still have been
+    // in flight when the user started moving.
+    if (canvas.hidden) {
+      canvas.hidden = false;
+      canvas.animate({opacity: [0, 1]}, 180);
+    }
     draw(elapsed);
     pending = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
     if (!pending) {
@@ -1162,7 +1187,7 @@ const mountainDepth = (() => {
         return;
       }
       gl.viewport(0, 0, canvas.width, canvas.height);
-      draw = renderer(gl, depth, shadow, relief);
+      draw = await renderer(depth, shadow, relief);
       detailed = large;
     } catch {
       // Retry with the smaller map before falling back to the still plate.
@@ -1174,41 +1199,29 @@ const mountainDepth = (() => {
     }
   }
 
-  // A direct jump to Install can cross the entire valley in a few
-  // frames. Leave its still image visible and avoid compiling or
-  // drawing the volume for a destination already below it.
-  let passing = 0;
-  function resume(event) {
-    // An earlier scroll (for example bringing the link into view) can
-    // finish after the click. Ignore it until the target is on screen.
-    if (event && document.getElementById("install").getBoundingClientRect().top >= innerHeight)
-      return;
-    clearTimeout(passing);
-    passing = 0;
-    document.removeEventListener("scrollend", resume);
-    sync();
+  // Keep the still inversion during the approach, scroll and camera moves.
+  // One quiet period covers both gestures and any trailing camera updates.
+  let settling = 0;
+  function settle() {
+    if (!visible || !view.hasAttribute("data-entered") || reduced.matches || failed) return;
+    clearTimeout(settling);
+    settling = setTimeout(() => {
+      settling = 0;
+      sync();
+    }, 120);
+    if (frame) sync();
   }
-  document.addEventListener("click", event => {
-    if (!event.target.closest?.('a[href="#install"]') || event.button || event.metaKey ||
-        event.ctrlKey || event.altKey || event.shiftKey || reduced.matches) return;
-    clearTimeout(passing);
-    passing = setTimeout(resume, 3500);
-    document.addEventListener("scrollend", resume);
-    sync();
-  }, true);
+  window.addEventListener("scroll", settle, {passive: true});
 
   function active() {
-    // The small doorway shows only the uppermost fringe of the valley.
-    // Keep the still plate there when WebGL runs on the CPU.
-    const clipped = view.style.clipPath && view.style.clipPath !== "none";
-    return visible && !passing && !(software && clipped) && !document.hidden && !reduced.matches && !failed &&
-      !canvas.hasAttribute("data-obscured") && plate.complete && plate.naturalWidth > 0;
+    return visible && view.hasAttribute("data-entered") && !settling && !document.hidden &&
+      !reduced.matches && !failed && !canvas.hasAttribute("data-obscured") &&
+      plate.complete && plate.naturalWidth > 0;
   }
 
   function sync() {
-    const running = active();
-    canvas.hidden = !draw || !running;
-    if (!running) {
+    if (!active()) {
+      canvas.hidden = true;
       cancelAnimationFrame(frame);
       frame = 0;
       last = null;
@@ -1269,11 +1282,13 @@ const mountainDepth = (() => {
   window.addEventListener("resize", sync, {passive: true});
   new MutationObserver(sync).observe(canvas, {attributeFilter: ["data-obscured"]});
   new MutationObserver(() => {
-    if (software) sync();
-  }).observe(view, {attributeFilter: ["style"]});
+    if (view.hasAttribute("data-entered")) settle();
+    else sync();
+  }).observe(view, {attributeFilter: ["data-entered"]});
   new IntersectionObserver(entries => {
     const entry = entries[entries.length - 1];
     visible = entry.isIntersecting && entry.intersectionRatio > 0;
-    sync();
+    if (visible) settle();
+    else sync();
   }, {threshold: 0.001}).observe(view);
 })();
