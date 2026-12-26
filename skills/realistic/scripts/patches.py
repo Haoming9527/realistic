@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check visible edges in one PNG or compare matching regions in two stills."""
+"""Check edges or repeated detail in one PNG, or compare regions in two stills."""
 
 import argparse
 import json
@@ -59,7 +59,7 @@ def residuals(rows, radius):
         prefix = list(accumulate(columns, initial=0.0))
         for value, (left, right) in zip(row, bounds):
             mean = (prefix[right] - prefix[left]) / ((bottom - top) * (right - left))
-            yield abs(value - mean)
+            yield value - mean
 
 
 def metrics(rows, radius):
@@ -74,7 +74,7 @@ def metrics(rows, radius):
         "highlights_pct": 100 * (n - bisect_left(values, 240)) / n,
     }
     del values
-    detail = sorted(residuals(rows, radius))
+    detail = sorted(map(abs, residuals(rows, radius)))
     result["residual_rms"] = math.sqrt(fmean(d * d for d in detail))
     result["abs_residual_p95"] = detail[p95]
     return result
@@ -118,30 +118,64 @@ def inspect_edges(args):
     return {"size": size, "downsample": step, "edges": edges}
 
 
-def compare(args):
-    require(2 <= args.radius <= 32, "Choose a radius from 2 to 32")
+def check_rect(name, rect, size, step):
+    left, top, right, bottom = rect
+    width, height = size
+    require(
+        0 <= left < right <= width and 0 <= top < bottom <= height,
+        f"Keep {name} inside the picture with positive width and height",
+    )
+    require(
+        1 <= step <= min(right - left, bottom - top),
+        f"Choose a positive downsample factor that fits {name}",
+    )
+
+
+def inspect_repeat(args):
+    """Compare signed local detail at corresponding positions in two patches."""
+    size, image = raster(args.before)
+    x, y, w, h, x2, y2 = args.repeat
+    require((x, y) != (x2, y2), "Choose distinct patch origins")
+    rects = [[x, y, x + w, y + h], [x2, y2, x2 + w, y2 + h]]
     step = args.downsample
-    require(step >= 1, "Use a positive integer downsample factor")
+    for name, rect in zip(("first patch", "second patch"), rects):
+        check_rect(name, rect, size, step)
+    a, b = (list(samples(image, size[0], rect, step)) for rect in rects)
+    aa = bb = ab = 0.0
+    for u, v in zip(residuals(a, args.radius), residuals(b, args.radius)):
+        aa += u * u
+        bb += v * v
+        ab += u * v
+    count = len(a[0]) * len(a)
+    rms = [round(math.sqrt(total / count), 4) for total in (aa, bb)]
+    # Ignore floating-point noise in flat patches at the reported precision.
+    correlation = round(ab / math.sqrt(aa * bb), 4) if all(rms) else None
+    return {
+        "size": size,
+        "radius": args.radius,
+        "downsample": step,
+        "repeat": {
+            "rects": rects,
+            "sample_size": [len(a[0]), len(a)],
+            "residual_rms": rms,
+            "residual_correlation": correlation,
+        },
+    }
+
+
+def compare(args):
+    step = args.downsample
     size, first = raster(args.before)
     other, second = raster(args.after)
     require(size == other, "Use identical PNG dimensions")
-    width, height = size
     patches = {}
     for name, *coords in args.patch:
         name = name.strip()
         require(name and name not in patches, "Use distinct nonempty patch names")
         rect = list(map(int, coords))
-        left, top, right, bottom = rect
-        require(
-            0 <= left < right <= width and 0 <= top < bottom <= height,
-            f"Keep {name} inside the picture with positive width and height",
-        )
-        require(
-            step <= min(right - left, bottom - top),
-            f"Downsample factor exceeds a dimension of {name}",
-        )
-        a = list(samples(first, width, rect, step))
-        b = list(samples(second, width, rect, step))
+        check_rect(name, rect, size, step)
+        a = list(samples(first, size[0], rect, step))
+        b = list(samples(second, size[0], rect, step))
         before, after = metrics(a, args.radius), metrics(b, args.radius)
         delta = {key: after[key] - before[key] for key in before}
         mae = fmean(abs(x - y) for ra, rb in zip(a, b) for x, y in zip(ra, rb))
@@ -169,6 +203,13 @@ def main():
         help="measure foreground and adjacent background at native and reduced size",
     )
     mode.add_argument(
+        "--repeat",
+        type=int,
+        nargs=6,
+        metavar=("X", "Y", "W", "H", "X2", "Y2"),
+        help="compare local detail in two W by H patches of one PNG",
+    )
+    mode.add_argument(
         "--patch",
         action="append",
         nargs=5,
@@ -190,8 +231,16 @@ def main():
     )
     args = cli.parse_args()
     try:
-        require(args.edge or args.after, "Use a second PNG with --patch")
-        report = inspect_edges(args) if args.edge else compare(args)
+        if args.edge:
+            report = inspect_edges(args)
+        else:
+            require(2 <= args.radius <= 32, "Choose a radius from 2 to 32")
+            if args.repeat:
+                require(not args.after, "Use only one PNG with --repeat")
+                report = inspect_repeat(args)
+            else:
+                require(args.after, "Use a second PNG with --patch")
+                report = compare(args)
         print(json.dumps(report, indent=2, allow_nan=False))
         return 0
     except (OSError, ValueError, struct.error, zlib.error) as error:

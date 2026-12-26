@@ -24,7 +24,7 @@ When glare hides part of a reflection, trace the reflected source. Check the ref
 
 At actual size follow a highlight across the most recognizable feature. A smooth tube with a dark stripe where two pieces should turn away from each other needs a modeled return. Fine grain alone cannot split that highlight.
 
-Before the final render, compare two surfaces that occupy much of the image under the same light. Cover their colors mentally. Can you distinguish them by the width of the highlights, edge construction and where the wear collects? If they share the same blotchy texture, separate the material causes. Give a polished edge a narrow highlight, let wetness pool in low spots, or put real depth behind an opening. Check a repeated row for identical reflections, wear or silhouette. Preserve regular spacing where the construction calls for it.
+Before the final render, compare two large surfaces under the same light. Can you tell them apart by highlight width, edge construction and where wear collects? [Diagnose repeated patterns or missing depth](../scene/look.md#check-the-first-view) while the first preview is still useful.
 
 ## Finish and review
 

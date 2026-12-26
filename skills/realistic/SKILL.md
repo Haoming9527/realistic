@@ -59,7 +59,11 @@ For repairs, preserve what already works. For new scenes, choose the forms and l
 4. **Carry the light through the scene.** Trace source, obstruction, landing point and reflected path. Find two independent signs of the requested conditions. A bright opening can shape both a cast shadow and a curved highlight. Under cloud, match the sky, soft reflections and distant contrast. Vary highlight strength by angle and roughness. Avoid identical bright accents on every fitting.
 5. **Check the surroundings.** Look past the main subject. Give secondary objects thickness, recessed edges and a reason to be there. Show depth through glass. Vary repeated forms by function and distance. Place wear at contacts, runoff below joints and dampness in low spots. In an open world also look back along the route.
 
-On the first permitted view, describe the scene at phone size without rereading the prompt. Compare that description to **every** requested cue. At native size scan the edges, background, contact points and transitions. Fix the largest omission before adding local detail. Protect the strongest existing cue. If uncertain, [measure their separation](references/review/patches.md#check-an-edge-at-viewing-size) in the same picture. Recheck the entire brief after each repair. A technically correct but invisible effect remains unresolved.
+## Before spending more render time
+
+Use the first permitted view. At phone size, identify the place, light and main event without rereading the prompt. Compare that reading with every requested cue. At native size follow a highlight, a contact shadow and any important opening. If a cue disappears, [check its separation](references/review/patches.md#check-an-edge-at-viewing-size) from its surroundings.
+
+**Repair visible shortcuts before scaling up.** Compare neighboring surfaces. Watch for [copied wear](references/review/patches.md#check-for-repeated-wear), highlights that reset at each object boundary, coarse noise on small details and dark cutouts where the view should have depth. Use the relevant [physical checks](references/scene/look.md#check-the-first-view) on the existing pixels. Fix the largest visible cause and verify it alongside the best original detail. Increase samples for sampling noise. More samples cannot fix missing construction, texture scale or light placement.
 
 ## Build a Three.js view
 

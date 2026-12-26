@@ -38,3 +38,18 @@ python3 "$R/scripts/patches.py" previews/view.png \
 Replace the coordinates with zero-based X and Y from the upper left. Each pair gives two displayed luma values and their signed difference at native and reduced size. Reduction averages blocks aligned with the image origin. If `same_pixel` is true, both points landed in one block. If separate samples merge in tone, inspect that edge at the intended size. Color can still separate equally bright regions. Try changing the background overlap, source size or fill before adding texture.
 
 Optionally pass a second aligned PNG immediately after the first to check the change on both edges. Reposition samples if the subject moves. Avoid judging a noisy reflection from one pair of pixels. These readings identify places to inspect and cannot score realism.
+
+## Check for repeated wear
+
+If the same scratches seem to appear on two panels, choose matching areas inside their borders in one PNG. Use the same viewing angle, scale and orientation. Keep seams, lettering and shadow edges outside both patches so the wear drives the comparison.
+
+```sh
+python3 "$R/scripts/patches.py" previews/view.png \
+  --repeat 120 180 96 64 400 180 --radius 4
+```
+
+`--repeat X Y W H X2 Y2` places two patches of width W and height H at distinct upper-left corners (X, Y) and (X2, Y2). Use zero-based source pixels. Here each patch measures 96 × 64 pixels. Try `--downsample 2` to check what survives at half size.
+
+Read `repeat.residual_rms` first. It gives local luma contrast for each patch in order. If either rounds to zero, `residual_correlation` is `null`. Otherwise it gives the normalized dot product of the signed residuals at corresponding pixels. A value near +1 means light and dark marks line up even if the panels differ in brightness. Near −1 the marks reverse polarity. Near zero there is little alignment at this offset. Even a small shift can hide a repeat.
+
+Inspect a strong match at delivery size. Compare a third panel as a control. Manufactured grooves may repeat by design. If the same distinctive chip appears in several places, vary the wear mask while preserving the grooves.

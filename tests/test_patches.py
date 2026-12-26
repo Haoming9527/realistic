@@ -61,22 +61,18 @@ class Patches(unittest.TestCase):
         self.assertEqual(edge["before"]["display"]["difference"], 50)
         self.assertEqual(edge["after"]["display"]["difference"], 200)
         self.assertTrue(result["edges"]["fold"]["before"]["display"]["same_pixel"])
-        first = subprocess.check_output(
-            [sys.executable, "-EBS", SCRIPT, self.before, *map(str, args)],
-            cwd=self.root,
-        )
-        self.assertEqual(
-            json.loads(first)["edges"]["thread"], {"before": edge["before"]}
-        )
+        first = self.cli(*args, single=True)
+        self.assertEqual(first["edges"]["thread"], {"before": edge["before"]})
         self.cli(*args, *args, code=2)
         self.cli("--edge", "rim", -1, 0, 2, 0, code=2)
         self.cli("--edge", "rim", 2, 2, 2, 2, code=2)
         self.cli(*args, "--downsample", 0, code=2)
         self.cli(*args, "--patch", "one", 0, 0, 2, 2, code=2)
 
-    def cli(self, *args, code=0):
+    def cli(self, *args, code=0, single=False):
+        paths = [self.before] if single else [self.before, self.after]
         result = subprocess.run(
-            [sys.executable, "-EBS", SCRIPT, self.before, self.after, *map(str, args)],
+            [sys.executable, "-EBS", SCRIPT, *paths, *map(str, args)],
             cwd=self.root,
             capture_output=True,
             text=True,
@@ -88,6 +84,54 @@ class Patches(unittest.TestCase):
             self.assertNotIn("Traceback", result.stderr)
             return
         return json.loads(result.stdout)
+
+    def test_repeat_at_different_brightness_and_contrast(self):
+        rows = [[(13 * x + y * y) % 70 for x in range(9)] for y in range(7)]
+        png(self.before, [[0] + row + [50 + 2 * v for v in row] for row in rows])
+        original = self.before.read_bytes()
+        args = ["--repeat", 1, 0, 9, 7, 10, 0, "--radius", 2, "--downsample", 2]
+        pair = self.cli(*args, single=True)["repeat"]
+        self.assertEqual(pair["rects"], [[1, 0, 10, 7], [10, 0, 19, 7]])
+        self.assertEqual(pair["sample_size"], [5, 4])
+        self.assertEqual(pair["residual_correlation"], 1)
+        a, b = pair["residual_rms"]
+        self.assertGreater(a, 0)
+        self.assertAlmostEqual(2 * a, b, places=3)
+        self.assertEqual(self.before.read_bytes(), original)
+        self.assertEqual(list(self.root.iterdir()), [self.before])
+
+    def test_repeat_distinguishes_direction_polarity_and_flat_areas(self):
+        # Equal local contrast in vertical stripes, horizontal stripes and a negative.
+        stripes = [80, 120] * 2
+        rows = [stripes + [v] * 4 + stripes[::-1] + [110] * 4 for v in stripes]
+        png(self.before, rows)
+
+        def pair(x, step=1):
+            return self.cli(
+                "--repeat", 0, 0, 4, 4, x, 0, "--downsample", step, single=True
+            )["repeat"]
+
+        self.assertEqual(pair(4)["residual_correlation"], 0)
+        self.assertEqual(pair(8)["residual_correlation"], -1)
+        flat = pair(12)
+        self.assertEqual(flat["residual_rms"], [20, 0])
+        self.assertIsNone(flat["residual_correlation"])
+        self.assertIsNone(pair(8, 2)["residual_correlation"])
+
+    def test_invalid_repeat(self):
+        png(self.before, [[10] * 8] * 4)
+        for rects in [
+            (-1, 0, 4, 4, 4, 0),
+            (0, 0, 4, 4, 5, 0),
+            (0, 0, 4, 4, 4, 1),
+            (0, 0, 0, 4, 4, 0),
+            (0, 0, 4, 4, 0, 0),
+        ]:
+            self.cli("--repeat", *rects, single=True, code=2)
+        args = ["--repeat", 0, 0, 4, 4, 4, 0]
+        self.cli(*args, "--downsample", 5, single=True, code=2)
+        self.cli(*args, "--radius", 1, single=True, code=2)
+        self.cli(*args, code=2)
 
     def test_target_and_protected_wear(self):
         marks = [[32, 224] * 3, [224, 32] * 3] * 3

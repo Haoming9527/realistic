@@ -22,6 +22,20 @@ See [experiments.md](experiments.md) for the test procedure and a two-way thresh
 
 Test a reflection by moving sideways until its bright source leaves the screen. Its reflection should still follow the geometry. Move the source separately. For adaptation, pan from bright sky into shadow and record a short strip. Highlights should settle quickly on entry to brightness and shadow detail should return gradually after turning away. Keep adaptation off for comparisons.
 
+## Check the first view
+
+Use the existing preview at the requested crop. Pick only rows that apply. Check the revision on the same view before adding detail elsewhere.
+
+| Visible symptom | Check the cause | What should survive the repair |
+| --- | --- | --- |
+| Identical stains or a checkerboard of highlights | Compare neighboring pieces at similar depth. Does each local coordinate system restart the same mask? Drive shared exposure, runoff and puddle height in a common physical space. Keep cut grain and edge damage local. | A reflection can cross a joint and break at a real ridge. Designed spacing stays regular. |
+| Wear looks like camouflage | Compare mark widths to a familiar nearby feature. If fine grain competes with a seam or fastener at phone size, check scene units, texture filtering and color contrast. Let roughness or small normal changes carry fine texture. | The surface reads as a material from a distance. Scratches and creases appear close up, concentrated where the object is handled. |
+| A row of openings reads as painted dots | Follow one near and one oblique sightline through the recess. Check thickness, shadow, the reflected environment and whatever lies behind the opening. Include only what the light permits. | The view changes with angle. A legitimately dark interior can still have a rim and a reflected edge. |
+| Every fitting has the same bright outline | Trace a highlight back to its source. Look for missing overlaps, supports and cast shadows. Check roughness separately from base color. | Nearby parts interrupt the reflection. The featured surface still catches the key light. |
+| Lights turn the surroundings into a second subject | Squint at the existing frame. Compare the brightest reflected patch with the intended subject. Check fixture aim, beam spread and the receiver's roughness before changing exposure. | The eye returns to the subject while the direction and time of day remain clear. |
+
+Keep the original settings for a matched comparison. If changes improve one region but erase a stronger cue, restore the stronger version and narrow the repair. Do not spend another round on the same settings.
+
 ## Read the failure
 
 | What you see | Isolate before changing the look |
