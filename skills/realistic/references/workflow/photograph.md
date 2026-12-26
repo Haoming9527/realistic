@@ -9,10 +9,12 @@ Build the subject and the surroundings that shape its light, shadows and reflect
 | What must read | Before spending samples | In the picture |
 | --- | --- | --- |
 | Place and scale | Find a recognizable feature of known size, such as a handle on the subject. | Can you still use it to estimate size after cropping and defocus? |
-| Supported weight | [Check the joint](../scene/assembly.md#can-the-camera-see-the-join) under load and from the lens. | Follow the contact shadow into the support. |
+| Weight and movement | Identify what carries the load at this instant. [Check the joint](../scene/assembly.md#can-the-camera-see-the-join) from the lens. | Can you distinguish [contact from a deliberate gap](../scene/validation.md#check-the-interaction-in-the-existing-view) and see where pressure acts? |
 | Light through a gap | [Project both ends and the middle](../blender/staging.md) onto the real receiver. | Locate the distinctive outline inside the lit patch, clear of other shadows. |
 | Reflection | [Trace the path](../blender/blocking.md) to the reflected object, checking any openings along the way. | Follow a recognizable edge to where the surface changes. |
 | Worn finish | Model chips that change the silhouette. [Layer the material](../blender/surfaces.md) using the physical cause of wear. | Check that a reflection changes width or breaks at the exposed surface. |
+
+If the user requests a still test with an image generator, save the prompt privately and use the same blind review below. Separately check the subject, action and framing against the brief. Label the generated image on delivery. Its pixels cannot verify geometry or replace a requested editable scene.
 
 ## Spend one preview well
 

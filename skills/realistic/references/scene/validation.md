@@ -2,7 +2,7 @@
 
 Identify what should change, where it should be visible and what should stay put. Use [validate_scene.py](../../scripts/validate_scene.py) with existing controlled captures from any renderer. Respect the render allowance. Skip checks that require extra frames during film review.
 
-Choose one or more behaviors directly with `--plan`. No particular object or scene is required. For example, if changing a light source should brighten one region, use `--plan lighting`. For two independent sources, make separate plans. Keep any intentional exceptions to ordinary physics.
+Choose one or more behaviors directly with `--plan`. No particular object or scene is required. For example, if changing a light source should brighten one region, use `--plan lighting`. For two independent sources, make separate plans. Derive the expected response from the scene.
 
 | Behavior | Optional aliases | Controlled change | Expected evidence |
 | --- | --- | --- | --- |
@@ -23,6 +23,12 @@ python3 "$R/scripts/validate_scene.py" "$PLAN"
 ```
 
 Use matched lossless SDR frames, the same viewport and color transform. Freeze time, seed, exposure, grain and temporal jitter. PNG decoding uses local FFmpeg. 8-bit PPM needs only Python 3.9+. Resolve file paths from the manifest folder. Keep the input manifest and JSON result together.
+
+## Check the interaction in the existing view
+
+- **Weight.** If a grip or support looks loose, trace the load across the joint. Check which edge disappears behind the other and where the surfaces meet. Seat a rigid part against its stop. Show compression only where the force and material justify it.
+- **Clearance.** Before closing a gap, check the phase of the action. A release needs separation. Trace the cast shadow onto the receiving surface under the actual light. A small distant source can keep the shadow sharp even across a gap.
+- **Light.** If a bright feature looks painted on, establish whether it emits light or reflects it. For a source, compare a nearby surface facing it with a similar patch behind a blocker. Check the direct light path before adding glow. Preserve the difference between exposed and sheltered areas.
 
 ## Light and reflection checks
 

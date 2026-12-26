@@ -525,7 +525,7 @@ def checked_brief(packet, log):
     """Return the matching question and labels without any production context."""
     require(state(log) == "pending", "Only a pending round needs a reviewer")
     pictures = check_copies(packet, log)
-    # The same questions are used for manual and scripted reviews.
+    # Use the same physical standard for manual and scripted reviews.
     guide = (
         Path(__file__).resolve().parents[1]
         / "references"
@@ -536,9 +536,15 @@ def checked_brief(packet, log):
     section = text.partition("### Neutral reviewer brief")[2].partition(
         "**Review format.**"
     )[0]
-    questions = [line[2:] for line in section.splitlines() if line.startswith("> ")]
-    require(len(questions) == 2, "Expected two neutral questions in the review guide")
-    return {"pictures": pictures, "brief": questions[0 if len(pictures) == 1 else 1]}
+    parts = [line[2:] for line in section.splitlines() if line.startswith("> ")]
+    require(
+        len(parts) == 2 and all(parts),
+        "Expected the shared brief and set instructions",
+    )
+    brief, continuity = parts
+    if len(pictures) > 1:
+        brief += "\n\n" + continuity
+    return {"pictures": pictures, "brief": brief}
 
 
 def record(args, log):
@@ -666,7 +672,7 @@ def run(args):
                     and "confidence" in original
                     and "confidence" in last
                 ):
-                    repair["cgi_confidence"] = {
+                    repair["verdict_confidence"] = {
                         "baseline": original["confidence"],
                         "latest": last["confidence"],
                     }

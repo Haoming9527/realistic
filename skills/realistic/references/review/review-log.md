@@ -18,7 +18,7 @@ python3 "$R/scripts/review.py" prepare private/review.json --frame 24 near.png -
 python3 "$R/scripts/review.py" prepare private/views.json --view 1 wide.png --view 2 phone.png --brief
 ```
 
-The [question](blind-review.md#neutral-reviewer-brief) depends only on whether you supply one picture or a set. Both versions ask whether everything looks photographed together.
+The [shared question](blind-review.md#neutral-reviewer-brief) asks whether the scene looks physically convincing in its own world. A set adds a continuity check and requires a verdict for each picture and the set overall.
 
 Spawn **one fresh, independent blind reviewer** with empty history. Send only the `brief` text and the anonymous image files. Keep the JSON private because `packet` contains the absolute directory. Attach the pictures directly if the path identifies the project. Omit the prompt, production notes, log, reference, source and prior reviews. If independent review is unavailable, keep the round pending.
 
@@ -110,7 +110,7 @@ python3 "$R/scripts/review.py" prepare private/review.json --base-round 1 --brie
   --change "Lowered the wheel onto the road while keeping the original window light."
 ```
 
-After another failure, compare `repair.baseline` with the latest findings. When both reviewers gave an estimate, `repair.cgi_confidence` shows the two percentages. Stay with the saved round if the attempted repair lost a protected detail. Run `keep` again only to change the saved choice. Saving a baseline grants no approval. The reviewer receives only the new pictures and neutral brief.
+After another failure, compare `repair.baseline` with the latest findings. When both reviewers gave an estimate, `repair.verdict_confidence` shows their confidence in their respective judgments. The percentages cannot rank the pictures. Stay with the saved round if the attempted repair lost a protected detail. Run `keep` again only to change the saved choice. Saving a baseline grants no approval. The reviewer receives only the new pictures and neutral brief.
 
 ## Record a human decision
 

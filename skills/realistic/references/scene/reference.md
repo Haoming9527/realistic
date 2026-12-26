@@ -10,7 +10,7 @@ Study the whole silhouette and a difficult visible junction. Use a second angle 
 
 In the project's working notes, connect each source to a decision and a check. For example, a side view of a rain-soaked stone wall might show a dry strip below a projecting cap. Model the overhang, limit the wetness mask and check for that strip in the first preview. If the render disagrees, revisit the evidence before adding noise. Keep reference images and notes out of the blind packet. Respect the user's asset restrictions.
 
-For a real site, identify the date, visible side and viewing direction. Check scale against an independent measurement or another viewpoint when available. For an invented place, study comparable construction, climate and use. Choose sources that cover the actual site and question.
+For a site reference, identify the date, visible side and viewing direction. Check scale against an independent measurement or another viewpoint when available. Choose sources that show comparable construction, climate and use.
 
 | Question | Evidence to use |
 | --- | --- |
@@ -66,6 +66,6 @@ Exit 1 flags missing, behind-camera or offscreen points and distances beyond tol
 
 Place the target beside the 3D output at the intended pose and crop. Compare silhouettes, object counts and overlaps. Recheck landmark positions after repairs.
 
-Compare light direction, the extent of the lit area and the pattern of color, light and dark. Inspect matching crops of a defining transition, such as the edge of a cast shadow. Record what matches, discrepancies and corrections separately from the photographic verdict. Recheck after repairs.
+Compare light direction, the extent of the lit area and the pattern of color, light and dark. Inspect matching crops of a defining transition, such as the edge of a cast shadow. Record what matches, discrepancies and corrections separately from the blind verdict. Recheck after repairs.
 
 For one unrestricted photograph you can use a cheap framing preview before committing to the finished view. During [blind review](../review/blind-review.md), use one finished view per still round. For film work use only the same two or three representative stills per round, including any diagnostic renders. Use numerical projections to investigate other viewpoints. Keep references and notes away from the one fresh independent reviewer. After each verdict, follow the [human review and stopping rules](../review/blind-review.md#ask-for-human-review).

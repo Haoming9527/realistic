@@ -432,7 +432,7 @@ class Review(unittest.TestCase):
         self.assertEqual(second["state"], "needs_changes")
         repair = second["repair"]
         self.assertEqual(repair, self.cli("status", code=1)["repair"])
-        self.assertEqual(repair["cgi_confidence"], {"baseline": 68, "latest": 90})
+        self.assertEqual(repair["verdict_confidence"], {"baseline": 68, "latest": 90})
         self.assertEqual(
             repair["baseline"], {**baseline, "findings": first["repair"]["findings"]}
         )
@@ -488,20 +488,37 @@ class Review(unittest.TestCase):
             self.assertNotIn(name, report)
 
     def assert_shared_review_standard(self, brief):
-        # An impossible premise still has to look like one camera capture.
         self.assertIn("premise as given", brief)
-        self.assertIn("impossible", brief)
-        self.assertIn("photographed together", brief)
+        self.assertIn("physically convincing in its own world", brief)
         self.assertIn("contact", brief)
-        self.assertIn("artificial CGI", brief)
+        self.assertIn("visible evidence before your verdict", brief)
+        self.assertIn("inconclusive", brief)
+        self.assertIn("Do not speculate about its origin", brief)
+        self.assertNotRegex(brief, r"(?i)\b(CGI|genuine|artificial|fictional|AI|generated)\b")
         self.assertIn("subjective confidence", brief)
         self.assertIn("0–100%", brief)
+
+    def test_one_standard_for_all_subjects_and_media(self):
+        def brief(name, *args):
+            self.log = self.root / (name + ".json")
+            return self.cli("prepare", *args, "--brief")["brief"]
+
+        # The picture and its filename cannot select a different review standard.
+        (self.root / "dragon.png").write_bytes((self.root / "second.png").read_bytes())
+        still = brief("one", "--still", "first.png")
+        self.assertEqual(still, brief("two", "--still", "dragon.png"))
+        film = brief("film", *self.frames)
+        views = brief("views", "--view", "1", "first.png", "--view", "2", "dragon.png")
+        self.assertEqual(film, views)
+        common, extra = film.split("\n\n")
+        self.assertEqual(common, still)
+        self.assertIn("continuity", extra)
+        self.assertIn("each picture and the set overall", extra)
 
     def test_prepare_with_brief_is_one_unjudged_round(self):
         packet = self.cli("prepare", "--still", "first.png", "--brief")
         self.assertEqual(set(packet), {"packet", "pictures", "brief"})
         self.assert_shared_review_standard(packet["brief"])
-        self.assertIn("genuine camera photograph", packet["brief"])
         self.assertIn("strongest cue worth preserving", packet["brief"])
         self.assertNotIn("first.png", packet["brief"])
         self.assertEqual(packet["pictures"], ["A.png"])
@@ -517,8 +534,8 @@ class Review(unittest.TestCase):
         self.assertEqual(packet, self.cli("brief", "--packet", folder))
         self.assertEqual(packet["pictures"], ["A.png", "B.png"])
         self.assert_shared_review_standard(packet["brief"])
-        self.assertIn("genuine live-action footage", packet["brief"])
-        self.assertIn("cue to preserve across the set", packet["brief"])
+        self.assertIn("strongest cue worth preserving", packet["brief"])
+        self.assertIn("continuity", packet["brief"])
         self.assertNotIn(str(self.log), json.dumps(packet))
         self.assertNotIn("24", packet["brief"])
 
@@ -528,7 +545,7 @@ class Review(unittest.TestCase):
         result = self.cli("brief", *packet)
         self.assertEqual(set(result), {"pictures", "brief"})
         self.assertEqual(result["pictures"], ["A.png", "B.png"])
-        self.assertIn("genuine live-action footage", result["brief"])
+        self.assert_shared_review_standard(result["brief"])
         self.assertNotRegex(result["brief"], r"(?i)\bround\b")
         for word in (
             "first.png",
@@ -558,7 +575,7 @@ class Review(unittest.TestCase):
         packet = ["--packet", str(folder)]
         first = self.cli("brief", *packet)
         self.assertEqual(first["pictures"], ["A.png"])
-        self.assertIn("genuine camera photograph", first["brief"])
+        self.assert_shared_review_standard(first["brief"])
         photo = folder / "A.png"
         original = photo.read_bytes()
         notes = folder / "notes.txt"

@@ -4,7 +4,7 @@
 
 Work on a copy. Lock the camera, crop, timing, focus and grade unless a change is requested. Inspect the supplied view at delivery size. Name the relationship that fails and one successful cue to preserve. With only a picture, separate observations from guesses. With only a scene, inspect evaluated geometry, materials and light paths first.
 
-Take the premise as given. Hold its visible consequences to the same standard in every style. For a grounded chair, [check the join](../scene/assembly.md#can-the-camera-see-the-join) before darkening the shadow. For deliberate levitation, preserve the gap. In either case, a nearer opaque railing should hide the seat where they overlap, and the chair should block light from the same source as its neighbors.
+Take the premise as given. Apply the same checks to every subject. For a chair resting on the floor, [check the join](../scene/assembly.md#can-the-camera-see-the-join) before darkening the shadow. When someone lifts the chair, preserve the gap. In either case, a nearer opaque railing should hide the seat where they overlap, and the chair should block light from the same source as its neighbors.
 
 If limited to one render, reserve it for the correction and report the review outcome. During [blind review](../review/blind-review.md), use only the finished photograph or the two or three locked frames or poses per round. No extra views, diagnostic renders or animation while approval or a [user decision](../review/blind-review.md#ask-for-human-review) is pending.
 

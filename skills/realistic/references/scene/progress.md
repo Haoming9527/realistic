@@ -10,7 +10,7 @@ Use this optional check when a later edit might undo a result the user likes, or
 
 ## Compare two rounds
 
-Save a private JSON record beside each round's images. These fictional values illustrate a format. Supply actual measurements and omit unavailable fields.
+Save a private JSON record beside each round's images. Replace the sample values with actual measurements and omit unavailable fields.
 
 ```json
 {

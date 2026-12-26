@@ -27,7 +27,7 @@ If a shared production brief directs either team beyond the visible request, sho
 
 Check whether the skill already includes the chosen scene, its composition or a worked solution. Such a pair can demonstrate a feature. For evidence of transfer choose a new setting and a different combination of materials or actions. Freeze that choice before seeing either picture. Keep the test prompt out of the installed skill.
 
-When you choose the subject, pick a moment that makes the intended comparison visible. For example, light grazing a textured surface can reveal both relief and shadow detail. For an invented world, keep the premise fixed and compare its visible consequences.
+When you choose the subject, pick a moment that makes the intended comparison visible. Keep the premise fixed and compare its visible consequences. For example, light grazing a textured surface can reveal both relief and shadow detail.
 
 When the question is what happens with a short user prompt, give both sessions precisely that text. Let each decide tools, viewpoint, lighting and treatment within the request. Toggle the skill separately. Keep the user's exact wording available to copy. Do not silently add a starter scene, extra directions or a favorable example. Show both images even if the difference is slight. If the underlying tools differ, say so.
 

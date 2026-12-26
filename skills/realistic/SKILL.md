@@ -1,6 +1,6 @@
 ---
 name: realistic
-description: "Build, repair or review photorealistic 3D stills, films and interactive worlds in Blender, Three.js, Godot 4, Unreal Engine 5 or the project's renderer. Use for scene reconstruction, materials, lighting, camera motion and CGI diagnosis. Excludes ordinary photo edits, flat artwork and UI."
+description: "Build, repair or review photorealistic 3D stills, films and interactive worlds in Blender, Three.js, Godot 4, Unreal Engine 5 or the project's renderer. Use for scene reconstruction, materials, texture mapping, lighting, skeletal animation, camera motion and blind review of physical realism. Excludes ordinary photo edits, flat artwork and UI."
 ---
 
 # Realistic
@@ -22,7 +22,7 @@ For requested comparisons, [set fair conditions](references/review/comparison.md
 ## Build for the intended view
 
 1. **Establish the target.** Inspect supplied material first. If important details remain uncertain, [search for and inspect real photographs](references/scene/reference.md) when permitted and available. Match viewpoint, light and scale. Record the source and what it changed. If access is limited, use local evidence and state assumptions.
-2. **Accept the premise.** For an invented world, identify which physical rules change and what the viewer should see as a result. Study real counterparts for everything else. Apply the same photographic standard throughout.
+2. **Accept the premise.** Apply the same standard to every subject. Preserve its identity and the rules of its world. Show how each action affects its surroundings. Distinguish contact from intentional gaps.
 3. **Stage the whole shot.** Locate every required subject, action and lighting effect in the intended crop. Block near, middle and distant forms together. Include what appears through openings, in reflections or during motion. Build editable geometry. Never substitute a projected generated image for the requested 3D world.
 4. **Follow the light.** Trace the source through blockers to the receiving surface and back to the camera. Match contact, shadow direction and highlight width to geometry and roughness. Anchor texture scale to the object. Keep highlights out of base color. Let use and weather explain surface variation.
 
@@ -39,9 +39,9 @@ Fix the largest visible cause first. Spend samples on noise and geometry on visi
 For photorealistic deliverables, follow the [blind review procedure](references/review/blind-review.md). Check fidelity to the prompt separately.
 
 - **Isolate.** Spawn exactly one fresh independent blind-review sub-agent per finished round with empty history. In Codex use `fork_turns="none"` when available. Send only [anonymous pictures and the neutral brief](references/review/review-log.md#get-the-neutral-question). Hide the prompt, references, engine, build history and previous verdicts.
-- **Judge.** Could a camera have photographed everything together, given the premise? Record a verdict per view and overall, subjective confidence and the strongest cue to preserve. For a failure, rank the three to five strongest tells, fewer if fewer exist. Require location, visible evidence, explanation, physical repair and a way to verify it.
+- **Judge.** Does the scene look physically convincing in its own world? Base the verdict on visible interactions. Leave the origin of the pictures out of the decision. Record a verdict per view and overall, subjective confidence and the strongest cue to preserve. For a failure, rank up to five inconsistencies by impact. Require location, visible evidence, explanation, physical repair and a way to verify it.
 - **Repair.** Keep the [strongest editable version](references/review/repairs.md) and its matching views. Compare the same areas at matched scale, pose and display settings. Keep a change only if the fault recedes and protected details survive across the set. Otherwise restore the stronger version and test another cause. If a defect returns, check what earlier attempts actually changed. A confidence change invites inspection. Scores alone cannot rank or approve a version.
-- **Stop or repeat.** Stop at the first explicit photographic pass for every view and the set, unless a user decision is pending. Otherwise repair and repeat without a fixed round limit. Never resubmit unchanged pixels for another opinion.
+- **Stop or repeat.** Stop at the first explicit pass for every view and the set, unless a user decision is pending. Otherwise repair and repeat without a fixed round limit. Never resubmit unchanged pixels for another opinion.
 - **Human decision.** For a requested checkpoint, a creative choice or a repair that risks a valued detail, [show the exact set](references/review/blind-review.md#ask-for-human-review) and pause. Explicit acceptance ends refinement for that version. Record it separately from the blind verdict. For requested changes, repair and review the revised set.
 - **Pending.** If review is unavailable, inconclusive or interrupted by a hard limit, report what remains unresolved. Keep the full film on hold unless the user explicitly authorizes an exception.
 

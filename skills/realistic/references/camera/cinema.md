@@ -4,7 +4,7 @@ Work in the requested medium and renderer. Preserve the intended world, composit
 
 ## Build a new place
 
-1. Establish scale from a known measurement, a reference or a consistent relationship in the brief. Record uncertainty. For an invented subject, use physically comparable materials or movements where applicable.
+1. Establish scale from a known measurement, a reference or a consistent relationship in the brief. Check unfamiliar materials and movements against comparable examples. Record uncertainty.
 2. Block the subject and action before detail. Choose the projection, camera height, lens, focus and timing for the shot. Check visibility, clearances and screen motion numerically. During film review, use only the two or three locked stills.
 3. Build the depth required by the shot. Inspect silhouettes, thickness, hidden surfaces reached by light and geometry that becomes visible as the view changes. Keep marks attached to surfaces and let highlights respond to the view.
 4. Preserve intentional repetition, symmetry and clean surfaces. Let construction, motion and exposure to the environment explain any variation. Add evidence of history only when the scene calls for it.

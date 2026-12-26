@@ -124,8 +124,10 @@ Realistic 将你的描述转化为可编辑的 3D 场景和一组画面检查项
 
 1. **确定构图**。根据参考图设定场景尺度、机位和光照，选一个能验证效果的细节，例如地板上的辐条投影。
 2. **采集画面**。每轮检查一张完整静帧。短片选取两到三个固定时间点，交互场景则在移动过程中[截取实际视图](skills/realistic/references/three/browser-check.md)。
-3. **独立盲评**。每轮由一名新的独立智能体评审。它只看到图片和一个[中立的问题](skills/realistic/references/review/review-log.md#get-the-neutral-question)，给出判断和置信度，指出最明显的人工渲染痕迹，并说明如何修复和验证。
+3. **独立盲评**。每轮由一名新的独立评审者查看图片和一个[中立的问题](skills/realistic/references/review/review-log.md#get-the-neutral-question)。评审者先描述画面中的证据，再给出判断。发现不合理的细节时，指出具体位置，说明如何修复和验证。
 4. **复查修改**。用相同的视角和时间点复查，直到画面通过评审或[由你确认](skills/realistic/references/review/blind-review.md#ask-for-human-review)。短片通过后再一次性渲染完整序列，检查运动、声音和编码。
+
+所有场景都用同一个问题来评判。**在画面所呈现的世界里，光影、受力和运动是否让人信服？** 例如，修理铺里的车轮转动时，地板上的投影是否随辐条一起移动？评审者不猜测图片的来源。置信度只表示评审者对判断的把握程度，不能决定画面是否通过。
 
 ## 渲染器指南
 
