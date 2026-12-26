@@ -152,6 +152,12 @@ def validate_verdict(entry, frames, still):
     """Apply the same rules to a new decision and to a saved one."""
     verdict, views, findings = entry["overall"], entry["views"], entry["findings"]
     require(verdict in ("pass", "fail"), "Invalid overall verdict")
+    if "confidence" in entry:
+        confidence = entry["confidence"]
+        require(
+            type(confidence) in (int, float) and 0 <= confidence <= 100,
+            "Confidence must be a percentage from 0 to 100",
+        )
     require(
         isinstance(views, dict)
         and views.keys() == frames.keys()
@@ -202,6 +208,11 @@ def round_state(entry):
     return "accepted" if decision == "accept" else "needs_changes"
 
 
+def baseline(rounds):
+    """The last explicit choice persists until the builder replaces it."""
+    return next((r["checkpoint"] for r in reversed(rounds) if "checkpoint" in r), None)
+
+
 def state(log):
     """Validate the private history, without opening any path stored in it."""
     require(isinstance(log, dict) and log.get("schema") == SCHEMA, "Invalid review log")
@@ -237,7 +248,14 @@ def state(log):
     )
     reviewers, sets, rejected = set(), set(), set()
     labels = set()
+    selected = None
     for i, entry in enumerate(rounds):
+        if selected is not None or "base_round" in entry:
+            require(
+                type(entry.get("base_round")) is int
+                and entry["base_round"] == selected,
+                "Use --base-round with the saved checkpoint number",
+            )
         pixels, changes = entry["pixels"], entry["changes"]
         require(
             isinstance(pixels, list)
@@ -276,6 +294,8 @@ def state(log):
                     "reason",
                     "findings",
                     "human",
+                    "confidence",
+                    "checkpoint",
                 }.intersection(entry),
                 "Only the last round may be pending and its verdict must be empty",
             )
@@ -287,6 +307,22 @@ def state(log):
         reviewers.add(alias.casefold())
         validate_verdict(entry, frames, still)
         current = round_state(entry)
+        if "checkpoint" in entry:
+            choice = entry["checkpoint"]
+            require(
+                isinstance(choice, dict)
+                and choice.keys() == {"round", "source", "protect", "evidence"}
+                and type(choice["round"]) is int
+                and 1 <= choice["round"] <= i + 1,
+                "Choose a reviewed checkpoint from this history",
+            )
+            selected = choice["round"]
+            require(
+                rounds[selected - 1]["overall"] == "fail",
+                "Only a failed blind round can be a repair checkpoint",
+            )
+            for key in ("source", "protect", "evidence"):
+                note(choice[key])
         require(
             i == len(rounds) - 1 or current == "needs_changes",
             "An earlier round is already approved or awaiting the user",
@@ -327,6 +363,33 @@ def fingerprint(files):
     return result
 
 
+def verify_inputs(expected, files):
+    require(
+        expected.keys() == {k for k, _ in files},
+        "Supply the same --input labels used to prepare this set",
+    )
+    found = fingerprint(files)
+    changed = [k for k in expected if expected[k] != found[k]]
+    require(not changed, "Changed since review preparation: " + ", ".join(changed))
+    return sorted(found)
+
+
+def keep(args, log):
+    """Pin an editable starting point, never a verdict or an approval."""
+    require(state(log) == "needs_changes", "Only select a base during repairs")
+    rounds = log["rounds"]
+    require(1 <= args.round <= len(rounds), "Choose an existing round")
+    original = rounds[args.round - 1]
+    require(original["overall"] == "fail", "Choose a failed blind round")
+    verify_inputs(original.get("inputs", {}), args.input)
+    rounds[-1]["checkpoint"] = {
+        "round": args.round,
+        "source": note(args.source),
+        "protect": note(args.protect),
+        "evidence": note(args.evidence),
+    }
+
+
 def prepare(args, log):
     if args.still is not None:
         require(len(args.still) == 1, "Review one finished photograph at a time")
@@ -365,6 +428,11 @@ def prepare(args, log):
         require(not changes, "Save changes for a revision")
         log["mode"] = mode
         log["frames"] = frames
+    choice = baseline(log["rounds"])
+    require(
+        args.base_round == (choice["round"] if choice else None),
+        "Use keep to select a checkpoint and --base-round to match it",
+    )
     hashes = []
     packet = Path(tempfile.mkdtemp(prefix="pictures-"))
     try:
@@ -377,6 +445,8 @@ def prepare(args, log):
             (packet / f"{label}.png").write_bytes(png)
             hashes.append(digest)
         entry = {"packet": str(packet), "pixels": hashes, "changes": changes}
+        if choice:
+            entry["base_round"] = choice["round"]
         if inputs:
             entry["inputs"] = inputs
         log["rounds"].append(entry)
@@ -460,6 +530,8 @@ def record(args, log):
         finding.update(zip(DETAILS, map(review_text, details)))
         findings.append(finding)
     entry = log["rounds"][-1]
+    if args.confidence is not None:
+        entry["confidence"] = args.confidence
     if args.reason is not None:
         entry["reason"] = review_text(args.reason)
     entry.update(
@@ -507,10 +579,12 @@ def run(args):
         return checked_brief(args.packet, log)
     if args.action == "record":
         record(args, log)
+    if args.action == "keep":
+        keep(args, log)
     if args.action in ("ask", "human"):
         human_review(args, log)
     current = state(log)
-    if args.action in ("record", "ask", "human"):
+    if args.action in ("record", "ask", "human", "keep"):
         save(args.log, log)
     status = {
         "state": current,
@@ -521,7 +595,12 @@ def run(args):
     if log.get("mode") == "still":
         status["mode"] = "still"
     last = log["rounds"][-1]
-    if current == "needs_changes" and args.action in ("record", "status", "human"):
+    if current == "needs_changes" and args.action in (
+        "record",
+        "status",
+        "human",
+        "keep",
+    ):
         # Builder guidance only. Never include prior findings in an anonymous packet.
         status["repair"] = {
             "findings": last["findings"],
@@ -531,6 +610,27 @@ def run(args):
         feedback = last.get("human", {}).get("feedback")
         if feedback:
             status["repair"]["user_feedback"] = feedback
+        choice = baseline(log["rounds"])
+        if choice:
+            original = log["rounds"][choice["round"] - 1]
+            repair = status["repair"]
+            repair["baseline"] = dict(choice)
+            if original is not last:
+                repair["baseline"]["findings"] = original["findings"]
+                repair["next"] = (
+                    "Compare the same views with the saved base. Keep this candidate "
+                    "only if it fixes the fault and preserves the protected cue. "
+                    "Otherwise restore the base and try a different repair."
+                )
+                if (
+                    last["overall"] == "fail"
+                    and "confidence" in original
+                    and "confidence" in last
+                ):
+                    repair["cgi_confidence"] = {
+                        "baseline": original["confidence"],
+                        "latest": last["confidence"],
+                    }
     if "human" in last:
         status["blind_verdict"] = last["overall"]
         status["human_decision"] = last["human"]["decision"]
@@ -539,7 +639,11 @@ def run(args):
         status["question"] = "Use this version or make changes?"
     if args.action == "handoff":
         status["rounds"] = [
-            {k: v for k, v in entry.items() if k not in ("packet", "pixels", "inputs")}
+            {
+                k: v
+                for k, v in entry.items()
+                if k not in ("packet", "pixels", "inputs", "checkpoint")
+            }
             for entry in log["rounds"]
         ]
     elif current == "pending":
@@ -561,23 +665,23 @@ def run(args):
             require(args.still is None, "Use --still only for a single photograph")
         expected = log["rounds"][-1].get("inputs", {})
         if expected or args.input:
-            require(
-                expected.keys() == {k for k, _ in args.input},
-                "Supply the same --input labels used to prepare this set",
-            )
-            found = fingerprint(args.input)
-            changed = [k for k in expected if expected[k] != found[k]]
-            require(
-                not changed, "Changed since review preparation: " + ", ".join(changed)
-            )
-            status["verified_inputs"] = sorted(found)
+            status["verified_inputs"] = verify_inputs(expected, args.input)
     return status
 
 
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     commands = cli.add_subparsers(dest="action", required=True)
-    for action in ("prepare", "brief", "record", "ask", "human", "status", "handoff"):
+    for action in (
+        "prepare",
+        "brief",
+        "record",
+        "keep",
+        "ask",
+        "human",
+        "status",
+        "handoff",
+    ):
         parser = commands.add_parser(action)
         parser.add_argument("log", type=Path)
         if action in ("brief", "record", "ask"):
@@ -587,7 +691,7 @@ def main():
                 required=action != "record",
                 help="check the anonymous folder returned by prepare",
             )
-        if action in ("prepare", "status"):
+        if action in ("prepare", "status", "keep"):
             parser.add_argument(
                 "--input",
                 nargs=2,
@@ -612,9 +716,23 @@ def main():
             )
             parser.add_argument("--change", action="append", default=[])
             parser.add_argument(
+                "--base-round", type=int, help="round selected with keep"
+            )
+            parser.add_argument(
                 "--brief",
                 action="store_true",
                 help="verify the anonymous copies and include the neutral reviewer question",
+            )
+        elif action == "keep":
+            parser.add_argument("--round", type=int, required=True)
+            parser.add_argument(
+                "--source", required=True, help="saved editable version or recipe"
+            )
+            parser.add_argument(
+                "--protect", required=True, help="visible cue to preserve"
+            )
+            parser.add_argument(
+                "--evidence", required=True, help="what makes this version stronger"
             )
         elif action == "human":
             parser.add_argument(
@@ -644,6 +762,9 @@ def main():
                 "--views", nargs="+", choices=("pass", "fail"), required=True
             )
             parser.add_argument("--overall", choices=("pass", "fail"), required=True)
+            parser.add_argument(
+                "--confidence", type=float, help="reviewer's subjective percentage"
+            )
             parser.add_argument(
                 "--reason",
                 "--rationale",

@@ -392,6 +392,98 @@ class Review(unittest.TestCase):
         grade.write_bytes(b"grade")
         self.assertEqual(self.cli("status", *sources)["state"], "approved")
 
+    def keep(self, number, *inputs, code=0):
+        return self.cli(
+            "keep", "--round", str(number), "--source", f"private-snapshot-{number}",
+            "--protect", "Stone relief", "--evidence", "Chips cast fine shadows.",
+            *inputs, code=code,
+        )
+
+    def test_higher_confidence_failure_does_not_replace_the_baseline(self):
+        original = self.cli("prepare", *self.frames, "--brief")
+        fail = ["--views", "fail", "pass", "--overall", "fail", "--finding", "A"]
+        first = self.cli(
+            "record", "--reviewer", "r1", *fail, "Floating curb.", "--confidence", "68"
+        )
+        self.assertNotIn("baseline", first["repair"])
+        kept = self.keep(1)
+        self.assertEqual(kept["state"], "needs_changes")
+        baseline = kept["repair"]["baseline"]
+        self.assertEqual(baseline["round"], 1)
+        self.assertEqual(baseline["source"], "private-snapshot-1")
+        self.assertEqual(baseline["protect"], "Stone relief")
+        self.assertEqual(baseline["evidence"], "Chips cast fine shadows.")
+
+        picture(self.root / "first.png", seed=2)
+        base = ["--base-round", "1"]
+        change = ["--change", "Lowered the curb."]
+        self.cli("prepare", *self.frames, *change, code=2)
+        self.cli("prepare", *self.frames, *base, code=2)
+        revised = self.cli("prepare", *self.frames, *base, *change, "--brief")
+        self.assertEqual(set(revised), set(original))
+        self.assertEqual(revised["brief"], original["brief"])
+        self.keep(1, code=2)
+        second = self.cli(
+            "record", "--reviewer", "r2", *fail, "Flat stone.", "--confidence", "90"
+        )
+        self.assertEqual(second["state"], "needs_changes")
+        repair = second["repair"]
+        self.assertEqual(repair, self.cli("status", code=1)["repair"])
+        self.assertEqual(repair["cgi_confidence"], {"baseline": 68, "latest": 90})
+        self.assertEqual(
+            repair["baseline"], {**baseline, "findings": first["repair"]["findings"]}
+        )
+        self.assertEqual(repair["findings"][0]["issue"], "Flat stone.")
+
+        change = ["--change", "Raised the road under the original curb."]
+        picture(self.root / "first.png", seed=0, depth=16)
+        picture(self.root / "second.png", seed=4)
+        self.cli("prepare", *self.frames, *base, *change, code=2)
+        picture(self.root / "first.png", seed=3)
+        self.cli("prepare", *self.frames, "--base-round", "2", *change, code=2)
+        self.cli("prepare", *self.frames, *base, *change)
+        passed = ["--views", "pass", "pass", "--overall", "pass"]
+        self.cli("record", "--reviewer", "r3", *passed, "--confidence", "82.5")
+        self.assertEqual(self.cli("status")["state"], "approved")
+        self.keep(1, code=2)
+        rounds = json.loads(self.log.read_text())["rounds"]
+        self.assertEqual([r["confidence"] for r in rounds], [68, 90, 82.5])
+        self.assertEqual([r["base_round"] for r in rounds[1:]], [1, 1])
+        report = json.dumps(self.cli("handoff"))
+        for key in ("source", "protect", "evidence"):
+            self.assertNotIn(baseline[key], report)
+
+    def test_keep_checks_inputs_of_the_selected_round(self):
+        stage = self.root / "private-stage.blend"
+        inputs = ["--input", "stage", stage.name]
+        still = ["--still", "first.png", *inputs]
+        fail = ["--views", "fail", "--overall", "fail", "--reason", "Post floats."]
+        fault = ["--critique", "A", "Gap", "No contact", "Lower post", "Check shadow"]
+        for n, confidence in enumerate(("0", "100"), 1):
+            stage.write_text(f"revision {n}")
+            picture(self.root / "first.png", seed=n)
+            change = ["--change", "Lowered post."] if n == 2 else []
+            self.cli("prepare", *still, *change)
+            reviewer = ["--reviewer", f"r{n}", "--confidence", confidence]
+            self.cli("record", *reviewer, *fail, *fault)
+        self.keep(2, *inputs)
+        saved = self.log.read_bytes()
+        self.keep(1, code=2)
+        self.keep(1, *inputs, code=2)
+        self.keep(3, *inputs, code=2)
+        self.assertEqual(self.log.read_bytes(), saved)
+        copy = self.root / "private-archive.blend"
+        copy.write_text("revision 1")
+        archived = ["--input", "stage", copy.name]
+        kept = self.keep(1, *archived)
+        self.assertEqual(kept["repair"]["baseline"]["round"], 1)
+        self.cli("human", "--round", "2", "--decision", "accept")
+        self.keep(2, *inputs, code=2)
+        self.assertEqual(self.cli("status", *still)["state"], "accepted")
+        report = json.dumps(self.cli("handoff"))
+        for name in (stage.name, copy.name, "private-snapshot"):
+            self.assertNotIn(name, report)
+
     def test_prepare_with_brief_is_one_unjudged_round(self):
         packet = self.cli("prepare", "--still", "first.png", "--brief")
         self.assertEqual(set(packet), {"packet", "pictures", "brief"})
@@ -730,6 +822,10 @@ class Review(unittest.TestCase):
             "--views fail pass --overall fail --finding C test",
             "--views fail pass --overall fail" + " --finding A test" * 6,
             "--views pass pass --overall pass --reviewer another",
+            "--views pass pass --overall pass --confidence -0.1",
+            "--views pass pass --overall pass --confidence 100.1",
+            "--views pass pass --overall pass --confidence nan",
+            "--views pass pass --overall pass --confidence inf",
         ]:
             self.cli("record", "--reviewer", "one", *flags.split(), code=2)
             self.assertEqual(self.log.read_bytes(), initial)

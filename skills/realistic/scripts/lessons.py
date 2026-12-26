@@ -44,6 +44,18 @@ def reference(log, index=None, view=None, finding=None):
     }
 
 
+def pair_transfer(log, check):
+    """Use the version the repair started from, even after a rollback."""
+    current = check["round"]
+    row = log["rounds"][current - 1]
+    base = row.get("base_round", current - 1)
+    before = reference(log, base, check["view"])
+    require(before["pixels"] != check["pixels"], "The transfer view must change")
+    if base != current - 1:
+        check["base_round"] = base
+    check["before"] = before
+
+
 def observation(item, log, index, view):
     origin = item["source"]
     history = [origin, *item["checks"]]
@@ -76,11 +88,7 @@ def observation(item, log, index, view):
             "Verify a local improvement before testing transfer",
         )
         if check["round"] > 1:
-            before = reference(log, check["round"] - 1, check["view"])
-            require(
-                before["pixels"] != check["pixels"], "The transfer view must change"
-            )
-            check["before"] = before
+            pair_transfer(log, check)
 
     selected = first[list(log["frames"]).index(check["view"])]
     for prior in history:
@@ -90,6 +98,8 @@ def observation(item, log, index, view):
         if prior["case"] == check["case"]:
             require(check["round"] > prior["round"], "Use a later reviewed round")
             actual = reference(log, prior["round"], prior["view"])
+            if "before" in prior:
+                pair_transfer(log, actual)
             require(
                 all(
                     prior[k] == v
@@ -131,9 +141,14 @@ def decision(item):
         elif "before" in check:
             # A missing pair is normal for older books. A broken pair is not.
             before = check["before"]
+            base = check.get("base_round", check["round"] - 1)
             require(
                 all(before[k] == check[k] for k in ("case", "view", "frame"))
-                and before["round"] + 1 == check["round"]
+                and type(base) is int
+                and type(before["round"]) is int
+                and type(check["round"]) is int
+                and 1 <= base < check["round"]
+                and before["round"] == base
                 and before["pixels"] != check["pixels"],
                 "Invalid transfer baseline",
             )
@@ -168,6 +183,8 @@ def trace(log, view, terms, limit):
                 next_changes=after["changes"],
                 next_view=after.get("views", {}).get(view, "pending"),
             )
+            if "base_round" in after:
+                entry["next_base_round"] = after["base_round"]
         hits.append(entry)
     return {
         "view": view,
@@ -267,7 +284,8 @@ def main():
         s.add_argument(
             "--round",
             type=int,
-            help="review round (default last). Transfer compares the preceding round of the same view",
+            help="review round (default last). Transfer compares the same view "
+            "in the selected base round or, by default, the preceding round",
         )
         if action == "propose":
             s.add_argument("--finding", required=True, type=int)

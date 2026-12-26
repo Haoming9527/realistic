@@ -49,7 +49,7 @@ Without a request for human review or changes, a complete blind pass ends refine
 
 Check the most consequential diagnosis first. A bright line under a loaded wheel may mean a gap or excessive shadow bias. Measure the actual joint before moving the tire. Expect a continuous contact while the raised fender keeps a separate shadow.
 
-Address all reported issues. Record what changed and why. Compare the same area and one protected detail against the previous picture. A missing mention cannot prove a repair. If a flaw returns, [test a different cause](learning.md#when-feedback-repeats).
+Address the issues present in the [strongest saved version](learning.md#keep-the-strongest-version). Compare the same area and a protected detail against that version at matching scale. Check whether a new complaint disappears when you restore it. A missing mention cannot prove a repair. If a flaw returns, [test a different cause](learning.md#when-feedback-repeats).
 
 Reconsider the decision after every new verdict. **No fixed round limit.** Never resubmit an unchanged set for another opinion. Honor user limits and report unfinished work. A verdict describes appearance only. Identify rendered work accurately.
 

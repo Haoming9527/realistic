@@ -24,7 +24,7 @@ class Lessons(unittest.TestCase):
         self.book = self.base / "private/book.json"
         self.log = self.base / "judgments.json"
 
-    def write(self, *values):
+    def write(self, *values, base_round=None):
         """A v1 photograph log or a two-view sequence whose finding is in B."""
         sequence = len(values[0].rstrip("+-")) == 2
         frames = {"A": 24, "B": 81} if sequence else {"A": 1}
@@ -52,6 +52,14 @@ class Lessons(unittest.TestCase):
                     reason="A private review.",
                 )
             rounds.append(row)
+        if base_round is not None:
+            rounds[-2]["checkpoint"] = {
+                "round": base_round,
+                "source": f"r{base_round}",
+                "protect": "visible cue",
+                "evidence": "what improved",
+            }
+            rounds[-1]["base_round"] = base_round
         self.log.write_text(
             json.dumps(
                 {
@@ -188,6 +196,13 @@ class Lessons(unittest.TestCase):
         self.write("0a-", "1a-")
         self.trace("--view", "B", "--terms", "example", bad=True)
 
+    def test_trace_identifies_the_base_of_the_next_repair(self):
+        self.write("a-", "b-", "c+", base_round=1)
+        first, second = self.trace("--view", "A", "--terms", "example")["history"]
+        self.assertNotIn("next_base_round", first)
+        self.assertEqual(second["next_base_round"], 1)
+        self.assertEqual(second["next_view"], "pass")
+
     def test_shared_establishing_view_is_not_the_target(self):
         self.write("0a-")
         self.propose()
@@ -218,6 +233,49 @@ class Lessons(unittest.TestCase):
             self.observe("improved", "--view", "B")["status"], "reproduced"
         )
         self.assertEqual(self.read_item()["checks"][-1]["before"]["pixels"], "c" * 64)
+
+    def test_transfer_compares_the_selected_view_to_the_checkpoint(self):
+        self.write("a-")
+        self.propose()
+        self.write("a-", "b+")
+        self.observe()
+        self.write("0c-", "1d-", "0e-", base_round=1)
+        original = self.book.read_bytes()
+        self.observe(bad=True)  # A only changed relative to the discarded round.
+        self.assertEqual(self.book.read_bytes(), original)
+        self.assertEqual(
+            self.observe("improved", "--view", "B")["status"], "reproduced"
+        )
+        check = self.read_item()["checks"][-1]
+        self.assertEqual(check["base_round"], 1)
+        self.assertEqual(check["before"]["round"], 1)
+        self.assertEqual(check["before"]["pixels"], "c" * 64)
+        self.assertEqual(self.invoke("list")["join"]["status"], "reproduced")
+        self.assertNotIn("visible cue", self.book.read_text())
+
+        # Rechecking the same case must preserve the recorded baseline.
+        self.write("0c-", "1d-", "0e-", "0f+")
+        self.observe("improved", "--view", "B", bad=True)
+
+        data = json.loads(self.book.read_text())
+        saved = data["lessons"]["join"]["checks"][-1]
+        saved["before"]["round"] = 2
+        self.book.write_text(json.dumps(data))
+        self.invoke("list", bad=True)
+        saved["before"]["round"] = 1
+        del saved["base_round"]
+        self.book.write_text(json.dumps(data))
+        self.invoke("list", bad=True)
+
+    def test_checkpoint_cannot_hide_reused_evidence(self):
+        self.write("a-")
+        self.propose()
+        self.write("a-", "b+")
+        self.observe()
+        original = self.book.read_bytes()
+        self.write("c-", "b-", "d-", "e+", base_round=2)
+        self.observe(bad=True)  # The actual baseline repeats the local result.
+        self.assertEqual(self.book.read_bytes(), original)
 
     def test_legacy_local_history_can_continue_without_losing_evidence(self):
         self.write("0a-")

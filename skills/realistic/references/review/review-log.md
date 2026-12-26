@@ -81,6 +81,26 @@ python3 "$R/scripts/review.py" handoff private/review.json > private/handoff.jso
 
 When `record` or `status` returns `needs_changes`, read the private `repair` object. Apply any user feedback first. The findings retain the reviewer's priority order and picture labels. Verify each proposed cause against the scene, then check the predicted visible difference and a protected detail at the same scale. Keep this information away from the next reviewer.
 
+## Keep an editable baseline
+
+Optionally include `--confidence 68` in `record` when the reviewer actually reported 68% confidence in the verdict. Omit the flag if no estimate was given. When a failed attempt is the strongest match so far, save its editable source and pictures privately. Pin that round with a brief explanation.
+
+```sh
+python3 "$R/scripts/review.py" keep private/review.json --round 1 \
+  --source "edit-01" --protect "Daylight reflected along the wheel rim" \
+  --evidence "The tire floats, but both views retain the window light and the axle alignment."
+```
+
+The command remembers an identifier. It never copies, opens or restores the named source. If the selected round used `--input`, pass the same labels with the archived files to `keep` so their contents can be verified. Restore a working copy yourself. Supply the saved round number when preparing each subsequent repair.
+
+```sh
+python3 "$R/scripts/review.py" prepare private/review.json --base-round 1 --brief \
+  --frame 24 next/near.png --frame 81 next/wide.png \
+  --change "Lowered the wheel onto the road while keeping the original window light."
+```
+
+After another failure, compare `repair.baseline` with the latest findings. When both reviewers gave an estimate, `repair.cgi_confidence` shows the two percentages. Keep using round 1 if the attempted repair lost the reflection. Run `keep` again only to change the saved choice. Saving a baseline grants no approval. The reviewer receives only the new pictures and neutral brief.
+
 ## Record a human decision
 
 After recording either blind verdict, [offer human review](blind-review.md#ask-for-human-review) when appropriate. Use the current log and the exact packet from that round. This example uses a film. For a still use its photo log throughout.
