@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 600" fill="none" stroke="#96d2e4" stroke-width="1" stroke-linejoin="round">
+  <defs>
+    <!-- Orthographic construction lines in the same projection as the two light studies. -->
+    <g id="face" transform="matrix(.6273 .1629 0 .6585 337.16 220.86)">
+      <path d="M-204 248V0a204 204 0 0 1 408 0v248H152V0a152 152 0 0 0-304 0v248Z"/>
+      <path d="M-145 248V0a145 145 0 0 1 290 0v248H124V0a124 124 0 0 0-248 0v248Z"/>
+      <path d="M-204 0h80m-80 62h80m-80 62h80m-80 62h80m-80 62h80"/>
+      <path id="joint" d="M-204 0h80"/>
+      <use href="#joint" transform="rotate(15)"/>
+      <use href="#joint" transform="rotate(30)"/>
+      <use href="#joint" transform="rotate(45)"/>
+      <use href="#joint" transform="rotate(60)"/>
+      <use href="#joint" transform="rotate(75)"/>
+      <use href="#joint" transform="rotate(90)"/>
+      <use href="#joint" transform="rotate(105)"/>
+      <use href="#joint" transform="rotate(120)"/>
+    </g>
+    <g id="steps">
+      <path d="M0 0v9.75l-12 8.71v-9.75z" fill="#0b3045"/>
+      <path d="M0 0l184.42 47.9v9.75l-184.42-47.9z" fill="#0d354b"/>
+      <path d="M0 9.75l184.42 47.9-12 8.71L-12 18.46z" fill="#184459"/>
+    </g>
+    <g id="sphere">
+      <circle r="57.75" fill="#0a3044"/>
+      <ellipse rx="17" ry="57.75"/>
+      <ellipse rx="33" ry="57.75"/>
+      <ellipse rx="47" ry="57.75"/>
+      <path d="M0-57.75V57.75"/>
+      <ellipse rx="57.75" ry="25"/>
+      <ellipse rx="54" ry="23" cy="-18"/>
+      <ellipse rx="54" ry="23" cy="18"/>
+      <ellipse rx="44" ry="19" cy="-34"/>
+      <ellipse rx="44" ry="19" cy="34"/>
+      <ellipse rx="28" ry="12" cy="-45"/>
+      <ellipse rx="28" ry="12" cy="45"/>
+    </g>
+  </defs>
+  <!-- Platform and steps -->
+  <path d="M104.27 394.3l376.38 97.74v58.6l-376.38-97.74Z" fill="#0b3045"/>
+  <path d="M104.27 401l376.38 97.74m-376.38-62.1 376.38 97.74"/>
+  <path d="M104.27 394.3l376.38 97.74 157.63-114.37L261.9 279.93Z" fill="#0d354b"/>
+  <g transform="matrix(.6273 .1629 .3753 -.2723 104.27 394.3)" stroke-width="1.2" opacity=".68">
+    <path d="M60 0V420M120 0V420M180 0V420M240 0V420M300 0V420M360 0V420M0 60H600M0 120H600M0 180H600M0 240H600M0 300H600M0 360H600"/>
+  </g>
+  <use href="#steps" x="178.28" y="413.53"/>
+  <use href="#steps" x="166.28" y="431.99"/>
+  <use href="#steps" x="154.28" y="450.45"/>
+  <use href="#steps" x="142.28" y="468.91"/>
+  <use href="#steps" x="130.28" y="487.37"/>
+  <path d="M118.28 505.83v9.75l184.42 47.9v-9.75Z" fill="#0d354b"/>
+  <!-- Arch, depth and radial divisions -->
+
+  <g transform="matrix(.6273 .1629 0 .6585 337.16 220.86)" stroke-width="1.45">
+    <path fill="#10364c" d="M-140-148.38l69.4-65.16A204 204 0 0 1 273.4-65.16L204 0A204 204 0 0 0-140-148.38Z"/>
+    <path d="M-144.25-144.25l69.4-65.16M-102-176.67l69.4-65.16M-52.8-197.05l69.4-65.16M0-204l69.4-65.16"/>
+    <path fill="#0b2e45" d="M-124 248l69.4-65.16V-65.16A124 124 0 0 1-47.8-105.66L-124-145Z"/>
+    <path d="M-124 186l69.4-65.16M-124 124l69.4-65.16M-124 62l69.4-65.16M-124 0l69.4-65.16M-119.78-32.1l69.4-65.16M-107.4-62l69.4-65.16"/>
+  </g>
+  <use href="#face" fill="#144057" stroke-width="1.7"/>
+  <use href="#sphere" transform="translate(328 339.4) rotate(14)" stroke-width=".85"/>
+  <!-- Extension lines -->
+  <g stroke="#98cadc" stroke-width=".8" opacity=".62" stroke-dasharray="5 5">
+    <path d="M209.2 395V70M259.4 402V59M337.16 220.86L103 160M209.2 351.05l-118-30.6M209.2 187.65L351 84.7M104.27 394.3l-72 52.25M118.28 515.58L44 569.5"/>
+  </g>
+  <path stroke="#ffd194" d="M145 171V334M140 176l10-10M140 339l10-10M62 426l-.5 130M57 431l10-10M57 561l10-10"/>
+</svg>

@@ -129,6 +129,43 @@ class MountainModel(unittest.TestCase):
         self.addCleanup(browser.close)
         return browser
 
+    def test_lighting_study(self):
+        from playwright.sync_api import expect
+
+        browser = self.chromium()
+        for width, touch in [(320, True), (1366, False)]:
+            with self.subTest(width=width):
+                page = browser.new_page(
+                    viewport={"width": width, "height": 820}, has_touch=touch,
+                    reduced_motion="reduce" if touch else "no-preference",
+                )
+                page.route("**/*", serve)
+                page.goto(URL + "#how-it-works")
+                study = page.locator("#how-it-works figure")
+                art = study.locator(".study-art")
+                expect(study.get_by_role("button", name="Blueprint", pressed=True)).to_be_visible()
+                self.assertTrue(study.evaluate("el => el.scrollWidth <= el.clientWidth"))
+                expect(art.locator(".study-shade")).to_have_count(0)
+                for name in ("Relight", "Inspect"):
+                    button = study.get_by_role("button", name=name)
+                    if touch:
+                        button.tap()
+                    else:
+                        button.press("Space")
+                    expect(button).to_have_attribute("aria-pressed", "true")
+                    expect(study.get_by_role("button", pressed=True)).to_have_count(1)
+                    if name == "Relight":
+                        expect(art.locator(".study-shade")).to_have_css("opacity", "1")
+                lens = art.locator(".study-lens")
+                expect(lens).to_have_css("opacity", "1")
+                position = lens.evaluate("el => getComputedStyle(el).clipPath")
+                if touch:
+                    art.tap(position={"x": 60, "y": 60})
+                else:
+                    button.press("ArrowLeft")
+                self.assertNotEqual(lens.evaluate("el => getComputedStyle(el).clipPath"), position)
+                page.close()
+
     def test_viewer(self):
         browser = self.chromium("--use-angle=swiftshader", "--enable-unsafe-swiftshader")
         # Both quarter-turn gestures span an integral number of CSS pixels.

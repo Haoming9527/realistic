@@ -14,8 +14,8 @@
     <link rel="preload" as="font" type="font/woff2" href="fonts/DM-Sans.woff2" crossorigin>
     <link rel="preload" as="font" type="font/woff2" href="fonts/Instrument-Regular.woff2" crossorigin>
     <link rel="preload" as="font" type="font/woff2" href="fonts/Instrument-Italic.woff2" crossorigin>
-    <link rel="stylesheet" href="style.css?v=delivery2">
-    <script src="page.js?v=delivery2" defer fetchpriority="low"></script>
+    <link rel="stylesheet" href="style.css?v=study1">
+    <script src="page.js?v=study1" defer fetchpriority="low"></script>
     <script src="model.js?v=delivery2" defer fetchpriority="low"></script>
     <script src="air.js?v=delivery2" defer fetchpriority="low"></script>
     <script src="terrain.js?v=delivery2" defer fetchpriority="low"></script>
@@ -88,16 +88,39 @@
         <div class="wrap">
           <div class="rule">
             <span><svg aria-hidden="true"><use href="#star"/></svg> How it works</span>
+            <a href="https://github.com/Haoming9527/realistic/blob/main/skills/realistic/SKILL.md">Read the skill <svg aria-hidden="true"><use href="#arrow"/></svg></a>
           </div>
           <div class="process-grid">
             <div class="process-intro">
               <h2 id="process-title">Behind the <em>render.</em></h2>
-              <p>Realistic gives your agent tools to build editable 3D scenes in Blender, Three.js, Unreal Engine and Godot.</p>
+              <p>Realistic guides your coding agent from a prompt to an editable 3D scene in Blender, Three.js, Unreal Engine or Godot.</p>
             </div>
+            <figure class="study" aria-label="Interactive lighting study">
+              <div class="study-art" data-view="mesh">
+                <img class="study-light" src="media/optimized/arch-light-720.webp" srcset="media/optimized/arch-light-720.webp 720w, media/optimized/arch-light-1440.webp 1440w" sizes="auto, (max-width: 900px) min(90vw, 490px), min(45vw, 656px)" width="720" height="600" loading="lazy" decoding="async" alt="A stone arch, a terracotta sphere and a brass ball on a fluted pedestal." draggable="false">
+                <img class="study-mesh" src="media/arch-drawing.svg" width="720" height="600" loading="lazy" alt="" draggable="false">
+                <span class="study-lens" aria-hidden="true"></span>
+              </div>
+              <figcaption hidden>
+                <div role="group" aria-label="Explore the arch">
+                  <button type="button" data-view="mesh" aria-pressed="true">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10M3 17l9-15 9 15"/></svg>Blueprint
+                  </button>
+                  <button type="button" data-view="light" aria-pressed="false">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>Relight
+                  </button>
+                  <button type="button" data-view="inspect" aria-pressed="false" aria-describedby="inspect-help">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6M10 7v6"/></svg>Inspect
+                  </button>
+                </div>
+                <span id="inspect-help" class="sr-only">Move the magnifier over the scene by pointing, tapping or using the arrow keys while Inspect is on.</span>
+                <span class="sr-only" role="status">A line drawing reveals the geometry on the left half of the arch.</span>
+              </figcaption>
+            </figure>
             <ol class="process-steps">
-              <li><strong>Frame the shot</strong><p>Your agent studies references, sets the scale and places the camera before adding detail.</p></li>
-              <li><strong>Build and test</strong><p>It builds geometry and materials, then checks how surfaces react when the camera or light moves.</p></li>
-              <li><strong>Get a blind review</strong><p>A fresh reviewer sees only the images. Your agent fixes what breaks the illusion and checks the same views again.</p></li>
+              <li><strong>Build to scale</strong><p>Your agent uses references to set proportions, frame the shot and choose materials.</p></li>
+              <li><strong>Test the light</strong><p>Your agent checks how materials react to light. Try <b>Relight</b> to see the brass catch the sun from the other side.</p></li>
+              <li><strong>Run a blind review</strong><p>A fresh AI reviewer sees the images without your prompt. Your agent fixes visible flaws and checks the same views again.</p></li>
             </ol>
           </div>
         </div>

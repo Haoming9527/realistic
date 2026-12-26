@@ -357,3 +357,78 @@
     });
   }
 })();
+
+// Two renders from one locked camera. Load the second only on request.
+(() => {
+  const study = document.querySelector(".study");
+  const art = study.querySelector(".study-art");
+  const caption = study.querySelector("figcaption");
+  const buttons = [...caption.querySelectorAll("button")];
+  const status = caption.querySelector('[role="status"]');
+  const photo = art.querySelector(".study-light");
+  const lens = art.querySelector(".study-lens");
+  const descriptions = {
+    mesh: status.textContent,
+    light: "The shadow now falls to the left, and the brass highlight shifts to the right.",
+    inspect: "Magnifier on. Point, tap or use the arrow keys to inspect the scene.",
+    plain: "The complete render, lit from the left."
+  };
+  let x = .63, y = .6;
+  function focusAt(u, v) {
+    x = Math.min(.86, Math.max(.14, u));
+    y = Math.min(.83, Math.max(.17, v));
+    lens.style.setProperty("--x", 100 * x + "%");
+    lens.style.setProperty("--y", 100 * y + "%");
+  }
+  function select(view) {
+    art.dataset.view = view;
+    for (const button of buttons) button.setAttribute("aria-pressed", button.dataset.view === view);
+    status.textContent = descriptions[view];
+  }
+  for (const button of buttons) {
+    const view = button.dataset.view;
+    button.addEventListener("click", () => {
+      if (view === art.dataset.view) return select("plain");
+      if (view === "light" && !art.querySelector(".study-shade")) {
+        const shade = new Image();
+        shade.className = "study-shade";
+        shade.alt = "";
+        shade.onload = () => shade.classList.add("loaded");
+        shade.sizes = photo.sizes;
+        shade.srcset = "media/optimized/arch-shade-720.webp 720w, media/optimized/arch-shade-1440.webp 1440w";
+        shade.src = "media/optimized/arch-shade-720.webp";
+        shade.onerror = () => {
+          shade.remove();
+          if (art.dataset.view !== "light") return;
+          select("plain");
+          status.textContent = "The second lighting view could not load. Try Relight again.";
+        };
+        art.append(shade);
+      }
+      if (view === "inspect") {
+        if (!lens.firstChild) {
+          const detail = photo.cloneNode();
+          detail.sizes = "1440px";
+          lens.append(detail);
+        }
+        focusAt(x, y);
+      }
+      select(view);
+    });
+  }
+  function inspect(event) {
+    if (art.dataset.view !== "inspect") return;
+    const rect = art.getBoundingClientRect();
+    focusAt((event.clientX - rect.left) / rect.width, (event.clientY - rect.top) / rect.height);
+  }
+  art.addEventListener("pointerdown", inspect);
+  art.addEventListener("pointermove", inspect);
+  caption.querySelector('[data-view="inspect"]').addEventListener("keydown", event => {
+    if (art.dataset.view !== "inspect") return;
+    const step = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1]}[event.key];
+    if (!step) return;
+    event.preventDefault();
+    focusAt(x + step[0] * .05, y + step[1] * .05);
+  });
+  caption.hidden = false;
+})();
