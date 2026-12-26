@@ -18,7 +18,7 @@ python3 "$R/scripts/review.py" prepare private/review.json --frame 24 near.png -
 python3 "$R/scripts/review.py" prepare private/views.json --view 1 wide.png --view 2 phone.png --brief
 ```
 
-The [shared question](blind-review.md#neutral-reviewer-brief) asks whether the scene looks physically convincing in its own world. A set adds a continuity check and requires a verdict for each picture and the set overall.
+The [shared question](blind-review.md#neutral-reviewer-brief) asks whether the scene looks photorealistic in its own world. A set adds a continuity check and requires a verdict for each picture and the set overall.
 
 Spawn **one fresh, independent blind reviewer** with empty history. Send only the `brief` text and the anonymous image files. Keep the JSON private because `packet` contains the absolute directory. Attach the pictures directly if the path identifies the project. Omit the prompt, production notes, log, reference, source and prior reviews. If independent review is unavailable, keep the round pending.
 

@@ -489,7 +489,7 @@ class Review(unittest.TestCase):
 
     def assert_shared_review_standard(self, brief):
         self.assertIn("premise as given", brief)
-        self.assertIn("physically convincing in its own world", brief)
+        self.assertIn("Does the scene look photorealistic in its own world?", brief)
         self.assertIn("contact", brief)
         self.assertIn("visible evidence before your verdict", brief)
         self.assertIn("inconclusive", brief)

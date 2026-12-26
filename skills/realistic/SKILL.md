@@ -1,6 +1,6 @@
 ---
 name: realistic
-description: "Build, repair or review photorealistic 3D stills, films and interactive worlds in Blender, Three.js, Godot 4, Unreal Engine 5 or the project's renderer. Use for scene reconstruction, materials, texture mapping, lighting, skeletal animation, camera motion and blind review of physical realism. Excludes ordinary photo edits, flat artwork and UI."
+description: "Build, repair or review photorealistic 3D stills, films and interactive worlds in Blender, Three.js, Godot 4, Unreal Engine 5 or the project's renderer. Use for scene reconstruction, materials, texture mapping, lighting, skeletal animation, camera motion and blind review of photorealism. Excludes ordinary photo edits, flat artwork and UI."
 ---
 
 # Realistic
@@ -39,7 +39,7 @@ Fix the largest visible cause first. Spend samples on noise and geometry on visi
 For photorealistic deliverables, follow the [blind review procedure](references/review/blind-review.md). Check fidelity to the prompt separately.
 
 - **Isolate.** Spawn exactly one fresh independent blind-review sub-agent per finished round with empty history. In Codex use `fork_turns="none"` when available. Send only [anonymous pictures and the neutral brief](references/review/review-log.md#get-the-neutral-question). Hide the prompt, references, engine, build history and previous verdicts.
-- **Judge.** Does the scene look physically convincing in its own world? Base the verdict on visible interactions. Leave the origin of the pictures out of the decision. Record a verdict per view and overall, subjective confidence and the strongest cue to preserve. For a failure, rank up to five inconsistencies by impact. Require location, visible evidence, explanation, physical repair and a way to verify it.
+- **Judge.** Does the scene look photorealistic in its own world? Base the verdict on visible interactions. Leave the origin of the pictures out of the decision. Record a verdict per view and overall, subjective confidence and the strongest cue to preserve. For a failure, rank up to five inconsistencies by impact. Require location, visible evidence, explanation, physical repair and a way to verify it.
 - **Repair.** Keep the [strongest editable version](references/review/repairs.md) and its matching views. Compare the same areas at matched scale, pose and display settings. Keep a change only if the fault recedes and protected details survive across the set. Otherwise restore the stronger version and test another cause. If a defect returns, check what earlier attempts actually changed. A confidence change invites inspection. Scores alone cannot rank or approve a version.
 - **Stop or repeat.** Stop at the first explicit pass for every view and the set, unless a user decision is pending. Otherwise repair and repeat without a fixed round limit. Never resubmit unchanged pixels for another opinion.
 - **Human decision.** For a requested checkpoint, a creative choice or a repair that risks a valued detail, [show the exact set](references/review/blind-review.md#ask-for-human-review) and pause. Explicit acceptance ends refinement for that version. Record it separately from the blind verdict. For requested changes, repair and review the revised set.

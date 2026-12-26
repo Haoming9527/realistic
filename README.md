@@ -121,7 +121,7 @@ In the workshop shot, the wheel’s shadow can look perfect at both ends of the 
 3. **Get a blind review.** Each round, one fresh reviewer sees only the images and a [neutral question](skills/realistic/references/review/review-log.md#get-the-neutral-question). The reviewer describes the visible evidence before giving a verdict. For each inconsistency, they explain where it occurs, how to fix it and what to check afterward.
 4. **Check the repair.** [Keep the strongest version](skills/realistic/references/review/repairs.md#keep-the-strongest-version). Compare the fault and one detail you want to keep. Repeat on the same views until the set passes or [you approve it](skills/realistic/references/review/blind-review.md#ask-for-human-review). For films, render the full sequence once, then check motion, sound and encoding.
 
-The reviewer asks the same question in every setting. **Does the scene look physically convincing in its own world?** For example, does the wheel’s shadow move with the spokes under the workshop light? The reviewer leaves the image’s origin out of the decision. Confidence describes the reviewer’s judgment and never decides the result.
+The reviewer asks the same question in every setting. **Does the scene look photorealistic in its own world?** For example, does the wheel’s shadow move with the spokes under the workshop light? The reviewer leaves the image’s origin out of the decision. Confidence describes the reviewer’s judgment and never decides the result.
 
 ## What the agent can check
 
