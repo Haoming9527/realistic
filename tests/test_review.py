@@ -113,14 +113,19 @@ class Review(unittest.TestCase):
         self.cli("record", *fail, *fault, code=2)
         reason = ["--reason", "The wheel appears to float."]
         self.cli("record", *fail, *reason, "--finding", "A", "Gap", code=2)
-        self.cli("record", *fail, *reason, *fault)
-        self.assertEqual(
-            self.cli("status", *original, code=1)["state"], "needs_changes"
-        )
+        result = self.cli("record", *fail, *reason, *fault)
+        status = self.cli("status", *original, code=1)
+        self.assertEqual(status["state"], "needs_changes")
+        self.assertEqual(result["repair"], status["repair"])
+        finding, = status["repair"]["findings"]
+        self.assertEqual(finding["suggested_repair"], fault[4])
+        self.assertEqual(finding["verification"], fault[5])
         change = ["--change", "Restored contact at the tire."]
         self.cli("prepare", *self.frames, *change, code=2)
         self.cli("prepare", *original, *change, code=2)
-        self.cli("prepare", *updated, *change)
+        packet = self.cli("prepare", *updated, *change, "--brief")
+        self.assertNotIn("repair", packet)
+        self.assertNotIn(fault[4], packet["brief"])
         passed = [
             "--views",
             "pass",
@@ -201,7 +206,9 @@ class Review(unittest.TestCase):
         self.assertEqual(self.cli("status", code=1)["state"], "awaiting_human")
         feedback = "Warm the window light."
         revise = ["--round", "1", "--decision", "revise", "--feedback", feedback]
-        self.cli("human", *revise)
+        result = self.cli("human", *revise)
+        self.assertEqual(result["repair"]["user_feedback"], feedback)
+        self.assertEqual(result["repair"]["findings"], [])
         self.cli("human", *revise, code=2)
         self.assertEqual(self.cli("status", code=1)["state"], "needs_changes")
         change = ["--change", "Warmed the window light."]

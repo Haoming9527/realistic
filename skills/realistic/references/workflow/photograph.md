@@ -24,6 +24,8 @@ When glare hides part of a reflection, trace the reflected source. Check the ref
 
 At actual size follow a highlight across the most recognizable feature. A smooth tube with a dark stripe where two pieces should turn away from each other needs a modeled return. Fine grain alone cannot split that highlight.
 
+Before the final render, compare two surfaces that occupy much of the image under the same light. Cover their colors mentally. Can you distinguish them by the width of the highlights, edge construction and where the wear collects? If they share the same blotchy texture, separate the material causes. Give a polished edge a narrow highlight, let wetness pool in low spots, or put real depth behind an opening. Check a repeated row for identical reflections, wear or silhouette. Preserve regular spacing where the construction calls for it.
+
 ## Finish and review
 
 Restore the delivery settings. Save the editable scene and one complete image. For a display-ready sRGB PNG, prepare anonymous pixels and the question together.
@@ -32,6 +34,6 @@ Restore the delivery settings. Save the editable scene and one complete image. F
 python3 "$R/scripts/review.py" prepare private/photo.json --still finished.png --brief
 ```
 
-Send only the returned `brief` and anonymous picture to one fresh independent reviewer. [Record the actual verdict](../review/review-log.md#one-photograph). By default, stop at the first pass. If the picture meets the brief, you may [show that exact image to the user](../review/blind-review.md#ask-for-human-review) even after a CGI verdict. If you ask, wait for their decision.
+Send only the returned `brief` and anonymous picture to one fresh independent reviewer. [Record the actual verdict](../review/review-log.md#one-photograph). Stop at the first pass unless the user requested sign-off. On failure, apply the repair below. Reserve [human review](../review/blind-review.md#ask-for-human-review) for a genuine choice or requested checkpoint.
 
 For requested changes, target the user's concern. For other repairs, address the strongest visible cause first, then the remaining findings. Keep the composition. Compare the repaired region and one successful detail in the same view. Send the revision for one fresh blind review. Verify the accepted pixels and reopen the scene before handoff.

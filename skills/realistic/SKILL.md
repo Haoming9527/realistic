@@ -99,7 +99,9 @@ Record the verdict per view and overall. For each of the three to five strongest
 
 **Use confidence to steer repairs.** Keep the best matching version available. Between failed rounds on the same views, lower confidence in CGI suggests progress. Confirm that the visible fault actually receded. If confidence stays level or rises, return to the stronger version and [test another cause](references/review/learning.md#when-feedback-repeats). Reviewers differ in how they use percentages. Keep prior scores out of their brief, never fill in missing estimates, and require an explicit photographic verdict to pass blind review.
 
-**After each blind verdict, decide whether to [ask for human review](references/review/blind-review.md#ask-for-human-review).** When confident the result meets the brief, you may show the exact preview and ask whether to use it, even if the critic still sees CGI. Pause refinement while waiting. Explicit acceptance ends the loop immediately for that version. Keep the blind verdict intact.
+**A failed blind review calls for a repair.** If the critic identifies a correctable defect, make the change in the scene before offering approval. Preserve the camera and the strongest cue. Recheck the named area at the same scale, then submit the changed picture or set to one fresh critic. When using the review helper, follow its private `repair` guidance. Keep it out of the blind packet.
+
+After each verdict, consider [human review](references/review/blind-review.md#ask-for-human-review) when a real creative choice remains, further work would sacrifice a requested detail, or the user requested a checkpoint. A complete subject list alone cannot establish photographic realism. Pause if you ask. Explicit acceptance ends the loop immediately for that version. Keep the blind verdict intact.
 
 If the user wants changes, turn their feedback and the critique into a targeted repair. Verify the improvement and run one fresh blind review. Otherwise stop on the first complete blind pass when no user decision is pending. No fixed round limit. Respect user limits. Never retry unchanged pictures or grant yourself approval.
 

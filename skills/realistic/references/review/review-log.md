@@ -79,6 +79,8 @@ python3 "$R/scripts/review.py" status private/review.json
 python3 "$R/scripts/review.py" handoff private/review.json > private/handoff.json
 ```
 
+When `record` or `status` returns `needs_changes`, read the private `repair` object. Apply any user feedback first. The findings retain the reviewer's priority order and picture labels. Verify each proposed cause against the scene, then check the predicted visible difference and a protected detail at the same scale. Keep this information away from the next reviewer.
+
 ## Record a human decision
 
 After recording either blind verdict, [offer human review](blind-review.md#ask-for-human-review) when appropriate. Use the current log and the exact packet from that round. This example uses a film. For a still use its photo log throughout.

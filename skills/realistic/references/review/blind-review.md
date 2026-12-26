@@ -34,7 +34,9 @@ For film and interactive views use the following version.
 
 ## Ask for human review
 
-After each completed blind review, check the brief and the actual pictures. If the subject, framing, lighting and requested effects hold up at delivery size and the remaining issues are a judgment call, you may invite the user to decide. This is especially useful when another repair risks losing a detail they like. If the user wants autonomous work, continue without prompting.
+After each completed blind review, check the brief and the actual pictures. When a failure has a visible, testable cause within scope, [repair it](#repair-and-verify) first. For example, a dark window that reads as solid can be tested by checking the recess, interior and reflected environment from the chosen camera. Preserve the successful lighting while fixing the missing depth. A reviewer’s confidence alone cannot settle this.
+
+Invite the user to decide when the remaining issue is a judgment call, another repair risks losing a detail they like, or they requested a checkpoint. In an unattended run, continue feasible repairs within the user's budget. If blocked, identify the constraint and return the best checked version as unapproved. Never treat an unanswered question as acceptance.
 
 Show exactly the reviewed picture or full set. Name the strongest remaining concern in one sentence. Ask “Use this version or make changes?” Give an easy way to describe changes. [Record the request](review-log.md#record-a-human-decision) and pause further renders, reviews and delivery. Silence or an unclear reply leaves it pending.
 

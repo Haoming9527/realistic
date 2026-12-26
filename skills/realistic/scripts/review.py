@@ -521,6 +521,16 @@ def run(args):
     if log.get("mode") == "still":
         status["mode"] = "still"
     last = log["rounds"][-1]
+    if current == "needs_changes" and args.action in ("record", "status", "human"):
+        # Builder guidance only. Never include prior findings in an anonymous packet.
+        status["repair"] = {
+            "findings": last["findings"],
+            "next": "Repair the cause, check the same view and a protected detail, "
+            "then submit changed pixels to one fresh reviewer.",
+        }
+        feedback = last.get("human", {}).get("feedback")
+        if feedback:
+            status["repair"]["user_feedback"] = feedback
     if "human" in last:
         status["blind_verdict"] = last["overall"]
         status["human_decision"] = last["human"]["decision"]
