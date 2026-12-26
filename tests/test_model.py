@@ -164,6 +164,7 @@ class MountainModel(unittest.TestCase):
                 else:
                     button.press("ArrowLeft")
                 self.assertNotEqual(lens.evaluate("el => getComputedStyle(el).clipPath"), position)
+                self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
                 page.close()
 
     def test_viewer(self):
