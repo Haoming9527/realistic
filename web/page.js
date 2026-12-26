@@ -169,6 +169,7 @@
   const front = document.querySelector(".front .wrap");
   const caption = document.querySelector(".prologue");
   const range = vista.querySelector("img");
+  const terrain = find("model-canvas");
   const air = vista.querySelector(".vista-air");
   const mistRow = 875;
   const journey = document.querySelector(".journey");
@@ -185,7 +186,7 @@
       ? 534 + Math.min(width * .94, 660) / 1.65 : 670);
     root.classList.toggle("travel", moving);
     root.classList.toggle("chapters", pinned);
-    for (const node of [front, poster, vista, range, air, caption]) node.removeAttribute("style");
+    for (const node of [front, poster, vista, range, terrain, air, caption]) node.removeAttribute("style");
     front.inert = false;
     caption.inert = false;
     const box = poster.getBoundingClientRect();
@@ -245,7 +246,7 @@
     // Keep the bottom edge covered as the near rim crosses the viewport.
     const cy = Math.max(targetY, height / 2 - Math.max(0, bottom) - 729 * zoom);
     range.style.transform = 'translate(' + cx + 'px,' + cy + 'px) scale(' + zoom + ')';
-    air.style.transform = range.style.transform;
+    terrain.style.transform = air.style.transform = range.style.transform;
     // The mist only needs a GPU frame when the opening reaches the valley.
     const mistTop = height / 2 + cy + (mistRow - 730) * zoom;
     air.toggleAttribute("data-obscured", mistTop >= height - Math.max(0, bottom));
@@ -264,7 +265,7 @@
     const opening = night.getBoundingClientRect();
     if (route.moving) {
       const target = clamp(-opening.top / route.length);
-      // End the scroll damping at the mountain marker, before the model.
+      // Finish the approach when the mountain fills the viewport.
       const interpolate = previous >= 0 && Number.isFinite(time) && opening.bottom > route.height + 1;
       const dt = Math.min(32, (time - lastTime) || 16);
       const delta = target - previous;
@@ -277,7 +278,12 @@
       const mistTop = opening.bottom - route.mistHeight;
       air.toggleAttribute("data-obscured", route.mistHeight <= 0 || mistTop >= innerHeight);
     }
-    if (find("mountain-model").open) air.toggleAttribute("data-obscured", true);
+    // Rejoin the original camera before the arch comes back into view.
+    const entered = !route.moving || previous >= .86;
+    if (vista.hasAttribute("data-entered") !== entered) {
+      vista.toggleAttribute("data-entered", entered);
+      if (!entered) terrain.dispatchEvent(new Event("mountain-reset"));
+    }
     if (!route.pinned || offset < -innerHeight) return;
     const chapter = Math.round(clamp(offset / (route.step * (scenes.length - 1))) * (scenes.length - 1));
     const id = scenes[chapter].dataset.scene;
@@ -329,11 +335,6 @@
     if (event.isTrusted && route.moving && root.clientWidth === route.width &&
         Math.abs(stage.offsetHeight - route.height) < 1) return;
     measure();
-  });
-  find("mountain-model").addEventListener("toggle", () => {
-    // The viewer replaces the landscape. Let the hidden mist release the GPU.
-    previous = -1;
-    update();
   });
   window.addEventListener("pageshow", () => update());
   reduced.addEventListener("change", measure);

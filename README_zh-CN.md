@@ -43,6 +43,8 @@ npx skills add Haoming9527/realistic
 
 Realistic 将你的描述转化为可编辑的 3D 场景和一组画面检查项。编程智能体使用[适合渲染器的脚本](skills/realistic/references/tools.md)搭建场景、验证效果并修复不自然的细节。
 
+[探索 3D 山景](https://haoming9527.github.io/realistic/#mountains) · [下载地形网格](web/media/mountain.glb) · [重建场景](showcase/mountains/)
+
 把窗户的倒影画在陶壶贴图上，静止时也许能以假乱真。可一旦从壶边走过，就会发现倒影和釉面上的斑点粘在了一起。真实的倒影应该随视角移动，斑点则留在原处。
 
 1. **搭建可编辑的场景**。智能体根据参考图或镜头规划确定比例、构图和光照，在你的项目中搭建或修复几何结构与材质。

@@ -37,7 +37,7 @@ To target one agent directly, append `--skill realistic -a codex`, `--skill real
 
 Realistic turns your prompt into an editable 3D scene and a set of visual checks. Your coding agent uses [scripts for your renderer](skills/realistic/references/tools.md) to build the scene, test it and fix what looks wrong.
 
-[Explore the 3D model](https://haoming9527.github.io/realistic/#how-it-works) · [Download the terrain mesh](web/media/mountain.glb) · [Rebuild the scene](showcase/mountains/)
+[Explore the 3D model](https://haoming9527.github.io/realistic/#mountains) · [Download the terrain mesh](web/media/mountain.glb) · [Rebuild the scene](showcase/mountains/)
 
 A window reflection painted onto a glazed jug can look convincing in a still. Walk past it and the illusion breaks. The reflection should slide across the glaze while the speckles stay put.
 

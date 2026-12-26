@@ -1,4 +1,4 @@
-"""Exercise the on-demand mountain viewer using the local Pages files."""
+"""Exercise the inline mountain view using the local Pages files."""
 
 import json
 import os
@@ -62,23 +62,24 @@ class MountainAsset(unittest.TestCase):
         self.assertLess(min(far for _, far in depths), max(near for near, _ in depths))
 
 
-def drag(page, box, touch):
+def drag(page, box, touch, vertical=False):
     x = box["x"] + box["width"] / 2
     y = box["y"] + box["height"] / 2
-    step = box["width"] / 10
+    dx = 0 if vertical else box["width"] / 10
+    dy = -box["height"] / 10 if vertical else 0
     if touch:
         session = page.context.new_cdp_session(page)
         for i in range(4):
             session.send("Input.dispatchTouchEvent", {
                 "type": "touchMove" if i else "touchStart",
-                "touchPoints": [{"x": x + i * step, "y": y}],
+                "touchPoints": [{"x": x + i * dx, "y": y + i * dy}],
             })
         session.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
         session.detach()
     else:
         page.mouse.move(x, y)
         page.mouse.down()
-        page.mouse.move(x + 3 * step, y, steps=3)
+        page.mouse.move(x + 3 * dx, y + 3 * dy, steps=3)
         page.mouse.up()
 
 
@@ -111,6 +112,32 @@ class MountainModel(unittest.TestCase):
                 finally:
                     page.close()
 
+    def open_mountain(self, page):
+        from playwright.sync_api import expect
+
+        page.route("**/*", serve)
+        page.goto(URL + "#mountains")
+        page.evaluate("document.fonts.ready")
+        page.evaluate("document.querySelector('.vista img').decode()")
+        page.evaluate("document.getElementById('mountains').scrollIntoView({behavior:'instant'})")
+        expect(page.locator(".model-launch, .model-example, #mountain-model")).to_have_count(0)
+        expect(page.get_by_text("View in 3D")).to_have_count(0)
+        return page.locator(".vista #model-canvas")
+
+    def check_process_link(self, page, phone=False):
+        from playwright.sync_api import expect
+
+        link = page.locator('.prologue a[href="#how-it-works"]')
+        expect(link).to_be_in_viewport()
+        scroll = page.evaluate("scrollY")
+        if phone:
+            link.tap()
+        else:
+            link.click()
+        page.wait_for_function("start => scrollY > start + 10", arg=scroll)
+        expect(page.locator("#how-it-works .rule")).to_be_in_viewport()
+        expect(page).to_have_url(URL + "#how-it-works")
+
     def check_viewer(self, page, phone):
         from PIL import Image, ImageChops
         from playwright.sync_api import expect
@@ -123,90 +150,95 @@ class MountainModel(unittest.TestCase):
                 models.append(path)
 
         page.on("request", track)
-        page.route("**/*", serve)
-        page.goto(URL + "#mountains")
-        page.evaluate("document.fonts.ready")
-        launch = page.locator(".model-launch")
-        expect(launch).to_be_in_viewport()
-        scroll = page.evaluate("scrollY")
-        self.assertEqual(models, [])
-        if phone:
-            launch.tap()
-        else:
-            launch.click()
-        dialog = page.locator("dialog#mountain-model:modal")
-        expect(dialog).to_have_attribute("data-state", "ready", timeout=30000)
-        canvas = dialog.locator("#model-canvas")
-        expect(canvas).to_be_visible()
-        self.assertTrue(canvas.evaluate("c => c.width > 0 && c.height > 0"))
-        original = canvas.element_handle()
+        # Verify a drag draws the exported geometry, even when a translated
+        # copy of the still could pass the image difference check.
+        page.add_init_script("""(() => {
+            window.triangles = 0;
+            const gl = WebGL2RenderingContext.prototype, draw = gl.drawElements;
+            gl.drawElements = function(mode, count, ...rest) {
+                if (this.canvas.id === "model-canvas" && mode === this.TRIANGLES && count > 6)
+                    window.triangles += count / 3;
+                return draw.call(this, mode, count, ...rest);
+            };
+        })()""")
+        canvas = self.open_mountain(page)
+        expect(canvas).to_have_attribute("data-ready", "true", timeout=30000)
+        expect(canvas).to_be_in_viewport()
+        expect(canvas).to_have_attribute("data-offset", "0,0")
         self.assertEqual(models, [MODEL_PATH])
-        box = canvas.bounding_box()
+        scroll = page.evaluate("scrollY")
+        box = page.locator(".vista").bounding_box()
+        # Compare the ridge above the moving mist and away from text and focus rings.
+        clip = {"x": box["x"] + box["width"] * .25, "y": box["y"] + box["height"] * .32,
+                "width": box["width"] * .5, "height": box["height"] * .22}
 
         def frame():
-            # Exclude the sky gradient that also flips when the light moves.
-            clip = {"x": box["x"] + box["width"] / 4, "y": box["y"] + box["height"] / 4,
-                    "width": box["width"] / 2, "height": box["height"] / 2}
-            pixels = page.screenshot(clip=clip, style=".model-sky { visibility: hidden }")
-            return Image.open(BytesIO(pixels)).convert("RGB")
+            page.evaluate("new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+            return Image.open(BytesIO(page.screenshot(clip=clip))).convert("RGB")
 
-        expect(canvas).to_have_attribute("data-offset", "0,0")
+        original = frame()
+
+        def changed_pixels():
+            difference = ImageChops.difference(original, frame()).convert("L")
+            return sum(difference.histogram()[8:])
+
+        canvas.evaluate("""c => c.addEventListener('mountain-camera', e => window.camera = e.detail)""")
         drag(page, box, phone)
         expect(canvas).not_to_have_attribute("data-offset", "0,0")
-        dragged = frame()
-        dialog.locator(".model-reset").click()
+        self.assertGreater(abs(page.evaluate("window.camera.x")), 0)
+        self.assertEqual(page.evaluate("window.camera.y"), 0)
+        self.assertAlmostEqual(page.evaluate("scrollY"), scroll, delta=1)
+        changed = changed_pixels()
+        self.assertGreater(changed, original.width * original.height / 100)
+        self.assertGreaterEqual(page.evaluate("window.triangles"), 192_203)
+        canvas.focus()
+        page.keyboard.press("Home")
         expect(canvas).to_have_attribute("data-offset", "0,0")
-        centered = frame()
+        self.assertEqual(page.evaluate("window.camera"), {"x": 0, "y": 0})
+        self.assertLess(changed_pixels(), changed / 5)
 
-        def check_change(image):
-            difference = ImageChops.difference(centered, image).convert("L")
-            self.assertGreater(sum(difference.histogram()[8:]), centered.width * centered.height / 100)
-
-        check_change(dragged)
-        if phone:
-            dialog.locator(".model-back").tap()
-        else:
-            for selector in (".model-light", ".model-wire"):
-                button = dialog.locator(selector)
-                expect(button).to_have_attribute("aria-pressed", "false")
-                button.click()
-                expect(button).to_have_attribute("aria-pressed", "true")
-                page.evaluate("new Promise(requestAnimationFrame)")
-                check_change(frame())
-                expect(canvas).to_have_attribute("data-offset", "0,0")
-                button.click()
-                expect(button).to_have_attribute("aria-pressed", "false")
-            for key in ("ArrowRight", "ArrowUp"):
-                previous = canvas.get_attribute("data-offset")
-                canvas.press(key)
-                expect(canvas).not_to_have_attribute("data-offset", previous)
+        if not phone:
+            page.keyboard.press("ArrowRight")
+            expect(canvas).not_to_have_attribute("data-offset", "0,0")
             page.keyboard.press("Escape")
-        expect(page.locator("#mountain-model")).to_be_hidden()
-        expect(launch).to_be_focused()
+            expect(canvas).to_have_attribute("data-offset", "0,0")
+            page.keyboard.press("ArrowUp")
+            expect(canvas).not_to_have_attribute("data-offset", "0,0")
+            page.mouse.dblclick(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
+            expect(canvas).to_have_attribute("data-offset", "0,0")
+
+        if not phone:
+            page.keyboard.press("End")
+            expect(canvas).to_have_attribute("data-offset", "1,0")
+            page.evaluate("scrollTo({top:0,behavior:'instant'})")
+            expect(canvas).to_have_attribute("data-offset", "0,0")
+            expect(canvas).to_have_attribute("inert", "")
+            page.evaluate("document.getElementById('mountains').scrollIntoView({behavior:'instant'})")
+            expect(canvas).not_to_have_attribute("inert", "")
+
         self.assertEqual(page.url, URL + "#mountains")
         self.assertAlmostEqual(page.evaluate("scrollY"), scroll, delta=1)
-
-        page.evaluate("document.getElementById('how-it-works').scrollIntoView({behavior:'instant'})")
-        inline = page.locator("#model-home #model-canvas")
-        expect(inline).to_be_in_viewport()
-        self.assertTrue(inline.evaluate("(canvas, original) => canvas === original", original))
+        self.check_process_link(page, phone)
+        if phone:
+            page.evaluate("document.getElementById('mountains').scrollIntoView({behavior:'instant'})")
+            expect(canvas).to_have_attribute("data-ready", "true")
+            drag(page, box, touch=True, vertical=True)
+            page.wait_for_function("start => scrollY > start + 10", arg=scroll)
+            expect(canvas).to_have_attribute("data-offset", "0,0")
         self.assertEqual(models, [MODEL_PATH])
 
     def test_keyboard_without_webgl(self):
         from playwright.sync_api import expect
 
         page = self.chromium("--disable-webgl").new_page(reduced_motion="reduce")
-        page.route("**/*", serve)
-        page.goto(URL + "#mountains")
-        page.locator(".model-launch").press("Enter")
-        dialog = page.locator("dialog#mountain-model:modal")
-        expect(dialog).to_have_attribute("data-state", "error", timeout=15000)
-        link = dialog.locator("a.model-download")
-        expect(link).to_be_visible()
-        self.assertEqual(urlsplit(link.evaluate("a => a.href")).path, MODEL_PATH)
-        self.assertGreaterEqual(link.evaluate("a => a.tabIndex"), 0)
-        link.focus()
-        expect(link).to_be_focused()
+        canvas = self.open_mountain(page)
+        expect(page.locator(".vista img")).to_be_in_viewport()
+        expect(canvas).not_to_have_attribute("data-ready", "true")
+        drag(page, page.locator(".vista").bounding_box(), touch=False)
+        expect(canvas).to_have_attribute("data-offset", "0,0")
+        link = page.locator('.prologue a[href="#how-it-works"]')
+        link.press("Enter")
+        expect(page.locator("#how-it-works .rule")).to_be_in_viewport()
 
 
 if __name__ == "__main__":

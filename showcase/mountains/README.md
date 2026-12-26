@@ -6,11 +6,11 @@ The native render is **3840 × 2920**. The extra height leaves room for the port
 
 ## Explore the model
 
-[How it works](https://haoming9527.github.io/realistic/#how-it-works) loads a [3.92 MB GLB](../../web/media/mountain.glb) on demand. Drag or use the arrow keys to move the camera, press Home to recenter it, or try **Wireframe** and **Relight**. Expand the view to download the model. A browser without WebGL 2 offers the same download.
+Drag the [mountain](https://haoming9527.github.io/realistic/#mountains) directly to move the camera. On a phone, swipe sideways to look around or vertically to scroll. The arrow keys move the camera. Double-click, Home or Escape restores the opening view. The original render remains visible while the [3.92 MB mesh](../../web/media/mountain.glb) loads and on devices without WebGL 2.
 
-[export_model.py](export_model.py) takes vertices from eight terrain surfaces and nine groups of smaller features in the saved project. The browser copy has 98,308 vertices and 192,203 triangles. It omits the cloud volume, lights and most small stones. [model.js](../../web/model.js) draws the triangles with their normals and snow coverage. The inspection view uses a simple directional light to reveal the shape. It has no photographic texture.
+[export_model.py](export_model.py) takes vertices from eight terrain surfaces and nine groups of smaller features in the saved project. The browser copy has 98,308 vertices and 192,203 triangles. It omits the cloud volume, lights and most small stones.
 
-The camera tracks the central ridge as it travels up to 185 m to either side. The original terrain covers the shot and a margin beyond it. This limits travel. The source mesh on the east shoulder includes overlapping faces hidden from the render camera. Check them before using the full project for a new camera route.
+[model.js](../../web/model.js) handles input. [terrain.js](../../web/terrain.js) projects the original render onto the mesh, so the nearby cliffs move farther than the summit. The camera can travel 54 m to either side and 16 m vertically. It stays within the surveyed view. Where a turn reveals a narrow strip hidden from the original camera, the shader estimates its color from the adjacent slope. The source mesh on the east shoulder includes overlapping faces hidden from the render camera. Check them before using the full project for a new camera route.
 
 ## Mist in the browser
 

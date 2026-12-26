@@ -1,3 +1,17 @@
+// The terrain and mist have separate WebGL contexts. Share one image per
+// resolution, including the result of a missing high-resolution request.
+const mountainDepth = (() => {
+  const images = new Map();
+  return large => {
+    if (!images.has(large)) {
+      const depth = new Image();
+      depth.src = large ? "media/mountains-depth-4k.png?v=1" : "media/mountains-depth.png?v=2";
+      images.set(large, depth);
+    }
+    return images.get(large);
+  };
+})();
+
 // A shallow moving layer of water droplets in front of the Cycles inversion.
 // The terrain and the air share range.py's level camera and an optical axis along Y.
 (() => {
@@ -8,6 +22,13 @@
   let draw, gl, frame = 0, last = null, elapsed = 0;
   let visible = false, loading = false, failed = false;
   let detailed = false, maxUnits = 24;
+  // Consume the latest terrain pose on the next scheduled mist draw.
+  let eyeX = 0, eyeY = 0, zoom = 1, pan = 0;
+  document.querySelector("#model-canvas")?.addEventListener("mountain-view", ({detail}) => {
+    [eyeX, eyeY] = detail.eye;
+    zoom = detail.zoom;
+    pan = detail.pan ?? 0;
+  });
 
   const vertex = `#version 300 es
     out vec2 uv;
@@ -26,6 +47,7 @@
     uniform sampler2D valley;
     uniform sampler3D eddies;
     uniform float time;
+    uniform vec4 camera; // world X and height, zoom, horizontal framing in pixels
     in vec2 uv;
     out vec4 colour;
     float pixelAngle = 1./7160.;
@@ -632,10 +654,34 @@
       return mist(p,true,facing,front,fringe).x*clearance(p,ground);
     }
 
+    // Intersect the moved ray with the original camera's depth map. Probe
+    // the buttress and ridges near to far so a newly overlapping cliff can
+    // hide the mist. Refine each candidate using its actual measured depth.
+    vec2 rockUV(vec2 base) {
+      if (all(equal(camera.xy,vec2(0.)))) return base;
+      vec2 shift = 7160.*vec2(camera.x,-camera.y)/vec2(1920.,1460.);
+      const float layers[5] = float[5](1825.,3100.,3650.,4200.,4800.);
+      vec2 fallback = base;
+      float farthest = 0.;
+      for (int i=0; i<5; ++i) {
+        vec2 sampleUV = base+shift*(1./layers[i]-1./5300.);
+        float d = textureLod(terrain,sampleUV,0.).r*12750.;
+        if (d > farthest) {
+          farthest = d;
+          fallback = sampleUV;
+        }
+        if (abs(d-layers[i]) > 350.) continue;
+        vec2 hit = base+shift*(1./d-1./5300.);
+        if (abs(textureLod(terrain,hit,0.).r*12750.-d) <= 150.) return hit;
+      }
+      // A strip revealed behind a cliff has no original first hit.
+      return fallback;
+    }
+
     // A downsampled pixel may cover several camera texels. On a single slope
     // keep the center hit. At a cliff retain both rock depths and weight
     // the two ray endings by the visible area of each surface.
-    vec2 surfaces(vec2 size, vec2 halfSize, out vec2 through) {
+    vec2 surfaces(vec2 uv, vec2 size, vec2 halfSize, out vec2 through) {
       vec2 offset = .95*halfSize/size;
       float center = textureLod(terrain,uv,0.).r*12750.;
       through = vec2(0.,1.);
@@ -682,25 +728,29 @@
 
     void main() {
       colour = vec4(0.);
-      // The camera stays fixed. Only cliff coverage uses depth-map texels.
-      vec2 pixel = uv * vec2(1920.,1460.);
+      const vec2 frame = vec2(1920.,1460.);
+      vec2 base = uv;
+      if (camera.z != 1. || camera.w != 0.)
+        base = .5+(uv-.5-vec2(camera.w/1920.,0.))/camera.z;
+      vec2 pixel = base*frame;
       vec2 size = vec2(textureSize(terrain,0));
-      vec2 halfSize = .5*fwidth(uv*size);
+      vec2 halfSize = .5*fwidth(uv*size)/camera.z;
       pixelAngle = (3840./7160.)*halfSize.x/size.x;
-      if (pixel.y < 875.) return;
+      if (pixel.y < 875.-abs(camera.y)) return;
       vec2 through;
-      vec2 depth = surfaces(size,halfSize,through);
+      vec2 depth = surfaces(clamp(rockUV(base),0.,1.),size,halfSize,through);
       if (depth.y <= 3160.) return;
-      vec2 slope = vec2(pixel.x-960.,956.-pixel.y)/7160.;
+      // The terrain camera tracks the same point 5300 m down the valley.
+      vec2 slope = vec2(pixel.x-960.,956.-pixel.y)/7160.-camera.xy/5300.;
       // Split the depth cells where the wind turns over the pass. Fade
       // the split continuously into the surrounding air, keeping the
       // endpoints of the original intervals fixed on both sides.
       const float strideM = 24.;
-      vec2 pass = 4140.*slope;
+      vec2 pass = camera.xy+4140.*slope;
       float refine = smoothstep(-101.,-16.,pass.x)*(1.-smoothstep(126.,210.,pass.x))
                    * smoothstep(-182.,-122.,pass.y)*(1.-smoothstep(-58.,-40.,pass.y));
       // Skip the dry approach without changing the phase of the steps.
-      vec2 lo = min(slope*3160.,slope*4040.);
+      vec2 lo = camera.xy+min(slope*3160.,slope*4040.);
       float first = lo.x < -11. ? 3160. : 3180.+407.*smoothstep(-303.,48.,lo.x);
       float highest = top(vec3(lo.x,4040.,0.),false)+90.;
       if (lo.x >= 242. || lo.y >= highest) first = 4050.;
@@ -722,7 +772,7 @@
         vec2 lengthM = clamp(depth-d,0.,span);
         vec2 gap = depth-d-.5*lengthM;
         d += .5*lengthM.y;
-        vec3 p = vec3(slope.x*d,d,slope.y*d);
+        vec3 p = vec3(camera.x+slope.x*d,d,camera.y+slope.y*d);
         if (p.z >= 33.) break;
         float facing, front, fringe;
         vec4 cloud = mist(p,false,facing,front,fringe);
@@ -968,6 +1018,7 @@
     map(shadow, "shade", 2, gl.R8, gl.RED);
     map(relief, "valley", 3, gl.RGB8, gl.RGB);
     const time = gl.getUniformLocation(program, "time");
+    const camera = gl.getUniformLocation(program, "camera");
     if (gl.getError() !== gl.NO_ERROR) throw Error("Cannot initialize air textures");
     return seconds => {
       // On a tall phone most of the wide canvas is outside the viewport.
@@ -975,7 +1026,10 @@
       // so only scissor a canvas transformed as a whole.
       const {width, height} = canvas;
       let x0 = 0, x1 = width, y0 = 0;
-      const y1 = Math.ceil(height * (1460-875) / 1460);
+      // At the closest mist sample (3160 m), vertical travel shifts the
+      // upper boundary by less than one plate pixel per metre.
+      const top = 730 + zoom * (875 - 730 - Math.abs(eyeY));
+      const y1 = Math.ceil(height * (1460-top) / 1460);
       if (document.documentElement.classList.contains("travel")) {
         const box = canvas.getBoundingClientRect();
         if (box.width > innerWidth) {
@@ -993,6 +1047,7 @@
       gl.enable(gl.SCISSOR_TEST);
       gl.scissor(x0, y0, Math.max(0,x1-x0), Math.max(0,y1-y0));
       gl.uniform1f(time, seconds);
+      gl.uniform4f(camera, eyeX, eyeY, zoom, pan);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       gl.disable(gl.SCISSOR_TEST);
     };
@@ -1071,8 +1126,7 @@
   async function start(large) {
     loading = true;
     try {
-      const depth = new Image();
-      depth.src = large ? "media/mountains-depth-4k.png?v=1" : "media/mountains-depth.png?v=2";
+      const depth = mountainDepth(large);
       if (draw) {
         // A window moved to a larger display. Update the existing terrain
         // texture on unit zero without recompiling the volume shader.

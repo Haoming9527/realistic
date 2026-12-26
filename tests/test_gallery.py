@@ -422,7 +422,8 @@ class Gallery(unittest.TestCase):
             };
             gl.texImage2D = function(...args) {
                 upload.apply(this, args);
-                if (args.at(-1)?.naturalWidth !== 3840) return;
+                // Only the volume renderer drives this simulated display change.
+                if (!this.canvas.matches(".vista-air") || args.at(-1)?.naturalWidth !== 3840) return;
                 // Move to DPR 1 without a resize, before the first detailed draw.
                 detailed = true;
                 queueMicrotask(() => {
