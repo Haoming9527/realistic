@@ -39,7 +39,7 @@ class InstalledSkill(unittest.TestCase):
         description = re.search(r"(?m)^description: *(.+)$", header[1])
         self.assertIsNotNone(description)
         self.assertLessEqual(len(description[1]), 1024)
-        self.assertLessEqual(len(text.splitlines()), 500)
+        self.assertLess(len(text.splitlines()), 500)
 
     def test_direct_reference_access(self):
         text = (self.root / "SKILL.md").read_text(encoding="utf-8")
