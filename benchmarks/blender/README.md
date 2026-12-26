@@ -1,7 +1,5 @@
 # Blender
 
-| Date | Scene | Model | Time limit |
-| --- | --- | --- | --- |
-| 2026-12-25 | [The 6:18 departure](2026-12-25-station/) | GPT-6.3 Astra Low | None |
+[The 6:18 departure](2026-12-26-station/) · GPT-6.3 Astra Low · December 26, 2026
 
-The station comparison uses the final PNG each session submitted. Time includes scene construction, rendering, finishing and any reviews the builder requested. The independent comparison happens afterwards.
+Both sessions received the same station prompt. Each chose its own framing, render settings and stopping point. The comparison preserves the full frame of each submitted still.

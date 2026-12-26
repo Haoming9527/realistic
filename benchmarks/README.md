@@ -4,18 +4,28 @@
 
 | Renderer | What to compare | Runs |
 | --- | --- | --- |
-| [Blender](blender/) | Independently composed stills | [The 6:18 departure](blender/2026-12-25-station/) |
-| [Three.js](threejs/) | Opening views | [Harbor](threejs/2026-12-25-pier-v2/) |
-| [Unreal Engine](unreal/2026-12-25-night-shift/) | Native viewport captures | [Night Shift · Boeing 747-400](unreal/2026-12-25-night-shift/) |
-| [Godot](godot/2026-12-25-iss/) | Native 3D stills | [International Space Station](godot/2026-12-25-iss/) |
+| [Blender](blender/) | Independently composed stills | [The 6:18 departure](blender/2026-12-26-station/) |
+| [Three.js](threejs/) | Opening views | [Harbor](threejs/2026-12-26-pier/) |
+| [Unreal Engine](unreal/2026-12-26-night-shift/) | Native viewport captures | [Night Shift · Boeing 747-400](unreal/2026-12-26-night-shift/) |
+| [Godot](godot/2026-12-26-iss/) | Native 3D stills | [International Space Station](godot/2026-12-26-iss/) |
 
 ## How to compare
 
 Open two fresh Codex sessions in separate projects on one machine. Use GPT-6.3 Astra Low for both. Select Realistic only in the second and send the same line from `prompt.txt` to each. Each session chooses its own camera and tools.
 
-The gallery shows one completed pair per prompt. We captured both [Harbor](threejs/2026-12-25-pier-v2/) opening views in Chrome at 1440 × 900, DPR 1, after the first WebGL draw and a 2.5-second pause. The WebP images preserve the source RGB pixels. Each run record identifies the skill revision and file hashes.
+The left images and their logs are the December 25, 2026 baselines. The right images come from December 26 sessions. Departure and ISS used [Realistic 41a22bc](https://github.com/Haoming9527/realistic/tree/41a22bc6e2dbd5d8e9b89441ca13f639db0ee38b/skills/realistic). Harbor and Night Shift used [a1198f7](https://github.com/Haoming9527/realistic/tree/a1198f717dba92c457869e64482e3efdc54776f1/skills/realistic) after the review workflow changed. The texture diagnostic and photo research update came later.
+
+Each session chose its own camera, render settings and stopping point. Departure, Harbor and Night Shift show requested repeats of the assisted runs. These are individual examples. They do not measure the average improvement over multiple runs. The archive covers the eight displayed results.
+
+Both [Harbor](threejs/2026-12-26-pier/) opening views fill a 1440 × 900 Chrome viewport at DPR 1. Each capture followed the first WebGL draw by 2.5 seconds. The Blender images are the submitted PNGs. The other three comparisons use lossless WebP files that preserve the source RGB pixels.
 
 [Rendering tests](../tests/visual/) check individual tools separately.
+
+## Check the published files
+
+Each scene folder in [logs.zip](https://github.com/Haoming9527/realistic/releases/download/logs-v1/logs.zip) contains the same `prompt.txt` and `run.json` as this repository. The baseline folders retain the original public logs. The Blender baseline has a partial event history and separate diagnostics. Each new assisted run includes a filtered timeline of the primary session and a message index. The new exports omit message bodies, command contents and local paths.
+
+Compare the SHA-256 of each extracted `events.jsonl` with `public_events_sha256`. Use `source_sha256` for original PNGs and `webp_sha256` for full-size WebP files. Where available, `events_sha256` identifies the private recording.
 
 ## Recording future runs
 
@@ -34,4 +44,4 @@ Each command starts a Codex session with workspace write access and archives tha
 
 The private `local/capture/` folder stores the exact thread and turn requests, their responses, native thread, turn and item notifications, and a separate readable transcript. The recorder skips standalone reasoning events and unrelated account and setup traffic. Only the primary turn can finish the recording. Keep these files private. They can contain commands, paths and sensitive output. Review and redact any extracts before sharing.
 
-With both private recordings available, run `python3 verify_pair.py RUN`. It checks for matching sandbox settings, verifies the saved request and response for each thread and requires exactly one matching user message and a completed primary turn. The printed hashes identify the recorded files. They do not prove which software generated a picture. The Blender station run has [its own verifier](blender/2026-12-25-station/verify.py).
+With both private recordings available, run `python3 verify_pair.py RUN`. It checks for matching sandbox settings, verifies the saved request and response for each thread and requires exactly one matching user message and a completed primary turn. The printed hashes identify the recorded files. They do not prove which software generated a picture.

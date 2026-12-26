@@ -2,8 +2,10 @@
   "prompt": "Use Three.js to model a realistic working harbor on an overcast morning with an iron mooring bollard, coiled rope and a fishing boat beyond the wet quay, using only 3D geometry and procedural materials.",
   "model": "gpt-6.3-astra",
   "effort": "low",
+  "engine": "Three.js",
   "runs": {
     "without-realistic": {
+      "session_date": "2026-12-25",
       "inputs": [
         "text"
       ],
@@ -43,22 +45,25 @@
           900
         ],
         "entry_sha256": "adfcd065feb4633a0d4d01850c61d01654978939cd15e6fb98a97bcc7a5191c6"
-      }
+      },
+      "public_events_sha256": "6668cc8514fb2a1fd571cee72257d5e177df75e0af22c9d0ae6193a59a9abb5b"
     },
     "with-realistic": {
+      "session_date": "2026-12-26",
       "inputs": [
         "text",
         "skill"
       ],
-      "skill_revision": "dceffe2b355b185a0815411f326a934330324655",
+      "skill_revision": "a1198f717dba92c457869e64482e3efdc54776f1",
       "status": "completed",
-      "source_sha256": "64e3f78353ea66cc75332ffb5f157f1a07cf5812e18cd35967ff19d4c1a166c3",
+      "source_sha256": "33e0edf559ffa0d0e4dfa68f37d11dbadb0c6f2704c06a65342ce9d595355394",
       "size": [
         1440,
         900
       ],
-      "webp_sha256": "117567ec1c88b5d3b0581e9cf57550930b163b29afae07f6a399f646ed6a4624",
-      "events_sha256": "79d75be2a695ff6af7b4dd7e12cf5be735f6f7934d32a20fc8373866884c1151",
+      "events_sha256": "f00009f33277772c637a61bf911f732c26e1302e205fc8c261a46b70c9c227ae",
+      "public_events_sha256": "4e24b2b758289ef7b9050f52bf89c1c297090f5b7dd978f7f510b2062d1ab5fe",
+      "webp_sha256": "51fd1d095b6058cccc32c9b11e43b87a1422ca893190b1e29364a91c8a49a31d",
       "capture": {
         "device": "ANGLE (NVIDIA Corporation, NVIDIA GB10/PCIe, OpenGL 4.5.0)",
         "buffer": [
@@ -85,9 +90,8 @@
           1440,
           900
         ],
-        "entry_sha256": "a1e130b6896673c41da7aac89f46ecd9d579bbba48b5d037f6543d1722146ad4"
+        "entry_sha256": "f221d01af65ec8ba03c48645b50c13041c80f2fe5e02fbe22f1b52157f278600"
       }
     }
-  },
-  "recaptured_on": "2026-12-26"
+  }
 }

@@ -1,0 +1,38 @@
+{
+  "prompt": "Use Blender to photograph a vast 1930s railway station at sunrise. Steam drifts above a locomotive under a glass roof. A brass clock reads 6:18. Two worn suitcases sit on the wet platform between the trains.",
+  "model": "gpt-6.3-astra",
+  "effort": "low",
+  "engine": "Blender 4.0.2",
+  "runs": {
+    "without-realistic": {
+      "session_date": "2026-12-25",
+      "inputs": [
+        "text"
+      ],
+      "skill_revision": null,
+      "status": "completed",
+      "source_sha256": "d49f5c765d02cafec9836f7a901075e0fe669ff752e68de9a3d9f2921b81fdb6",
+      "size": [
+        1500,
+        900
+      ],
+      "public_events_sha256": "df80731c0397f1c8295602d7bd27541bc21879d4e84efff91a642b966c7ebcdd"
+    },
+    "with-realistic": {
+      "session_date": "2026-12-26",
+      "inputs": [
+        "text",
+        "skill"
+      ],
+      "skill_revision": "41a22bc6e2dbd5d8e9b89441ca13f639db0ee38b",
+      "status": "completed",
+      "source_sha256": "8c06493f8795cc9896e55d77435dff3d2498ae30c8f1cfc4e3d186374e0377bf",
+      "size": [
+        1600,
+        940
+      ],
+      "events_sha256": "b91aac768f910080a992d3118f1583a84a5c43347dc032abd7bb2a413c5c563a",
+      "public_events_sha256": "8752c64ba78d0d50daa2b21da1e69739b69a680ccb74ac4ef31b0b14dfc4872b"
+    }
+  }
+}

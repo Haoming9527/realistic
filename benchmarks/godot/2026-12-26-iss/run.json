@@ -3,9 +3,9 @@
   "model": "gpt-6.3-astra",
   "effort": "low",
   "engine": "Godot 4.5.1",
-  "platform": "Linux ARM64",
   "runs": {
     "without-realistic": {
+      "session_date": "2026-12-25",
       "inputs": [
         "text"
       ],
@@ -27,26 +27,21 @@
       "public_events_sha256": "e157d7e2daac98316a081e7253c017bacb8a1a641040295d5b3282fef0a1712d"
     },
     "with-realistic": {
+      "session_date": "2026-12-26",
       "inputs": [
         "text",
         "skill"
       ],
-      "skill_revision": "052dceec254b70627e027e2f9cf49352f841f0d9",
+      "skill_revision": "41a22bc6e2dbd5d8e9b89441ca13f639db0ee38b",
       "status": "completed",
+      "source_sha256": "170090961bf3c8b558a48ca96505db756b5efed26a1491c78183393c0c974de6",
       "size": [
         1280,
         720
       ],
-      "renderer": "Godot Compatibility, OpenGL, Mesa llvmpipe",
-      "viewport_size": [
-        2560,
-        1440
-      ],
-      "downsampling": "Godot Lanczos",
-      "source_sha256": "124691cabad76d743c786389e2ae31cda7419aa6ba8f087dbbab449a26ba048a",
-      "webp_sha256": "7c1ac9fe1b76269626964ff9ae4173a3fe280dd24d691f1f1d877e23a5a66ce1",
-      "events_sha256": "00b1fc5af211a4d00b674983ac1ad5f4611a76df76c7e9eb679110af13d22ebc",
-      "public_events_sha256": "9f61156275d4e3587f003777da64d42a64963c0cece9e07c3c6c0fe0ce0c786f"
+      "events_sha256": "57ab85c04fa8c78de256c0a877809604d8d7e708abee84f7cf615bb8b297dacb",
+      "public_events_sha256": "505b03cab6476d65064ef55de2c6b2d6d5687964eed3ec642a69b0f6e281db3a",
+      "webp_sha256": "421f58821637c0986d1e4e805b1ae4ec3e08469f11be91c3517ed9e76e00b9c7"
     }
   }
 }

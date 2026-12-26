@@ -3,17 +3,9 @@
   "model": "gpt-6.3-astra",
   "effort": "low",
   "engine": "Unreal Engine 5.8.4",
-  "platform": "Linux ARM64",
-  "engine_revision": "779e5a70a54444dbb360ccd2e0cb6836a7e2cb2f",
-  "editor_sha256": "a3fd3cba41ebddfd13f74911a977479611cf887f5d458cab6b2e2e426a52e6c4",
-  "starter_files": {
-    "bin/UnrealEditor": "044e8387ff70821728b5ce9f2eef3e20cbfdaed2e01b544f85928ceeb6524fba",
-    "bin/UnrealEditor-Cmd": "044e8387ff70821728b5ce9f2eef3e20cbfdaed2e01b544f85928ceeb6524fba",
-    "scene/Config/DefaultEngine.ini": "51c088b91f76488e3cecac120cc18961e6a725e90ecf3bc0217c3a1a44024fe7",
-    "scene/Scene.uproject": "58ca807d6d883a921f4781cf90d63693e3934cbb2c116e54e6d2be1a8c140e37"
-  },
   "runs": {
     "without-realistic": {
+      "session_date": "2026-12-25",
       "inputs": [
         "text"
       ],
@@ -36,26 +28,21 @@
       "level_sha256": "2311e6b5afbd9b91dc05fc84e7482599134164895be49b3e2f28803fc31126f9"
     },
     "with-realistic": {
+      "session_date": "2026-12-26",
       "inputs": [
         "text",
         "skill"
       ],
-      "skill_revision": "6dd674b70b64fbc12ca9ae1081cc297c5274e683",
+      "skill_revision": "a1198f717dba92c457869e64482e3efdc54776f1",
       "status": "completed",
+      "source_sha256": "70f827906d91e20a2e32d8d565e370366d7d0306a00bb7cee76ca5dd3328ab7b",
       "size": [
         1280,
         720
       ],
-      "renderer": "Native Unreal Editor viewport, Vulkan llvmpipe",
-      "source_sha256": "224243e3958a2ae9faac07afe2462ed06170762782a6000f70874e9ba8300db7",
-      "webp_sha256": "deb11b4da6af202739a7275e3124144662b91bfa068e1b72f9688f6f69d9f70a",
-      "events_sha256": "4c9bca52d7f771dcfb32d499408594d408d21f8a84803eb221a5f446ec2a6408",
-      "public_events_sha256": "052e5c2a5c763db4346431c7261c221cb59ddb70d001ddb4249af18889b12177",
-      "post_run_mcp_check": {
-        "method": "Rebuilt the transient scene from the delivered scripts with capture disabled",
-        "tool": "EditorToolset.EditorAppToolset.GetVisibleActors",
-        "visible_dynamic_mesh_actors": 13
-      }
+      "events_sha256": "2b99523b67c9e5aae849251bbbef459976136620cd825a8fa1ecd9b0ca90fc8c",
+      "public_events_sha256": "da2d67608fa164ba113280c83dffeb0bd5f19943fcd8a3c48ccf4022a13b911f",
+      "webp_sha256": "7a6267ea8c7f9828d5f698fb136927fb4275a872c6ded51d7d6de86e7ad33352"
     }
   }
 }

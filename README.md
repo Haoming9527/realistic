@@ -45,7 +45,7 @@ A window reflection painted onto a glazed jug can look convincing in a still. Wa
 
 ## Benchmarks
 
-Same prompt, same model. Only the right side uses Realistic. Start with the railway station. Look at the steam above the engine, the light inside the carriage and the reflections on the wet platform.
+Each pair uses the same one-line prompt and GPT-6.3 Astra Low. Only the right side uses Realistic.
 
 <table>
   <thead>
@@ -57,7 +57,7 @@ Same prompt, same model. Only the right side uses Realistic. Start with the rail
   <tbody>
     <tr>
       <td align="center"><a href="https://haoming9527.github.io/realistic/#demo"><img src="web/media/without.png" width="640" alt="Steam train beside a green carriage at sunrise"></a></td>
-      <td align="center"><a href="https://haoming9527.github.io/realistic/#demo"><img src="web/media/with.png" width="640" alt="Steam over the locomotive, red carriage and wet platform"></a></td>
+      <td align="center"><a href="https://haoming9527.github.io/realistic/#demo"><img src="web/media/with.png" width="640" alt="Two cases beneath a brass clock beside a train, with steam backlit by the sunrise"></a></td>
     </tr>
     <tr>
       <td align="center"><a href="https://haoming9527.github.io/realistic/#demo"><strong>The 6:18 departure ↗</strong></a></td>
@@ -65,7 +65,7 @@ Same prompt, same model. Only the right side uses Realistic. Start with the rail
     </tr>
     <tr>
       <td align="center"><a href="https://haoming9527.github.io/realistic/#pier"><img src="web/media/gallery/pier-v2/without.webp" width="640" alt="Turquoise boat behind a mooring bollard"></a></td>
-      <td align="center"><a href="https://haoming9527.github.io/realistic/#pier"><img src="web/media/gallery/pier-v2/with.webp" width="640" alt="Orange floats on a blue boat beyond a wet quay"></a></td>
+      <td align="center"><a href="https://haoming9527.github.io/realistic/#pier"><img src="web/media/gallery/pier-v2/with.webp" width="640" alt="A wet quay with a rusted bollard and rope coil facing a dark blue fishing boat"></a></td>
     </tr>
     <tr>
       <td align="center"><a href="https://haoming9527.github.io/realistic/#pier"><strong>Harbor ↗</strong></a></td>
@@ -73,7 +73,7 @@ Same prompt, same model. Only the right side uses Realistic. Start with the rail
     </tr>
     <tr>
       <td align="center"><a href="https://haoming9527.github.io/realistic/#hangar"><img src="web/media/gallery/night-shift/without.webp" width="640" alt="Boeing 747-400 beside service platforms"></a></td>
-      <td align="center"><a href="https://haoming9527.github.io/realistic/#hangar"><img src="web/media/gallery/night-shift/with.webp" width="640" alt="Amber work lamps inside the open engine cowling"></a></td>
+      <td align="center"><a href="https://haoming9527.github.io/realistic/#hangar"><img src="web/media/gallery/night-shift/with.webp" width="640" alt="A 747 behind maintenance stairs with the engine fan and pipework lit by amber work lights"></a></td>
     </tr>
     <tr>
       <td align="center"><a href="https://haoming9527.github.io/realistic/#hangar"><strong>Night Shift ↗</strong></a></td>
@@ -81,7 +81,7 @@ Same prompt, same model. Only the right side uses Realistic. Start with the rail
     </tr>
     <tr>
       <td align="center"><a href="https://haoming9527.github.io/realistic/#iss"><img src="web/media/gallery/iss/without.webp" width="640" alt="International Space Station with golden solar arrays above Earth’s blue horizon"></a></td>
-      <td align="center"><a href="https://haoming9527.github.io/realistic/#iss"><img src="web/media/gallery/iss/with.webp" width="640" alt="Sunrise behind the ISS with the truss casting shadows across the solar arrays"></a></td>
+      <td align="center"><a href="https://haoming9527.github.io/realistic/#iss"><img src="web/media/gallery/iss/with.webp" width="640" alt="A docking port faces the viewer between golden solar arrays above swirling clouds"></a></td>
     </tr>
     <tr>
       <td align="center"><a href="https://haoming9527.github.io/realistic/#iss"><strong>ISS at sunrise ↗</strong></a></td>

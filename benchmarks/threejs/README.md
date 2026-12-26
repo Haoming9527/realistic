@@ -1,6 +1,6 @@
 # Three.js
 
-[Harbor](2026-12-25-pier-v2/)
+[Harbor](2026-12-26-pier/)
 
 The gallery compares opening views. For a walk test, use the same one-line request in two fresh sessions. Record the browser, device, viewport and render resolution. Compare a starting view, a close approach and a look back along the same route. Check movement, collisions and reflections in the running scenes.
 

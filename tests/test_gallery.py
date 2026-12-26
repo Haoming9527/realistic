@@ -10,7 +10,33 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 SITE = Path(__file__).resolve().parents[1] / "web"
+BENCHMARKS = SITE.parent / "benchmarks"
 URL = "https://example.invalid/realistic/"
+DATE = "2026-12-26"
+CACHE_VERSION = "?v=20261226"
+SKILL_REVISION = "41a22bc6e2dbd5d8e9b89441ca13f639db0ee38b"
+REVIEW_REVISION = "a1198f717dba92c457869e64482e3efdc54776f1"
+SIDES = ("without-realistic", "with-realistic")
+SCENES = {
+    "pier": ("threejs", "pier", "Harbor", "Three.js"),
+    "demo": ("blender", "station", "Departure", "Blender"),
+    "hangar": ("unreal", "night-shift", "Night Shift", "Unreal Engine"),
+    "iss": ("godot", "iss", "ISS", "Godot 4.5"),
+}
+# Published baseline files at 41a22bc6, independent of the new run records.
+BASELINE_SHA256 = {
+    "pier": "6e4059d6e21e36a14ba8334a763a5c195131ec3f8e1f3bcdccab2b974aa2a01d",
+    "station": "d49f5c765d02cafec9836f7a901075e0fe669ff752e68de9a3d9f2921b81fdb6",
+    "night-shift": "f9b632200de95b37c1ed1b4d3b33b1a6a49280c92bd04980812cc7600dcc3592",
+    "iss": "7027653682b06d9f340d6f1a4fd039c5afe3237463c9b6eb428a62c03fa14de3",
+}
+
+
+def media_paths(label):
+    if label == "station":
+        return "media/without.png", "media/with.png", "media/gallery/station-thumb.webp"
+    directory = "pier-v2" if label == "pier" else label
+    return tuple(f"media/gallery/{directory}/{name}.webp" for name in ("without", "with", "thumb"))
 
 
 def serve(route):
@@ -26,10 +52,10 @@ def serve(route):
 
 class PublishedBenchmarks(unittest.TestCase):
     def test_harbor_fills_the_same_viewport(self):
-        record = SITE.parent / "benchmarks/threejs/2026-12-25-pier-v2/run.json"
+        record = BENCHMARKS / f"threejs/{DATE}-pier/run.json"
         runs = json.loads(record.read_text(encoding="utf-8"))["runs"]
         size = runs["without-realistic"]["size"]
-        for side in ("without-realistic", "with-realistic"):
+        for side in SIDES:
             with self.subTest(side=side):
                 run = runs[side]
                 capture = run["capture"]
@@ -39,21 +65,72 @@ class PublishedBenchmarks(unittest.TestCase):
                 for field in ("buffer", "css_viewport", "canvas_size"):
                     self.assertEqual(capture[field], size, field)
 
+    def test_run_records_match_published_images(self):
+        for engine, label, *_ in SCENES.values():
+            with self.subTest(scene=label):
+                folder = BENCHMARKS / engine / f"{DATE}-{label}"
+                record = json.loads((folder / "run.json").read_text(encoding="utf-8"))
+                prompt = (folder / "prompt.txt").read_text(encoding="utf-8").strip()
+                self.assertEqual(record["prompt"], prompt)
+                self.assertEqual((record["model"], record["effort"]), ("gpt-6.3-astra", "low"))
+                self.assertEqual(set(record["runs"]), set(SIDES))
+                baseline, assisted_image, _ = media_paths(label)
+                for side, path in zip(SIDES, (baseline, assisted_image)):
+                    with self.subTest(side=side):
+                        run = record["runs"][side]
+                        assisted = side == "with-realistic"
+                        self.assertEqual(run["inputs"], ["text", "skill"] if assisted else ["text"])
+                        revision = REVIEW_REVISION if label in ("pier", "night-shift") else SKILL_REVISION
+                        self.assertEqual(run["skill_revision"], revision if assisted else None)
+                        self.assertEqual(run["session_date"], DATE if assisted else "2026-12-25")
+                        self.assertEqual(run["status"], "completed")
+                        for key in ("source_sha256", "public_events_sha256"):
+                            self.assertRegex(run[key], r"^[0-9a-f]{64}$")
+                        if label == "station" and not assisted:
+                            self.assertIsNone(run.get("events_sha256"))
+                        else:
+                            self.assertRegex(run["events_sha256"], r"^[0-9a-f]{64}$")
+                        data = (SITE / path).read_bytes()
+                        digest = hashlib.sha256(data).hexdigest()
+                        if not assisted:
+                            self.assertEqual(digest, BASELINE_SHA256[label])
+                        if label == "station":
+                            self.assertTrue(data.startswith(b"\x89PNG\r\n\x1a\n"))
+                            self.assertNotIn("webp_sha256", run)
+                            self.assertEqual(digest, run["source_sha256"])
+                        else:
+                            self.assertEqual(data[8:16], b"WEBPVP8L")  # Lossless WebP
+                            self.assertEqual(digest, run["webp_sha256"])
+
+    def test_readmes_use_unversioned_gallery_paths(self):
+        for filename in ("README.md", "README_zh-CN.md"):
+            text = (SITE.parent / filename).read_text(encoding="utf-8")
+            for scene, (_, label, _, _) in SCENES.items():
+                with self.subTest(readme=filename, scene=scene):
+                    images = re.findall(rf'href="[^"]+/#{scene}"><img src="web/([^"]+)"', text)
+                    self.assertEqual(images, list(media_paths(label)[:2]))
+
     def test_only_gallery_runs_are_published(self):
         script = (SITE / "page.js").read_text(encoding="utf-8")
         records = set(re.findall(r'record: "([^"]+)"', script))
-        self.assertEqual(len(records), 4)
-        directory = SITE.parent / "benchmarks"
+        self.assertEqual(
+            records, {f"{engine}/{DATE}-{label}" for engine, label, *_ in SCENES.values()}
+        )
         for filename in ("prompt.txt", "run.json"):
-            paths = directory.glob(f"*/*/{filename}")
+            paths = BENCHMARKS.glob(f"*/*/{filename}")
             self.assertEqual(
-                {p.parent.relative_to(directory).as_posix() for p in paths}, records
+                {p.parent.relative_to(BENCHMARKS).as_posix() for p in paths}, records
             )
         html = (SITE / "index.html").read_text(encoding="utf-8")
-        images = set(re.findall(r'media/gallery/[\w./-]+\.webp', script + html))
+        images = set(re.findall(r'"(media/(?:gallery/|with(?:out)?\.png)[^"]*)"', script + html))
+        expected_images = set()
+        for _, label, _, _ in SCENES.values():
+            baseline, assisted, thumb = media_paths(label)
+            expected_images.update((baseline, assisted + CACHE_VERSION, thumb + CACHE_VERSION))
+        self.assertEqual(images, expected_images)
         self.assertEqual(
             {p.relative_to(SITE).as_posix() for p in (SITE / "media/gallery").rglob("*.webp")},
-            images,
+            {urlsplit(src).path for src in images if src.startswith("media/gallery/")},
         )
 
 
@@ -350,64 +427,44 @@ class Gallery(unittest.TestCase):
             page.wait_for_function("!document.querySelector('#pair').hasAttribute('aria-busy')")
             page.evaluate("Promise.all([...document.querySelectorAll('#frames img')].map(i=>i.decode()))")
             files = page.locator("#frames img").evaluate_all("imgs=>imgs.map(i=>i.src)")
-            self.assertEqual(len(files), 2)
             self.assertEqual(page.locator(".extra > *").count(), 1)
             self.assertTrue(page.get_by_role("link", name="Benchmark details", exact=True).is_visible())
-            engine = {"demo": "blender", "iss": "godot", "hangar": "unreal"}.get(scene, "threejs")
-            expected_label = {"blender": "Blender", "godot": "Godot 4.5", "threejs": "Three.js", "unreal": "Unreal Engine"}
-            self.assertEqual(page.locator("#engine").text_content(), expected_label[engine])
-            label = {"demo": "station", "hangar": "night-shift", "pier": "pier-v2"}.get(scene, scene)
-            record = f"benchmarks/{engine}/2026-12-25-{label}"
+            engine, label, title, engine_label = SCENES[scene]
+            self.assertEqual(page.locator("#engine").text_content(), engine_label)
+            self.assertEqual(page.locator("#pair-title").text_content(), title)
+            record = f"{engine}/{DATE}-{label}"
             self.assertEqual(
                 page.locator(".extra > a").get_attribute("href"),
-                "https://github.com/Haoming9527/realistic/tree/main/" + record,
+                "https://github.com/Haoming9527/realistic/tree/main/benchmarks/" + record,
             )
-            folder = SITE.parent / record
+            folder = BENCHMARKS / record
             text = (folder / "prompt.txt").read_text(encoding="utf-8").strip()
             self.assertEqual(page.locator("#shared").inner_text(), text)
-            if scene in ("hangar", "iss"):
-                if scene == "hangar":
-                    self.assertEqual(page.locator("#pair-title").text_content(), "Night Shift")
-                    self.assertIn("Boeing 747-400", text)
-                    self.assertIn("direct 1280 × 720 capture of the native 3D viewport", text)
-                else:
-                    self.assertEqual(page.locator("#pair-title").text_content(), "ISS")
-                    self.assertIn("International Space Station", text)
-                    self.assertIn("International Space Station", page.locator("#status").text_content())
-                path = f"media/gallery/{label}/"
-                self.assertEqual(files, [URL + path + name for name in ("without.webp", "with.webp")])
-                self.assertEqual(
-                    page.locator(f'[data-scene="{scene}"] img').get_attribute("src"),
-                    path + "thumb.webp",
-                )
+            if scene == "hangar":
+                self.assertIn("Boeing 747-400", text)
+                self.assertIn("direct 1280 × 720 capture of the native 3D viewport", text)
+            elif scene == "iss":
+                self.assertIn("International Space Station", text)
+                self.assertIn("International Space Station", page.locator("#status").text_content())
+            baseline, assisted, thumb = media_paths(label)
+            self.assertEqual(files, [URL + baseline, URL + assisted + CACHE_VERSION])
+            self.assertEqual(
+                page.locator(f'[data-scene="{scene}"] img').get_attribute("src"),
+                thumb + CACHE_VERSION,
+            )
             self.assertEqual(page.locator("#test-type").inner_text().upper(), "GPT-6.3 ASTRA LOW")
-            if scene == "pier":
+            runs = json.loads((folder / "run.json").read_text(encoding="utf-8"))["runs"]
+            sizes = page.locator("#frames img").evaluate_all(
+                "imgs => imgs.map(img => [img.naturalWidth, img.naturalHeight])"
+            )
+            self.assertEqual(sizes, [runs[side]["size"] for side in SIDES])
+            self.assertTrue(page.locator("#frames img").evaluate_all(
+                "imgs => imgs.every(img => getComputedStyle(img).objectFit === 'contain')"
+            ))
+            if sizes[0] == sizes[1]:
+                w, h = sizes[0]
                 frame = page.locator("#frames").bounding_box()
-                sizes = page.locator("#frames img").evaluate_all(
-                    "imgs => imgs.map(img => [img.naturalWidth, img.naturalHeight])"
-                )
-                self.assertEqual(sizes, [[1440, 900], [1440, 900]])
-                self.assertAlmostEqual(frame["height"], frame["width"] * 900 / 1440, delta=1)
-            for side, url in zip(("without-realistic", "with-realistic"), files):
-                image = SITE / urlsplit(url.removeprefix(URL)).path
-                if scene == "demo":
-                    item = json.loads((folder / side / "input.json").read_text(encoding="utf-8"))
-                    self.assertEqual(item["input"][0]["text"], text)
-                    self.assertEqual(
-                        image.read_bytes(),
-                        next((folder / side).glob("*.png")).read_bytes(),
-                    )
-                else:
-                    item = json.loads((folder / "run.json").read_text(encoding="utf-8"))
-                    self.assertEqual(item["prompt"], text)
-                    arm = item["runs"][side]
-                    expected_hash = arm["webp_sha256"]
-                    self.assertEqual(hashlib.sha256(image.read_bytes()).hexdigest(), expected_hash)
-                    self.assertEqual(
-                        arm["inputs"],
-                        ["text"] if side == "without-realistic" else ["text", "skill"],
-                    )
-                self.assertEqual((item["model"], item["effort"]), ("gpt-6.3-astra", "low"))
+                self.assertAlmostEqual(frame["height"], frame["width"] * h / w, delta=1)
             self.assertEqual(page.locator(".models").count(), 0)
             self.assertEqual(page.locator('a[href*="/releases/"]').count(), 0)
             release = "https://github.com/Haoming9527/realistic/releases/download/logs-v1/logs.zip"
@@ -418,7 +475,7 @@ class Gallery(unittest.TestCase):
         check("iss")  # Old #orbit links open the ISS comparison.
         scenes = page.locator("[data-scene]").evaluate_all("tabs => tabs.map(t=>t.dataset.scene)")
         self.assertEqual(len(scenes), len(set(scenes)))
-        self.assertEqual(scenes, ["pier", "demo", "hangar", "iss"])
+        self.assertEqual(scenes, list(SCENES))
         for scene in scenes:
             page.locator(f'[data-scene="{scene}"]').click()
             self.assertEqual(page.url, URL + "#" + scene)
