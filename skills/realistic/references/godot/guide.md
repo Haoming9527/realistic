@@ -1,6 +1,21 @@
 # Build and check a Godot scene
 
-Use the project's renderer and import settings. Save the source scene, scripts, textures and import overrides together with `project.godot`. Work on a copy for material or camera comparisons. The helpers target Godot 4.5 and were exercised with Compatibility. Test the selected renderer on the deployment device.
+Use the project's renderer and import settings. Save the source scene, scripts, textures and import overrides together with `project.godot`. Work on a copy for material or camera comparisons. The helpers target Godot 4.5. Test the selected renderer on the deployment device.
+
+## Choose a check for the view
+
+Start with the first visible failure. Use the existing scene where possible. To use a `Kit` function, copy [kit.gd](../../scripts/godot/kit.gd) into the project and preload it as `Kit` at its actual path. The examples use `res://kit.gd`.
+
+| What you see | What to use | What to verify |
+| --- | --- | --- |
+| A joint floats or a part looks out of scale | Export live MeshInstance3D bounds with [scene_bounds.gd](../scene/geometry-check.md#godot-4). Check MultiMesh instances and shader displacement separately. | Inspect contact at the same pose. Bounds can overlap across a real gap. Preserve intentional clearance. |
+| A surface looks flat under moving light | Use `Kit.surface` for imported UV maps or `Kit.finish` for local triplanar microdetail. Model edges that change the outline. | Highlights should move while marks stay attached. Keep smooth areas smooth. |
+| A lit region has no clear source | For a new sky and sun use `Kit.daylight`. For a focused fixture use `Kit.spot`. Trace the path through off-camera blockers. | Enable the source for a `lighting` check or add a blocker for `shadow`. Preserve sheltered contrast. |
+| Shadows lack reflected color | For fixed contributors bake LightmapGI in the editor. Keep changing light out of the static bake. | For `bounce`, change a hidden lit surface from blue to red and rebake. Check that shade picks up the color without moving the direct shadow. |
+| A polished surface misses its surroundings | Test probe support below before adding `Kit.room_probe` to a static box-shaped space. It captures once. A moving mirror needs a view-dependent solution. | Check the reflected landmark from the intended views. For a controlled `reflection` test, lock the camera, move the bright feature and refresh the capture. |
+| A boundary flashes during motion | Replay a small crossing in both directions using [matched viewport captures](#capture-the-actual-viewport). | For `continuity`, compare against equal steps on one side. Keep genuine parallax. |
+
+For the named pixel checks, use [validate_scene.py with an explicit plan](../scene/validation.md). Use matched SDR images, fixed exposure and an unaffected control patch for lighting and reflection tests. During film review, skip separate fixtures and extra captures. Inspect the active settings and locked stills. Report unverified support.
 
 ## Check the engine before building
 
@@ -16,12 +31,11 @@ The test puts a red panel behind the camera and measures its reflection in a sph
 
 ## Start with the surfaces the camera will resolve
 
-For a new scene copy [kit.gd](../../scripts/godot/kit.gd) into the project. The examples load `res://kit.gd`. Adjust the path to match your layout. Start with the feature that defines the subject in the intended view, such as a contour, material transition or load-bearing joint. Preserve supplied maps, rigging and transforms.
+Preserve supplied maps, rigging and transforms. For new procedural meshes, set dimensions in the mesh and leave node scale at one. Model bevels, recesses and joints where the reference shows a change in contour, highlight or shadow.
 
-- **Light.** Trace a visible lighting cue back to its source. For backlighting, check what illuminates the camera-facing side. Include off-camera geometry where it blocks, reflects or redirects light. If a bake is unavailable, limit any simulated bounce to surfaces the light can reach.
-- **Shape.** For new procedural meshes, set dimensions in the mesh and leave node scale at one. Model bevels, recesses and joints where the reference shows a change in contour, highlight or shadow. Keep important connections readable when choosing a view.
-- **Material.** Match finish and pattern direction to the subject. If a broad wear track crosses fine scratches, use a mask or separate surface for the track. Give reflective materials the surroundings they should show. Leave smooth surfaces smooth.
-- **Scale.** Under perspective, a feature of height h parallel to the image plane at depth d occupies roughly h × viewport height / (2 × d × tan(vertical FOV / 2)) pixels. Filter subpixel patterns. Spend geometry on resolved contours, contacts and gaps.
+Under perspective, a feature of height h parallel to the image plane at depth d occupies roughly h × viewport height / (2 × d × tan(vertical FOV / 2)) pixels. Filter subpixel patterns. Spend geometry on resolved contours, contacts and gaps.
+
+For mapped surfaces use `Kit.surface(tint, roughness, metalness, repeat_uv, color_map, rough_map, normal_map)`. Supply imported Texture2D resources, linear roughness in red and an OpenGL tangent-space normal map. Match the UV repeat count to the physical sample size. Assign the material to the intended surface. A material override replaces every surface of one mesh instance.
 
 ### Replace a flat primitive
 
@@ -43,7 +57,7 @@ func _ready() -> void:
 
 `finish(tint, rough, metal, pitch_m, variation, relief, pattern_seed)` builds seamless mipmapped roughness and normal textures. A longer tile axis stretches the pattern in that local direction. Use near-equal axes for isotropic grain. Variation is the maximum roughness offset. Relief controls normal strength without changing the silhouette. Supply actual maps for identifiable grain, lettering and large marks.
 
-For a static box-shaped interior with probe support, call `Kit.room_probe(self, room_center, room_size)` after building the surroundings. Use a world-space center in free space, dimensions aligned to the parent axes and a parent at unit scale. Check a reflected landmark against its actual location. If the renderer lacks probe support, choose a suitable environment or supported reflection technique. Keep highlights out of the base color.
+Call `Kit.room_probe(self, room_center, room_size)` after building the surroundings. Use a world-space center in free space, dimensions aligned to the parent axes and a parent at unit scale. Keep highlights out of the base color.
 
 ### Build connected structures
 
@@ -86,12 +100,13 @@ func _ready() -> void:
 - `daylight` adds a sky environment with a shadow-casting sun. Its vector points **toward** the sun. Match brightness, shadow direction and scale. Cover the farthest important shadow with the directional shadow distance. Global sky fill can leak into closed spaces. Where necessary, use local lighting or baked bounce.
 - For a focused source, use `Kit.spot(self, source, target, tint, energy, reach_m, half_angle_deg)`. Use global positions and a reach in metres greater than the source-to-target distance. If a housing shapes the beam, match the cone to its opening. The examples assume default light units. In physical-unit projects match the real source specifications.
 - `camera` accepts global eye and target, then focal length and sensor height in millimetres. A 20.25 mm gate height matches a 36 mm wide gate at 16:9. At other aspect ratios check horizontal framing. For a moving view animate the same Camera3D. Keep a reproducible start pose and time.
-- For mapped surfaces use `Kit.surface(tint, roughness, metalness, repeat_uv, color_map, rough_map, normal_map)`. Supply imported Texture2D resources, linear roughness in red and an OpenGL tangent-space normal map. Match the UV repeat count to the physical sample size. Assign the material to the intended surface. A material override replaces every surface of one mesh instance.
 - For baked indirect lighting, give fixed meshes clean second UVs, mark them static for GI, fit a LightmapGI node and bake in the editor. Rebuild after any change to the geometry or baked lighting. Keep direct lighting dynamic where shadows must move and check for doubled energy. Verify the actual renderer's feature support and test reflections across the intended views.
 
 ## Capture the actual viewport
 
-Copy [capture.gd](../../scripts/godot/capture.gd) into the project. Set the viewport and window to the target size. From the project root, import assets and capture the selected packed scene. The examples use `res://main.tscn`, 60 fixed frames per second, six drawn frames and seed 12. Substitute the local executable, project paths, timing and seed. Choose an unused absolute PNG path in an existing directory outside the import tree.
+Copy [capture.gd](../../scripts/godot/capture.gd) into the project. Set the viewport and window to the target size. Choose an unused absolute PNG path in an existing directory outside the import tree. The helper also writes a sibling `.png.json` record.
+
+**Optional capture examples.** From the project root, import assets and capture the selected packed scene. The examples use `res://main.tscn`, 60 fixed frames per second, six drawn frames and seed 12. Substitute the local executable, project paths, timing and seed.
 
 ```sh
 godot --headless --import

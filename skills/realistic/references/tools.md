@@ -2,6 +2,26 @@
 
 Use the relevant commands with the project’s own files and settings. Numerical examples illustrate syntax. Keep tests that create geometry or change lighting in a separate copy. Export `R` as the absolute path to the installed folder containing SKILL.md. Input and output paths are relative to your project unless specified otherwise. Python 3.9+ suffices for planning, receipts, technique lookup, projection and review logs. Image comparisons and media inspection also use local FFmpeg and ffprobe. These tools never install dependencies or contact a service.
 
+## Choose one check
+
+Use [route.py](../scripts/route.py) when you know what the viewer should see but need the first operation for this renderer. The selector reads no scene data. Follow `first` in the indicated guide, inspect the actual result against `verify` and respect `budget`. Guide paths are relative to `R`. Use the [technique index](scene/techniques.md) for effects outside its scope.
+
+Optional examples for a moving receiver in fixed light, an existing film with a missing reflection and a controlled shadow test. Substitute the engine, output and problem. Set `PLAN` to a new file in the project for the last example.
+
+```sh
+python3 "$R/scripts/route.py" threejs interactive bounce --fixed
+python3 "$R/scripts/route.py" unreal film reflection
+python3 "$R/scripts/route.py" godot photo shadow --plan-out "$PLAN"
+```
+
+Use `--plan-out` only with existing [controlled captures](scene/validation.md). It writes a blank manifest for `lighting`, `shadow`, `bounce`, `reflection` or `continuity`. Supply the real paths and limits from repeat measurements. Then run the checker on the completed file.
+
+```sh
+python3 "$R/scripts/validate_scene.py" "$PLAN"
+```
+
+A moving camera cannot substitute for the fixed-camera reflection pair. A two-way continuity test needs four existing captures. If the evidence is unavailable, trace geometry or inspect state changes between poses. Keep diagnostic captures separate from the blind packet and within the user's limits. Restore the original inputs and refresh affected caches after an experiment.
+
 ## Choose an engine
 
 Use the [shared scene schemas](scene/schemas.md) to move a camera pose, daylight direction, material settings or measured geometry between tools.

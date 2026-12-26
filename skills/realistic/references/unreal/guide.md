@@ -2,7 +2,16 @@
 
 Open the `.uproject` with its matching Unreal Editor. Use the project's supported graphics backend and work in a copy of the requested map. Preserve existing art direction, exposure and camera choices unless the brief calls for a change.
 
-The [shot helper](../../scripts/unreal/ue_stage.py) supports offline projection. Its `Rig` uses Editor Python for actors and captures. The native test ran in Unreal Editor 5.8.4 on Linux ARM64 with Vulkan. Check the installed engine's Python stub for version changes. To use the rig, enable the Python Editor Script Plugin and Editor Scripting Utilities in the test project. Open a **Lit**, real-time perspective viewport with a working graphics device. For a packaged experience, implement gameplay and controls in Blueprints or C++.
+Import `Shot` and `Rig` from [ue_stage.py](../../scripts/unreal/ue_stage.py) with the skill's `scripts/unreal` directory on the Python path. `Shot` works offline. `Rig` requires Editor Python. Check the installed editor's Python stub and enable the Python Editor Script Plugin and Editor Scripting Utilities in the test project. Use a **Lit**, real-time perspective viewport for captures. Implement packaged controls in Blueprints or C++.
+
+## Choose the first check
+
+| Problem | Check | Next decision |
+| --- | --- | --- |
+| Scale or spacing looks wrong | Export [actor bounds](../scene/geometry-check.md) and compare a known dimension and a clearance in meters. | If both agree, inspect the camera and lens before resizing assets. |
+| A feature disappears | Use [`shot.project(point)`](#frame-a-native-preview) to test framing. For an in-frame point, use `rig.inspect` to test for a blocker. | Check the image against the trace. When only distant views fail, inspect streaming and detail transitions. |
+| A surface looks flat, leaks light or loses a reflection | [Isolate the light path](#choose-a-lighting-path) at the target device's quality settings. | Check the effective GI and reflection methods separately, including camera and post-process overrides. |
+| A moving view flashes | Cross the boundary both ways with exposure locked and test [`continuity`](../scene/validation.md). | A persistent jump points to geometry, streaming or lighting. If it vanishes, restore adaptation and check exposure recovery on the same route. |
 
 ## Inspect a saved level through MCP
 
@@ -64,10 +73,12 @@ For unattended captures, pass `-ExecutePythonScript="ABSOLUTE_SCRIPT_PATH"` to t
 
 ## Choose a lighting path
 
-For lighting comparisons, use `shot.patch(point, size)` to propose square pixel regions for [validate_scene.py](../../scripts/validate_scene.py). Choose world points on the affected surface and on a stable control. Confirm that each square fits its surface in the actual screenshot. Lock exposure, white balance and streaming state while comparing. Restore the project's settings afterward. If the experience uses eye adaptation, test transitions in both directions.
+Use [validate_scene.py](../scene/validation.md) when matched captures exist or the budget allows a controlled pair. Skip extra captures during film review. Run `--plan` with the behavior below. Fill in the capture paths, tolerances and regions, then run the completed manifest. Use `shot.patch(point, size)` on the receiver and an unaffected control. Check both squares in the actual frame. Lock the camera, exposure, white balance and streaming state, let temporal history settle and restore settings afterward.
 
 - **Daylight.** Keep the project's directional light where supplied. For a new daylight study without one, use `Rig(shot, sun=(azimuth_deg, elevation_deg, lux))`. Derive the angles and intensity from the intended conditions. Azimuth points toward the sun from +X toward +Y. Elevation must be above zero and at most 90 degrees. Supply positive direct normal illuminance in lux. The rig rotates a movable directional light to the incoming rays. Match sky lighting, atmosphere and exposure independently. For a vertical feature on flat ground, its shadow should point away from the sun and measure roughly its height divided by the tangent of the elevation.
-- **Indirect light.** Preserve the project's lighting mode. To test Lumen GI, identify a lit surface that bounces light onto a shaded receiver. Change only the reflecting surface's color in the test copy, allow indirect light to settle and [check the receiver against a control](../scene/experiments.md). At a leak inspect blocker thickness and the Lumen Scene and Surface Cache views before adding fill. For baked levels use nonoverlapping lightmap UVs, rebuild static lighting after moving blockers and check movable objects against the volumetric lightmap.
+- **Direct light.** Use `lighting` to unblock a source or `shadow` to introduce a blocker outside the sampled sightlines. Check light mobility, shadow casting and the source's range if the predicted change is absent.
+- **Indirect light.** Use `bounce` to change a hidden, lit donor from blue to red at similar luminance. A shaded receiver should gain red and lose blue. With Lumen GI let the update propagate. Inspect blocker thickness, Lumen Scene and Surface Cache coverage at leaks. For baked levels, check lightmap UV overlap and rebuild static lighting after changing the donor or static blockers. A camera move alone needs no rebake. Check movable objects against the volumetric lightmap.
+- **Reflections.** For `reflection`, move a bright reflected feature with the camera fixed. Sample its old and new positions on the reflective surface as `receiver` and `arrival`. Projecting the feature itself would measure its direct image. Separately check whether the reflection disappears as the feature leaves the screen. Screen traces can lose it there. Inspect Lumen's off-screen representation when active. Static reflection captures suit fixed surroundings. A moving off-screen subject in a flat mirror may justify a planar reflection if the renderer and frame budget allow it.
 - **Materials.** Import albedo as color, roughness, metalness and occlusion as linear data, and normals as normal maps. Verify channel packing against the source. Check green-channel convention under grazing light. To isolate roughness, increase it on a test instance. The reflected highlight should broaden without changing the pattern of the base color.
 
 ## Review and deliver

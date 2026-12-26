@@ -1,6 +1,32 @@
 # Fast scene setup in Blender
 
-Use [blender_kit.py](../../scripts/blender_kit.py) inside Blender 4+ with Cycles. Choose the calls that fit the brief. For a reference match, solve the camera and check the silhouette before adding texture. For an existing scene, keep the user's lights, camera, exposure and materials unless a repair calls for a change.
+Use [blender_kit.py](../../scripts/blender_kit.py) inside Blender 4+ with Cycles. [Check the project](preflight.md) before choosing a helper. For a reference match, solve the camera and check the silhouette before adding texture. For an existing scene, keep the user's lights, camera, exposure and materials unless a repair calls for a change.
+
+## Follow the missing effect
+
+Pick the first uncertain step. The geometry checks below use the active camera without rendering. Use object name patterns for meshes and the exact light object name for lamps. On a moving shot, [check between the endpoints](staging.md#test-a-moving-camera) with the same evaluated camera motion.
+
+| What you see | First check | Act on the result |
+| --- | --- | --- |
+| Subject hidden or cut off | [blocking.py](blocking.md) `--subject "$SUBJECT"` | Inspect `subject_blockers`. With no confirmed obstacle, check framing, clipping and sampling before moving anything. |
+| Light misses a visible patch | [lightpath.py](lightpath.md) `--receiver "$RECEIVER" --light "$LIGHT"` | If the camera misses the receiver, check visibility first. Separate backfaces and beam aim from occlusion. For partial shade under a broad lamp, compare coverage at a finer `--area-grid` setting. Recheck an area that should stay dark. |
+| Missing reflected shape | [glints.py](glints.md) `--surface "$SURFACE" --light "$LIGHT"` for an area lamp, [sightline.py](sightline.md) `--subject "$SUBJECT" --reflector "$SURFACE"` for a mesh | Check alignment and obstructions before roughness. If only the reflection belongs in view, use `--min-direct 0` with sightline. Open rays still need visible contrast. |
+| Surface detail swims or sparkles | For aligned maps, use [pbr_maps.material](pbr-maps.md) with a named `uv` on moving parts. Reserve world-space `meters` for static surfaces without tangent normals. | For procedural detail, [size the grain](#size-the-grain-for-the-camera) in local units. If a mark falls below a pixel, carry its effect with broader polish variation. Preserve the silhouette. |
+
+Optional command pattern for the geometry checks. Set `R` to the installed skill, `SCENE` to a trusted working copy and `SUBJECT` to the required mesh pattern. Substitute the script and flags from the chosen row. Use `--frame` for a specific time.
+
+```sh
+blender -b --factory-startup --disable-autoexec "$SCENE" --python-exit-code 2 \
+  -P "$R/scripts/blocking.py" -- --subject "$SUBJECT"
+```
+
+## Decide where bounce belongs
+
+For a Cycles still or film, let the integrator trace indirect light. Adding a second copy as a lightmap can wash out contact. For a Three.js handoff, [bake indirect diffuse](bake-indirect.md) on static matte receivers with non-overlapping lightmap UVs. Keep direct light, moving shadows and gloss live. Use [probes](../three/hybrid.md) for moving receivers. Recompute cached light when a contributing source, blocker or surface changes.
+
+When controlled captures are available, use [validate_scene.py](../scene/validation.md) with `--plan bounce`. Fill the manifest with matched views at fixed exposure. After a hidden donor changes from blue to red and lighting updates, a shaded receiver should gain red and lose blue while an isolated control holds steady. Skip this experiment if it needs extra frames outside the preview budget.
+
+The setup examples below are optional. Derive all settings from the shot.
 
 ## An outdoor floor
 

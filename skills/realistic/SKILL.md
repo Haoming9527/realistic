@@ -19,6 +19,20 @@ Start with the matching output guide. Open additional guides only to answer a sp
 
 For requested comparisons, [set fair conditions](references/review/comparison.md) before either run and [mask the results](references/review/regression.md) for scoring.
 
+## Choose the first check
+
+Name the effect the viewer should see, what can change and what must hold. Check the actual renderer and device. Start with the [engine guide](#renderer) if the tool is clear. Otherwise use the [local selector](references/tools.md#choose-one-check) for the first uncertain step. Set `R` to the folder containing this file and substitute the values below.
+
+```sh
+python3 "$R/scripts/route.py" ENGINE OUTPUT ISSUE
+```
+
+- `ENGINE` is `blender`, `threejs`, `godot` or `unreal`. Use `photo`, `film` or `interactive` for `OUTPUT`.
+- Pick one `ISSUE`. For a mismatch use `reference`, `framing` or `contact`. For light reaching a surface use `lighting`, `shadow` or `bounce`. For lost detail, sliding marks or missing highlights use `detail`, `surface` or `reflection`. Use `motion` for timing or movement. For a sudden flash try `continuity` before `exposure`.
+- Add `--fixed` to `bounce` only when the contributing lights, blockers and reflecting surfaces stay fixed. A camera move alone permits a static bake. Keep view-dependent effects live.
+
+Run the suggested check on the actual scene when applicable. If required data or support is missing, use the nearest observable check and report what remains unknown. A plan alone provides no evidence.
+
 ## Build for the intended view
 
 1. **Establish the target.** Inspect supplied material first. If important details remain uncertain, [search for and inspect real photographs](references/scene/reference.md) when permitted and available. Match viewpoint, light and scale. Record the source and what it changed. If access is limited, use local evidence and state assumptions.

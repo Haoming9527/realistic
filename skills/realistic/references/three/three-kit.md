@@ -1,8 +1,31 @@
 # Lighting and surfaces for Three.js
 
-Copy [kit.mjs](../../scripts/three/kit.mjs) beside the application entry point. Pass the project's existing Three.js namespace. The module needs no loader or texture downloads. It targets WebGLRenderer, standard materials, metres, Y up and UV-mapped geometry. Tested with Three.js r180.
+Start with the project's renderer, camera and lighting. Copy only the module needed for the visible problem. The examples below are optional. Use the scene's own measurements, materials and controls.
 
-## TypeScript
+## Choose a test before adding an effect
+
+| What looks wrong | First action | Check the result |
+| --- | --- | --- |
+| A detail disappears in motion | At the failing pose, check [frameSubjects](framing.md) for clipping, then [visibleCoverage](framing.md#measure-what-survives-occlusion) for obstruction. For a thin feature use [inspectJoints](framing.md#check-the-visible-connection) at the actual join. | Check the first hit and the same detail in the browser. Preserve intentional crops. |
+| A shadow vanishes | Run [inspectShadow](framing.md#check-a-missing-shadow) with the directional light, caster and a world point on the receiver. | Check coverage and any masking mesh before increasing map size or adding contact shade. |
+| A finish looks painted on | Use [pbrMaterial](pbr-maps.md) for supplied maps or [surface](#give-each-surface-a-history) for a procedural finish. | Move sideways. Grain should stay attached while highlights travel. |
+| A wet surface reflects only the sky | Use [reflectionPoint](framing.md#place-a-reflection) to check that the reflected sightline crosses the actual patch before adding a [planar pass](puddles.md). | Check the nearby subject from an offset view. Preserve ground shadows. |
+| Camera sway continues against a wall | Call [response.step(linearLuminance, dt, metres)](../camera/adaptation.md#threejs) with elapsed seconds and distance walked **after** collision. For a new level floor, [walk](walk.md) returns this distance from `controls.update(dt)`. Keep existing terrain or physics controls. | Walk into a barrier. Distance should reach zero and sway should settle, even with input held. |
+
+## Decide what can stay baked
+
+- **One fixed sunlit plane colors another.** Pass the donor, receiver, directional sun and opaque blockers to [bakeBounce](bounce.md). Supply diffuse `albedo` for mapped donors. Both planes need their original UVs.
+- **Several surfaces exchange light in a small fixed set.** Use [bakeHybrid](hybrid.md) for directional sunlight or emissive surfaces. Supply diffuse `albedo` for mapped or metallic surfaces. Request maps on rectangular planes with original UVs. For a moving subject, call `gi.sample(actor.getWorldPosition(at), sh)` before drawing with its own `probeMaterial`. Check probe visibility on both sides of a transition. Keep shadows and reflections live.
+- **The set relies on spotlights, point lights or curved receivers.** Neither CPU baker traces those lamp types or writes maps for those shapes. Use the project's baker or [Cycles indirect maps](../blender/bake-indirect.md) on unwrapped static geometry if that handoff is permitted.
+- **A moving source or blocker must change the bounce.** A moving probe sample still reads a fixed field. Exclude changing paths from the bake. Use the project's real-time indirect lighting if available, otherwise report the limitation. Keep both CPU bakers outside the frame loop.
+
+To test diffuse transfer, lock exposure and camera, change only the donor's diffuse color in a test copy and recompute. Check the shaded receiver for a matching tint and protect an unrelated patch. Restore the original and rebuild the bake. For interactive WebGL2, use [browser_check.py](browser-check.md) with the same two or three poses and `--baseline` after a repair. Stay within the agreed capture budget.
+
+## Set up the lighting kit
+
+For a new rig or procedural finish, copy [kit.mjs](../../scripts/three/kit.mjs) beside the application entry point. Pass the project's existing Three.js namespace. The module needs no loader or texture downloads. It targets WebGLRenderer, standard materials, metres, Y up and UV-mapped geometry. Tested with Three.js r180.
+
+### TypeScript
 
 Use the same `.mjs` import in JavaScript and TypeScript. For typed projects copy the matching declaration next to each module, for example [kit.d.mts](../../scripts/three/kit.d.mts) beside `kit.mjs`. Keep the original names. Use the project's matching Three.js types and an ESM-aware resolver such as NodeNext or Bundler. The published helpers already contain executable JavaScript.
 

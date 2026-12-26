@@ -41,7 +41,7 @@ npx skills add Haoming9527/realistic
 
 ## 工作原理
 
-Realistic 将你的描述转化为可编辑的 3D 场景和一组画面检查项。编程智能体使用[适合渲染器的脚本](skills/realistic/references/tools.md)搭建场景、验证效果并修复不自然的细节。
+Realistic 将你的描述转化为可编辑的 3D 场景。智能体可以根据渲染器、输出形式和画面中的问题[选择检查方法](skills/realistic/references/tools.md#choose-one-check)。每条建议都会说明先用哪个工具，以及如何观察结果。
 
 [探索 3D 山景](https://haoming9527.github.io/realistic/#mountains) · [下载地形网格](web/media/mountain.glb) · [重建场景](showcase/mountains/)
 

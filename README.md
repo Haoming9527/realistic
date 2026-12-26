@@ -35,7 +35,7 @@ To target one agent directly, append `--skill realistic -a codex`, `--skill real
 
 ## How it works
 
-Realistic turns your prompt into an editable 3D scene and a set of visual checks. Your coding agent uses [scripts for your renderer](skills/realistic/references/tools.md) to build the scene, test it and fix what looks wrong.
+Realistic turns your prompt into an editable 3D scene. Your agent can [choose a check](skills/realistic/references/tools.md#choose-one-check) based on the renderer, the output and what looks wrong. Each suggestion explains which tool to try first and what to look for in the result.
 
 [Explore the 3D model](https://haoming9527.github.io/realistic/#mountains) · [Download the terrain mesh](web/media/mountain.glb) · [Rebuild the scene](showcase/mountains/)
 
