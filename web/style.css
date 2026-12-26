@@ -19,7 +19,7 @@ svg.sprites{position:absolute;overflow:hidden;visibility:hidden}
 [hidden]{display:none!important}
 :root{--navy:#031d32;--cream:#fff8ea;--gutter:clamp(22px,5.7vw,96px)}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-header,footer,.rule,nav,.brand,.pill,.eyebrow,.quick,.install,.rule span,.rule a,nav a,.detail,.brief>div:first-child,.brief button,.extra{display:flex;align-items:center;gap:.55em}
+header,footer,.rule,nav,.brand,.pill,.eyebrow,.quick,.install,.rule a,nav a,.detail,.brief>div:first-child,.brief button,.extra{display:flex;align-items:center;gap:.55em}
 header,footer,.rule,.brief>div:first-child{justify-content:space-between}
 header{height:clamp(72px,12svh,114px)}
 .brand{font:36px/1 var(--serif);letter-spacing:-.04em;gap:10px}
@@ -32,7 +32,6 @@ a:not(.pill,.brand):hover,.brief button:hover{text-decoration:underline;text-und
 .pill:hover{background:var(--gold)}
 .eyebrow,.rule,.brief>div:first-child>span{font:600 11px/1.4 DM,sans-serif;letter-spacing:.16em;text-transform:uppercase}
 .eyebrow{color:var(--gold);gap:13px}
-.eyebrow svg,.rule span svg{width:17px;height:17px}
 .night,.finish,footer{background:var(--navy);color:var(--cream)}
 .night,.stage,.front,.front .wrap,.journey{position:relative}
 .front{overflow:hidden;height:max(630px,100svh)}
@@ -76,8 +75,7 @@ code{font-family:ui-monospace,'SFMono-Regular',Consolas,monospace}
 .travel .vista img{will-change:transform,opacity}
 .travel .hero-art{will-change:transform}
 .rule{border-bottom:1px solid #0c344343;min-height:52px}
-.rule span{gap:12px}
-.rule span svg,.rule a,.brief button,.detail{color:var(--accent)}
+.rule a,.brief button,.detail{color:var(--accent)}
 #test-type{margin-left:auto;letter-spacing:.09em;font-weight:500}
 .rule a,.detail,.brief button{font:600 14px/1.3 DM,sans-serif;letter-spacing:0;text-transform:none}
 .gallery{display:grid;align-items:center;min-height:100svh;padding-block:32px}
@@ -173,7 +171,6 @@ footer.wrap{width:100%;padding:28px max(var(--gutter),calc(50% - 656px));border-
   .quick,.install{padding:0 12px;gap:11px}
   #shared{font-size:15px}
   .rule{font-size:10px;letter-spacing:.1em}
-  .rule span{gap:6px}
   .rule a{font-size:13px}
   #test-type{font-size:10px;letter-spacing:.04em}
 }
@@ -181,7 +178,7 @@ footer.wrap{width:100%;padding:28px max(var(--gutter),calc(50% - 656px));border-
   :root{--gutter:6vw}
   .front{height:max(700px,100svh)}
   .intro{margin:clamp(15px,4svh,60px) auto 0;text-align:center}
-  .intro .eyebrow{justify-content:center;font-size:10px;letter-spacing:.14em;gap:8px}
+  .intro .eyebrow{justify-content:center;font-size:10px;letter-spacing:.14em}
   h1{font-size:min(16vw,9.5svh,100px);margin:.28em 0}
   .intro .quick{margin:clamp(17px,3svh,26px) auto 0;font-size:clamp(10px,3.34vw,15px);min-height:48px;padding:0 11px;gap:10px}
   .hero-art{left:50%;top:auto;bottom:-4%;translate:-50% 0;width:min(117vw,55svh);mask-image:linear-gradient(transparent,#000 8%,#000 94%,transparent)}
@@ -204,7 +201,6 @@ footer.wrap{width:100%;padding:28px max(var(--gutter),calc(50% - 656px));border-
   .ready .views{padding:7px}
   .views button{min-height:32px;font-size:12px;padding:0 10px}
   .rule{min-height:43px}
-  .demo .rule span svg{display:none}
   .demo .rule{letter-spacing:.04em;gap:2px}
   #test-type{font-size:9px;letter-spacing:0}
   .extra{margin-top:0}
