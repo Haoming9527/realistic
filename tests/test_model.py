@@ -158,17 +158,28 @@ class MountainModel(unittest.TestCase):
                         expect(art.locator(".study-shade")).to_have_css("opacity", "1")
                 lens = art.locator(".study-lens")
                 expect(lens).to_have_css("opacity", "1")
-                position = lens.evaluate("el => getComputedStyle(el).clipPath")
+                position = lens.evaluate("el => getComputedStyle(el).transform")
                 if touch:
                     art.tap(position={"x": 60, "y": 60})
                 else:
                     button.press("ArrowLeft")
-                self.assertNotEqual(lens.evaluate("el => getComputedStyle(el).clipPath"), position)
+                self.assertNotEqual(lens.evaluate("el => getComputedStyle(el).transform"), position)
                 if touch:
                     scroll = page.evaluate("scrollY")
                     drag(page, art.bounding_box(), True, dx=0, dy=.5)
                     self.assertAlmostEqual(page.evaluate("scrollY"), scroll, delta=1)
-                    self.assertGreater(lens.evaluate("el => parseFloat(el.style.getPropertyValue('--y'))"), 70)
+                    bounds = art.bounding_box()
+                    self.assertGreater(lens.bounding_box()["y"] - bounds["y"], bounds["height"] * .55)
+                    # Grab off-center and reverse direction. The pixel beneath
+                    # the fingertip should always appear at the lens center.
+                    for u, v in [(0.52, 0.72), (0.04, 0.09), (0.95, 0.88), (0.43, 0.36)]:
+                        point = (bounds["x"] + u * bounds["width"], bounds["y"] + v * bounds["height"])
+                        touch_gesture(page, [[point]])
+                        ring = lens.bounding_box()
+                        detail = lens.locator("img").bounding_box()
+                        for axis, size, fraction in [("x", "width", u), ("y", "height", v)]:
+                            self.assertAlmostEqual(ring[axis] + ring[size] / 2,
+                                                   detail[axis] + detail[size] * fraction, delta=2)
                     button.tap()
                     expect(art).to_have_css("touch-action", "auto")
                 self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= innerWidth"))

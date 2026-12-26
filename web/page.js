@@ -380,10 +380,15 @@
   };
   let x = .63, y = .6;
   function focusAt(u, v) {
-    x = Math.min(.86, Math.max(.14, u));
-    y = Math.min(.83, Math.max(.17, v));
-    lens.style.setProperty("--x", 100 * x + "%");
-    lens.style.setProperty("--y", 100 * y + "%");
+    x = Math.max(0, Math.min(1, u));
+    y = Math.max(0, Math.min(1, v));
+    // Keep the ring inside the artwork but sample the exact point, even at an edge.
+    const left = Math.max(0, Math.min(.72, x - .14));
+    const top = Math.max(0, Math.min(.664, y - .168));
+    lens.style.transform = `translate3d(${left / .28 * 100}%, ${top / .336 * 100}%, 0)`;
+    if (lens.firstChild) {
+      lens.firstChild.style.transform = `translate3d(${(.14 - 2 * x) * 100}%, ${(.168 - 2 * y) * 100}%, 0) scale(2)`;
+    }
   }
   function select(view) {
     art.dataset.view = view;
@@ -434,26 +439,17 @@
       handledTouch = false;
     });
   }
-  // Let a finger hold the rim without snapping the lens under it.
-  let grip = null;
+  // Use absolute touch coordinates. A rim grab must not leave a persistent
+  // offset when the user reverses direction or starts another swipe.
   function inspect(event) {
     if (art.dataset.view !== "inspect" || !event.isPrimary) return;
+    if (event.type === "pointerdown") art.setPointerCapture(event.pointerId);
     const rect = art.getBoundingClientRect();
-    const u = (event.clientX - rect.left) / rect.width;
-    const v = (event.clientY - rect.top) / rect.height;
-    if (event.type === "pointerdown") {
-      art.setPointerCapture(event.pointerId);
-      const onLens = Math.hypot((u - x) * rect.width, (v - y) * rect.height) <= rect.width * .14;
-      grip = {id: event.pointerId, dx: onLens ? u - x : 0, dy: onLens ? v - y : 0};
-    }
-    if (grip?.id === event.pointerId) focusAt(u - grip.dx, v - grip.dy);
-    else if (!grip && event.pointerType === "mouse") focusAt(u, v);
+    focusAt((event.clientX - rect.left) / rect.width, (event.clientY - rect.top) / rect.height);
   }
-  art.addEventListener("pointerdown", inspect);
-  art.addEventListener("pointermove", inspect);
-  art.addEventListener("lostpointercapture", event => {
-    if (grip?.id === event.pointerId) grip = null;
-  });
+  for (const type of ["pointerdown", "pointermove", "pointerup"]) {
+    art.addEventListener(type, inspect);
+  }
   caption.querySelector('[data-view="inspect"]').addEventListener("keydown", event => {
     if (art.dataset.view !== "inspect") return;
     const step = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1]}[event.key];

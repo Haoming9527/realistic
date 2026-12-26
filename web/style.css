@@ -322,9 +322,10 @@ footer.wrap{width:100%;padding:28px max(var(--gutter),calc(50% - 656px));border-
 .study-art[data-view=mesh] .study-mesh{opacity:1;clip-path:polygon(0 0,53% 0,35% 100%,0 100%)}
 .study-art[data-view=light] .study-shade.loaded,.study-art[data-view=inspect] .study-lens{opacity:1}
 .study-art[data-view=inspect]{cursor:crosshair;touch-action:pinch-zoom}
-.study-lens{overflow:hidden;clip-path:circle(15% at var(--x) var(--y))}
-.study-lens img{transform-origin:var(--x) var(--y);transform:scale(2);background:var(--navy)}
-.study-lens::after{content:"";position:absolute;left:var(--x);top:var(--y);width:27.61%;aspect-ratio:1;translate:-50% -50%;box-sizing:border-box;border:2px solid var(--gold);border-radius:50%}
+/* The lens spans 28% of a 6:5 illustration. Only transforms move during a drag. */
+.study-lens{overflow:hidden;width:28%;height:auto;bottom:auto;aspect-ratio:1;border-radius:50%;background:var(--navy)}
+.study-lens img{width:calc(100% / .28);height:auto;max-width:none;transform-origin:0 0}
+.study-lens::after{content:"";position:absolute;inset:0;border:2px solid var(--gold);border-radius:50%}
 .study figcaption>div{display:flex;justify-content:center;gap:clamp(4px,1vw,16px);margin-top:12px}
 .study button{display:flex;justify-content:center;align-items:center;gap:9px;min-height:46px;padding:0 17px;border:1px solid #badbeb4d;border-radius:32px;font-size:15px;font-weight:500}
 .study button svg{width:19px;height:19px}
