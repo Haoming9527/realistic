@@ -54,16 +54,16 @@
         "text",
         "skill"
       ],
-      "skill_revision": "a1198f717dba92c457869e64482e3efdc54776f1",
+      "skill_revision": "a0f386cd41d706523bfe11e5f7cb4f7045ee5f1e",
       "status": "completed",
-      "source_sha256": "33e0edf559ffa0d0e4dfa68f37d11dbadb0c6f2704c06a65342ce9d595355394",
+      "source_sha256": "bcf3e0d9c42d09841d6a572d4482b5b86d2591fce748d0fab22033fb2884d507",
       "size": [
         1440,
         900
       ],
-      "events_sha256": "f00009f33277772c637a61bf911f732c26e1302e205fc8c261a46b70c9c227ae",
-      "public_events_sha256": "4e24b2b758289ef7b9050f52bf89c1c297090f5b7dd978f7f510b2062d1ab5fe",
-      "webp_sha256": "51fd1d095b6058cccc32c9b11e43b87a1422ca893190b1e29364a91c8a49a31d",
+      "events_sha256": "afb1ba4342024f1bb08c2b2621e3df20c5270767f992ca02a4ac37eae29f25f6",
+      "public_events_sha256": "5d1435d0508f86b8139386e2e5abcf3ec1b45693200d527c3797e580e46ca0ca",
+      "webp_sha256": "42f7864659d7fe3d2093761b29feb0b22fe3a07c1eeaeaed658a24902bfdace9",
       "capture": {
         "device": "ANGLE (NVIDIA Corporation, NVIDIA GB10/PCIe, OpenGL 4.5.0)",
         "buffer": [
@@ -90,7 +90,16 @@
           1440,
           900
         ],
-        "entry_sha256": "f221d01af65ec8ba03c48645b50c13041c80f2fe5e02fbe22f1b52157f278600"
+        "entry_sha256": "9433488e4099bc966f5c40e287cf97cc26b35321d0ed476f3ab52c4331ada755"
+      },
+      "reference": {
+        "url": "https://www.shipphotos.co.uk/images/karenannii2.jpg",
+        "viewed_filename": "ref.png",
+        "viewed_size": [
+          350,
+          250
+        ],
+        "viewed_sha256": "2a4dbf97ad9f78903bc5841c581d0ef9ac746989af7d65ad539ba6780edadd80"
       }
     }
   }

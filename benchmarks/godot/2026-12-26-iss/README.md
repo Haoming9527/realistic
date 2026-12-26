@@ -9,8 +9,10 @@
 | [![International Space Station without the skill](../../../web/media/gallery/iss/without.webp)](../../../web/media/gallery/iss/without.webp) | [![International Space Station with Realistic](../../../web/media/gallery/iss/with.webp)](../../../web/media/gallery/iss/with.webp) |
 | 2026-12-25 · 1280 × 720 | 2026-12-26 · 1280 × 720 |
 
-GPT-6.3 Astra Low · [Realistic 41a22bc](https://github.com/Haoming9527/realistic/tree/41a22bc6e2dbd5d8e9b89441ca13f639db0ee38b/skills/realistic) · [Method](../../README.md#how-to-compare)
+GPT-6.3 Astra Low · [Realistic a0f386c](https://github.com/Haoming9527/realistic/tree/a0f386cd41d706523bfe11e5f7cb4f7045ee5f1e/skills/realistic) · [Method](../../README.md#how-to-compare)
 
 Both sessions used Godot 4.5.1 with software rendering. Each built its own 3D scene and saved the 1280 × 720 opening view directly from the viewport.
+
+The Realistic session inspected [NASA photo S134-E-010590](https://images-assets.nasa.gov/image/s134e010590/s134e010590~small.jpg) for the contrast between illuminated and shadowed solar panels.
 
 Open `iss/` in the archive for the prompt, run record and both sessions’ filtered event logs.

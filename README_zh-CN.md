@@ -63,7 +63,7 @@ Realistic 将你的描述转化为可编辑的 3D 场景和一组画面检查项
   <tbody>
     <tr>
       <td align="center"><a href="https://haoming9527.github.io/realistic/#demo"><img src="web/media/without.png" width="640" alt="日出时分，蒸汽机车停在绿色车厢旁"></a></td>
-      <td align="center"><a href="https://haoming9527.github.io/realistic/#demo"><img src="web/media/with.png" width="640" alt="黄铜钟下摆着两只皮箱，晨光照亮列车上方的蒸汽"></a></td>
+      <td align="center"><a href="https://haoming9527.github.io/realistic/#demo"><img src="web/media/with.png" width="640" alt="朝阳下，蒸汽机车与红色车厢之间的站台上有两只旧皮箱，黄铜时钟悬在上方"></a></td>
     </tr>
     <tr>
       <td align="center"><a href="https://haoming9527.github.io/realistic/#demo"><strong>清晨 6:18 发车 ↗</strong></a></td>
@@ -71,7 +71,7 @@ Realistic 将你的描述转化为可编辑的 3D 场景和一组画面检查项
     </tr>
     <tr>
       <td align="center"><a href="https://haoming9527.github.io/realistic/#pier"><img src="web/media/gallery/pier-v2/without.webp" width="640" alt="系缆桩后方的青绿色小船"></a></td>
-      <td align="center"><a href="https://haoming9527.github.io/realistic/#pier"><img src="web/media/gallery/pier-v2/with.webp" width="640" alt="湿漉漉的码头上有生锈的系缆桩和盘绕的缆绳，远处停着一艘深蓝色渔船"></a></td>
+      <td align="center"><a href="https://haoming9527.github.io/realistic/#pier"><img src="web/media/gallery/pier-v2/with.webp" width="640" alt="潮湿的码头上，锈蚀的铁系缆桩和盘绕的编织缆绳正对一艘蓝色渔船"></a></td>
     </tr>
     <tr>
       <td align="center"><a href="https://haoming9527.github.io/realistic/#pier"><strong>港湾 ↗</strong></a></td>
@@ -79,7 +79,7 @@ Realistic 将你的描述转化为可编辑的 3D 场景和一组画面检查项
     </tr>
     <tr>
       <td align="center"><a href="https://haoming9527.github.io/realistic/#hangar"><img src="web/media/gallery/night-shift/without.webp" width="640" alt="检修平台旁的波音 747-400"></a></td>
-      <td align="center"><a href="https://haoming9527.github.io/realistic/#hangar"><img src="web/media/gallery/night-shift/with.webp" width="640" alt="检修梯后方的波音 747，暖黄色的工作灯照亮发动机风扇和管线"></a></td>
+      <td align="center"><a href="https://haoming9527.github.io/realistic/#hangar"><img src="web/media/gallery/night-shift/with.webp" width="640" alt="蓝色机库里，琥珀色工作灯照亮波音747打开的发动机，旁边是检修舷梯"></a></td>
     </tr>
     <tr>
       <td align="center"><a href="https://haoming9527.github.io/realistic/#hangar"><strong>夜班 ↗</strong></a></td>
@@ -87,7 +87,7 @@ Realistic 将你的描述转化为可编辑的 3D 场景和一组画面检查项
     </tr>
     <tr>
       <td align="center"><a href="https://haoming9527.github.io/realistic/#iss"><img src="web/media/gallery/iss/without.webp" width="640" alt="地球的蓝色地平线上方，国际空间站的太阳能电池板泛着金光"></a></td>
-      <td align="center"><a href="https://haoming9527.github.io/realistic/#iss"><img src="web/media/gallery/iss/with.webp" width="640" alt="云海上方，金色太阳能电池板之间的对接口朝向镜头"></a></td>
+      <td align="center"><a href="https://haoming9527.github.io/realistic/#iss"><img src="web/media/gallery/iss/with.webp" width="640" alt="日光照亮国际空间站两侧成对的太阳能电池板，下方是蓝色的地球弧线"></a></td>
     </tr>
     <tr>
       <td align="center"><a href="https://haoming9527.github.io/realistic/#iss"><strong>日出时的国际空间站 ↗</strong></a></td>

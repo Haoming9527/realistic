@@ -32,16 +32,25 @@
         "text",
         "skill"
       ],
-      "skill_revision": "41a22bc6e2dbd5d8e9b89441ca13f639db0ee38b",
+      "skill_revision": "a0f386cd41d706523bfe11e5f7cb4f7045ee5f1e",
       "status": "completed",
-      "source_sha256": "170090961bf3c8b558a48ca96505db756b5efed26a1491c78183393c0c974de6",
+      "source_sha256": "5a4ffe0002efeb3869fb7293058b095ac7101d3e16745e1676adcbbfb4132d74",
       "size": [
         1280,
         720
       ],
-      "events_sha256": "57ab85c04fa8c78de256c0a877809604d8d7e708abee84f7cf615bb8b297dacb",
-      "public_events_sha256": "505b03cab6476d65064ef55de2c6b2d6d5687964eed3ec642a69b0f6e281db3a",
-      "webp_sha256": "421f58821637c0986d1e4e805b1ae4ec3e08469f11be91c3517ed9e76e00b9c7"
+      "events_sha256": "d6aa6da30aad0e3960f7834339bb246e4d54eb1f48b3889dc45ec836ffc8feda",
+      "public_events_sha256": "bb6ee8a30dfe8141f79b8e6863796912b3671776c4cc070a3e433a5f064a70d0",
+      "webp_sha256": "6b9d875170b5d9beffb1be18fb2271465e1a87f44f2d2fc819fea424fc9d3480",
+      "reference": {
+        "url": "https://images-assets.nasa.gov/image/s134e010590/s134e010590~small.jpg",
+        "viewed_filename": "m.jpg",
+        "viewed_size": [
+          640,
+          425
+        ],
+        "viewed_sha256": "6c0653d92fa4f7c0d053e1557d08ea47ff4bbe0530cf49ac0aea5d92710f7c7b"
+      }
     }
   }
 }

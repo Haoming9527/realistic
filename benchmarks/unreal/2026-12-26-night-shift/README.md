@@ -9,8 +9,10 @@
 | [![Night Shift · Boeing 747-400 without the skill](../../../web/media/gallery/night-shift/without.webp)](../../../web/media/gallery/night-shift/without.webp) | [![Night Shift · Boeing 747-400 with Realistic](../../../web/media/gallery/night-shift/with.webp)](../../../web/media/gallery/night-shift/with.webp) |
 | 2026-12-25 · 1280 × 720 | 2026-12-26 · 1280 × 720 |
 
-GPT-6.3 Astra Low · [Realistic a1198f7](https://github.com/Haoming9527/realistic/tree/a1198f717dba92c457869e64482e3efdc54776f1/skills/realistic) · [Method](../../README.md#how-to-compare)
+GPT-6.3 Astra Low · [Realistic a0f386c](https://github.com/Haoming9527/realistic/tree/a0f386cd41d706523bfe11e5f7cb4f7045ee5f1e/skills/realistic) · [Method](../../README.md#how-to-compare)
 
-Both sessions started with the same empty Unreal Engine 5.8.4 project. Each modeled its own approximation of a 747-400. Both native viewport captures used Vulkan with llvmpipe. The right image is the new assisted rerun.
+Both sessions started with the same empty Unreal Engine 5.8.4 project. Each modeled its own approximation of a 747-400. Both native viewport captures used Vulkan with llvmpipe.
+
+The Realistic session inspected [a 747-400 in profile](https://www.flugzeug-bild.de/1200/lufthansa-d-abtl-boeing-747-430-fra-eddf-122838.jpg) for the nose shape, cockpit position and spacing between window rows. This requested repeat used a private temporary directory.
 
 Open `night-shift/` in the archive for the prompt, run record and both sessions’ filtered event logs.

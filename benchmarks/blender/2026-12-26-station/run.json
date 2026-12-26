@@ -24,15 +24,24 @@
         "text",
         "skill"
       ],
-      "skill_revision": "41a22bc6e2dbd5d8e9b89441ca13f639db0ee38b",
+      "skill_revision": "a0f386cd41d706523bfe11e5f7cb4f7045ee5f1e",
       "status": "completed",
-      "source_sha256": "8c06493f8795cc9896e55d77435dff3d2498ae30c8f1cfc4e3d186374e0377bf",
+      "source_sha256": "5e955fe27be0a1121e0597c9d9e6778ce3ada0c1e57ca66f63a9e5b6656490d2",
       "size": [
         1600,
-        940
+        1040
       ],
-      "events_sha256": "b91aac768f910080a992d3118f1583a84a5c43347dc032abd7bb2a413c5c563a",
-      "public_events_sha256": "8752c64ba78d0d50daa2b21da1e69739b69a680ccb74ac4ef31b0b14dfc4872b"
+      "events_sha256": "8f797cb752642d35833116d2a4c71361373e25b1c55e642aaccf4bb2308abcf1",
+      "public_events_sha256": "a0b096d9eea6dc0105d64b5b72c4084b8de1232469f1435b405b5c78e5eab4b7",
+      "reference": {
+        "url": "https://www.a1steam.com/Portals/0/EasyGalleryImages/1/358/B19---Tornado-arrives-in-York-Station-with-The-White-Rose-Tour-From-Kings-Cross%2C-12.07.2025-Colin-Williams.jpg",
+        "viewed_filename": "ref.jpg",
+        "viewed_size": [
+          420,
+          279
+        ],
+        "viewed_sha256": "78851c54cd66f7fbdc391e30a2a7c0863dc491e02f2851626b5f26576ef0df8a"
+      }
     }
   }
 }

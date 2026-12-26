@@ -13,9 +13,9 @@
 
 Open two fresh Codex sessions in separate projects on one machine. Use GPT-6.3 Astra Low for both. Select Realistic only in the second and send the same line from `prompt.txt` to each. Each session chooses its own camera and tools.
 
-The left images and their logs are the December 25, 2026 baselines. The right images come from December 26 sessions. Departure and ISS used [Realistic 41a22bc](https://github.com/Haoming9527/realistic/tree/41a22bc6e2dbd5d8e9b89441ca13f639db0ee38b/skills/realistic). Harbor and Night Shift used [a1198f7](https://github.com/Haoming9527/realistic/tree/a1198f717dba92c457869e64482e3efdc54776f1/skills/realistic) after the review workflow changed. The texture diagnostic and photo research update came later.
+The left images and their logs are the December 25, 2026 baselines. On December 26 we reran the right side with [Realistic a0f386c](https://github.com/Haoming9527/realistic/tree/a0f386cd41d706523bfe11e5f7cb4f7045ee5f1e/skills/realistic). Each fresh session received the original single line and the skill selection. We provided no reference images, links, search terms or follow-up prompts. The agents used their own searches and opened photographs before modeling.
 
-Each session chose its own camera, render settings and stopping point. Departure, Harbor and Night Shift show requested repeats of the assisted runs. These are individual examples. They do not measure the average improvement over multiple runs. The archive covers the eight displayed results.
+Each agent chose its camera, settings and stopping point. The gallery shows individual results. It does not measure average improvement. We excluded one earlier Harbor attempt after a temporary file collision and repeated it with a private temporary directory.
 
 Both [Harbor](threejs/2026-12-26-pier/) opening views fill a 1440 × 900 Chrome viewport at DPR 1. Each capture followed the first WebGL draw by 2.5 seconds. The Blender images are the submitted PNGs. The other three comparisons use lossless WebP files that preserve the source RGB pixels.
 
@@ -23,13 +23,30 @@ Both [Harbor](threejs/2026-12-26-pier/) opening views fill a 1440 × 900 Chrome 
 
 ## Check the published files
 
-Each scene folder in [logs.zip](https://github.com/Haoming9527/realistic/releases/download/logs-v1/logs.zip) contains the same `prompt.txt` and `run.json` as this repository. The baseline folders retain the original public logs. The Blender baseline has a partial event history and separate diagnostics. Each new assisted run includes a filtered timeline of the primary session and a message index. The new exports omit message bodies, command contents and local paths.
+Download [logs.zip](https://github.com/Haoming9527/realistic/releases/download/logs-v1/logs.zip) and run the following from the matching repository checkout with Python 3.
+
+```sh
+python3 benchmarks/verify_release.py /path/to/logs.zip
+```
+
+The [verifier](verify_release.py) checks each archived prompt and run record against this checkout, both event log hashes, and both full-size gallery images. For the four new sessions it also checks the requests, model, effort, empty starting history, single user message and a search followed by an image view.
+
+Open each `with-realistic/` folder to inspect the Codex records.
+
+- `thread.json` and `turn.json` show the session setup and exact prompt plus skill selection.
+- `start.json` contains the corresponding fields from the Codex start response, including the model, effort, initial turns and instruction sources.
+- `events.jsonl` lists primary session events, search queries and viewed filenames in order. `messages.md` indexes message times.
+- Night Shift also includes `viewport.log` with the Unreal version, Vulkan device and native screenshot entries.
+
+In each new run, `reference` in `run.json` identifies the first photograph the agent opened. Its size and SHA-256 describe the local image it viewed, which the agent may have resized. The ZIP excludes third-party photographs.
+
+The exports redact local paths and session IDs and omit message bodies, commands and tool output. The baseline folders retain the original public logs. The Blender baseline has a partial event history and separate diagnostics. These checks establish consistency between the files. The logs are publisher-provided and carry no independent attestation.
 
 Compare the SHA-256 of each extracted `events.jsonl` with `public_events_sha256`. Use `source_sha256` for original PNGs and `webp_sha256` for full-size WebP files. Where available, `events_sha256` identifies the private recording.
 
 ## Recording future runs
 
-Use separate trusted workspaces. Install Realistic in the second workspace only. From this directory run each command once with a fresh output folder.
+Use separate trusted workspaces and disable memory for both sessions. Isolate temporary storage too, including absolute temporary paths. Install Realistic in the second workspace only. From this directory run each command once with a fresh output folder.
 
 ```sh
 python3 record.py RUN/prompt.txt /path/to/first RUN/without-realistic
@@ -38,7 +55,7 @@ python3 record.py RUN/prompt.txt /path/to/second RUN/with-realistic --realistic
 
 On Windows use `py -3` or your Python environment and quote paths containing spaces. Save the prompt as UTF-8. Keep the OS, renderer and device consistent within a pair. The hardware in a published record describes that run.
 
-Before a Three.js pair, test the same browser and WebGL preview in both environments. If browser sockets need network access and that is permitted, add `--network` to both commands. It enables network access for each benchmark turn while keeping file writes scoped to the workspace and temporary directories.
+Before a Three.js pair, test the same browser and WebGL preview in both environments. For reference searches or local browser sockets, when network access is permitted, add `--network` to both commands. It enables network access for each benchmark turn while keeping file writes scoped to the workspace and temporary directories.
 
 Each command starts a Codex session with workspace write access and archives that chat after completion. Use `--keep-open` to leave it in the sidebar.
 

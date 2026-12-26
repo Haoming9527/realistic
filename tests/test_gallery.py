@@ -13,9 +13,8 @@ SITE = Path(__file__).resolve().parents[1] / "web"
 BENCHMARKS = SITE.parent / "benchmarks"
 URL = "https://example.invalid/realistic/"
 DATE = "2026-12-26"
-CACHE_VERSION = "?v=20261226"
-SKILL_REVISION = "41a22bc6e2dbd5d8e9b89441ca13f639db0ee38b"
-REVIEW_REVISION = "a1198f717dba92c457869e64482e3efdc54776f1"
+CACHE_VERSION = "?v=a0f386c"
+SKILL_REVISION = "a0f386cd41d706523bfe11e5f7cb4f7045ee5f1e"
 SIDES = ("without-realistic", "with-realistic")
 SCENES = {
     "pier": ("threejs", "pier", "Harbor", "Three.js"),
@@ -80,8 +79,7 @@ class PublishedBenchmarks(unittest.TestCase):
                         run = record["runs"][side]
                         assisted = side == "with-realistic"
                         self.assertEqual(run["inputs"], ["text", "skill"] if assisted else ["text"])
-                        revision = REVIEW_REVISION if label in ("pier", "night-shift") else SKILL_REVISION
-                        self.assertEqual(run["skill_revision"], revision if assisted else None)
+                        self.assertEqual(run["skill_revision"], SKILL_REVISION if assisted else None)
                         self.assertEqual(run["session_date"], DATE if assisted else "2026-12-25")
                         self.assertEqual(run["status"], "completed")
                         for key in ("source_sha256", "public_events_sha256"):

@@ -33,16 +33,25 @@
         "text",
         "skill"
       ],
-      "skill_revision": "a1198f717dba92c457869e64482e3efdc54776f1",
+      "skill_revision": "a0f386cd41d706523bfe11e5f7cb4f7045ee5f1e",
       "status": "completed",
-      "source_sha256": "70f827906d91e20a2e32d8d565e370366d7d0306a00bb7cee76ca5dd3328ab7b",
+      "source_sha256": "243fc00c479b2a36994ad615c7e3636f7a147fc6d6e368739d31a5dd1eb1c50d",
       "size": [
         1280,
         720
       ],
-      "events_sha256": "2b99523b67c9e5aae849251bbbef459976136620cd825a8fa1ecd9b0ca90fc8c",
-      "public_events_sha256": "da2d67608fa164ba113280c83dffeb0bd5f19943fcd8a3c48ccf4022a13b911f",
-      "webp_sha256": "7a6267ea8c7f9828d5f698fb136927fb4275a872c6ded51d7d6de86e7ad33352"
+      "events_sha256": "d634cc0e3da3a53a56516da1a116ee57901a70a2f9ef3ab58f4e088a2e4fcb5d",
+      "public_events_sha256": "944ed388348e98fee0e4c4178b4f800e88c15285715a1c3bab5bffa92254b63f",
+      "webp_sha256": "edb6498216ccb7712fa8c66967a751ecb3254ff402d454f28527c0d1d84633c6",
+      "reference": {
+        "url": "https://www.flugzeug-bild.de/1200/lufthansa-d-abtl-boeing-747-430-fra-eddf-122838.jpg",
+        "viewed_filename": "ref.png",
+        "viewed_size": [
+          450,
+          300
+        ],
+        "viewed_sha256": "e2e8b8e49e7483b7a7cb00e404e5fe1915820c16e16bf9a2f506ef397bc1a622"
+      }
     }
   }
 }

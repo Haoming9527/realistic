@@ -102,20 +102,20 @@
     },
     hangar: {
       prompt: "Use Unreal Engine 5 to photograph a Boeing 747-400 in a vast maintenance hangar before dawn, with amber work lamps lighting the nearest engine’s fan blades and exposed piping under raised cowls and the distinctive upper deck rising above service platforms in cool skylight. Save a direct 1280 × 720 capture of the native 3D viewport as view.png.",
-      files: ["media/gallery/night-shift/without.webp", "media/gallery/night-shift/with.webp?v=20261226"],
-      alt: ["Without the skill. A Boeing 747-400 with service platforms beside its nose and an open engine lit by amber work lamps.", "With Realistic. A 747 behind maintenance stairs with the engine fan and pipework lit by amber work lights."],
+      files: ["media/gallery/night-shift/without.webp", "media/gallery/night-shift/with.webp?v=a0f386c"],
+      alt: ["Without the skill. A Boeing 747-400 with service platforms beside its nose and an open engine lit by amber work lamps.", "With Realistic. Amber lamps light the open engine of a 747 beside service stairs in a blue hangar."],
       record: "unreal/2026-12-26-night-shift",
     },
     iss: {
       prompt: "Use Godot 4.5 with only native 3D geometry and procedural materials to photograph the International Space Station from an approaching spacecraft at sunrise, its golden solar arrays, long truss and connected modules lit by grazing sunlight above the blue rim and cloud bands of Earth. Save the 1280 × 720 opening view as view.png.",
-      files: ["media/gallery/iss/without.webp", "media/gallery/iss/with.webp?v=20261226"],
-      alt: ["Without the skill. The International Space Station’s golden solar arrays flank white modules above Earth’s blue rim.", "With Realistic. A docking port faces the viewer between golden solar arrays above swirling clouds."],
+      files: ["media/gallery/iss/without.webp", "media/gallery/iss/with.webp?v=a0f386c"],
+      alt: ["Without the skill. The International Space Station’s golden solar arrays flank white modules above Earth’s blue rim.", "With Realistic. Sunlight catches paired solar arrays around the ISS above a blue arc of Earth."],
       record: "godot/2026-12-26-iss",
     },
     pier: {
       prompt: "Use Three.js to model a realistic working harbor on an overcast morning with an iron mooring bollard, coiled rope and a fishing boat beyond the wet quay, using only 3D geometry and procedural materials.",
-      files: ["media/gallery/pier-v2/without.webp", "media/gallery/pier-v2/with.webp?v=20261226"],
-      alt: ["Without the skill. A rope around an iron bollard and a turquoise fishing boat in front of misty cranes.", "With Realistic. A wet quay with a rusted bollard and rope coil facing a dark blue fishing boat."],
+      files: ["media/gallery/pier-v2/without.webp", "media/gallery/pier-v2/with.webp?v=a0f386c"],
+      alt: ["Without the skill. A rope around an iron bollard and a turquoise fishing boat in front of misty cranes.", "With Realistic. A rusted iron bollard and braided rope on a damp quay facing a blue fishing boat."],
       record: "threejs/2026-12-26-pier",
     },
   };
