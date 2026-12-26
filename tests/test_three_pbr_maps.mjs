@@ -73,3 +73,16 @@ assert.throws(() => pbrMaterial(T, {}, { transmission: 1, opacity: 0.5 }), /opac
 assert.throws(() => pbrMaterial(T, {}, { roughness: NaN }), /factors/);
 const red = new T.DataTexture(new Uint8Array([80]), 1, 1, T.RedFormat);
 assert.throws(() => pbrMaterial(T, { roughness: red }), /requires g/);
+const stone = pbrMaterial(T, { displacement: red, normal }, {
+  displacementScale: 0.008, displacementBias: -0.004,
+});
+assert.equal(stone.displacementMap.source, red.source);
+assert.equal(stone.displacementMap.colorSpace, T.NoColorSpace);
+assert.equal(stone.displacementScale, 0.008);
+assert.equal(stone.displacementBias, -0.004);
+assert.equal(stone.normalMap.source, normal.source);
+assert.equal(stone.bumpMap, null);
+stone.dispose();
+assert.throws(() => pbrMaterial(T, { displacement: red }), /scale/);
+assert.throws(() => pbrMaterial(T, { displacement: red }, { displacementScale: 1, displacementBias: NaN }), /bias/);
+assert.throws(() => pbrMaterial(T, {}, { displacementScale: 1 }), /map/);

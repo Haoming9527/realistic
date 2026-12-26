@@ -92,6 +92,9 @@ def tokens(value):
 
 def rank(entries, text):
     q = normalize(text)
+    q = q.replace("surface subscattering", "subsurface scattering").replace(
+        "tesselat", "tessellat"
+    )
     terms = tokens(q)
     if not q:
         return []

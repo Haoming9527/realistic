@@ -32,11 +32,11 @@ class TechniqueSearch(unittest.TestCase):
     def test_terms(self):
         # Sorted category/term pairs keep both cloud-shadow applications.
         pairs = sorted(f"{e.category}\t{t}" for e in self.entries for t in e.terms)
-        self.assertEqual(len(pairs), 345)
+        self.assertEqual(len(pairs), 357)
         self.assertEqual(len({e.category for e in self.entries}), 17)
         self.assertEqual(
             sha256("\n".join(pairs).encode()).hexdigest(),
-            "f543f71398e8ce9a8cd44999ebd585b3636d930690100a559aa347a1f2c6a4d4",
+            "7933fef849e1d35886e316124ee78afb713c6b1a809d655ca3b6489f81980425",
         )
         for e in self.entries:
             self.assertTrue(
@@ -56,6 +56,16 @@ class TechniqueSearch(unittest.TestCase):
             ("foot placement", "Foot IK / Foot Placement"),
             ("colour bleeding", "Color Bleeding"),
             ("GTAO", "GTAO"),
+            ("texture mapping", "UV Mapping"),
+            ("volumetric lighting", "Volumetric Fog"),
+            ("surface subscattering", "Subsurface Scattering (SSS)"),
+            ("tesselated textures", "Displacement"),
+            ("inverse kinematics", "IK (Inverse Kinematics)"),
+            ("skeletal animation", "Skeletal Animation"),
+            ("caustics for liquid", "Water Caustics"),
+            ("fractal patterns for lightning", "Lightning"),
+            ("fractal tree branches", "Recursive Branching"),
+            ("alpha masking for leaves", "Alpha Cutout"),
         ):
             self.assertIn(result, techniques.rank(self.entries, query)[0].terms, query)
         self.assertEqual(techniques.rank(self.entries, "zzzz"), [])

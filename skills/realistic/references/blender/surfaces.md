@@ -115,3 +115,18 @@ If every joint cuts through the reflection, check the actual water level and the
 Give the modeled water boundary its own material with `surfaces.water(roughness=0.035)`. Check the surface normals, nonzero depth, shoreline, and transmission bounces. Put the wet material on the bed. Keep the two surfaces separated. Look for the bottom in a near, downward view and [a real reflection](sightline.md) at grazing angles. If the surface still reads as a mirror, check the lighting under the water and the object that blocks the transmitted rays.
 
 Pack the permitted maps before handoff. Reopen a copy away from the original files and verify the image sizes, links and active material slots.
+
+## Focus sunlight through water
+
+Use shadow caustics when a distinct source shines through a clear, rippled surface onto a visible bed. A reflection on the water and a moving band of light on the bed follow different paths. A uniformly flat boundary in parallel sun should leave an even patch. Skip the pattern for an opaque liquid, deep shade or a wet coat.
+
+In Cycles, start with the [imports above](#build-the-surface-at-the-scale-of-the-photograph). Choose an existing Sun light with its own data, a smooth-shaded mesh with a transmitting water material, and a separate matte floor. Use actual waves in the mesh. Set the water depth before adjusting wave amplitude.
+
+```python
+objects = bpy.context.scene.objects
+surfaces.shadow_caustics(objects["Sun"], objects["Water"], objects["Pool floor"])
+```
+
+This enables the light, caster and receiver flags. Other objects with those flags can also participate. The [Cycles solver](https://docs.blender.org/manual/en/4.4/render/cycles/object_settings/object_data.html) approximates refracted caustics inside the caster's shadow. It can miss paths outside that shadow or give inaccurate brightness on rough and curved surfaces. It does not handle reflected caustics.
+
+In a permitted test, hold exposure and the light fixed. Start with flat water, then add broad ripples. Look for bright bands **and** darker gaps on the floor. Moving a crest should shift the bands. A dry or occluded patch should stay unchanged. Check the geometry, smooth normals and transmission path before increasing samples.

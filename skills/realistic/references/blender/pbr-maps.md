@@ -38,3 +38,29 @@ The helper returns a new, unassigned material. Use one named UV set for moving p
 | `transmission`, `ior` | Grayscale file or 0–1 weight, default 0. IOR defaults to 1.5. For clear glass keep full opacity, set transmission to 1 and metallic to 0, and model the thickness. |
 
 All other maps use Non-Color. Reusing a file across color and data creates separate image records. Check the UV seam, repeat size and relief direction. If the normal already contains the same grain, omit the height to avoid doubling it. Model changes to the silhouette. For dust or a film of water see [surface layers](surfaces.md). Pack permitted files and verify links after reopening a copy.
+
+## Silhouette displacement
+
+Use bump for fine grain. If the profile or cast shadow should change, use a tessellated mesh and Cycles displacement. For a 1 m square UV-mapped quad with 4 cm ridges, add a Simple Subdivision Surface modifier with six render levels for 64 segments per side. Check the mesh budget first. Each level quadruples the face count on a quad grid. The helper leaves topology and render settings untouched.
+
+```python
+stone = pbr_maps.material(
+    "Paving", uv=uv, color=maps / "color.png",
+    height=maps / "grain.png", depth=0.008, displacement_midlevel=0.5,
+)
+```
+
+Assign `stone` to the subdivided surface. A linear grayscale value of 0.5 keeps the surface in place. Black moves it 4 mm inward and white moves it 4 mm outward along the normal. Use 0 as the midlevel if black is the base. Prefer 16-bit height data. Leave `bump_strength` at its default. A separate tangent normal can supply finer detail. Inspect a raking view in Cycles for broken seams, gaps at contacts and faceted shadows. Viewport mesh measurements alone miss render-time relief.
+
+## Alpha masking
+
+Use a cutout for leaf edges, lace or a perforated screen seen at a distance. For a separate grayscale mask use the following material.
+
+```python
+leaf = pbr_maps.material(
+    "Leaf", uv=uv, color=maps / "color.png",
+    opacity=maps / "mask.png", alpha_cutoff=0.5,
+)
+```
+
+Values above the cutoff are opaque. For embedded alpha replace `opacity=...` with `use_color_alpha=True`. Omit the cutoff for soft coverage. Extend edge colors beneath transparent pixels and check both the outline against the sky and holes in the cast shadow. Use geometry when a close view reveals thickness.

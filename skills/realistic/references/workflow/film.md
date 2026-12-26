@@ -14,6 +14,8 @@ Work in the project’s renderer. Use a fixed view or [author a move](../camera/
 
 Evaluate motion at endpoints, crossings, turns and between keys. [Measure screen travel](../camera/motion.md), horizon, collisions, focus and contact. Watch for a foreground edge crossing too fast, a pause at every key or foot sliding under load. Extend curves for shutter samples within shots. Never blur across cuts. For a moving highlight or shadow, [recheck its path](../blender/staging.md) with updated transforms.
 
+For an articulated subject, [test the rig](../blender/rigging.md) at plant, full load and release. Track a hand or foot relative to its support through the whole contact, including between the selected stills.
+
 Even small steps can hide a sudden reversal. To [find jolts between keys](../camera/motion.md#find-a-jolt-between-keys), sample every frame within each shot and set `--max-accel-px` on `projection.py` in pixels per frame² at delivery resolution and frame rate. Inspect the middle frame in `first_accel_issue` to distinguish an interpolation error from an intended turn.
 
 ## Review just two or three stills

@@ -34,9 +34,10 @@ bpy.context.scene.unit_settings.scale_length = 0.01
 obj = bpy.context.object
 obj.active_material = None
 guide = Path(os.environ["R"]) / "references/blender/pbr-maps.md"
-code = guide.read_text(encoding="utf-8").split("```python\n")[1].split("```")[0]
+examples = [block.split("```")[0] for block in guide.read_text(encoding="utf-8").split("```python\n")[1:]]
 state = {}
-exec(compile(code, str(guide), "exec"), state)  # noqa: S102
+for code in examples:
+    exec(compile(code, str(guide), "exec"), state)  # noqa: S102
 material = state["pbr_maps"].material
 shader = evaluated_shader(obj)
 roughness = source(shader, "Roughness")
@@ -56,6 +57,24 @@ assert source(normal, "Color").node.image.colorspace_settings.name == "Non-Color
 color = maps / "color.png"
 mask = maps / "mask.png"
 original = bpy.data.images["color.png"]
+stone = state["stone"]
+method = stone if hasattr(stone, "displacement_method") else stone.cycles
+assert method.displacement_method == "DISPLACEMENT"
+obj.active_material = stone
+shader = evaluated_shader(obj)
+assert not shader.inputs["Normal"].is_linked
+output = shader.id_data.get_output_node("ALL")
+displace = source(output, "Displacement").node
+assert displace.space == "WORLD"
+assert source(displace, "Height").node.image.colorspace_settings.name == "Non-Color"
+check.assertAlmostEqual(displace.inputs["Midlevel"].default_value, 0.5)
+check.assertAlmostEqual(displace.inputs["Scale"].default_value, 0.8)
+obj.active_material = state["leaf"]
+cut = source(evaluated_shader(obj), "Alpha").node
+assert cut.operation == "GREATER_THAN"
+assert source(cut, 0).node.image.colorspace_settings.name == "Non-Color"
+check.assertAlmostEqual(cut.inputs[1].default_value, 0.5)
+
 box = material(
     "Box", color=color, meters=0.4, roughness=maps / "rough.png",
     metallic=color, transmission=mask, opacity=mask, ior=1.4,
@@ -86,11 +105,15 @@ check.assertAlmostEqual(shader.inputs["Metallic"].default_value, 0.2)
 
 before = set(bpy.data.images), set(bpy.data.materials)
 for options in (
-    dict(orm=mask, metallic=0), dict(orm=mask, roughness=mask),
-    dict(use_color_alpha=True, opacity=mask), dict(height=mask),
-    dict(normal=mask, meters=1, uv=None), dict(ior=float("nan")),
-    dict(opacity=2), dict(transmission=True), dict(bump_strength=-1),
-    dict(emission=mask, emission_strength=float("inf")),
+    {"orm": mask, "metallic": 0}, {"orm": mask, "roughness": mask},
+    {"use_color_alpha": True, "opacity": mask}, {"height": mask},
+    {"normal": mask, "meters": 1, "uv": None}, {"ior": float("nan")},
+    {"opacity": 2}, {"transmission": True}, {"bump_strength": -1},
+    {"alpha_cutoff": 0.5}, {"alpha_cutoff": 1.0, "opacity": mask},
+    {"displacement_midlevel": 0.5},
+    {"displacement_midlevel": -1, "height": mask, "depth": 0.1},
+    {"displacement_midlevel": 0, "height": mask, "depth": 0.1, "bump_strength": 0.5},
+    {"emission": mask, "emission_strength": float("inf")},
 ):
     with check.assertRaises(ValueError):
         material("Rejected", color=color, **{"uv": "UVMap", **options})

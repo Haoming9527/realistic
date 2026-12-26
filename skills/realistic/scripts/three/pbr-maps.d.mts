@@ -1,5 +1,5 @@
 import type { ColorRepresentation, MeshPhysicalMaterial, MeshStandardMaterial, Texture } from 'three';
-export type PbrMapRole = 'baseColor' | 'orm' | 'ao' | 'roughness' | 'metalness' | 'normal' | 'height' | 'emissive' | 'alpha' | 'clearcoat' | 'clearcoatRoughness' | 'transmission' | 'sheenColor';
+export type PbrMapRole = 'baseColor' | 'orm' | 'ao' | 'roughness' | 'metalness' | 'normal' | 'height' | 'emissive' | 'displacement' | 'alpha' | 'clearcoat' | 'clearcoatRoughness' | 'transmission' | 'sheenColor';
 export type PbrMaps = Partial<Record<PbrMapRole, Texture | null>> & ({
     normal?: null;
 } | {
@@ -14,6 +14,9 @@ export interface PbrMaterialOptions {
     normalScale?: number;
     normalFormat?: 'opengl' | 'directx';
     bumpScale?: number;
+    /** Required for displacement. Vertex offset = red * scale + bias in local units. */
+    displacementScale?: number;
+    displacementBias?: number;
     emissive?: ColorRepresentation;
     emissiveIntensity?: number;
     opacity?: number;

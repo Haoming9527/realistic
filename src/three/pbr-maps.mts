@@ -2,12 +2,12 @@ import type { ColorRepresentation, MeshPhysicalMaterial, MeshStandardMaterial, T
 
 export type PbrMapRole =
   | 'baseColor' | 'orm' | 'ao' | 'roughness' | 'metalness' | 'normal' | 'height' | 'emissive'
-  | 'alpha' | 'clearcoat' | 'clearcoatRoughness' | 'transmission' | 'sheenColor';
+  | 'displacement' | 'alpha' | 'clearcoat' | 'clearcoatRoughness' | 'transmission' | 'sheenColor';
 
 // Static UV textures for Three.js WebGLRenderer. The caller owns the source textures.
 const channels: Record<PbrMapRole, 'r' | 'g' | 'b' | 'rgb'> = {
   baseColor: 'rgb', orm: 'rgb', ao: 'r', roughness: 'g', metalness: 'b',
-  normal: 'rgb', height: 'r', emissive: 'rgb', alpha: 'g',
+  normal: 'rgb', height: 'r', displacement: 'r', emissive: 'rgb', alpha: 'g',
   clearcoat: 'r', clearcoatRoughness: 'g', transmission: 'r', sheenColor: 'rgb',
 };
 
@@ -22,6 +22,9 @@ export interface PbrMaterialOptions {
   normalScale?: number;
   normalFormat?: 'opengl' | 'directx';
   bumpScale?: number;
+  /** Required for displacement. Vertex offset = red * scale + bias in local units. */
+  displacementScale?: number;
+  displacementBias?: number;
   emissive?: ColorRepresentation;
   emissiveIntensity?: number;
   opacity?: number;
@@ -74,6 +77,7 @@ export function pbrMaterial(
   const {
     color = 0xffffff, roughness = 1, metalness = maps.metalness || maps.orm ? 1 : 0,
     aoMapIntensity = 1, aoChannel, normalScale = 1, normalFormat = 'opengl', bumpScale = 0.001,
+    displacementScale, displacementBias = 0,
     emissive = maps.emissive ? 0xffffff : 0, emissiveIntensity = 1,
     opacity = 1, transparent = opacity < 1, alphaTest = maps.alpha && !transparent ? 0.5 : 0,
     clearcoat = maps.clearcoat || maps.clearcoatRoughness ? 1 : 0,
@@ -84,6 +88,12 @@ export function pbrMaterial(
 
   if (aoChannel !== undefined) checkUV(aoChannel);
   if (maps.normal && maps.height) throw new Error('Choose a tangent normal or bump height');
+  if (maps.displacement) {
+    if (!Number.isFinite(displacementScale) || !Number.isFinite(displacementBias))
+      throw new RangeError('Displacement requires an explicit finite scale and finite bias');
+  } else if (displacementScale !== undefined || options.displacementBias !== undefined) {
+    throw new Error('Displacement settings require a displacement map');
+  }
   if (!['opengl', 'directx'].includes(normalFormat)) throw new TypeError('Unknown normalFormat');
   if (![roughness, metalness, aoMapIntensity, opacity, alphaTest, clearcoat, clearcoatRoughness,
         transmission, sheen, sheenRoughness].every(v => Number.isFinite(v) && v >= 0 && v <= 1))
@@ -124,6 +134,9 @@ export function pbrMaterial(
     normalMap: view(maps.normal),
     normalScale: new T.Vector2(normalScale, normalFormat === 'directx' ? -normalScale : normalScale),
     bumpScale, bumpMap: view(maps.height),
+    ...(maps.displacement && {
+      displacementMap: view(maps.displacement), displacementScale, displacementBias,
+    }),
     emissive, emissiveIntensity, emissiveMap: view(maps.emissive, true),
     opacity, transparent, depthWrite: !transparent, alphaTest, alphaMap: view(maps.alpha),
     ...(physical && {

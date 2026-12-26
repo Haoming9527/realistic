@@ -38,6 +38,7 @@ Use the [shared scene schemas](scene/schemas.md) to move a camera pose, daylight
 
 ## Make and verify a surface
 
+- [Choose a technique by the visible change](scene/techniques.md#match-the-effect-to-the-shot). In Blender, [shape mist or backlit wax](blender/scattering.md), [focus light through water](blender/surfaces.md#focus-sunlight-through-water) or [grow tree limbs and lightning channels](blender/branching.md).
 - Connect supplied PBR maps in [Blender](blender/pbr-maps.md) or [Three.js](three/pbr-maps.md). Check the repeat size, packed channels and normal direction.
 - [Build Blender materials](blender/surfaces.md) from local color, roughness, wetness and height maps, or use a transmitting water boundary.
 - [Check a light path](blender/lightpath.md) from a visible receiver back to the source. [Measure whether its shadow shows up](blender/lightpath.md#does-the-shadow-show-up-in-the-picture) in an existing frame.
@@ -54,6 +55,7 @@ Start with [local planning](workflow/local.md) to estimate a render budget from 
 - [Measure model fit](scene/assembly.md) and [check the camera path](camera/motion.md) before rendering.
 - [Locate lookalikes in a shot](scene/field-checks.md#check-lookalikes-in-camera-space), [compare mirrored silhouettes](scene/field-checks.md#look-for-a-repeated-outline) and [measure fabric stretch and pin drift](blender/fabric.md) without another render.
 - [Project a fine detail](scene/detail.md) through the lens at shutter open, middle and close.
+- [Test an IK reach](blender/rigging.md) and measure contact error through a skeleton's motion.
 - For a new move, [sample a camera rail](camera/rail.md) across its timed keys.
 - [Scan a finished encode](workflow/delivery.md) for black frames, altered timing or an unexpected audio change.
 - [Line up picture, effects and audio](camera/timing.md) on one timeline.

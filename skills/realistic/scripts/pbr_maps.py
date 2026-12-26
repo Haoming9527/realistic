@@ -49,10 +49,12 @@ def material(
     height=None,
     depth=None,
     bump_strength=1,
+    displacement_midlevel=None,
     emission=None,
     emission_strength=1,
     opacity=None,
     use_color_alpha=False,
+    alpha_cutoff=None,
     transmission=0,
     ior=1.5,
 ):
@@ -61,6 +63,8 @@ def material(
     Color and emission are sRGB files. Roughness, metallic, opacity and transmission
     accept grayscale files or values in [0, 1]. ORM replaces roughness and metallic.
     Give tangent +Y normals a UV map. Pair height with depth in metres.
+    Set displacement_midlevel for Cycles displacement on a subdivided mesh.
+    Set alpha_cutoff for a binary cutout from a mask or base color alpha.
     """
     import bpy
 
@@ -72,11 +76,23 @@ def material(
         raise TypeError("Set use_color_alpha to True or False")
     if use_color_alpha and opacity is not None:
         raise ValueError("Choose base color alpha or separate opacity")
+    if alpha_cutoff is not None:
+        alpha_cutoff = surfaces.unit(alpha_cutoff, "Alpha cutoff")
+        if alpha_cutoff == 1 or not (
+            use_color_alpha or isinstance(opacity, (str, PathLike))
+        ):
+            raise ValueError("Use a cutoff below 1 with a mask file or color alpha")
     if (height is None) != (depth is None):
         raise ValueError("Supply both height and its peak-to-valley depth in metres")
     if depth is not None:
         depth = surfaces.positive(depth, "Height span")
     bump_strength = surfaces.unit(bump_strength, "Bump strength")
+    if displacement_midlevel is not None:
+        displacement_midlevel = surfaces.unit(displacement_midlevel, "Neutral height")
+        if height is None or bump_strength != 1:
+            raise ValueError(
+                "Displacement needs a height map and depth without bump controls"
+            )
     normal_strength = daylight._number(normal_strength, "Normal strength", low=0)
     emission_strength = daylight._number(emission_strength, "Emission strength", low=0)
     ior = daylight._number(ior, "IOR", low=1)
@@ -122,6 +138,12 @@ def material(
         channels.update(_extra_maps(mat, base, color, emission, masks))
         if use_color_alpha:
             channels["opacity"] = base.outputs["Alpha"]
+        if alpha_cutoff is not None:
+            cut = surfaces._node(mat, "Math", "Alpha cutoff", -95, -180)
+            cut.operation = "GREATER_THAN"
+            surfaces._wire(mat, channels["opacity"], cut.inputs[0])
+            cut.inputs[1].default_value = alpha_cutoff
+            channels["opacity"] = cut.outputs[0]
         inputs = shader.inputs
         surfaces._wire(mat, channels["color"], inputs["Base Color"])
         for key, socket in (
@@ -138,7 +160,22 @@ def material(
         if normal is not None:
             channels["normal"].node.inputs["Strength"].default_value = normal_strength
             surfaces._wire(mat, channels["normal"], inputs["Normal"])
-        if height is not None:
+        if displacement_midlevel is not None:
+            # Blender 4.0 stores this setting on the Cycles material extension.
+            method = mat if hasattr(mat, "displacement_method") else mat.cycles
+            method.displacement_method = "DISPLACEMENT"
+            node = surfaces._node(mat, "Displacement", "World relief", 290, -650)
+            node.space = "WORLD"
+            node.inputs["Midlevel"].default_value = displacement_midlevel
+            node.inputs["Scale"].default_value = depth / surfaces.positive(
+                bpy.context.scene.unit_settings.scale_length, "Scene unit scale"
+            )
+            surfaces._wire(mat, channels["height"], node.inputs["Height"])
+            output = mat.node_tree.get_output_node("ALL")
+            surfaces._wire(
+                mat, node.outputs["Displacement"], output.inputs["Displacement"]
+            )
+        elif height is not None:
             surfaces.relief(
                 mat, shader, channels["height"], depth=depth, strength=bump_strength
             )

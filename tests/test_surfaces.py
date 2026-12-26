@@ -61,6 +61,9 @@ class Surfaces(unittest.TestCase):
     def test_invalid_dry_layers_leave_graph_intact(self):
         self.blender("invalid-layers")
 
+    def test_wave_crests_focus_light_onto_the_bed(self):
+        self.blender("caustics")
+
 
 def near(actual, expected):
     assert isclose(actual, expected, rel_tol=1e-6), (actual, expected)

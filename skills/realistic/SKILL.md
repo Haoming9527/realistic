@@ -74,6 +74,15 @@ Use the [tool index](references/tools.md) for commands or [find a technique by s
 - **Construction** · [Silhouette](references/scene/construction.md), [joint visibility](references/scene/assembly.md), [clearance](references/scene/geometry-check.md), [projected detail](references/scene/detail.md), [cloth tension](references/blender/fabric.md).
 - **Camera and sound** · [Shot design](references/camera/cinema.md), [timed poses](references/camera/rail.md), [track transfer](references/camera/director.md), [motion checks](references/camera/motion.md), [exposure and gait](references/camera/adaptation.md), [audio sync](references/camera/timing.md).
 
+### Choose effects from visible evidence
+
+Use the [technique guide](references/scene/techniques.md#match-the-effect-to-the-shot) for requested effects. Verify the result in the project's renderer at viewing size.
+
+- **Surface detail** · Mask small cutouts. If relief changes the outline or shadow, use displacement in [Blender](references/blender/pbr-maps.md#silhouette-displacement) or [Three.js](references/three/pbr-maps.md#silhouette-displacement).
+- **Light in matter** · Distinguish [volumetric and subsurface scattering](references/blender/scattering.md) from [refractive caustics](references/blender/surfaces.md#focus-sunlight-through-water).
+- **Articulated motion** · Check [skeletal animation and inverse kinematics](references/blender/rigging.md) between keys, especially during contact.
+- **Branching shapes** · Keep [connected forks](references/blender/branching.md) stable across frames.
+
 ### Light, materials and diagnosis
 
 - **Surface response** · [Light and finish](references/scene/look.md), [Blender maps](references/blender/pbr-maps.md), [Three.js maps](references/three/pbr-maps.md), [layered materials](references/blender/surfaces.md), [puddles](references/three/puddles.md).

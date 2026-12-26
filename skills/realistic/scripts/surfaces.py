@@ -432,5 +432,26 @@ def water(name="Clear water", *, roughness=0.035, ior=1.333):
     return mat
 
 
+def shadow_caustics(light, caster, receiver):
+    """Enable Cycles shadow caustics for an existing lamp, liquid mesh and bed.
+
+    These are per-object and per-light-data flags, not exclusive light links.
+    Leave shading, geometry, exposure and the scene's render engine untouched.
+    """
+    if getattr(light, "type", None) != "LIGHT":
+        raise ValueError("Choose a light object")
+    if caster == receiver or any(
+        getattr(obj, "type", None) != "MESH" for obj in (caster, receiver)
+    ):
+        raise ValueError("Choose separate caster and receiver meshes")
+    if light.data.users > 1 and not light.data.cycles.is_caustics_light:
+        raise ValueError("Use single-user light data before enabling shadow caustics")
+    if not any(face.use_smooth for face in caster.data.polygons):
+        raise ValueError("Use smooth shading on the refracting surface")
+    light.data.cycles.is_caustics_light = True
+    caster.cycles.is_caustics_caster = True
+    receiver.cycles.is_caustics_receiver = True
+
+
 if __name__ == "__main__":
     print(__doc__)
