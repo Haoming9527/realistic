@@ -13,6 +13,6 @@ GPT-6.3 Astra Low · [Realistic a0f386c](https://github.com/Haoming9527/realisti
 
 Both sessions started with the same empty Unreal Engine 5.8.4 project. Each modeled its own approximation of a 747-400. Both native viewport captures used Vulkan with llvmpipe.
 
-The Realistic session inspected [a 747-400 in profile](https://www.flugzeug-bild.de/1200/lufthansa-d-abtl-boeing-747-430-fra-eddf-122838.jpg) for the nose shape, cockpit position and spacing between window rows. This requested repeat used a private temporary directory.
+The Realistic session inspected [a HAECO maintenance photograph](https://haeco.blob.core.windows.net/haeco/assets/large_HAECO_113_press_release_807c403a60.png) to study how the cowling supports cross the exposed pipework. This requested repeat used a private temporary directory.
 
 Open `night-shift/` in the archive for the prompt, run record and both sessions’ filtered event logs.

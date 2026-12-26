@@ -57,7 +57,7 @@ Each pair uses the same one-line prompt and GPT-6.3 Astra Low. Only the right si
   <tbody>
     <tr>
       <td align="center"><a href="https://haoming9527.github.io/realistic/#demo"><img src="web/media/without.png" width="640" alt="Steam train beside a green carriage at sunrise"></a></td>
-      <td align="center"><a href="https://haoming9527.github.io/realistic/#demo"><img src="web/media/with.png" width="640" alt="A brass clock above two worn suitcases between a steam locomotive and a red carriage at sunrise"></a></td>
+      <td align="center"><a href="https://haoming9527.github.io/realistic/#demo"><img src="web/media/gallery/station-with.webp" width="640" alt="A brass clock above two worn suitcases between a steam locomotive and a red carriage at sunrise"></a></td>
     </tr>
     <tr>
       <td align="center"><a href="https://haoming9527.github.io/realistic/#demo"><strong>The 6:18 departure ↗</strong></a></td>
@@ -73,7 +73,7 @@ Each pair uses the same one-line prompt and GPT-6.3 Astra Low. Only the right si
     </tr>
     <tr>
       <td align="center"><a href="https://haoming9527.github.io/realistic/#hangar"><img src="web/media/gallery/night-shift/without.webp" width="640" alt="Boeing 747-400 beside service platforms"></a></td>
-      <td align="center"><a href="https://haoming9527.github.io/realistic/#hangar"><img src="web/media/gallery/night-shift/with.webp" width="640" alt="Amber lamps light the open engine of a 747 beside service stairs in a blue hangar"></a></td>
+      <td align="center"><a href="https://haoming9527.github.io/realistic/#hangar"><img src="web/media/gallery/night-shift/with.webp" width="640" alt="A 747 with amber work lights on the open engine, service stairs and cones on a reflective hangar floor"></a></td>
     </tr>
     <tr>
       <td align="center"><a href="https://haoming9527.github.io/realistic/#hangar"><strong>Night Shift ↗</strong></a></td>

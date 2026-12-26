@@ -63,7 +63,7 @@ Realistic 将你的描述转化为可编辑的 3D 场景和一组画面检查项
   <tbody>
     <tr>
       <td align="center"><a href="https://haoming9527.github.io/realistic/#demo"><img src="web/media/without.png" width="640" alt="日出时分，蒸汽机车停在绿色车厢旁"></a></td>
-      <td align="center"><a href="https://haoming9527.github.io/realistic/#demo"><img src="web/media/with.png" width="640" alt="朝阳下，蒸汽机车与红色车厢之间的站台上有两只旧皮箱，黄铜时钟悬在上方"></a></td>
+      <td align="center"><a href="https://haoming9527.github.io/realistic/#demo"><img src="web/media/gallery/station-with.webp" width="640" alt="朝阳下，蒸汽机车与红色车厢之间的站台上有两只旧皮箱，黄铜时钟悬在上方"></a></td>
     </tr>
     <tr>
       <td align="center"><a href="https://haoming9527.github.io/realistic/#demo"><strong>清晨 6:18 发车 ↗</strong></a></td>
@@ -79,7 +79,7 @@ Realistic 将你的描述转化为可编辑的 3D 场景和一组画面检查项
     </tr>
     <tr>
       <td align="center"><a href="https://haoming9527.github.io/realistic/#hangar"><img src="web/media/gallery/night-shift/without.webp" width="640" alt="检修平台旁的波音 747-400"></a></td>
-      <td align="center"><a href="https://haoming9527.github.io/realistic/#hangar"><img src="web/media/gallery/night-shift/with.webp" width="640" alt="蓝色机库里，琥珀色工作灯照亮波音747打开的发动机，旁边是检修舷梯"></a></td>
+      <td align="center"><a href="https://haoming9527.github.io/realistic/#hangar"><img src="web/media/gallery/night-shift/with.webp" width="640" alt="机库里，琥珀色工作灯照亮波音747打开的发动机，检修舷梯和路锥映在地面上"></a></td>
     </tr>
     <tr>
       <td align="center"><a href="https://haoming9527.github.io/realistic/#hangar"><strong>夜班 ↗</strong></a></td>

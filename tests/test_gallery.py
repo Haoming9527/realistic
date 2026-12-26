@@ -5,6 +5,7 @@ import json
 import os
 import re
 import runpy
+import struct
 import unittest
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -13,7 +14,7 @@ SITE = Path(__file__).resolve().parents[1] / "web"
 BENCHMARKS = SITE.parent / "benchmarks"
 URL = "https://example.invalid/realistic/"
 DATE = "2026-12-26"
-CACHE_VERSION = "?v=a0f386c"
+CACHE_VERSION = "?v=1e9119e"
 SKILL_REVISION = "a0f386cd41d706523bfe11e5f7cb4f7045ee5f1e"
 SIDES = ("without-realistic", "with-realistic")
 SCENES = {
@@ -33,7 +34,7 @@ BASELINE_SHA256 = {
 
 def media_paths(label):
     if label == "station":
-        return "media/without.png", "media/with.png", "media/gallery/station-thumb.webp"
+        return "media/without.png", "media/gallery/station-with.webp", "media/gallery/station-thumb.webp"
     directory = "pier-v2" if label == "pier" else label
     return tuple(f"media/gallery/{directory}/{name}.webp" for name in ("without", "with", "thumb"))
 
@@ -50,6 +51,12 @@ def serve(route):
 
 
 class PublishedBenchmarks(unittest.TestCase):
+    def webp_size(self, data):
+        self.assertEqual(data[8:16], b"WEBPVP8L")
+        # Lossless WebP packs width and height minus one into consecutive 14-bit fields.
+        dimensions = int.from_bytes(data[21:25], "little")
+        return [1 + (dimensions & 0x3fff), 1 + ((dimensions >> 14) & 0x3fff)]
+
     def test_harbor_fills_the_same_viewport(self):
         record = BENCHMARKS / f"threejs/{DATE}-pier/run.json"
         runs = json.loads(record.read_text(encoding="utf-8"))["runs"]
@@ -74,6 +81,7 @@ class PublishedBenchmarks(unittest.TestCase):
                 self.assertEqual((record["model"], record["effort"]), ("gpt-6.3-astra", "low"))
                 self.assertEqual(set(record["runs"]), set(SIDES))
                 baseline, assisted_image, _ = media_paths(label)
+                baseline_size = record["runs"]["without-realistic"]["size"]
                 for side, path in zip(SIDES, (baseline, assisted_image)):
                     with self.subTest(side=side):
                         run = record["runs"][side]
@@ -88,17 +96,30 @@ class PublishedBenchmarks(unittest.TestCase):
                             self.assertIsNone(run.get("events_sha256"))
                         else:
                             self.assertRegex(run["events_sha256"], r"^[0-9a-f]{64}$")
-                        data = (SITE / path).read_bytes()
+                        cropped = label == "station" and assisted
+                        raw_path = "media/with.png" if cropped else path
+                        data = (SITE / raw_path).read_bytes()
                         digest = hashlib.sha256(data).hexdigest()
                         if not assisted:
                             self.assertEqual(digest, BASELINE_SHA256[label])
                         if label == "station":
                             self.assertTrue(data.startswith(b"\x89PNG\r\n\x1a\n"))
+                            self.assertEqual(list(struct.unpack_from(">II", data, 16)), run["size"])
                             self.assertNotIn("webp_sha256", run)
                             self.assertEqual(digest, run["source_sha256"])
                         else:
-                            self.assertEqual(data[8:16], b"WEBPVP8L")  # Lossless WebP
+                            self.assertEqual(self.webp_size(data), run["size"])
                             self.assertEqual(digest, run["webp_sha256"])
+                        if cropped:
+                            self.assertEqual(run["size"], [1600, 1040])
+                            display = run["display"]
+                            image = (SITE / path).read_bytes()
+                            self.assertEqual(display["crop_xywh"], [0, 16, 1600, 960])
+                            self.assertEqual(display["sha256"], hashlib.sha256(image).hexdigest())
+                            self.assertEqual(self.webp_size(image), display["size"])
+                            self.assertEqual(display["size"], baseline_size)
+                        else:
+                            self.assertEqual(run["size"], baseline_size)
 
     def test_readmes_use_unversioned_gallery_paths(self):
         for filename in ("README.md", "README_zh-CN.md"):
@@ -455,14 +476,21 @@ class Gallery(unittest.TestCase):
             sizes = page.locator("#frames img").evaluate_all(
                 "imgs => imgs.map(img => [img.naturalWidth, img.naturalHeight])"
             )
-            self.assertEqual(sizes, [runs[side]["size"] for side in SIDES])
+            size = runs["without-realistic"]["size"]
+            self.assertEqual(sizes, [size, size])
+            attributes = page.locator("#frames img").evaluate_all(
+                "imgs => imgs.map(img => [+img.getAttribute('width'), +img.getAttribute('height')])"
+            )
+            self.assertEqual(attributes, sizes)
             self.assertTrue(page.locator("#frames img").evaluate_all(
                 "imgs => imgs.every(img => getComputedStyle(img).objectFit === 'contain')"
             ))
-            if sizes[0] == sizes[1]:
-                w, h = sizes[0]
-                frame = page.locator("#frames").bounding_box()
-                self.assertAlmostEqual(frame["height"], frame["width"] * h / w, delta=1)
+            # With object-fit: contain, both images must fill the frame without bars.
+            w, h = size
+            frame = page.locator("#frames").bounding_box()
+            self.assertAlmostEqual(frame["height"], frame["width"] * h / w, delta=0.1)
+            for image in page.locator("#frames img").all():
+                self.assertEqual(image.bounding_box(), frame)
             self.assertEqual(page.locator(".models").count(), 0)
             self.assertEqual(page.locator('a[href*="/releases/"]').count(), 0)
             release = "https://github.com/Haoming9527/realistic/releases/download/logs-v1/logs.zip"

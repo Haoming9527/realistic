@@ -104,7 +104,17 @@ def check_scene(archive, scene, directory, pattern):
         image = HERE.parent / "web/media" / pattern.format(label)
         key = "source_sha256" if image.suffix == ".png" else "webp_sha256"
         require(sha256(image.read_bytes()).hexdigest() == run[key], f"{side} gallery image")
+        if scene == "night-shift":
+            review = read("comparison.md").decode()
+            require(f"`{label}.webp` | `{run[key]}`" in review, "blind comparison image")
         if label == "with":
+            if scene == "departure":
+                preview = HERE.parent / "web/media/gallery/station-with.webp"
+                display = run["display"]
+                baseline_size = record["runs"]["without-realistic"]["size"]
+                require(display["size"] == baseline_size, "Departure display size")
+                require(sha256(preview.read_bytes()).hexdigest() == display["sha256"],
+                        "Departure display image")
             thread = check_requests(read, record["prompt"])
             if scene == "night-shift":
                 viewport = read(f"{side}/viewport.log").decode()

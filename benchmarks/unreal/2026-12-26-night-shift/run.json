@@ -35,22 +35,22 @@
       ],
       "skill_revision": "a0f386cd41d706523bfe11e5f7cb4f7045ee5f1e",
       "status": "completed",
-      "source_sha256": "243fc00c479b2a36994ad615c7e3636f7a147fc6d6e368739d31a5dd1eb1c50d",
+      "source_sha256": "3884e58898e5d7d647273bda89cef5257f3ed7694e124a537abaefb8c1c4e8e9",
       "size": [
         1280,
         720
       ],
-      "events_sha256": "d634cc0e3da3a53a56516da1a116ee57901a70a2f9ef3ab58f4e088a2e4fcb5d",
-      "public_events_sha256": "944ed388348e98fee0e4c4178b4f800e88c15285715a1c3bab5bffa92254b63f",
-      "webp_sha256": "edb6498216ccb7712fa8c66967a751ecb3254ff402d454f28527c0d1d84633c6",
+      "events_sha256": "709257b3453f514299d8331baa6aa3adfcb887add7221516325631986e9e654d",
+      "public_events_sha256": "69edfea72c7043de976cf839c7f6b40f5e316d8b9e60ba03d262517d2dee53e0",
+      "webp_sha256": "a011103fe82eebca1b47e8d1fcad6c4d2485cb142b9c7de044510fcdce935f69",
       "reference": {
-        "url": "https://www.flugzeug-bild.de/1200/lufthansa-d-abtl-boeing-747-430-fra-eddf-122838.jpg",
-        "viewed_filename": "ref.png",
+        "url": "https://haeco.blob.core.windows.net/haeco/assets/large_HAECO_113_press_release_807c403a60.png",
+        "viewed_filename": "r.png",
         "viewed_size": [
-          450,
-          300
+          380,
+          400
         ],
-        "viewed_sha256": "e2e8b8e49e7483b7a7cb00e404e5fe1915820c16e16bf9a2f506ef397bc1a622"
+        "viewed_sha256": "1724f91d0c47bd468c388c98655d8fe462776f07507e4c998ee8d8d8b4a127ff"
       }
     }
   }

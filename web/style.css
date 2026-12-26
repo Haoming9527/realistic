@@ -96,7 +96,7 @@ code{font-family:ui-monospace,'SFMono-Regular',Consolas,monospace}
 .frames{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .frames img{display:block;width:100%;height:auto}
 .divider,.views{display:none}
-.ready .frames{display:block;position:relative;isolation:isolate;overflow:hidden;aspect-ratio:1152/698;background:var(--navy);border-radius:9px;cursor:ew-resize;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}
+.ready .frames{display:block;position:relative;isolation:isolate;overflow:hidden;aspect-ratio:5/3;background:var(--navy);border-radius:9px;cursor:ew-resize;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}
 .ready img{position:absolute;inset:0;height:100%;object-fit:contain;pointer-events:none}
 .ready .after{clip-path:inset(0 0 0 var(--split))}
 .ready .divider{display:grid;place-items:center;position:absolute;inset:0 auto 0 var(--split);width:2px;transform:translateX(-50%);background:#fff9eb;box-shadow:0 0 4px #031d314d;pointer-events:none;touch-action:none}

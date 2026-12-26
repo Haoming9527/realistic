@@ -17,7 +17,7 @@ The left images and their logs are the December 25, 2026 baselines. On December 
 
 Each agent chose its camera, settings and stopping point. The gallery shows individual results. It does not measure average improvement. We excluded one earlier Harbor attempt after a temporary file collision and repeated it with a private temporary directory.
 
-Both [Harbor](threejs/2026-12-26-pier/) opening views fill a 1440 × 900 Chrome viewport at DPR 1. Each capture followed the first WebGL draw by 2.5 seconds. The Blender images are the submitted PNGs. The other three comparisons use lossless WebP files that preserve the source RGB pixels.
+Both [Harbor](threejs/2026-12-26-pier/) opening views fill a 1440 × 900 Chrome viewport at DPR 1. Each capture followed the first WebGL draw by 2.5 seconds. Departure shows the original 1500 × 900 baseline alongside a matched preview of the 1600 × 1040 render. Both [original PNGs](blender/2026-12-26-station/) remain available. The other three comparisons use lossless WebP files that preserve the source RGB pixels.
 
 [Rendering tests](../tests/visual/) check individual tools separately.
 
@@ -36,13 +36,13 @@ Open each `with-realistic/` folder to inspect the Codex records.
 - `thread.json` and `turn.json` show the session setup and exact prompt plus skill selection.
 - `start.json` contains the corresponding fields from the Codex start response, including the model, effort, initial turns and instruction sources.
 - `events.jsonl` lists primary session events, search queries and viewed filenames in order. `messages.md` indexes message times.
-- Night Shift also includes `viewport.log` with the Unreal version, Vulkan device and native screenshot entries.
+- Night Shift also includes `viewport.log` with the Unreal version, Vulkan device and native screenshot entries. The separate `night-shift/comparison.md` contains the blind comparison, randomized label key and both file hashes.
 
 In each new run, `reference` in `run.json` identifies the first photograph the agent opened. Its size and SHA-256 describe the local image it viewed, which the agent may have resized. The ZIP excludes third-party photographs.
 
 The exports redact local paths and session IDs and omit message bodies, commands and tool output. The baseline folders retain the original public logs. The Blender baseline has a partial event history and separate diagnostics. These checks establish consistency between the files. The logs are publisher-provided and carry no independent attestation.
 
-Compare the SHA-256 of each extracted `events.jsonl` with `public_events_sha256`. Use `source_sha256` for original PNGs and `webp_sha256` for full-size WebP files. Where available, `events_sha256` identifies the private recording.
+Compare the SHA-256 of each extracted `events.jsonl` with `public_events_sha256`. Use `source_sha256` for original PNGs, `display.sha256` for the fitted Departure preview and `webp_sha256` for full-size WebP files. Where available, `events_sha256` identifies the private recording.
 
 ## Recording future runs
 
