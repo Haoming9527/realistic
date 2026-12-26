@@ -86,6 +86,7 @@ class CompareViews(unittest.TestCase):
             sorted(p.name for p in self.blind.iterdir()),
             ["A-1.png", "A-2.png", "B-1.png", "B-2.png", "ballot.json", "brief.md"],
         )
+        self.assertIn("photorealism", (self.blind / "brief.md").read_text(encoding="utf-8"))
         for path in self.blind.glob("*.png"):
             self.assertNotIn(b"private-builder", path.read_bytes())
         key = json.loads((self.out / "key.json").read_text())["key"]
@@ -138,6 +139,6 @@ class CompareViews(unittest.TestCase):
 
     def test_one_still(self):
         self.cli("prepare", ".", "packet", "--views", "start")
-        self.report(preference="B", evidence=["B has more convincing materials."])
+        self.report(preference="B", evidence=["B shows the window reflected in the glaze."])
         result = json.loads((self.out / "report.json").read_text())
         self.assertEqual(result["preference"], result["key"]["B"])

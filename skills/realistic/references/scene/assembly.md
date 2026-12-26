@@ -4,7 +4,7 @@ Use this when a join floats, a sliding panel clips or a moving character pulls c
 
 ## Can the camera see the join?
 
-Follow the load from the subject into its support. A convincing connection usually has a readable bearing face, an overlap or a short shadow. Look for the same evidence in the first permitted picture.
+Follow the load from the subject into its support. In the first permitted picture, look for a visible bearing face, an overlap or a short shadow where the parts meet.
 
 Choose a point where two **surfaces** should meet. For Blender, set `SCENE` to the project file, `PART` and `SUPPORT` to mesh name patterns and `X`, `Y`, `Z` to the expected contact in world coordinates.
 

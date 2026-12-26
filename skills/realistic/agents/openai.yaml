@@ -1,4 +1,4 @@
 interface:
   display_name: "Realistic"
-  short_description: "Build believable 3D places, stills and films"
-  default_prompt: "Use $realistic to build an original, editable 3D scene from my brief and check the result with an independent visual review."
+  short_description: "Build photorealistic 3D scenes, stills and films"
+  default_prompt: "Use $realistic to build an original, editable 3D scene from my brief and run an independent blind review for photorealism."

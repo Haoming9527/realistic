@@ -1,4 +1,4 @@
-# Plan for a photographic result
+# Plan a photorealistic shot
 
 Work in the requested medium and renderer. Preserve the intended world, composition and camera constraints. Judge the result at delivery size.
 

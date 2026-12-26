@@ -37,7 +37,7 @@ python3 "$R/scripts/patches.py" previews/view.png \
 
 Replace the coordinates with zero-based X and Y from the upper left. Each pair gives two displayed luma values and their signed difference at native and reduced size. Reduction averages blocks aligned with the image origin. If `same_pixel` is true, both points landed in one block. If separate samples merge in tone, inspect that edge at the intended size. Color can still separate equally bright regions. Try changing the background overlap, source size or fill before adding texture.
 
-Optionally pass a second aligned PNG immediately after the first to check the change on both edges. Reposition samples if the subject moves. Avoid judging a noisy reflection from one pair of pixels. These readings identify places to inspect and cannot score realism.
+Optionally pass a second aligned PNG immediately after the first to check the change on both edges. Reposition samples if the subject moves. Avoid judging a noisy reflection from one pair of pixels. These readings identify places to inspect and cannot establish photorealism.
 
 ## Check for repeated wear
 

@@ -44,4 +44,4 @@ The [helper](../../scripts/art_direction.py) measures original pixels. JSON repo
 - If `delta_luma` is similar everywhere and separation holds, check exposure and output transforms. For a single drifting patch, trace that light path.
 - `delta_color_rgb` subtracts the luma change from each channel change. A positive red residual and negative blue one suggest a warmer patch. A shared shift suggests checking white balance. A local shift suggests checking tint, material or nearby bounce.
 
-Pick the largest **unintended** difference. Make one physical correction and check the same areas on the next permitted view. Preserve the strongest original cue. Region averages can hide a wrong shadow edge or silhouette. They cannot establish light direction, fidelity or photographic realism on their own.
+Pick the largest **unintended** difference. Make one physical correction and check the same areas on the next permitted view. Preserve the strongest original cue. Region averages can hide a wrong shadow edge or silhouette. They cannot establish light direction, fidelity or photorealism on their own.

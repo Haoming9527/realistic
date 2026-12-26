@@ -47,7 +47,7 @@ Report what ran, what was skipped and why. Distinguish schema checks, native eng
 
 Follow the [blind review procedure](skills/realistic/references/review/blind-review.md) for photorealistic deliverables. Documentation and code checks alone require no creative render.
 
-- Use one standard for every world. Accept the depicted premise. Judge whether the light, scale, motion and physical interactions look photographed together. Check the user's brief separately.
+- Use one standard for every world. Accept the depicted premise. Judge whether the scene looks photorealistic in its own world. Check light, scale, motion and physical interactions together. Check the user's brief separately.
 - Use exactly one fresh independent reviewer per round. Share only the neutral brief and anonymous pictures. Provide one finished photograph, two or three locked film frames, or two or three reproducible interactive views.
 - Keep the strongest editable version. Verify each correction against the same views and protect what already works. Confidence describes a judgment. It never grants approval.
 - Respect user limits. Stop on the first full pass if no decision is pending. If you request human review, wait for it. Record explicit acceptance separately. Render the complete film once after approval.

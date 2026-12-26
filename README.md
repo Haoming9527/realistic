@@ -9,7 +9,7 @@
   <a href="skills/realistic/SKILL.md">Guide</a>
 </p>
 
-**Realistic** gives your coding agent tools for 3D lighting, materials, camera moves and blind visual review. Build editable scenes for stills, films and interactive walkthroughs.
+**Realistic** gives your coding agent tools for 3D lighting, materials, camera moves and blind visual review. Build editable 3D scenes for photorealistic stills, films and interactive walkthroughs.
 
 ```sh
 npx skills add Haoming9527/realistic
@@ -39,7 +39,7 @@ Realistic turns your prompt into an editable 3D scene and a set of visual checks
 
 [Explore the 3D model](https://haoming9527.github.io/realistic/#mountains) · [Download the terrain mesh](web/media/mountain.glb) · [Rebuild the scene](showcase/mountains/)
 
-A window reflection painted onto a glazed jug can look convincing in a still. Walk past it and the illusion breaks. The reflection should slide across the glaze while the speckles stay put.
+A window reflection painted onto a glazed jug can look photorealistic in a still. Walk past it and the illusion breaks. The reflection should slide across the glaze while the speckles stay put.
 
 1. **Build an editable scene.** The agent uses your references or a shot plan to set scale, framing and light. It builds or repairs the geometry and materials in your project.
 2. **Test what should change.** The agent [checks the scene](skills/realistic/references/workflow/interactive.md) from repeatable views. For the jug, it moves the camera and checks that the reflection moves independently of the surface texture.

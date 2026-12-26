@@ -1,6 +1,6 @@
 # Does the scene look photorealistic in its own world?
 
-Apply one standard to every subject. Accept the depicted premise and check whether its visible consequences hold together at photographic detail. A suspended object may clear the floor. A load resting on that same floor needs support. Test either claim against the light, shadows and surrounding geometry. The builder separately checks the subject, action and composition against the user's brief.
+Apply one standard to every subject. Accept the depicted premise and judge photorealism from the visible interactions. A suspended object may clear the floor. A load resting on that same floor needs support. Test either claim against the light, shadows and surrounding geometry. The builder separately checks the subject, action and composition against the user's brief.
 
 ## Choose the review unit
 

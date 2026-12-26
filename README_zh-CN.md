@@ -9,7 +9,7 @@
   <a href="skills/realistic/SKILL.md">使用指南</a>
 </p>
 
-**Realistic** 是为编程智能体设计的写实 3D 创作技能。它能在 Blender、Three.js、Godot 4 和 Unreal Engine 5 中搭建和修复可编辑的场景，调整灯光、材质与镜头，并通过独立盲评找出画面中不自然的细节。
+**Realistic** 是为编程智能体设计的照片级写实 3D 创作技能。它能在 Blender、Three.js、Godot 4 和 Unreal Engine 5 中搭建和修复可编辑的场景，调整灯光、材质与镜头，并通过独立盲评找出画面中不自然的细节。
 
 ## 快速开始
 
@@ -45,7 +45,7 @@ Realistic 将你的描述转化为可编辑的 3D 场景和一组画面检查项
 
 [探索 3D 山景](https://haoming9527.github.io/realistic/#mountains) · [下载地形网格](web/media/mountain.glb) · [重建场景](showcase/mountains/)
 
-把窗户的倒影画在陶壶贴图上，静止时也许能以假乱真。可一旦从壶边走过，就会发现倒影和釉面上的斑点粘在了一起。真实的倒影应该随视角移动，斑点则留在原处。
+把窗户的倒影画在陶壶贴图上，静帧里的倒影也能像照片一样真实。可一旦从壶边走过，就会发现倒影和釉面上的斑点粘在了一起。真实的倒影应该随视角移动，斑点则留在原处。
 
 1. **搭建可编辑的场景**。智能体根据参考图或镜头规划确定比例、构图和光照，在你的项目中搭建或修复几何结构与材质。
 2. **验证画面变化**。智能体从可重复的机位[检查场景](skills/realistic/references/workflow/interactive.md)。以陶壶为例，它会移动相机，检查倒影是否相对釉面纹理移动。

@@ -22,7 +22,7 @@ def inspect(
     min_lit=1,
     min_reflected=1,
 ):
-    """Test a proposed arrangement. A clear path says nothing about photographic quality."""
+    """Test a proposed arrangement. A clear path alone cannot establish photorealism."""
     if __package__:
         from . import lightpath, sightline
     else:

@@ -44,7 +44,7 @@ window = kit.area(scene, "Tall window", (-1.35, .3, 1.6), (0, 0, .35),
                   size=(1, 2), watts=85, kelvin=5300)
 ```
 
-Assign the materials with [parts.py](../../scripts/parts.py) or the mesh's material slots. Place the area source at a believable opening. A long white reflection on the curved brass should describe the shape of that window. If the window already lets in enough light, skip the emitter. Position and size determine the highlight's location and width. Power changes brightness.
+Assign the materials with [parts.py](../../scripts/parts.py) or the mesh's material slots. Align the area source with the opening that admits the light. A long white reflection on the curved brass should describe the shape of that window. If the window already lets in enough light, skip the emitter. Position and size determine the highlight's location and width. Power changes brightness.
 
 ## Preserve the shape in reflection
 

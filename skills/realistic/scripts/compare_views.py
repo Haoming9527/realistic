@@ -15,19 +15,20 @@ from review import LABEL, picture, require
 
 AXES = ("geometry", "materials", "lighting", "composition", "lived_detail", "fidelity")
 BRIEF = """Compare these two anonymous {mode} sets. Read the neutral scene request.
+Take the depicted premise as given. Judge photorealism from visible evidence.
 Inspect every full A/B pair at equal size, then at original resolution.
 Score each set as a whole, including its weakest view. Return a completed
 ballot as JSON. Give six integer scores per set in this exact order.
 
 1. Geometry — scale, structure, support and contact.
 2. Materials — roughness, texture scale and response to light.
-3. Lighting — believable sources, shadows, bounce and exposure.
+3. Lighting — how well shadows, bounce and exposure agree with the light sources.
 4. Composition — legibility, depth, occlusion and framing.
 5. Lived detail — evidence of use or appropriate condition for this setting.
 6. Fidelity — requested subject and physical behavior across the supplied views.
 
 Use 0 for absent or broken, 1 for major faults, 2 for obvious flaws,
-3 for plausible, 4 for convincing and 5 for exceptional throughout.
+3 for adequate, 4 for strong and 5 for exceptional throughout.
 Record one specific observation comparing A and B per numbered pair in order.
 Choose A, B, tie or neither independently of the totals. Explain your choice
 in the evidence. For repair give a location, likely cause, change and retest.
