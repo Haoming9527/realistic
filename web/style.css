@@ -53,6 +53,7 @@ code{font-family:ui-monospace,'SFMono-Regular',Consolas,monospace}
 #model-canvas{z-index:1;opacity:0;pointer-events:none;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 #model-canvas[data-zoomed]{touch-action:none}
 #model-canvas[data-painted][data-ready=true]{opacity:1}
+@media(prefers-reduced-motion:no-preference){#model-canvas[data-painted]{transition:opacity .13s ease-out}}
 .vista[data-entered] #model-canvas[data-ready=true]{pointer-events:auto;cursor:grab}
 .vista[data-entered] #model-canvas[data-ready=true][data-dragging]{cursor:grabbing}
 .vista-air{z-index:2;pointer-events:none}

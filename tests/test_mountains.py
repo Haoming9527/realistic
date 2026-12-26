@@ -51,12 +51,13 @@ class Doorway(unittest.TestCase):
         sources = re.findall(r'src="(media/mountains\.webp[^"]*)"', html)
         self.assertEqual(len(sources), 2)
         self.assertEqual(sources[0], sources[1])
-        candidates = re.findall(r'srcset="(media/mountains\.webp[^"]*)"', html)
-        self.assertEqual(len(candidates), 2)
-        self.assertEqual(candidates[0], candidates[1])
-        self.assertRegex(
-            candidates[0], r"1920w,\s+media/mountains-4k\.webp\?v=\d+ 3840w"
-        )
+        for tag, suffix in (("img", "-4k"), ("source", "-mobile-4k")):
+            candidates = re.findall(rf'<{tag}\s[^>]*srcset="(media/mountains\.webp[^"]*)"', html)
+            self.assertEqual(len(candidates), 2)
+            self.assertEqual(candidates[0], candidates[1])
+            self.assertRegex(
+                candidates[0], rf"1920w,\s+media/mountains{suffix}\.webp\?v=\d+ 3840w"
+            )
         script = (web / "air.js").read_text(encoding="utf-8")
         for kind in ("depth", "depth-4k", "sun", "wind"):
             name = f"media/mountains-{kind}.png"
@@ -69,10 +70,14 @@ class Doorway(unittest.TestCase):
         from showcase.mountains.check import measure
 
         media = Path(__file__).resolve().parents[1] / "web/media"
+        self.assertLess(
+            (media / "mountains-mobile-4k.webp").stat().st_size,
+            (media / "mountains-4k.webp").stat().st_size / 2,
+        )
         with Image.open(media / "arch.png") as arch:
-            for suffix, scale in [("", 1), ("-4k", 2)]:
+            for suffix, scale in [("", 1), ("-4k", 2), ("-mobile-4k", 2)]:
                 with (
-                    self.subTest(scale=scale),
+                    self.subTest(suffix=suffix),
                     Image.open(media / f"mountains{suffix}.webp") as scene,
                 ):
                     self.assertEqual(scene.size, (1920 * scale, 1460 * scale))

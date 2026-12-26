@@ -1,5 +1,3 @@
-// The terrain and mist have separate WebGL contexts. Share one image per
-// resolution, including the result of a missing high-resolution request.
 const mountainDepth = (() => {
   const images = new Map();
   return large => {
@@ -22,16 +20,12 @@ const mountainDepth = (() => {
   let draw, gl, frame = 0, last = null, elapsed = 0;
   let visible = false, loading = false, failed = false;
   let detailed = false, maxUnits = 24;
-  // Consume the latest terrain pose when the camera comes to rest.
-  let eyeX = 0, eyeY = 0, zoom = 1, pan = 0, lift = 0;
-  document.querySelector("#model-canvas")?.addEventListener("mountain-view", ({detail}) => {
-    if (eyeX === detail.eye[0] && eyeY === detail.eye[1] && zoom === detail.zoom &&
-        pan === (detail.pan ?? 0) && lift === (detail.lift ?? 0)) return;
-    [eyeX, eyeY] = detail.eye;
-    zoom = detail.zoom;
-    pan = detail.pan ?? 0;
-    lift = detail.lift ?? 0;
-    settle();
+  // The opening view owns this camera-specific volume. In orbit the
+  // terrain shader shades the cloud bank in world space instead.
+  const model = document.getElementById("model-canvas");
+  model.addEventListener("mountain-camera", () => {
+    if (model.hasAttribute("data-moved")) sync();
+    else settle();
   });
 
   const vertex = `#version 300 es
@@ -1046,7 +1040,7 @@ const mountainDepth = (() => {
       let x0 = 0, x1 = width, y0 = 0;
       // At the closest mist sample (3160 m), vertical travel shifts the
       // upper boundary by less than one plate pixel per metre.
-      const top = 730 + zoom * (875 - 730 - Math.abs(eyeY)) + lift;
+      const top = 875;
       const y1 = Math.ceil(height * (1460-top) / 1460);
       if (document.documentElement.classList.contains("travel")) {
         const box = canvas.getBoundingClientRect();
@@ -1065,8 +1059,8 @@ const mountainDepth = (() => {
       gl.enable(gl.SCISSOR_TEST);
       gl.scissor(x0, y0, Math.max(0,x1-x0), Math.max(0,y1-y0));
       gl.uniform1f(time, seconds);
-      gl.uniform3f(camera, eyeX, eyeY, zoom);
-      gl.uniform2f(aim, pan, lift);
+      gl.uniform3f(camera, 0, 0, 1);
+      gl.uniform2f(aim, 0, 0);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       gl.disable(gl.SCISSOR_TEST);
     };
@@ -1215,6 +1209,7 @@ const mountainDepth = (() => {
 
   function active() {
     return visible && view.hasAttribute("data-entered") && !settling && !document.hidden &&
+      !model.hasAttribute("data-moved") &&
       !reduced.matches && !failed && !canvas.hasAttribute("data-obscured") &&
       plate.complete && plate.naturalWidth > 0;
   }

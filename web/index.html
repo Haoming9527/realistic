@@ -12,11 +12,11 @@
     <link rel="icon" type="image/svg+xml" sizes="any" href="favicon.svg">
     <link rel="preload" as="font" type="font/woff2" href="fonts/Instrument-Regular.woff2" crossorigin>
     <link rel="preload" as="font" type="font/woff2" href="fonts/Instrument-Italic.woff2" crossorigin>
-    <link rel="stylesheet" href="style.css?v=look2">
-    <script src="page.js?v=look2" defer></script>
-    <script src="model.js?v=look2" defer></script>
-    <script src="air.js?v=look2" defer></script>
-    <script src="terrain.js?v=look2" defer></script>
+    <link rel="stylesheet" href="style.css?v=orbit1">
+    <script src="page.js?v=orbit1" defer></script>
+    <script src="model.js?v=orbit1" defer></script>
+    <script src="air.js?v=orbit1" defer></script>
+    <script src="terrain.js?v=orbit1" defer></script>
   </head>
   <body>
     <svg width="0" height="0" aria-hidden="true" class="sprites">
@@ -35,12 +35,15 @@
               <img class="arch-original" src="media/arch.png" alt="" width="1254" height="1254" fetchpriority="high">
               <!-- Match the final zoom in enter() for both crops. The clamp bounds the
                    height-based zoom from portrait to landscape. Static views cover 85svh. -->
-              <div class="opening">
+              <picture class="opening">
+                <source media="(pointer: coarse) and (max-width: 760px), (pointer: coarse) and (max-height: 540px)"
+                        srcset="media/mountains.webp?v=5 1920w, media/mountains-mobile-4k.webp?v=1 3840w"
+                        sizes="(prefers-reduced-motion: reduce) or (height < 540px) or ((height < 635px) and (width <= 760px)) max(100vw, 111.8svh), max(107.36vw, clamp(150svh, 60vw + 111svh, 175.16svh))">
                 <img src="media/mountains.webp?v=5"
                      srcset="media/mountains.webp?v=5 1920w, media/mountains-4k.webp?v=1 3840w"
                      sizes="(prefers-reduced-motion: reduce) or (height < 540px) or ((height < 635px) and (width <= 760px)) max(100vw, 111.8svh), max(107.36vw, clamp(150svh, 60vw + 111svh, 175.16svh))"
                      width="1920" height="1460" alt="" fetchpriority="high">
-              </div>
+              </picture>
             </div>
             <div class="wrap">
               <header>
@@ -58,12 +61,17 @@
             </div>
           </div>
           <div class="vista">
-            <img src="media/mountains.webp?v=5"
-                 srcset="media/mountains.webp?v=5 1920w, media/mountains-4k.webp?v=1 3840w"
-                 sizes="(prefers-reduced-motion: reduce) or (height < 540px) or ((height < 635px) and (width <= 760px)) max(100vw, 111.8svh), max(107.36vw, clamp(150svh, 60vw + 111svh, 175.16svh))"
-                 width="1920" height="1460" alt="A low sun lights a copper-colored ridge above a valley filled with mist." draggable="false" fetchpriority="high">
+            <picture>
+              <source media="(pointer: coarse) and (max-width: 760px), (pointer: coarse) and (max-height: 540px)"
+                      srcset="media/mountains.webp?v=5 1920w, media/mountains-mobile-4k.webp?v=1 3840w"
+                      sizes="(prefers-reduced-motion: reduce) or (height < 540px) or ((height < 635px) and (width <= 760px)) max(100vw, 111.8svh), max(107.36vw, clamp(150svh, 60vw + 111svh, 175.16svh))">
+              <img src="media/mountains.webp?v=5"
+                   srcset="media/mountains.webp?v=5 1920w, media/mountains-4k.webp?v=1 3840w"
+                   sizes="(prefers-reduced-motion: reduce) or (height < 540px) or ((height < 635px) and (width <= 760px)) max(100vw, 111.8svh), max(107.36vw, clamp(150svh, 60vw + 111svh, 175.16svh))"
+                   width="1920" height="1460" alt="A low sun lights a copper-colored ridge above a valley filled with mist." draggable="false" fetchpriority="high">
+            </picture>
             <canvas id="model-canvas" width="1920" height="1460" inert role="group" aria-label="Mountain in 3D" aria-describedby="move-help"></canvas>
-            <span id="move-help" class="sr-only">Drag or use the arrow keys to look around. Pinch, use the wheel or press plus and minus to zoom. Double-click or press Home to reset.</span>
+            <span id="move-help" class="sr-only">Drag or use the arrow keys to orbit the summit. Press End to see the far side. Pinch, use the wheel or press plus and minus to zoom. Double-click or press Home to reset.</span>
             <canvas class="vista-air" hidden width="960" height="730" aria-hidden="true"></canvas>
           </div>
           <div class="prologue wrap">

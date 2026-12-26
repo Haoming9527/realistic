@@ -1,6 +1,8 @@
 """Exercise the inline mountain view using the local Pages files."""
 
+import importlib.util
 import json
+import math
 import os
 import runpy
 import struct
@@ -14,10 +16,32 @@ else:
     from test_gallery import SITE, URL, serve
 
 
-MODEL_PATH = urlsplit(URL + "media/mountain.glb").path
+TERRAIN = "media/mountain-orbit.png"
+MOBILE_TERRAIN = "media/mountain-orbit-small.png"
 
 
 class MountainAsset(unittest.TestCase):
+    @unittest.skipUnless(importlib.util.find_spec("PIL"), "Pillow required for the height field")
+    def test_relief_on_all_four_sides(self):
+        from PIL import Image
+
+        with Image.open(SITE / TERRAIN) as terrain:
+            self.assertEqual(terrain.mode, "RGB")
+            self.assertEqual(terrain.size, (2049, 2049))
+            self.assertLess(*terrain.getextrema()[2])  # B stores illumination.
+            # Sample the elevation (RG, big-endian decimetres) on each
+            # flank, excluding the distant peaks and the edge of the map.
+            center = terrain.width // 2
+            profiles = set()
+            for dx, dy in [(1, 0), (-1, 0), (0, 1), (0, -1)]:
+                profile = []
+                for distance in range(0, center // 2, 16):
+                    r, g, _ = terrain.getpixel((center + distance * dx, center + distance * dy))
+                    profile.append((256 * r + g) / 10 - 3000)
+                self.assertGreater(profile[0] - min(profile), 100)
+                profiles.add(tuple(profile))
+            self.assertEqual(len(profiles), 4)
+
     def test_indexed_terrain(self):
         raw = (SITE / "media/mountain.glb").read_bytes()
         self.assertEqual(struct.unpack_from("<4sII", raw), (b"glTF", 2, len(raw)))
@@ -76,17 +100,17 @@ def touch_gesture(page, frames):
         session.detach()
 
 
-def drag(page, box, touch, vertical=False):
-    x = box["x"] + box["width"] / 2
-    y = box["y"] + box["height"] / 2
-    dx = 0 if vertical else box["width"] / 10
-    dy = -box["height"] / 10 if vertical else 0
+def drag(page, box, touch, dx=.3, dy=0):
+    dx *= box["width"]
+    dy *= box["height"]
+    x = round(box["x"] + (box["width"] - dx) / 2)
+    y = round(box["y"] + (box["height"] - dy) / 2)
     if touch:
-        touch_gesture(page, [[(x + i * dx, y + i * dy)] for i in range(4)])
+        touch_gesture(page, [[(x + i * dx / 3, y + i * dy / 3)] for i in range(4)])
     else:
         page.mouse.move(x, y)
         page.mouse.down()
-        page.mouse.move(x + 3 * dx, y + 3 * dy, steps=3)
+        page.mouse.move(x + dx, y + dy, steps=3)
         page.mouse.up()
 
 
@@ -107,7 +131,8 @@ class MountainModel(unittest.TestCase):
 
     def test_viewer(self):
         browser = self.chromium("--use-angle=swiftshader", "--enable-unsafe-swiftshader")
-        for width, height in [(1366, 820), (390, 844)]:
+        # Both quarter-turn gestures span an integral number of CSS pixels.
+        for width, height in [(1360, 820), (390, 844)]:
             with self.subTest(width=width):
                 phone = width < 500
                 page = browser.new_page(
@@ -150,67 +175,81 @@ class MountainModel(unittest.TestCase):
         from playwright.sync_api import expect
 
         models = []
+        expected = urlsplit(URL + (MOBILE_TERRAIN if phone else TERRAIN)).path
 
         def track(request):
             path = urlsplit(request.url).path
-            if path.endswith(".glb"):
+            if path.endswith(".glb") or "/media/mountain-orbit" in path:
                 models.append(path)
 
         page.on("request", track)
-        # Verify a drag draws the exported geometry, even when a translated
-        # copy of the still could pass the image difference check.
+        # Each new pose must reach a depth-tested terrain draw. Merely
+        # translating the still or drawing a background quad cannot pass.
         page.add_init_script("""(() => {
-            window.triangles = 0;
+            document.addEventListener("mountain-camera", e => window.camera = e.detail.view, true);
             const gl = WebGL2RenderingContext.prototype, draw = gl.drawElements;
             gl.drawElements = function(mode, count, ...rest) {
-                if (this.canvas.id === "model-canvas" && mode === this.TRIANGLES && count > 6)
-                    window.triangles += count / 3;
+                if (this.canvas.id === "model-canvas" && mode === this.TRIANGLES &&
+                    count > 6 && this.isEnabled(this.DEPTH_TEST))
+                    window.drawn = window.camera;
                 return draw.call(this, mode, count, ...rest);
             };
         })()""")
         canvas = self.open_mountain(page)
         expect(canvas).to_have_attribute("data-ready", "true", timeout=30000)
         expect(canvas).to_be_in_viewport()
+        expect(canvas).to_have_attribute("tabindex", "0")
+        expect(canvas).to_have_accessible_name("Mountain in 3D")
         expect(canvas).to_have_attribute("data-offset", "0,0")
         expect(canvas).to_have_attribute("data-zoom", "1")
-        self.assertEqual(models, [MODEL_PATH])
+        self.assertEqual(models, [expected])
         scroll = page.evaluate("scrollY")
         box = page.locator(".vista").bounding_box()
         # Compare the ridge above the moving mist and away from text and focus rings.
         clip = {"x": box["x"] + box["width"] * .25, "y": box["y"] + box["height"] * .32,
                 "width": box["width"] * .5, "height": box["height"] * .22}
 
-        def frame():
+        def frame(moving=False):
+            if moving:
+                page.wait_for_function("window.drawn === window.camera && !!window.camera")
+                expect(canvas).to_have_attribute("data-settled", "", timeout=15000)
             page.evaluate("new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
             return Image.open(BytesIO(page.screenshot(clip=clip))).convert("RGB")
 
         original = frame()
 
-        def changed_pixels():
-            difference = ImageChops.difference(original, frame()).convert("L")
+        def changed_pixels(view, reference=original):
+            difference = ImageChops.difference(reference, view).convert("L")
             return sum(difference.histogram()[8:])
 
-        canvas.evaluate("""c => c.addEventListener('mountain-camera', e => window.camera = e.detail)""")
-        drag(page, box, phone)
-        expect(canvas).not_to_have_attribute("data-offset", "0,0")
-        camera = page.evaluate("window.camera")
-        self.assertLess(camera["x"], 0)
-        self.assertEqual(camera["y"], 0)
-        self.assertEqual(camera["zoom"], 1)
+        # Start and end on the same side so the loop also checks the live
+        # mesh against itself, away from the still used at the opening pose.
+        views = []
+        for quarter in range(1, 6):
+            drag(page, box, phone, dx=90 / (180 if phone else 160))
+            camera = page.evaluate("window.camera")
+            self.assertAlmostEqual(math.remainder(camera["yaw"] - quarter * math.pi / 2, math.tau), 0)
+            self.assertEqual(camera["pitch"], 0)
+            self.assertEqual(camera["zoom"], 1)
+            views.append(frame(moving=True))
+        right, back, left, front, repeated = views
+        threshold = original.width * original.height / 100
+        for i, view in enumerate(views[:4]):
+            for other in views[:i]:
+                self.assertGreater(changed_pixels(view, other), threshold)
+        self.assertGreater(changed_pixels(back, front.transpose(Image.Transpose.FLIP_LEFT_RIGHT)), threshold)
+        self.assertLess(changed_pixels(repeated, right), changed_pixels(left, right) / 5)
         self.assertAlmostEqual(page.evaluate("scrollY"), scroll, delta=1)
-        changed = changed_pixels()
-        self.assertGreater(changed, original.width * original.height / 100)
-        self.assertGreaterEqual(page.evaluate("window.triangles"), 192_203)
+        expect(canvas).not_to_have_attribute("data-offset", "0,0")
         canvas.focus()
         page.keyboard.press("Home")
         expect(canvas).to_have_attribute("data-offset", "0,0")
-        self.assertEqual(page.evaluate("window.camera.view"), {"eye": [0, 0], "zoom": 1, "pan": 0, "lift": 0})
-        self.assertLess(changed_pixels(), changed / 5)
+        self.assertEqual(page.evaluate("window.camera"), {"yaw": 0, "pitch": 0, "zoom": 1})
+        self.assertLess(changed_pixels(frame()), changed_pixels(right) / 5)
 
         # Zoom alone must redraw the terrain without moving the page.
         x = box["x"] + box["width"] / 2
         y = box["y"] + box["height"] / 2
-        triangles = page.evaluate("window.triangles")
         if phone:
             gaps = [box["width"] * i / 12 for i in range(1, 5)]
             touch_gesture(page, [[(x - gap, y), (x + gap, y)] for gap in gaps])
@@ -220,23 +259,24 @@ class MountainModel(unittest.TestCase):
         expect(canvas).not_to_have_attribute("data-zoom", "1")
         zoom = page.evaluate("window.camera.zoom")
         self.assertGreater(zoom, 1)
-        self.assertGreater(changed_pixels(), original.width * original.height / 100)
-        self.assertGreater(page.evaluate("window.triangles"), triangles)
+        self.assertGreater(changed_pixels(frame(moving=True)), threshold)
         self.assertAlmostEqual(page.evaluate("scrollY"), scroll, delta=1)
         if phone:
             self.assertGreaterEqual(zoom, 2.5)
             self.assertEqual(page.evaluate("visualViewport.scale"), 1)
 
         drag(page, box, phone)
-        drag(page, box, phone, vertical=True)
+        drag(page, box, phone, dx=0, dy=.3)
         camera = page.evaluate("window.camera")
-        self.assertLess(camera["x"], 0)
-        self.assertLess(camera["y"], 0)
+        self.assertGreater(camera["yaw"], 0)
+        self.assertGreater(camera["pitch"], 0)
         self.assertEqual(camera["zoom"], zoom)
         self.assertAlmostEqual(page.evaluate("scrollY"), scroll, delta=1)
         if not phone:
             page.mouse.wheel(0, 120)
             page.wait_for_function("zoom => window.camera.zoom < zoom", arg=zoom)
+            self.assertAlmostEqual(page.evaluate("window.camera.yaw"), camera["yaw"])
+            self.assertAlmostEqual(page.evaluate("window.camera.pitch"), camera["pitch"])
         canvas.focus()
         page.keyboard.press("Home")
         expect(canvas).to_have_attribute("data-zoom", "1")
@@ -250,19 +290,20 @@ class MountainModel(unittest.TestCase):
             self.assertLess(page.evaluate("window.camera.zoom"), zoom)
             page.keyboard.press("+")
             page.keyboard.press("ArrowRight")
-            expect(canvas).not_to_have_attribute("data-offset", "0,0")
+            self.assertGreater(page.evaluate("window.camera.yaw"), 0)
             page.keyboard.press("Escape")
             expect(canvas).to_have_attribute("data-offset", "0,0")
             expect(canvas).to_have_attribute("data-zoom", "1")
             page.keyboard.press("+")
             page.keyboard.press("ArrowUp")
-            expect(canvas).not_to_have_attribute("data-offset", "0,0")
+            self.assertGreater(page.evaluate("window.camera.pitch"), 0)
             page.mouse.dblclick(x, y)
             expect(canvas).to_have_attribute("data-offset", "0,0")
             expect(canvas).to_have_attribute("data-zoom", "1")
 
             page.keyboard.press("End")
-            expect(canvas).to_have_attribute("data-offset", "1,0")
+            self.assertAlmostEqual(page.evaluate("window.camera.yaw"), math.pi)
+            self.assertLess(changed_pixels(frame(moving=True), back), changed_pixels(back) / 5)
             page.evaluate("scrollTo({top:0,behavior:'instant'})")
             expect(canvas).to_have_attribute("data-offset", "0,0")
             expect(canvas).to_have_attribute("inert", "")
@@ -275,11 +316,11 @@ class MountainModel(unittest.TestCase):
         if phone:
             page.evaluate("document.getElementById('mountains').scrollIntoView({behavior:'instant'})")
             expect(canvas).to_have_attribute("data-ready", "true")
-            drag(page, box, touch=True, vertical=True)
+            drag(page, box, touch=True, dx=0, dy=-.3)
             page.wait_for_function("start => scrollY > start + 10", arg=scroll)
             expect(canvas).to_have_attribute("data-offset", "0,0")
             expect(canvas).to_have_attribute("data-zoom", "1")
-        self.assertEqual(models, [MODEL_PATH])
+        self.assertEqual(models, [expected])
 
     def test_keyboard_without_webgl(self):
         from playwright.sync_api import expect

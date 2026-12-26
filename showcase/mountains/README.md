@@ -2,17 +2,17 @@
 
 Scroll through the [opening arch](https://haoming9527.github.io/realistic/). One Blender render supplies the mountain in the doorway and the full panorama. As you scroll, [page.js](../../web/page.js) enlarges the view through the arch and fades the warm tint. The mountain and the moving mist share the same crop and zoom. This is a showcase built with Realistic, separate from the paired benchmarks.
 
-The native render is **3840 × 2920**. The extra height leaves room for the portrait crop. Both views share the same responsive image source so the browser can load the full image on large or high-density displays and a 1920 × 1460 copy on smaller displays. Both WebPs use lossless encoding.
+The opening render is **3840 × 2920**. The extra height leaves room for the portrait crop. The arch and the full view share one responsive source. Compact touch screens have a smaller download at the same resolution. The standard desktop versions at 1920 × 1460 and 3840 × 2920 use lossless WebP.
 
 ## Explore the model
 
-Drag the [mountain](https://haoming9527.github.io/realistic/#mountains) to look around. Pinch or use the mouse wheel to zoom up to 4× around a point of interest. On a phone, swipe sideways to explore the opening view. Once zoomed in, drag in any direction. Pinch back out to scroll the page again. The arrow keys move the camera and the plus and minus keys change magnification. Double-click, Home or Escape restores the opening view. The original render remains visible while the [3.92 MB mesh](../../web/media/mountain.glb) loads and on devices without WebGL 2.
+Drag across the [mountain](https://haoming9527.github.io/realistic/#mountains) to circle the summit in either direction. Drag down to rise above the ridge. On phones, swipe sideways to turn, pinch to zoom and drag vertically while zoomed in. Zoom out to 1× to scroll the page. The wheel and plus and minus keys change magnification up to 4×. Arrow keys turn and tilt, End shows the back, and Home, Escape or a double-click restores the opening shot.
 
-[export_model.py](export_model.py) takes vertices from eight terrain surfaces and nine groups of smaller features in the saved project. The browser copy has 98,308 vertices and 192,203 triangles. It omits the cloud volume, lights and most small stones.
+The [Blender export](../../web/media/mountain.glb) records the original camera-facing terrain. [orbit_relief.py](orbit_relief.py) extracts the central crest and joins it to new slopes built from the Eiger and Mönch surveys. The reverse and surroundings are a fictional reconstruction. The height field keeps the top surface of overhangs. [orbit.py](orbit.py) packs elevation in decimetres and sunlight and sky exposure into a 2049 × 2049 grid and a 1025 × 1025 version. [orbit_stone.py](orbit_stone.py) derives a repeating detail texture from the SWISSIMAGE rock sample.
 
-[model.js](../../web/model.js) handles input. [terrain.js](../../web/terrain.js) projects the original render onto the mesh, so the nearby cliffs move farther than the summit. The camera can travel 54 m to either side and 16 m vertically. The field of view narrows near the edges to stay within the survey. Where a turn reveals a narrow strip hidden from the original camera, the shader estimates its color from the adjacent slope. The source mesh on the east shoulder includes overlapping faces hidden from the render camera. Check them before using the full project for a new camera route.
+[model.js](../../web/model.js) controls a camera 5.3 km from the summit. [terrain.js](../../web/terrain.js) draws the landscape in WebGL 2 from that camera. Rock, snow, sunlight and fog use world coordinates. Turning reveals new faces and sight lines. Resetting returns to the original Blender render, which also serves as the fallback without WebGL 2.
 
-The browser fetches the mesh on approach and waits for scrolling to settle before preparing the GPU. While the camera moves, the renderer draws the nearest surfaces first and drops superseded camera positions if the previous frame is still running. A close view on a standard-density display can load the 4K texture on demand.
+The viewer loads one terrain grid on approach and prepares the GPU after the entrance. Compact screens, coarse pointers and devices reporting limited memory or bandwidth use the smaller grid. The renderer skips patches outside the camera, draws the closest ones first and reduces resolution and geometry if the GPU falls behind. After movement stops it draws one detailed frame at the device's quality limit. The orbit camera samples the valley fog up to the first visible slope. The original moving mist runs only in the opening view.
 
 ## Mist in the browser
 
@@ -24,7 +24,7 @@ Where the two winds meet, dry air breaks the cloud into smaller lobes. One front
 
 On large displays the mist starts at up to 2304 × 1752 with the 4K depth map. After two consecutive frames finish on time, the browser can raise the resolution to 3840 × 2920. If two successive checks find the GPU still busy on the same large frame, the browser returns to the initial limit. This changes only the mist. The mountain stays at full detail. The mist limit is 1920 × 1460 when the viewport is 760 CSS pixels wide or narrower, or the primary pointer is coarse.
 
-The camera grain stays fixed as the droplets move. The shader adds a little luminance variation where thick mist would hide the grain of the underlying still. Moving the camera pauses the live mist until the view settles. Drawing stops when the valley leaves the screen. Visitors who prefer reduced motion can move the camera manually without animated mist. Browsers without WebGL 2 display the still.
+The camera grain stays fixed as the droplets move. The shader adds a little luminance variation where thick mist would hide the grain of the underlying still. Returning to the opening camera resumes the live mist once scrolling settles. Drawing stops when the valley leaves the screen. Visitors who prefer reduced motion can move the camera manually without animated mist. Browsers without WebGL 2 display the still.
 
 ## Source and reconstruction
 
@@ -67,10 +67,11 @@ blender -b --factory-startup --python-exit-code 1 -P showcase/mountains/range.py
 
 Append `--cuda` on a CUDA build with a supported GPU. The website uses `--snow` for the editable `Ochre ridge · Firn` mesh, the limestone exposed along its rim and the detailed drifts on the eastern summit. Omit the flag for a bare central ridge and simpler distant snowfields.
 
-Blender saves `out/mountains.blend` and renders `out/mountains.png` at 3840 × 2920. Omit `--4k` for a 1920 × 1460 preview with the same geometry and camera. For the website, encode both images from the full render and export all four maps from its saved scene.
+Blender saves `out/mountains.blend` and renders `out/mountains.png` at 3840 × 2920. Omit `--4k` for a 1920 × 1460 preview with the same geometry and camera. For the website, encode the three images from the full render and export all four maps from its saved scene.
 
 ```sh
 ffmpeg -i out/mountains.png -c:v libwebp -lossless 1 -compression_level 5 out/mountains-4k.webp
+ffmpeg -i out/mountains-4k.webp -c:v libwebp -preset photo -quality 100 -compression_level 6 -frames:v 1 out/mountains-mobile-4k.webp
 ffmpeg -i out/mountains.png -vf scale=1920:1460:flags=lanczos -c:v libwebp -lossless 1 -compression_level 5 out/mountains.webp
 blender -b out/mountains.blend --python-exit-code 1 -P showcase/mountains/depth.py -- out/mountains-depth.png out/mountains-sun.png out/mountains-wind.png out/mountains-depth-4k.png
 uv run --with pillow python showcase/mountains/check.py out/mountains-4k.webp --match-relief
@@ -81,8 +82,10 @@ For the interactive model, make NumPy and SciPy available to Blender's own Pytho
 
 ```sh
 blender -b ./out/mountains.blend --python-exit-code 1 -P showcase/mountains/export_model.py -- ./out/mountain.glb
+uv run --with numpy --with scipy --with pillow python showcase/mountains/orbit.py out/terrain.npy out/mountain.glb out/mountain-orbit.png
+uv run --with numpy --with pillow python showcase/mountains/orbit_stone.py out/detail/rock.npy out/mountain-rock.jpg
 ```
 
-Copy `mountain.glb`, both WebPs and all four maps together into `web/media/` and serve `web/` over HTTP. Rebuild the scene and maps together after changing the terrain or lighting. The haze calculation, depth exporter and browser shader assume a level camera at the origin looking along +Y. Keep their projection in sync if you change the camera.
+Copy `mountain.glb`, the three WebPs, the four opening maps, both `mountain-orbit*.png` grids and `mountain-rock.jpg` into `web/media/` and serve `web/` over HTTP. Rebuild the scene and maps together after changing the terrain or lighting. The haze calculation, depth exporter and opening mist shader assume a level camera at the origin looking along +Y. Keep their projection in sync if you change the camera.
 
 [check.py](check.py) compares the solar disk and 526 points along the skyline against the [original arch](../../web/media/arch.png). `--match-relief` checks the center, thickness, contrast and groove pattern of the diagonal ridge at 17 cross sections. It allows the color to change. Add `--match-palette` if you also want to test against the colors of the original illustration.

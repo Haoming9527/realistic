@@ -17,6 +17,7 @@ DATE = "2026-12-26"
 CACHE_VERSION = "?v=1e9119e"
 MOUNTAIN = URL + "media/mountains.webp?v=5"
 MOUNTAIN_4K = URL + "media/mountains-4k.webp?v=1"
+MOUNTAIN_MOBILE_4K = URL + "media/mountains-mobile-4k.webp?v=1"
 SKILL_REVISION = "a0f386cd41d706523bfe11e5f7cb4f7045ee5f1e"
 SIDES = ("without-realistic", "with-realistic")
 SCENES = {
@@ -201,7 +202,7 @@ class Gallery(unittest.TestCase):
                                  page.locator("header nav").bounding_box()["x"])
             navigation = page.locator("header, .rule")
             for role in ("link", "button"):
-                shortcuts = navigation.get_by_role(role, name=re.compile(r"^(Install|Benchmarks)$", re.I),
+                shortcuts = navigation.get_by_role(role, name=re.compile(r"^(Install|Benchmarks)$", re.IGNORECASE),
                                                    include_hidden=True)
                 self.assertEqual(shortcuts.count(), 0)
             page.close()
@@ -218,22 +219,27 @@ class Gallery(unittest.TestCase):
             bitmap.close();
             return size;
         }""")
-        self.assertEqual(size, [3840, 2920] if src == MOUNTAIN_4K else [1920, 1460])
+        self.assertEqual(size, [1920, 1460] if src == MOUNTAIN else [3840, 2920])
 
     def check_mountain_sources(self, browser):
-        for width, height, dpr, src in [
-            (390, 844, 1, MOUNTAIN), (915, 412, 2, MOUNTAIN), (800, 1200, 1, MOUNTAIN),
-            (3840, 2160, 1, MOUNTAIN_4K), (1440, 900, 2, MOUNTAIN_4K),
+        for width, height, dpr, touch, src in [
+            (390, 844, 1, False, MOUNTAIN), (915, 412, 2, False, MOUNTAIN),
+            (800, 1200, 1, False, MOUNTAIN), (3840, 2160, 1, False, MOUNTAIN_4K),
+            (1440, 900, 2, False, MOUNTAIN_4K), (390, 844, 3, False, MOUNTAIN_4K),
+            (390, 844, 3, True, MOUNTAIN_MOBILE_4K), (844, 390, 3, True, MOUNTAIN_MOBILE_4K),
+            (915, 412, 2, True, MOUNTAIN), (1024, 1366, 2, True, MOUNTAIN_4K),
         ]:
-            with self.subTest(mountain=(width, height, dpr)):
-                page = browser.new_page(viewport={"width": width, "height": height}, device_scale_factor=dpr)
+            with self.subTest(mountain=(width, height, dpr, touch)):
+                page = browser.new_page(
+                    viewport={"width": width, "height": height}, device_scale_factor=dpr, has_touch=touch,
+                )
                 page.set_default_timeout(10000)
                 page.route("**/*", serve)
                 requests = []
                 page.on("request", lambda req, seen=requests: seen.append(req.url))
                 page.goto(URL)
                 self.check_mountain_source(page, src)
-                self.assertEqual([u for u in requests if u in (MOUNTAIN, MOUNTAIN_4K)], [src])
+                self.assertEqual([u for u in requests if u in (MOUNTAIN, MOUNTAIN_4K, MOUNTAIN_MOBILE_4K)], [src])
                 if width == 800:
                     # Only the height changes. A taller portrait crop needs the larger image.
                     page.set_viewport_size({"width": width, "height": 1440})
@@ -529,6 +535,7 @@ class Gallery(unittest.TestCase):
             page.evaluate("document.querySelector('.vista img').decode()")
             samples = page.evaluate("""() => {
               const img = document.querySelector('.vista img');
+              const vista = img.closest('.vista');
               const stage = document.querySelector('.stage');
               const door = document.querySelector('.hero-art');
               const distance = document.querySelector('#top').offsetHeight - stage.offsetHeight;
@@ -541,12 +548,12 @@ class Gallery(unittest.TestCase):
                 const coverage = Math.min(
                   Math.max(0,x+355*s/1254)-box.left, box.right-Math.min(innerWidth,x+891*s/1254),
                   Math.max(0,y+266*s/1254)-box.top, box.bottom-Math.min(innerHeight,y+950*s/1254));
-                results.push([img.currentSrc, getComputedStyle(img.parentElement).opacity,
+                results.push([img.currentSrc, getComputedStyle(vista).opacity,
                   box.x+box.width*1022.5/1920,box.y+box.height*574/1460,box.width,coverage,
                   Number(getComputedStyle(img).opacity),
                   Math.abs(box.x+box.width*1022.5/1920 - (x+s*670/1254)),
                   Math.abs(box.y+box.height*573.5/1460 - (y+s*670/1254)),
-                  Number(getComputedStyle(img.parentElement, '::after').opacity)]);
+                  Number(getComputedStyle(vista, '::after').opacity)]);
               }
               return results;
             }""")

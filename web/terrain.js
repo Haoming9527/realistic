@@ -1,179 +1,292 @@
-// Project the original Cycles light and color onto the survey meshes. The eye
-// can move within the photographed slopes while the arch keeps its exact view.
+// Full azimuth orbit around the doorway summit. The opening still belongs to
+// the scroll transition only. Every turned view is shaded from world positions.
 (() => {
   const canvas = document.getElementById("model-canvas");
   const vista = canvas.closest(".vista");
-  const plate = vista.querySelector("img");
-
-  // export_model.py writes one packed primitive per surface in camera space.
-  // Keep the vertex and index blocks indexed, including the smaller rock beds.
-  function terrain(gl, data) {
-    const header = new DataView(data);
-    if (header.getUint32(0, true) !== 0x46546c67 || header.getUint32(4, true) !== 2 ||
-        header.getUint32(8, true) !== data.byteLength) throw Error("Invalid terrain");
-    const end = 20 + header.getUint32(12, true);
-    const model = JSON.parse(new TextDecoder().decode(new Uint8Array(data, 20, end - 20)));
-    function block(index, type, stride, ArrayType) {
-      const a = model.accessors[index], b = model.bufferViews[a.bufferView];
-      if (a.componentType !== type || b.byteStride || b.buffer !== 0) throw Error("Unexpected layout");
-      return new ArrayType(data, end + 8 + (b.byteOffset || 0) + (a.byteOffset || 0), stride * a.count);
-    }
-    const meshes = model.meshes.map(mesh => {
-      const {attributes, indices} = mesh.primitives[0];
-      const vertices = block(attributes.POSITION, 5126, 3, Float32Array);
-      const triangles = block(indices, 5123, 1, Uint16Array);
-      const vao = gl.createVertexArray();
-      gl.bindVertexArray(vao);
-      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-      gl.bufferData(gl.ARRAY_BUFFER, vertices, gl.STATIC_DRAW);
-      gl.enableVertexAttribArray(0);
-      gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
-      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
-      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, triangles, gl.STATIC_DRAW);
-      return {vao, count: triangles.length, nearest: model.accessors[attributes.POSITION].max[2]};
-    });
-    gl.bindVertexArray(null);
-    // Full-screen background behind the terrain, at optical infinity.
-    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
-    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array([0, 1, 2, 2, 1, 3]), gl.STATIC_DRAW);
-    // Let the depth buffer reject hidden surfaces before evaluating the
-    // expensive searches behind the nearer ridges. Camera looks down -Z.
-    return meshes.sort((a, b) => b.nearest - a.nearest);
-  }
-
-  const optics = `
+  const compact = matchMedia("(max-width: 760px), (pointer: coarse)");
+  const restrained = navigator.connection?.saveData ||
+    ["slow-2g", "2g", "3g"].includes(navigator.connection?.effectiveType) ||
+    navigator.deviceMemory <= 2;
+  const small = compact.matches || restrained;
+  const common = `
     precision highp float;
-    const vec2 center = vec2(960., 730.);
-    const float lens = 7160., pivot = 5300.;
-    uniform vec2 eye;
-    uniform vec2 aim;
-    uniform float zoom;
-    uniform bool sky;`;
-
+    precision highp sampler2D;
+    uniform mat3 basis;
+    uniform vec3 eye;
+    uniform vec2 extent;
+    uniform vec2 shift;
+    uniform sampler2D heights;
+    uniform bool sky;
+    float heightAt(vec2 uv) {
+      return dot(textureLod(heights, uv, 0.).rg, vec2(6528., 25.5)) - 3000.;
+    }
+    vec2 ground(vec2 t) {
+      vec2 square = t*t;
+      return t*(1770. + 11500.*square*square*square);
+    }`;
   const vertex = `#version 300 es
-    ${optics}
-    out vec3 point;
-    layout(location=0) in vec3 position;
+    ${common}
+    uniform vec2 tile;
+    uniform int divisions;
+    out vec3 position;
+    out vec2 coord;
     void main() {
       if (sky) {
-        vec2 corner = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2. - 1.;
+        vec2 corner = vec2(gl_VertexID & 1, gl_VertexID >> 1)*2.-1.;
         gl_Position = vec4(corner, 1., 1.);
-        point = vec3((corner * center - aim) / zoom - lens * eye / pivot, 0.);
+        position = basis * vec3((corner-shift)*extent, 1.);
+        coord = vec2(0.);
         return;
       }
-      float d = -position.z;
-      // The original principal point is 226 px below the center of the plate.
-      vec2 pixel = lens * ((position.xy - eye) / d + eye / pivot) - vec2(0., 226.);
-      vec2 clip = (zoom * pixel + aim) / center;
-      const float near = 1000., far = 12500.;
-      float z = ((far + near) * d - 2. * near * far) / (far - near);
-      gl_Position = vec4(clip * d, z, d);
-      point = position;
+      int width = divisions + 1;
+      vec2 p = vec2(gl_VertexID % width, gl_VertexID / width);
+      vec2 t = (tile + p/float(divisions)) * .125 - 1.;
+      float n = float(textureSize(heights, 0).x);
+      coord = .5 + .5 * t * (n-1.)/n;
+      position = vec3(ground(t), heightAt(coord));
+      vec3 camera = (position-eye) * basis;
+      const float near = 25., far = 26000.;
+      float z = ((far+near)*camera.z-2.*near*far)/(far-near);
+      gl_Position = vec4(camera.xy/extent + camera.z*shift, z, camera.z);
     }`;
-
   const fragment = `#version 300 es
-    ${optics}
-    in vec3 point;
-    uniform sampler2D colorMap, depthMap;
+    ${common}
+    in vec3 position;
+    in vec2 coord;
+    uniform sampler2D mineral, weather;
+    uniform highp sampler3D billows;
+    uniform bool fine;
     out vec4 color;
-    const vec2 size = 2. * center;
-    float depth(vec2 p) { return texture(depthMap, p / size).r * 12750.; }
-
-    // The color plate has a wider filter than the first-hit depth map.
-    // Keep samples on the far slope clear of the old foreground silhouette.
-    bool visible(vec2 p, float d) {
-      return depth(p) > d - 220. && depth(p + vec2(0., 3.)) > d - 220.
-        && depth(p + vec2(-2., 1.)) > d - 220. && depth(p + vec2(2., 1.)) > d - 220.;
+    const vec3 sun = vec3(.0088,.99822,.059);
+    float noise2(vec2 p) {
+      vec2 f = fract(p);
+      return textureLod(weather,(floor(p)+f*f*(3.-2.*f)+.5)/256.,0.).r;
     }
-    vec2 exposed(vec2 p, float d) {
-      if (visible(p, d)) return p;
-      if (depth(p) == 0.) return p + vec2(0., 2.);
-      // Follow the newly exposed strip along the direction of travel.
-      // Search a little uphill too, even when the eye moves horizontally.
-      vec2 stepDir = vec2(eye.x, -eye.y);
-      float width = max(1., length(stepDir));
-      vec2 stride = stepDir / width * max(1., width * .035) - vec2(0., 1.);
-      for (int i = 1; i <= 24; i++) {
-        vec2 offset = float(i) * stride;
-        if (visible(p + offset, d)) {
-          vec2 next = p + 1.8 * offset;
-          if (abs(depth(next) - d) < 250. && visible(next, d)) return next;
-          return p + offset;
+    float cloud(vec2 p) {
+      mat2 r = mat2(1.63,1.23,-1.23,1.63);
+      float a = .50*noise2(p);
+      p = r*p; a += .25*noise2(p);
+      p = r*p; a += .14*noise2(p);
+      p = r*p; a += .07*noise2(p);
+      if (fine) a += .04*noise2(r*p);
+      return a;
+    }
+    vec3 atmosphere(vec3 ray, float glow) {
+      float h = smoothstep(-.095,.224,ray.z);
+      vec3 low = mix(vec3(.78,.79,.82),vec3(1.,.72,.48),glow);
+      vec3 high = mix(vec3(.15,.36,.61),vec3(.72,.49,.40),glow);
+      vec3 col = mix(low,high,pow(h,.73));
+      col += vec3(.16,.025,-.057) * exp(-40.*abs(ray.z+.004)) * (1.-glow);
+      float angle = length(ray-sun);
+      // The cloud layer and solar disk stay in the same compass direction.
+      vec2 skyUV = ray.xy / max(.05,ray.z+.093);
+      float ice = cloud(skyUV*vec2(10.,6.)+1.35*cloud(skyUV*6.));
+      col += (ice-.47)*mix(vec3(.12),vec3(.38,.32,.23),glow)*smoothstep(-.016,.08,ray.z);
+      col += vec3(1.,.68,.34)*(.43*exp(-angle*17.) + .67*exp(-angle*116.));
+      col += (1.-smoothstep(.00435,.00475,angle))*vec3(.56,.72,.81);
+      return col;
+    }
+    // Trace only the portion of a ray inside the inversion. The solid
+    // terrain ends the integral, even when two ridges overlap in the view.
+    vec3 valley(vec3 ray, float distanceToEye, float glow, vec3 behind) {
+      float start = max(0., (eye.z - 2.)/max(.003,-ray.z));
+      float end = min(distanceToEye, (eye.z + 620.)/max(.003,-ray.z));
+      if (end <= start) return behind;
+      // Use camera-centred distance shells. Changing the endpoint on
+      // a steep slope must not slide every other sample along the ray.
+      float stride = clamp(13./max(.01,-basis[2].z),35.,135.)*(fine ? 1. : 3.);
+      float origin = floor(start/stride)*stride;
+      // Filter density at the ray step footprint. Unfiltered octaves here
+      // alias into rows of dashes when the eye grazes the cloud deck.
+      float lod = clamp(log2(max(.01,stride/185.)),0.,2.);
+      float opacity = 0.;
+      vec3 scattered = vec3(0.);
+      for (int i=0; i<88; ++i) {
+        float edge = origin + float(i)*stride;
+        if (edge >= end || opacity > .992) break;
+        float lo = max(start,edge), hi = min(end,edge+stride);
+        float dist = .5*(lo+hi);
+        vec3 pt = eye+dist*ray;
+        vec3 p = pt/vec3(18300.,15600.,10900.);
+        p += .010*textureLod(billows, p.zyx*1.83,lod).r;
+        float density = .62*textureLod(billows,p,lod).r + .26*textureLod(billows,p.yzx*2.73,lod+.52).r
+                      + .12*textureLod(billows,p*6.32,lod+1.17).r;
+        if (fine) {
+          density += .08*(textureLod(billows,p*11.24,lod+1.35).r-.5);
+          density += .045*(textureLod(billows,p.zxy*25.1,lod+1.8).r-.5);
         }
+        float q = smoothstep(-.108,.12,density-.55-(pt.z+287.)*.00125);
+        float a = (1.-opacity)*(1.-exp(-q*(hi-lo)*.0017));
+        float high = smoothstep(-520.,-85.,pt.z);
+        float lit = high*(.50+.58*density) + .14*glow;
+        vec3 light = mix(vec3(.23,.29,.385),vec3(.71,.73,.80)+vec3(.13,.02,-.09)*glow,lit);
+        scattered += a*light;
+        opacity += a;
       }
-      // At a saddle the only exposed part of a distant face can be sideways.
-      vec2 side = vec2(p.x > center.x ? 3. : -3., 0.);
-      for (int i = 1; i <= 20; i++) {
-        vec2 q = p + side * float(i);
-        if (visible(q, d)) return q;
-      }
-      return p;
+      return behind*(1.-opacity)+scattered;
     }
-    // The two distant snowfields are separated from the rest of the
-    // survey by more than a kilometre. At their narrow tips, one mirrored
-    // texel can land on the opposite skyline. Reconstruct these margins
-    // from a distance-weighted footprint entirely inside the snowfield.
-    bool distant(vec2 p) {
-      return depth(p) > 6200. && depth(p + vec2(0., 3.)) > 6200.
-          && depth(p - vec2(0., 3.)) > 6200. && depth(p - vec2(2., 0.)) > 6200.
-          && depth(p + vec2(2., 0.)) > 6200.;
-    }
-    vec3 farColor(vec2 p) {
-      if (distant(p)) return texture(colorMap, p / size).rgb;
-      vec4 sum = vec4(0.);
-      // Anchor samples to the original sensor to keep them still as
-      // the visitor moves. Expand the footprint only in hidden areas.
-      for (int ring = 0; ring < 4; ring++) {
-        float stepSize = exp2(float(ring)) * 2.;
-        vec2 anchor = round(p / stepSize) * stepSize;
-        for (int j = -3; j <= 3; ++j) {
-          for (int i = -3; i <= 3; ++i) {
-            vec2 q = anchor + vec2(i, j) * stepSize;
-            if (!distant(q)) continue;
-            vec2 delta = q - p;
-            float r2 = dot(delta, delta);
-            float w = 1. / (1. + r2 * r2);
-            sum += w * vec4(texture(colorMap, q / size).rgb, 1.);
-          }
-        }
-        if (sum.a > 0.) return sum.rgb / sum.a;
+    vec3 walls(vec3 ray,float glow) {
+      float n = float(textureSize(heights,0).x);
+      vec2 t = (coord-.5)*2.*n/(n-1.);
+      vec2 spacing = ground(t+2./(n-1.))-ground(t-2./(n-1.));
+      vec2 stepUV = vec2(1./n,0.);
+      vec2 slope = vec2(heightAt(coord+stepUV)-heightAt(coord-stepUV),
+                        heightAt(coord+stepUV.yx)-heightAt(coord-stepUV.yx))/spacing;
+      vec3 normal = normalize(vec3(-slope, 1.));
+      // Blend within a single elevation cell at cast shadow edges. The
+      // rock normal stays sharp and snow cover is independent of light.
+      vec2 texel = vec2(1./n);
+      float shade = textureLod(heights,coord,0.).b;
+      if (fine) {
+        vec2 d = texel*.74;
+        shade = .52*shade + .12*(textureLod(heights,coord+d,0.).b +
+          textureLod(heights,coord-d,0.).b + textureLod(heights,coord+vec2(d.x,-d.y),0.).b +
+          textureLod(heights,coord+vec2(-d.x,d.y),0.).b);
       }
-      return texture(colorMap, exposed(p, 7200.) / size).rgb;
+      float direct = smoothstep(.18,.79,shade);
+      float exposure = clamp(shade*3.11,.0,1.);
+      // Project the survey into the rock's three principal planes. Fractures
+      // follow the face through steep gullies and across the lip of the summit.
+      vec3 w = pow(abs(normal),vec3(4.));
+      w /= dot(w,vec3(1.));
+      vec3 p = position/102.4;
+      p.z += .16*p.y - .19*p.x;
+      p += .065*vec3(noise2(p.xy),noise2(p.yz),noise2(p.xz));
+      float bias = fine ? -.46 : 0.;
+      vec3 grain = texture(mineral,p.xy,bias).rgb*w.z + texture(mineral,p.xz,bias).rgb*w.y
+        + texture(mineral,p.yz,bias).rgb*w.x - .5;
+      vec3 beds = texture(mineral,vec2(p.x-.66*p.y,p.z+.31*p.y)*.257).rgb-.5;
+      // Larger striae break up the projected sediment on the distant faces.
+      float flecks = cloud(position.xy*.029 + vec2(.03,-.052)*position.z) - .5;
+      float seam = grain.r*1.30 + beds.r*.73 + .47*flecks;
+      float variation = cloud(position.xy/148. + position.z*.014);
+      vec2 d = grain.gb + beds.gb*.62;
+      vec3 rockNormal = normalize(normal-2.15*vec3(d.x*(w.y+w.z), d.x*w.x+d.y*w.z, d.y*(w.x+w.y)));
+      // Snow survives on shelves and collects inside recessed drainage lines.
+      float high = smoothstep(-390.,290.,position.z);
+      float snowline = .26 + .265*high + .29*smoothstep(1280.,2700.,length(position.xy))
+        + .44*(variation-.46);
+      float lip = heightAt(coord+stepUV) + heightAt(coord-stepUV)
+                + heightAt(coord+stepUV.yx) + heightAt(coord-stepUV.yx)-4.*heightAt(coord);
+      float pocket = clamp(lip/(spacing.x+spacing.y),-.4,.4);
+      // Test the bearing slope over a whole drift. A change in a single
+      // triangle must not carve teeth along the edge of a snow bank.
+      vec2 span = stepUV * 2.6;
+      vec2 slopeWide = vec2(heightAt(coord+span)-heightAt(coord-span),
+                           heightAt(coord+span.yx)-heightAt(coord-span.yx))/(2.6*spacing);
+      float shelf = normalize(vec3(-slopeWide,1.)).z;
+      float far = smoothstep(1600.,5000.,length(position.xy));
+      float retention = snowline + mix(shelf,normal.z,.37+.22*far) + .36*pocket
+        + mix(.25,.075,far)*seam + (.35-.22*far)*flecks;
+      float edge = .063 + min(.10,.65*fwidth(retention));
+      float snow = smoothstep(1.38-edge,1.38+edge,retention);
+      vec3 snowNormal = normalize(vec3(-mix(slope,slopeWide,.64),1.));
+      vec3 normalLit = normalize(mix(rockNormal,snowNormal,.84*snow));
+      float incidence = max(0., dot(normalLit,sun))*(.11 + .89*direct);
+      // Exposed ledges receive warm skylight from the pass. Split the
+      // penumbra at the finer bed breaks without cutting into the bank.
+      incidence *= clamp(1. - .86*pocket + .21*seam,.56,1.2);
+      incidence += .055*max(0.,dot(normalLit,vec3(-.91,-.3,.25)));
+      float skylight = (.43+.57*normalLit.z) * (.27+.89*exposure);
+      skylight *= 1. - .84*max(0.,pocket)*(1.-.7*snow);
+      vec3 rock = vec3(.365,.34,.33)*max(.36,1.+1.21*seam+.55*(variation-.5));
+      vec3 base = mix(rock,vec3(.88,.91,.97)*(1.+seam*.21),snow);
+      vec3 diffuse = vec3(.20,.28,.41)*skylight + vec3(1.,.48,.19)*incidence*1.82;
+      vec3 c = base*sqrt(max(vec3(.001),diffuse));
+      // Soft shoulder for bright snow under direct light.
+      vec3 over = max(vec3(0.),c-.76);
+      c = min(c,vec3(.76)) + over/(1.+over*4.);
+      float distanceToEye = length(position-eye);
+      float depth = max(0.,distanceToEye-1800.) + max(0.,distanceToEye-6700.)*.90;
+      vec3 haze = mix(vec3(.57,.68,.83),vec3(.97,.64,.46),glow);
+      c = mix(c,haze,1.-exp(-depth*(.000038+.000030*glow)));
+      if (position.z < 2.) c = valley(ray,distanceToEye,glow,c);
+      float border = smoothstep(.91,1.,max(abs(t.x),abs(t.y)));
+      return mix(c,mix(vec3(.78,.79,.82),vec3(1.,.72,.48),glow),border);
     }
     void main() {
-      vec2 p;
-      if (sky) {
-        p = center + vec2(point.x, -point.y);
-        // Continue horizontal cloud bands past a moving slope at the same
-        // elevation. Near a summit, sample the clear sky just above it.
-        if (p.y > 584. && depth(p + vec2(0., 5.)) > 0.) {
-          vec2 delta = vec2(eye.x, -eye.y) * lens / pivot;
-          vec2 start = p + vec2(0., 5.);
-          vec2 end = start + delta * 1.3;
-          if (depth(end) > 0.) end = vec2(p.x, 583.);
-          for (int i = 0; i < 8; i++) {
-            vec2 mid = (start + end) * .5;
-            if (depth(mid) == 0.) end = mid;
-            else start = mid;
-          }
-          p = end - vec2(0., 6.);
-        }
-      } else {
-        float d = -point.z;
-        p = vec2(960., 956.) + lens * vec2(point.x, -point.y) / d;
-        if (d > 6200.) {
-          color = vec4(farColor(p), 1.);
-          return;
-        }
-        p = exposed(p, d);
-      }
-      color = vec4(texture(colorMap, p / size).rgb, 1.);
+      vec3 ray = normalize(sky ? position : position-eye);
+      float glow = exp(-length(ray-sun)*3.5);
+      vec3 rgb = sky ? atmosphere(ray,glow) : walls(ray,glow);
+      float grain = fract(52.982 * fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
+      color = vec4(rgb+(grain-.5)/255.,1.);
     }`;
 
-  async function renderer(gl, data) {
+  // Reuse one small index buffer per level of detail. Each block has the
+  // same spacing along a shared edge, including when changing detail levels.
+  function patch(gl, divisions) {
+    const indices = new Uint16Array(divisions*divisions*6);
+    let i = 0;
+    for (let y = 0; y < divisions; y++) for (let x = 0; x < divisions; x++) {
+      const a = y*(divisions+1)+x, b = a+divisions+1;
+      indices[i++] = a;
+      indices[i++] = a+1;
+      indices[i++] = b;
+      indices[i++] = b;
+      indices[i++] = a+1;
+      indices[i++] = b+1;
+    }
+    const buffer = gl.createBuffer();
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, buffer);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, indices, gl.STATIC_DRAW);
+    return {buffer, count: indices.length};
+  }
+  function ground(i) {
+    const t = i/8-1;
+    return t*(1770+11500*t**6);
+  }
+  const tiles = Array.from({length:256}, (_, i) => {
+    const x = i%16, y = i>>4;
+    const dx = (ground(x+1)-ground(x))/2, dy = (ground(y+1)-ground(y))/2;
+    return {x,y, cx:ground(x)+dx, cy:ground(y)+dy, dx,dy};
+  });
+
+  function orbit({yaw, pitch, zoom}) {
+    // Start near the long lens at the arch, then clear the surrounding
+    // passes. The right vector rotates with the eye around world Z.
+    const turn = Math.min(1, Math.hypot(Math.sin(yaw/2)*2, pitch)*2.45);
+    const move = turn*turn*(3-2*turn);
+    const clearance = .104 + .052*Math.pow(Math.max(0,-Math.cos(yaw)),10);
+    const elevation = Math.max(pitch + clearance*move - .0316, move*.115-.078);
+    const c = Math.cos(yaw), s = Math.sin(yaw), a = Math.cos(elevation), b = Math.sin(elevation);
+    const right = [c,-s,0], up = [s*b,c*b,a], forward = [s*a,c*a,-b];
+    const target = [34 - 124*(1-move)/zoom, 0, 173 - 82*move + (46+49*move)*(1-1/zoom)];
+    const eye = target.map((v,i)=>v-5300*forward[i]);
+    const focal = 7160*zoom/(1+.52*move);
+    const extent = [960/focal,730/focal];
+    // Account for the off-centre portrait crop.
+    const box = canvas.getBoundingClientRect(), frame = vista.getBoundingClientRect();
+    const fill = Math.max(box.width/1920,box.height/1460);
+    const [u,v] = getComputedStyle(canvas).objectPosition.split(" ").map(t=>parseFloat(t)/100);
+    const cx = (frame.left+frame.width/2-box.left-u*(box.width-1920*fill))/fill-960;
+    const cy = (frame.top+frame.height/2-box.top-v*(box.height-1460*fill))/fill-730;
+    const shift = [cx/960,-cy/730].map(x=>x*(1-(1-move)/zoom));
+    return {eye, right, up, forward, extent, shift};
+  }
+
+  function visibleTiles({eye, right, up, forward, extent, shift}) {
+    // Reject whole blocks outside the frustum. Include the entire vertical
+    // range of the terrain in the bounds to keep silhouettes intact.
+    const planes = [];
+    for (const [axis, i] of [[right,0],[up,1]]) for (const sign of [-1,1]) {
+      const k = (1+sign*shift[i])*extent[i];
+      planes.push(axis.map((v,j)=>sign*v+k*forward[j]));
+    }
+    const visible = [];
+    for (const tile of tiles) {
+      const x = tile.cx-eye[0], y = tile.cy-eye[1], z = -550-eye[2];
+      if (planes.some(([a,b,c])=>a*x+b*y+c*z+Math.abs(a)*tile.dx+
+          Math.abs(b)*tile.dy+Math.abs(c)*1500 < 0)) continue;
+      tile.depth = x*forward[0]+y*forward[1]+z*forward[2];
+      visible.push(tile);
+    }
+    return visible.sort((a,b)=>a.depth-b.depth);
+  }
+
+  async function renderer(gl, relief, rock) {
     const parallel = gl.getExtension("KHR_parallel_shader_compile");
     const program = gl.createProgram();
-    for (const [type, source] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]]) {
+    for (const [type, source] of [[gl.VERTEX_SHADER,vertex],[gl.FRAGMENT_SHADER,fragment]]) {
       const shader = gl.createShader(type);
       gl.shaderSource(shader, source);
       gl.compileShader(shader);
@@ -187,200 +300,194 @@
     }
     if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(program));
     gl.useProgram(program);
-    const meshes = terrain(gl, data);
-    const uniform = name => gl.getUniformLocation(program, name);
-    const eye = uniform("eye"), aim = uniform("aim"), zoom = uniform("zoom"), sky = uniform("sky");
-    function texture(name, unit, format, filter) {
-      gl.uniform1i(uniform(name), unit);
+    const u = {};
+    for (const name of ["tile","basis","extent","shift","eye","divisions","sky","fine"])
+      u[name] = gl.getUniformLocation(program, name);
+    function texture(name, unit, wrap, mips) {
+      gl.uniform1i(gl.getUniformLocation(program,name),unit);
       gl.activeTexture(gl.TEXTURE0 + unit);
-      const map = gl.createTexture();
-      gl.bindTexture(gl.TEXTURE_2D, map);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filter);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-      return image => {
-        gl.activeTexture(gl.TEXTURE0 + unit);
-        gl.texImage2D(gl.TEXTURE_2D, 0, format === gl.RED ? gl.R8 : gl.RGBA, format, gl.UNSIGNED_BYTE, image);
-      };
+      gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, mips ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wrap);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, wrap);
     }
-    const color = texture("colorMap", 0, gl.RGBA, gl.LINEAR);
-    const depth = texture("depthMap", 1, gl.RED, gl.NEAREST);
-    // Promote the texture and canvas together if srcset switches to 4K.
-    function update(large, map) {
-      canvas.width = large ? 3840 : 1920;
-      canvas.height = large ? 2920 : 1460;
-      color(plate);
-      depth(map);
-      if (gl.getError() !== gl.NO_ERROR) throw Error("Terrain texture unavailable");
+    gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
+    texture("heights", 0, gl.CLAMP_TO_EDGE, false);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, relief);
+    texture("mineral", 1, gl.REPEAT, true);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, rock);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    const aniso = gl.getExtension("EXT_texture_filter_anisotropic");
+    if (aniso && !restrained) {
+      const limit = gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT);
+      gl.texParameterf(gl.TEXTURE_2D,aniso.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(limit,small ? 2 : 4));
     }
+    texture("weather", 2, gl.REPEAT, false);
+    const noise = new Uint8Array(256*256);
+    let seed = 321;
+    for (let i=0; i<noise.length; i++) {
+      seed = (Math.imul(1664525,seed)+1013904223)>>>0;
+      noise[i] = seed>>>24;
+    }
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,256,256,0,gl.RED,gl.UNSIGNED_BYTE,noise);
+    gl.uniform1i(gl.getUniformLocation(program,"billows"),3);
+    gl.activeTexture(gl.TEXTURE3);
+    gl.bindTexture(gl.TEXTURE_3D,gl.createTexture());
+    gl.texParameteri(gl.TEXTURE_3D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+    const volume = new Uint8Array(64**3);
+    for (let i=0; i<volume.length; i++) {
+      seed = (Math.imul(1664525,seed)+1013904223)>>>0;
+      volume[i] = seed>>>24;
+    }
+    gl.texImage3D(gl.TEXTURE_3D,0,gl.R8,64,64,64,0,gl.RED,gl.UNSIGNED_BYTE,volume);
+    gl.generateMipmap(gl.TEXTURE_3D);
+    if (gl.getError() !== gl.NO_ERROR) throw Error("Terrain texture unavailable");
     gl.enable(gl.DEPTH_TEST);
     gl.depthFunc(gl.LEQUAL);
-    // Never queue a backlog of old camera poses on a busy GPU.
-    let pending;
-    function render(camera) {
+    gl.enable(gl.CULL_FACE);
+    const patches = new Map();
+    for (const n of [1,16,32,64,128]) if (n <= (relief.width-1)/16) patches.set(n,patch(gl,n));
+    const maxGrid = (relief.width-1)/16;
+    const info = gl.getExtension("WEBGL_debug_renderer_info");
+    const software = info && /swiftshader|llvmpipe|softpipe|software rasterizer/i.test(
+      gl.getParameter(info.UNMASKED_RENDERER_WEBGL));
+    const maxLevel = software || restrained ? 0 : small ? 1 : 2;
+    let pending, missed = 0, clear = 0, level = maxLevel;
+    function draw(camera, fine) {
+      // Coalesce input while the GPU is busy. Drop a level on repeated
+      // fence misses. Require sustained headroom before increasing load.
       if (pending) {
-        const status = gl.clientWaitSync(pending, 0, 0);
-        if (status === gl.TIMEOUT_EXPIRED) return false;
+        if (gl.clientWaitSync(pending,0,0) === gl.TIMEOUT_EXPIRED) {
+          clear = 0;
+          if (++missed >= 2) { level = Math.max(0,level-1); missed = 0; }
+          return false;
+        }
         gl.deleteSync(pending);
-        pending = null;
+        if (!fine && ++clear >= 20) {
+          level = Math.min(maxLevel,level+1);
+          clear = missed = 0;
+        }
       }
-      gl.viewport(0, 0, canvas.width, canvas.height);
-      gl.uniform2fv(eye, camera.eye);
-      gl.uniform1f(zoom, camera.zoom);
-      gl.uniform2f(aim, camera.pan, -camera.lift);
-      // Shade only the visible part of the sensor, including the portrait
-      // crop. In the static layout object-fit crops inside the canvas box.
+      const pose = orbit(camera);
+      const box = canvas.getBoundingClientRect(), view = vista.getBoundingClientRect();
+      const density = Math.max(1,devicePixelRatio);
+      const needed = Math.max(box.width/96,box.height/73)*density;
+      const cap = restrained || software ? 16 : compact.matches ? 26 : 40;
+      const units = Math.min(cap,Math.ceil(needed*(fine ? 1.45 : 1)),fine ? cap : [8,13,20][level]);
+      if (canvas.width !== units*96) {
+        canvas.width = units*96;
+        canvas.height = units*73;
+      }
+      const div = fine ? Math.min(maxGrid, maxLevel && (units>14 || camera.zoom>1.5) ? 128 : 64)
+        : [16,32,64][level];
+      gl.viewport(0,0,canvas.width,canvas.height);
+      // Do not shade pixels outside the visible portion of a portrait crop.
       if (document.documentElement.classList.contains("travel")) {
-        const crop = canvas.getBoundingClientRect(), box = vista.getBoundingClientRect();
-        const scale = canvas.width / crop.width;
         gl.enable(gl.SCISSOR_TEST);
-        gl.scissor(Math.floor((box.left - crop.left) * scale) - 20,
-                   Math.floor((crop.bottom - box.bottom) * scale) - 20,
-                   Math.ceil(box.width * scale) + 40, Math.ceil(box.height * scale) + 40);
-      } else gl.disable(gl.SCISSOR_TEST);
-      gl.clear(gl.DEPTH_BUFFER_BIT);
-      gl.uniform1i(sky, 0);
-      for (const {vao, count} of meshes) {
-        gl.bindVertexArray(vao);
-        gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_SHORT, 0);
+        const scale = canvas.width / box.width;
+        gl.scissor(Math.floor((view.left-box.left)*scale)-4,Math.floor((box.bottom-view.bottom)*scale)-4,
+                   Math.ceil(view.width*scale)+8, Math.ceil(view.height*scale)+8);
       }
-      gl.uniform1i(sky, 1);
-      gl.bindVertexArray(null);
-      gl.drawElements(gl.TRIANGLES, 6, gl.UNSIGNED_SHORT, 0);
-      pending = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+      gl.clear(gl.DEPTH_BUFFER_BIT);
+      gl.uniform3fv(u.eye,pose.eye);
+      gl.uniformMatrix3fv(u.basis,false,[...pose.right,...pose.up,...pose.forward]);
+      gl.uniform2fv(u.extent,pose.extent);
+      gl.uniform2fv(u.shift,pose.shift);
+      gl.uniform1i(u.sky,0);
+      gl.uniform1i(u.fine,fine);
+      gl.uniform1i(u.divisions,div);
+      const mesh = patches.get(div);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,mesh.buffer);
+      for (const tile of visibleTiles(pose)) {
+        gl.uniform2f(u.tile,tile.x,tile.y);
+        gl.drawElements(gl.TRIANGLES,mesh.count,gl.UNSIGNED_SHORT,0);
+      }
+      gl.uniform1i(u.sky,1);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,patches.get(1).buffer);
+      gl.drawElements(gl.TRIANGLES,6,gl.UNSIGNED_SHORT,0);
+      gl.disable(gl.SCISSOR_TEST);
+      pending = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);
       gl.flush();
       return true;
     }
-    return {render, update, color};
+    return draw;
   }
 
-  let scene, source, loading, frame = 0, camera;
+  let scene, loading, frame = 0, camera, settled, fine = false;
   function redraw() {
-    if (!frame && camera) frame = requestAnimationFrame(() => {
+    if (frame || !scene || !camera || canvas.inert || document.hidden) return;
+    frame = requestAnimationFrame(() => {
       frame = 0;
-      if (!scene || !source || !camera) return;
-      if (!scene.render(camera)) return redraw();
-      canvas.setAttribute("data-painted", "");
+      if (!scene || !camera || canvas.inert) return;
+      if (!scene(camera,fine)) return redraw();
+      canvas.setAttribute("data-painted","");
+      if (fine) canvas.setAttribute("data-settled","");
     });
   }
-  // A standard-density screen can still resolve the 4K source close up.
-  // Only upgrade its color texture on a sustained zoom, without allocating
-  // a larger framebuffer or changing the still used by the arch.
-  let detailTimer, fine, sharpened = false;
-  async function sharpen() {
-    if (!fine) {
-      fine = new Image();
-      fine.sizes = "3840px";
-      fine.srcset = plate.srcset;
-      fine.src = plate.src;
-    }
-    try {
-      await fine.decode();
-    } catch {
-      return; // The existing texture is still usable.
-    }
-    if (!scene || !camera || camera.zoom < 1.25 || source.includes("-4k")) return;
-    if (fine.currentSrc.includes("-4k")) {
-      scene.color(fine);
-      sharpened = true;
-      redraw();
-    }
-  }
-
   canvas.addEventListener("mountain-camera", ({detail}) => {
     camera = canvas.hasAttribute("data-moved") ? detail.view : null;
-    if (!camera) canvas.removeAttribute("data-painted");
-    clearTimeout(detailTimer);
-    if (camera && detail.zoom >= 1.25 && !sharpened && !navigator.connection?.saveData)
-      detailTimer = setTimeout(sharpen, 180);
-    canvas.dispatchEvent(new CustomEvent("mountain-view", {detail: detail.view}));
+    clearTimeout(settled);
+    canvas.removeAttribute("data-settled");
+    if (!camera) {
+      canvas.removeAttribute("data-painted");
+      return;
+    }
+    fine = false;
     redraw();
+    settled = setTimeout(() => { fine = true; redraw(); },140);
   });
 
   function sync() {
-    const active = vista.hasAttribute("data-entered") && !!source;
+    const active = vista.hasAttribute("data-entered") && !!scene;
     canvas.inert = !active;
     canvas.tabIndex = active ? 0 : -1;
-    canvas.dataset.ready = String(!!source);
+    canvas.dataset.ready = String(!!scene);
   }
-
-  async function surface() {
-    const next = plate.currentSrc;
-    if (!scene || source === next || !plate.complete || !plate.naturalWidth) return;
-    const large = next.includes("-4k");
-    let depth = mountainDepth(large);
-    try {
-      await depth.decode();
-    } catch (error) {
-      if (!large) throw error;
-      depth = mountainDepth(false);
-      await depth.decode();
-    }
-    if (!scene || plate.currentSrc !== next) return;
-    scene.update(large, depth);
-    sharpened = large;
-    source = next;
-    sync();
-    redraw();
-  }
-
-  async function prepare(data) {
-    // Use hardware edge coverage at standard resolution. Avoid a 4x
-    // multisample buffer on high-density and touch displays.
-    const antialias = matchMedia("(pointer: fine)").matches && !plate.currentSrc.includes("-4k");
-    const gl = canvas.getContext("webgl2", {alpha: false, antialias});
-    if (!gl) return;
-    scene = await renderer(gl, data);
-    await surface();
-  }
-
   function fallback(error) {
-    if (error) console.warn("Mountain using still view", error);
+    if (error) console.warn("Mountain using still view",error);
     canvas.dispatchEvent(new Event("mountain-reset"));
-    scene = source = null;
+    scene = null;
     sync();
   }
-  // Download on approach, but leave the scroll path free of context creation,
-  // shader compilation, and large texture uploads. Defer them until the
-  // mountain fills the screen and the scroll gesture has settled.
-  let mesh, nearby = false, timer;
+  function image(url) {
+    const source = new Image();
+    source.decoding = "async";
+    source.src = url;
+    return source.decode().then(()=>source);
+  }
+  async function prepare() {
+    const maps = await assets;
+    if (!maps || !nearby || !vista.hasAttribute("data-entered")) {
+      loading = null;
+      return;
+    }
+    const gl = canvas.getContext("webgl2",{alpha:false,antialias:false});
+    if (!gl || gl.isContextLost()) return;
+    scene = await renderer(gl,...maps);
+    sync();
+  }
+  // No GPU initialization during the scroll through the arch. Keep the
+  // original render visible until the first real orbit frame reaches the GPU.
+  let assets, nearby = false, timer;
   function schedule() {
     clearTimeout(timer);
     if (loading || !nearby || !vista.hasAttribute("data-entered")) return;
-    timer = setTimeout(() => {
-      if (mesh) loading = prepare(mesh).catch(fallback);
-    }, 80);
+    timer = setTimeout(()=>{ loading = prepare().catch(fallback); },100);
   }
-  async function download() {
-    const response = await fetch("media/mountain.glb");
-    if (!response.ok) throw Error("Terrain unavailable");
-    mesh = await response.arrayBuffer();
-    schedule();
-  }
-  canvas.addEventListener("webglcontextlost", event => {
-    event.preventDefault();
-    fallback();
-  });
-  canvas.addEventListener("webglcontextrestored", () => {
-    loading = null;
-    schedule();
-  });
-  plate.addEventListener("load", () => surface().catch(fallback));
-  new MutationObserver(() => {
-    sync();
-    schedule();
-  }).observe(vista, {attributeFilter: ["data-entered"]});
+  canvas.addEventListener("webglcontextlost", e=>{e.preventDefault(); fallback();});
+  canvas.addEventListener("webglcontextrestored", ()=>{loading=null; schedule();});
+  new MutationObserver(()=>{sync(); schedule();}).observe(vista,{attributeFilter:["data-entered"]});
+  window.addEventListener("scroll",schedule,{passive:true});
+  document.addEventListener("visibilitychange",redraw);
   sync();
-  window.addEventListener("scroll", schedule, {passive: true});
-  let requested = false;
-  const proximity = new IntersectionObserver(entries => {
-    nearby = entries[entries.length - 1].isIntersecting;
-    if (nearby && !requested) {
-      requested = true;
-      download().catch(fallback);
+  new IntersectionObserver(entries=>{
+    nearby = entries[entries.length-1].isIntersecting;
+    if (nearby && !assets) {
+      const low = "media/mountain-orbit-small.png";
+      const relief = small ? image(low) : image("media/mountain-orbit.png").catch(()=>image(low));
+      assets = Promise.all([relief,image("media/mountain-rock.jpg")]).catch(fallback);
     }
     schedule();
-  }, {rootMargin: "0px 0px 120px 0px"});
-  proximity.observe(document.getElementById("mountains"));
+  },{rootMargin:"0px 0px 120px 0px"}).observe(document.getElementById("mountains"));
 })();
