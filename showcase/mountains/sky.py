@@ -13,7 +13,9 @@ def build(tree, ray, radius, connect, op):
         return op(tree, "ADD", a, b)
 
     def fade(value, start, end):
-        node = connect(tree, "MapRange", Value=value, **{"From Min": start, "From Max": end})
+        node = connect(
+            tree, "MapRange", Value=value, **{"From Min": start, "From Max": end}
+        )
         node.interpolation_type = "SMOOTHSTEP"
         return node.outputs[0]
 
@@ -23,7 +25,12 @@ def build(tree, ray, radius, connect, op):
     def field(x, z, offset, detail):
         uv = connect(tree, "CombineXYZ", X=x, Y=z, Z=offset)
         return connect(
-            tree, "TexNoise", Vector=uv.outputs[0], Scale=1, Detail=detail, Roughness=0.54
+            tree,
+            "TexNoise",
+            Vector=uv.outputs[0],
+            Scale=1,
+            Detail=detail,
+            Roughness=0.54,
         ).outputs["Fac"]
 
     x, _, z = connect(tree, "SeparateXYZ", Vector=ray).outputs
@@ -49,7 +56,9 @@ def build(tree, ray, radius, connect, op):
     cover = mul(fade(density, 0.546, 0.758), fade(radius, 0.018, 0.108))
 
     streak = field(mul(x, 29), mul(height, 105), 5.6, 6.1)
-    tint = mix((0.98, 0.615, 0.335, 1), (0.242, 0.145, 0.165, 1), fade(streak, 0.38, 0.69))
+    tint = mix(
+        (0.98, 0.615, 0.335, 1), (0.242, 0.145, 0.165, 1), fade(streak, 0.38, 0.69)
+    )
     front = field(mul(x, 5.6), mul(height, 28.5), 44.1, 4.7)
     moisture = fade(add(front, mul(wind, 0.44)), 0.66, 0.89)
     clouds = mul(moisture, add(mul(cover, 0.52), mul(0.36, fade(wind, 0.4, 0.75))))
@@ -75,16 +84,58 @@ def build(tree, ray, radius, connect, op):
     sky = mix(sky, (0.998, 0.731, 0.283, 1), scatter)
     sky = mix(sky, (1.21, 0.983, 0.55, 1), falloff(112))
 
-    # The angular limb falls halfway through the optical blur. Use chord
-    # distance here too, so no acos precision is lost near the solar axis.
+    # The oblique view through the cooler outer photosphere dims the limb.
+    # Its direction cosine changes fastest in the last few pixels.
     limb = 2 * sin(radians(0.533) / 4)
-    disk = mix((7, 4.2, 1.72, 1), (3.59, 2.84, 1.72, 1), fade(radius, 0, limb))
-    horizon = mix(disk, sky, fade(radius, limb - 0.00046, limb + 0.00037))
-    # One thin bank extends across the solar limb. Its optical thickness
-    # modulates emitted radiance as well as the warm surrounding light.
-    filament = field(mul(x, 14), mul(add(z, mul(curl, 0.0062)), 426), 25, 6.5)
+    distance = mul(radius, 1 / limb)
+    projected = op(tree, "MAXIMUM", 0, add(1, mul(-1, mul(distance, distance))))
+    mu = op(tree, "SQRT", projected, 0)
+    disk = mix((3.59, 2.46, 1.38, 1), (6.72, 4.23, 1.92, 1), mu)
+    horizon = mix(disk, sky, fade(radius, limb - 0.00039, limb + 0.00039))
+
+    # A thin bank of ice extends across the solar limb.
+    layer = add(z, mul(curl, 0.0062))
+    filament = field(mul(x, 14), mul(layer, 426), 25, 6.5)
     ripples = field(mul(x, 89), mul(height, 1160), 25, 3.1)
     bank = mul(fade(z, 0.041, 0.052), fade(z, 0.065, 0.052))
     drift = mul(bank, fade(add(filament, mul(0.48, ripples)), 0.46, 0.85))
     wisps = mul(drift, fade(eddies, 0.18, 0.61))
-    return mix(horizon, (0.98, 0.481, 0.169, 1), mul(0.54, wisps))
+    distant = mix(horizon, (0.98, 0.481, 0.169, 1), mul(0.54, wisps))
+
+    # A sparse band of upper cirrus is pulled out into thin streamers.
+    # The air below slides obliquely across them, carrying shorter tufts.
+    # Each layer has its own wind shear, eddies and pockets of dry air.
+    humidity = field(mul(x, 87), mul(z, 58), 18.9, 2.3)
+    gust = field(mul(x, 46), mul(z, 79), 13.73, 2.3)
+    upper = add(add(z, mul(x, 0.108)), mul(add(gust, -0.5), 0.0029))
+    filaments = field(mul(x, 62), mul(upper, 398), 17.9, 3.4)
+    fringe = field(mul(x, 291), mul(upper, 1120), 1.7, 2.7)
+    ragged = add(0.12, mul(fade(gust, 0.431, 0.586), 1.22))
+    streamers = fade(add(filaments, mul(add(fringe, -0.5), ragged)), 0.427, 0.698)
+    high = mul(streamers, fade(humidity, 0.411, 0.552))
+
+    wake = field(mul(x, 69), mul(z, 55), 9.8, 3.1)
+    lower = add(add(z, mul(x, -0.141)), mul(add(wake, -0.5), 0.0038))
+    tufts = field(mul(x, 56), mul(lower, 169), 8.27, 3.7)
+    fray = field(mul(x, 199), mul(lower, 401), 6.13, 2.9)
+    patches = field(mul(x, 49), mul(z, 64), 21.1, 2.8)
+    shreds = fade(add(tufts, mul(add(fray, -0.5), 0.39)), 0.352, 0.633)
+    low = mul(shreds, fade(patches, 0.410, 0.554))
+
+    # Add the two optical depths along each sightline, in front of
+    # the photosphere and both lobes of the forward-scattered light.
+    extent = mul(fade(z, 0.028, 0.050), fade(z, 0.079, 0.055))
+    column = add(mul(0.82, high), mul(0.70, low))
+    tau = mul(extent, add(0.045, column))
+    transmission = op(tree, "EXPONENT", mul(-1, tau), 0)
+    # Near the upper limb, thin ice forward-scatters light from the disk.
+    # Only illuminated streamers contribute. The same transmission below
+    # leaves clear gaps untouched and attenuates the beam in dense cloud.
+    rim = mul(
+        fade(radius, limb - 0.0009, limb - 0.00006),
+        fade(radius, limb + 0.00168, limb - 0.00006),
+    )
+    lit_ice = mul(high, mul(transmission, fade(z, 0.05334, 0.05655)))
+    source = mix((0.921, 0.443, 0.142, 1), disk, mul(0.75, mul(rim, lit_ice)))
+    resolved = mix(source, horizon, transmission)
+    return mix(distant, resolved, fade(radius, 0.071, 0.017))

@@ -261,11 +261,11 @@
   function update(time) {
     frame = 0;
     const offset = -journey.getBoundingClientRect().top;
+    const opening = night.getBoundingClientRect();
     if (route.moving) {
-      const target = clamp(-night.getBoundingClientRect().top / route.length);
-      // Damp wheel steps only before #mountains. The marker is one stage
-      // above the gallery, with up to a pixel of scroll rounding.
-      const interpolate = previous >= 0 && Number.isFinite(time) && offset < -route.height - 1;
+      const target = clamp(-opening.top / route.length);
+      // End the scroll damping at the mountain marker, before the model.
+      const interpolate = previous >= 0 && Number.isFinite(time) && opening.bottom > route.height + 1;
       const dt = Math.min(32, (time - lastTime) || 16);
       const delta = target - previous;
       if (interpolate && Math.abs(delta) > .0002) {
@@ -274,9 +274,10 @@
       } else enter(target);
       lastTime = time;
     } else {
-      const mistTop = -offset - route.mistHeight;
+      const mistTop = opening.bottom - route.mistHeight;
       air.toggleAttribute("data-obscured", route.mistHeight <= 0 || mistTop >= innerHeight);
     }
+    if (find("mountain-model").open) air.toggleAttribute("data-obscured", true);
     if (!route.pinned || offset < -innerHeight) return;
     const chapter = Math.round(clamp(offset / (route.step * (scenes.length - 1))) * (scenes.length - 1));
     const id = scenes[chapter].dataset.scene;
@@ -297,7 +298,16 @@
       if (location.hash !== link.hash) history.pushState(null, "", link.hash);
       const install = find("install");
       install.focus({preventScroll: true});
-      install.scrollIntoView({block: "start", behavior: reduced.matches ? "instant" : "smooth"});
+      if (reduced.matches) {
+        install.scrollIntoView({block: "start", behavior: "instant"});
+        return;
+      }
+      // Let the browser present the still frame after mist stops. On slower
+      // GPUs queued mist draws can otherwise consume most of the scroll.
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        if (location.hash === link.hash && document.activeElement === install)
+          install.scrollIntoView({block: "start", behavior: "smooth"});
+      }));
     });
   }
 
@@ -319,6 +329,11 @@
     if (event.isTrusted && route.moving && root.clientWidth === route.width &&
         Math.abs(stage.offsetHeight - route.height) < 1) return;
     measure();
+  });
+  find("mountain-model").addEventListener("toggle", () => {
+    // The viewer replaces the landscape. Let the hidden mist release the GPU.
+    previous = -1;
+    update();
   });
   window.addEventListener("pageshow", () => update());
   reduced.addEventListener("change", measure);

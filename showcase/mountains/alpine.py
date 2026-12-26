@@ -41,7 +41,7 @@ def survey_layers(dem, color):
 
 
 def build(mesh, material, noise, focal, horizon, path):
-    from erosion import survey_detail, outcrops, channels, limestone, planar, scarps
+    from erosion import channels, limestone, outcrops, planar, scarps, survey_detail
 
     dem = np.load(path, allow_pickle=False)
     if dem.shape != (2000, 3500):
@@ -124,6 +124,9 @@ def build(mesh, material, noise, focal, horizon, path):
             return data[rows, c] * (1 - (t - rows)) + data[rows + 1, c] * (t - rows)
 
         v, u, cover, grain = map(sample, (v, u, cover, grain))
+        # The distant drifts should follow the photographed boundaries
+        # even after adding fracture relief to the surface underneath.
+        observed = cover.copy() if depth > 5300 else None
         y = sample(np.broadcast_to(y, v.shape))
         # Keep steep walls steep. A small depth offset gives the mesh
         # enough space for ledges on nearly vertical survey samples.
@@ -336,6 +339,8 @@ def build(mesh, material, noise, focal, horizon, path):
             pattern = np.clip((descent - 8) / 94, 0, 1)
             change = 1 - (0.76 * ridges + 0.61 * gullies) * pattern / y
             x, y, z = x * change, y * change, z * change
+        if observed is not None:
+            cover = observed
         mesh(name, x, y, z, material(depth), None, cover, grain)
 
     massif("Far divide", fields[:, 925:, 1350:], 9100, (820, 1067, 186, 727), 0.86, 9, 0.29)

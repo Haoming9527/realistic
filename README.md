@@ -37,6 +37,8 @@ To target one agent directly, append `--skill realistic -a codex`, `--skill real
 
 Realistic turns your prompt into an editable 3D scene and a set of visual checks. Your coding agent uses [scripts for your renderer](skills/realistic/references/tools.md) to build the scene, test it and fix what looks wrong.
 
+[Explore the 3D model](https://haoming9527.github.io/realistic/#how-it-works) · [Download the terrain mesh](web/media/mountain.glb) · [Rebuild the scene](showcase/mountains/)
+
 A window reflection painted onto a glazed jug can look convincing in a still. Walk past it and the illusion breaks. The reflection should slide across the glaze while the speckles stay put.
 
 1. **Build an editable scene.** The agent uses your references or a shot plan to set scale, framing and light. It builds or repairs the geometry and materials in your project.
@@ -117,7 +119,9 @@ In the workshop shot, the wheel’s shadow can look perfect at both ends of the 
 1. **Frame the shot.** Use a reference to set the scale, camera and light. Choose a visible detail that will show whether the effect works.
 2. **Check the image.** For a still, review one finished picture. For a film, check two or three fixed frames. For a walkthrough, [capture the view](skills/realistic/references/three/browser-check.md) as the camera moves.
 3. **Get a blind review.** Each round, one fresh reviewer sees only the images and a [neutral question](skills/realistic/references/review/review-log.md#get-the-neutral-question). It gives a verdict and confidence estimate, identifies the strongest signs of CGI and explains how to fix and verify them.
-4. **Check the repair.** Repeat on the same views until the set passes or [you approve it](skills/realistic/references/review/blind-review.md#ask-for-human-review). For films, render the full sequence once, then check motion, sound and encoding.
+4. **Check the repair.** [Keep the strongest version](skills/realistic/references/review/repairs.md#keep-the-strongest-version). Compare the fault and one detail you want to keep. Repeat on the same views until the set passes or [you approve it](skills/realistic/references/review/blind-review.md#ask-for-human-review). For films, render the full sequence once, then check motion, sound and encoding.
+
+The reviewer asks the same question in every setting. **Would everything look photographed together if this were happening in front of a camera?** A creature can fly without wings. Its reflection should still follow it over the water. A confidence estimate describes the reviewer's judgment and never decides the result.
 
 ## What the agent can check
 

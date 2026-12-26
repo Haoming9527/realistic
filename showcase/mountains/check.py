@@ -59,11 +59,16 @@ def compare_relief(original, pixel):
 
 
 def measure(reference, landscape, match_palette=False, match_relief=False):
-    if reference.size != (1254, 1254) or landscape.size != (1920, 1460):
-        raise ValueError("Expected the square doorway and a 1920 by 1460 panorama")
+    if reference.size != (1254, 1254) or landscape.size not in ((1920, 1460), (3840, 2920)):
+        raise ValueError("Expected the square doorway and a 1920×1460 or 3840×2920 panorama")
+    scale = landscape.width // 1920
 
     def pixel(x, y):
-        return landscape.getpixel((round(960 + 1.33 * (x - 623)), round(490 + 1.33 * (y - 608))))
+        # Project the same doorway coordinates into the native render.
+        # Both rasters sample at pixel centers, half a sample from the edge.
+        u = round((960.5 + 1.33 * (x - 623)) * scale - 0.5)
+        v = round((490.5 + 1.33 * (y - 608)) * scale - 0.5)
+        return landscape.getpixel((u, v))
 
     def original(x, y):
         return reference.getpixel((x, y))

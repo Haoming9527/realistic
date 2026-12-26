@@ -1,6 +1,6 @@
 """Build the opening landscape with Blender 4 and NumPy.
 uv run --with pillow --with numpy python showcase/mountains/terrain.py ./out
-blender -b --factory-startup --python-exit-code 1 -P showcase/mountains/range.py -- ./out [--cuda]
+blender -b --factory-startup --python-exit-code 1 -P showcase/mountains/range.py -- ./out [--cuda] [--snow] [--4k]
 """
 
 import sys
@@ -13,24 +13,36 @@ sys.path.insert(
     0, str(Path(__file__).resolve().parents[2] / "skills/realistic/scripts")
 )
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import aerial
 import alpine
-import chutes
-import deposits
 import bench
+import chutes
+import cirque
 import daylight
+import deposits
+import escarpment
+import face
+import firn
 import luminaires
 import mineral
-import stone
-import sky
-import talus
+import moraine
 import ridge
+import saddle
+import sky
+import spurs
+import stone
+import talus
 
 out = Path(sys.argv[sys.argv.index("--") + 1]).resolve()
 out.mkdir(parents=True, exist_ok=True)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
 scene.render.engine = "CYCLES"
-scene.render.resolution_x, scene.render.resolution_y = 1920, 1460
+# Terrain and camera measurements stay in the original projection. Sample
+# the same view twice as finely on each axis for large and high-DPI displays.
+scale = 2 if "--4k" in sys.argv else 1
+width, height = 1920 * scale, 1460 * scale
+scene.render.resolution_x, scene.render.resolution_y = width, height
 scene.render.resolution_percentage = 100
 scene.cycles.seed = 142
 scene.cycles.use_light_tree = False
@@ -39,9 +51,9 @@ scene.cycles.use_denoising = False
 scene.cycles.max_bounces = 3
 scene.cycles.diffuse_bounces = 3
 scene.cycles.sample_clamp_indirect = 1.2
-scene.cycles.sample_clamp_direct = 3.65
-scene.cycles.adaptive_threshold = 0.014
-scene.cycles.adaptive_min_samples = 64
+scene.cycles.sample_clamp_direct = 3.36
+scene.cycles.adaptive_threshold = 0.009
+scene.cycles.adaptive_min_samples = 72
 scene.render.image_settings.file_format = "PNG"
 scene.render.image_settings.color_mode = "RGB"
 if "--cuda" in sys.argv:
@@ -71,9 +83,9 @@ sun_vec = (62.5 / focal, 1, 382.5 / focal)
 sun, world = daylight.sky(
     scene,
     toward_sun=sun_vec,
-    sun_strength=15.0,
+    sun_strength=19.0,
     diameter_deg=0.533,
-    sky_strength=0.29,
+    sky_strength=0.267,
     sun_rgb=(1, 0.56, 0.255),
     sky_rgb=(0.335, 0.431, 0.615),
     halo_rgb=(1.61, 1.11, 0.738),
@@ -86,9 +98,21 @@ luminaires.sun(
     "Cool sky fill",
     (0.64, -0.20, 1.15),
     (0, 0, 0),
-    strength=1.15,
+    strength=1.35,
     diameter_deg=34,
     rgb=(0.42, 0.634, 1),
+)
+
+# The near side of the pass is open to sky. Its broad, low-angle light
+# reaches steep walls that face away from the brighter zenith.
+luminaires.sun(
+    scene,
+    "Open sky over the near pass",
+    (-0.53, -0.8, 0.3),
+    (0, 0, 0),
+    strength=0.535,
+    diameter_deg=39,
+    rgb=(0.51, 0.66, 0.94),
 )
 
 
@@ -97,11 +121,24 @@ luminaires.sun(
 luminaires.sun(
     scene,
     "Western sky bounce",
-    (-0.48, 0.872, 0.205),
+    (-0.64, 0.845, 0.24),
     (0, 0, 0),
-    strength=5.8,
-    diameter_deg=19,
-    rgb=(1, 0.527, 0.273),
+    strength=1.61,
+    diameter_deg=21,
+    rgb=(1, 0.648, 0.435),
+)
+
+# A narrow opening above the western rim lights the high, west-facing
+# shelves. The off-camera rock below it still blocks the lower valley.
+pass_direction = (-0.992404, -0.086824, 0.087156)
+luminaires.sun(
+    scene,
+    "Light through the western col",
+    pass_direction,
+    (0, 0, 0),
+    strength=1.10,
+    diameter_deg=6.9,
+    rgb=(1.0, 0.666, 0.419),
 )
 
 # The illuminated eastern horizon reaches the inward faces of the pass.
@@ -110,10 +147,45 @@ luminaires.sun(
     "East horizon",
     (0.53, 0.91, 0.14),
     (0, 0, 0),
-    strength=1.89,
+    strength=1.19,
     diameter_deg=16,
     rgb=(1, 0.58, 0.34),
 )
+
+# A bright cloud bank above the far col reflects low sunlight back
+# across the eastern bowl. Unlike direct sun, this finite source is
+# screened by ribs on the far peak and falls off before the near pass.
+luminaires.area(
+    scene,
+    "Sunlit cloud over the far col",
+    (0, 7345, 466),
+    (820, 7350, 190),
+    watts=2570000,
+    shape="ELLIPSE",
+    size=(102, 52),
+    spread_deg=138,
+    rgb=(1, 0.79, 0.615),
+)
+
+
+# Two sunlit sections of high broken cloud flank the pass. The sky
+# arrives at a grazing angle across the troughs. A finite patch of
+# sky lets projecting lips shade the scree immediately below them.
+for label, origin, target, watts, size in (
+    ("East cloud break", (411, 2930, 310), (-335, 3070, -148), 900000, (171, 68)),
+    ("West cloud break", (-610, 3520, 250), (334, 3683, -82), 980000, (149, 87)),
+):
+    luminaires.area(
+        scene,
+        label,
+        origin,
+        target,
+        watts=watts,
+        shape="ELLIPSE",
+        size=size,
+        spread_deg=144,
+        rgb=(1.0, 0.751, 0.573),
+    )
 
 
 def connect(tree, kind, **values):
@@ -231,9 +303,6 @@ def mesh(name, x, y, z, material, exposure, cover, grain):
         field.data.foreach_set("value", attr.astype(np.float32).ravel())
     data.materials.append(material)
     scene.collection.objects.link(bpy.data.objects.new(name, data))
-    if name in talus.DEBRIS:
-        bpy.context.view_layer.update()
-    talus.build(scene, name, coords, material, cover, grain, focal, horizon)
 
 
 def noise(x, y, seed):
@@ -252,6 +321,7 @@ def noise(x, y, seed):
 maps = (
     stone.pack_sample(out / "detail/rock.npy", "North wall · fractured limestone"),
     stone.pack_sample(out / "detail/talus.npy", "Talus · loose scree"),
+    stone.pack_cliff(out / "detail"),
 )
 
 
@@ -261,6 +331,21 @@ def material(depth):
 
 ridge.build(mesh, material, noise, focal, horizon, out / "terrain.npy")
 alpine.build(mesh, material, noise, focal, horizon, out / "terrain.npy")
+
+# Preserve the arch registration, then replace the close rock surfaces
+# with detail from the half-metre window. Place debris on the final mesh.
+survey = np.load(out / "massif.npy", mmap_mode="r")
+section = escarpment.transects(survey)
+saddle.apply(scene, survey, section, focal, horizon)
+face.apply(scene, survey, section)
+# By late summer the lower ridge is bare. Higher peaks still have snow.
+if "--snow" in sys.argv:
+    firn.apply(scene)
+spurs.apply(scene, survey, section, focal, horizon)
+if "--snow" in sys.argv:
+    cirque.apply(scene, survey, section, focal, horizon)
+    moraine.apply(scene, focal, horizon)
+del section
 
 
 mineral.cloud(scene, connect, op)
@@ -290,6 +375,8 @@ west.from_pydata(
 )
 west.materials.append(scene.objects["Western spur"].data.materials[0])
 scene.collection.objects.link(bpy.data.objects.new(west.name, west))
+# The hidden rim participates in the same light path as the visible peaks.
+aerial.bake(scene, sun_vec, pass_direction)
 
 # A small optical halo, evaluated in linear light.
 scene.view_layers[0].cycles.use_pass_volume_direct = True
@@ -299,7 +386,8 @@ ct = scene.node_tree
 glare = ct.nodes.new("CompositorNodeGlare")
 glare.glare_type = "FOG_GLOW"
 glare.threshold = 0.92
-glare.quality = "HIGH"
+# Keep the angular spread of the halo the same at both resolutions.
+glare.quality = "MEDIUM" if scale == 2 else "HIGH"
 glare.mix = -0.11
 glare.size = 9
 # Keep the unfiltered surface sample. Filter scattering separately so
@@ -316,27 +404,100 @@ def combine(mode, a, b):
     return node.outputs[0]
 
 
+scene.view_layers[0].use_pass_z = True
 scatter = combine("ADD", layers["VolumeDir"], layers["VolumeInd"])
 surface = combine("SUBTRACT", layers["Image"], scatter)
 # Reject rare bright samples before integrating the slowly changing
 # scattered radiance. Keep high frequency shading on the rock itself.
 average = ct.nodes.new("CompositorNodeBlur")
 average.filter_type = "GAUSS"
-average.size_x = average.size_y = 3
+average.size_x = average.size_y = 5 * scale
 ct.links.new(scatter, average.inputs[0])
 smooth = ct.nodes.new("CompositorNodeBilateralblur")
-smooth.sigma_color = 0.083
-smooth.sigma_space = 1.8
+smooth.sigma_color = 0.139
+smooth.sigma_space = 2.05 * scale
 smooth.iterations = 2
 ct.links.new(average.outputs[0], smooth.inputs[0])
 ct.links.new(average.outputs[0], smooth.inputs[1])
-reconstructed = combine("ADD", surface, smooth.outputs[0])
-ct.links.new(reconstructed, glare.inputs[0])
+# Retain hard silhouettes against cloud. Filter a layer of air only
+# where the camera path reaches the near edge of the inversion.
+inside = ct.nodes.new("CompositorNodeMath")
+inside.operation = "GREATER_THAN"
+inside.inputs[1].default_value = 3180
+ct.links.new(layers["Depth"], inside.inputs[0])
+visible = ct.nodes.new("CompositorNodeMixRGB")
+ct.links.new(inside.outputs[0], visible.inputs[0])
+ct.links.new(scatter, visible.inputs[1])
+ct.links.new(smooth.outputs[0], visible.inputs[2])
+reconstructed = combine("ADD", surface, visible.outputs[0])
+
+
+def colour_sample(ct, source, scale):
+    """Integrate chroma over neighbouring photosites while preserving luminance."""
+    # The warm penumbra is sampled by fewer rays than the shaded skylight.
+    # Average the linear colour first, then restore each pixel's own light
+    # level so that crevices and small angular facets stay sharp.
+    local = ct.nodes.new("CompositorNodeBlur")
+    local.filter_type = "GAUSS"
+    local.size_x = local.size_y = 2 if scale == 1 else 3
+    ct.links.new(source, local.inputs[0])
+
+    def luminance(image):
+        node = ct.nodes.new("CompositorNodeRGBToBW")
+        ct.links.new(image, node.inputs[0])
+        return node.outputs[0]
+
+    floor = ct.nodes.new("CompositorNodeMath")
+    floor.operation = "MAXIMUM"
+    ct.links.new(luminance(local.outputs[0]), floor.inputs[0])
+    floor.inputs[1].default_value = 1e-6
+    ratio = ct.nodes.new("CompositorNodeMath")
+    ratio.operation = "DIVIDE"
+    ct.links.new(luminance(source), ratio.inputs[0])
+    ct.links.new(floor.outputs[0], ratio.inputs[1])
+    chroma = ct.nodes.new("CompositorNodeMixRGB")
+    chroma.blend_type = "MULTIPLY"
+    chroma.inputs[0].default_value = 1
+    ct.links.new(local.outputs[0], chroma.inputs[1])
+    ct.links.new(ratio.outputs[0], chroma.inputs[2])
+    mix = ct.nodes.new("CompositorNodeMixRGB")
+    # Let brighter contours keep their full colour resolution.
+    shade = ct.nodes.new("CompositorNodeMapRange")
+    ct.links.new(floor.outputs[0], shade.inputs[0])
+    shade.inputs[1].default_value = 0.06
+    shade.inputs[2].default_value = 0.10
+    shade.inputs[3].default_value = 0.85
+    shade.inputs[4].default_value = 0.0
+    shade.use_clamp = True
+    ct.links.new(shade.outputs[0], mix.inputs[0])
+    ct.links.new(source, mix.inputs[1])
+    ct.links.new(chroma.outputs[0], mix.inputs[2])
+    return mix.outputs[0]
+
+
+def lens_response(source):
+    """Redistribute a small fraction of the entire frame through the lens."""
+    # Very bright rays pass through the same optics as the terrain. A broad
+    # skirt in the point spread function veils the first crags below the
+    # sun. Blur the actual radiance so clouds in front of it matter here too.
+    broad = ct.nodes.new("CompositorNodeBlur")
+    broad.filter_type = "FAST_GAUSS"
+    broad.size_x = broad.size_y = 119 * scale
+    ct.links.new(source, broad.inputs[0])
+    veil = ct.nodes.new("CompositorNodeMixRGB")
+    veil.inputs[0].default_value = 0.017
+    ct.links.new(source, veil.inputs[1])
+    ct.links.new(broad.outputs[0], veil.inputs[2])
+    ct.links.new(veil.outputs[0], glare.inputs[0])
+    return glare.outputs[0]
+
+
+exposure = lens_response(colour_sample(ct, reconstructed, scale))
 # One subtle monochrome grain layer at output resolution.
 rng = np.random.default_rng(432)
-grain = bpy.data.images.new("Fine grain", 1920, 1460, float_buffer=True)
-pixels = np.ones((1460, 1920, 4), dtype=np.float32)
-pixels[:, :, :3] = rng.normal(1, 0.016, (1460, 1920, 1))
+grain = bpy.data.images.new("Fine grain", width, height, float_buffer=True)
+pixels = np.ones((height, width, 4), dtype=np.float32)
+pixels[:, :, :3] = rng.normal(1, 0.0115, (height, width, 1))
 grain.pixels.foreach_set(pixels.ravel())
 grain.pack()
 noise_image = ct.nodes.new("CompositorNodeImage")
@@ -344,8 +505,8 @@ noise_image.image = grain
 add = ct.nodes.new("CompositorNodeMixRGB")
 add.blend_type = "MULTIPLY"
 # Cycles filters subpixel detail before applying the sensor grain.
-scene.cycles.filter_width = 1.19
-ct.links.new(glare.outputs[0], add.inputs[1])
+scene.cycles.filter_width = 1.45
+ct.links.new(exposure, add.inputs[1])
 ct.links.new(noise_image.outputs[0], add.inputs[2])
 ct.links.new(add.outputs[0], ct.nodes.get("Composite").inputs[0])
 scene.render.filepath = str(out / "mountains.png")

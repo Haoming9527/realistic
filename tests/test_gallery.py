@@ -15,6 +15,8 @@ BENCHMARKS = SITE.parent / "benchmarks"
 URL = "https://example.invalid/realistic/"
 DATE = "2026-12-26"
 CACHE_VERSION = "?v=1e9119e"
+MOUNTAIN = URL + "media/mountains.webp?v=5"
+MOUNTAIN_4K = URL + "media/mountains-4k.webp?v=1"
 SKILL_REVISION = "a0f386cd41d706523bfe11e5f7cb4f7045ee5f1e"
 SIDES = ("without-realistic", "with-realistic")
 SCENES = {
@@ -169,8 +171,11 @@ class Gallery(unittest.TestCase):
                 with self.subTest(width=width):
                     self.check_viewport(browser, width)
             self.check_install_links(browser)
+            self.check_mountain_sources(browser)
             self.check_static_mountain(browser)
             self.check_valley_mist(browser)
+            self.check_depth_fallback(browser)
+            self.check_missing_valley_map(browser)
             self.check_scroll(browser)
             browser.close()
 
@@ -190,32 +195,84 @@ class Gallery(unittest.TestCase):
             for selector in ("header", ".demo .rule"):
                 button = page.locator(selector + ' a[href="#install"]')
                 button.scroll_into_view_if_needed()
+                if selector == ".demo .rule":
+                    # Returning from Install leaves ISS selected until the first
+                    # pair decodes. The new aspect ratio moves the gallery link.
+                    page.wait_for_selector('[data-scene="pier"][aria-pressed="true"]')
+                    page.wait_for_function("!document.querySelector('#pair').hasAttribute('aria-busy')")
                 page.evaluate("""() => {
                   window.steps = [];
-                  window.onscroll = () => steps.push(scrollY);
+                  window.mistOnWayToInstall = false;
+                  window.settledURL = null;
+                  document.onscrollend = () => { window.settledURL = location.href; };
+                  const air = document.querySelector('.vista-air');
+                  window.onscroll = () => {
+                    window.settledURL = null;
+                    steps.push(scrollY);
+                    if (location.hash === '#install' && !air.hidden)
+                      window.mistOnWayToInstall = true;
+                  };
                 }""")
                 button.click()
-                page.wait_for_function("""() => location.hash === '#install' &&
+                # The final smooth-scroll frame can still be pending within
+                # the one-pixel tolerance. Let it finish before going Back.
+                page.wait_for_function("""() => settledURL === location.href && location.hash === '#install' &&
                     document.activeElement.id === 'install' &&
                     document.querySelector('#tab-agent').getBoundingClientRect().bottom <= innerHeight &&
                     (Math.abs(document.querySelector('#install').getBoundingClientRect().top) < 2 ||
                      innerHeight + scrollY >= document.documentElement.scrollHeight - 1)""")
                 if motion == "no-preference":
                     self.assertGreater(page.evaluate("steps.length"), 1)
+                    self.assertFalse(page.evaluate("mistOnWayToInstall"))
                 page.go_back()
                 self.assertEqual(page.url, URL)
+                page.wait_for_function("() => settledURL === location.href")
             page.close()
+
+    def check_mountain_source(self, page, src):
+        page.wait_for_function("""src => {
+            const images = document.querySelectorAll('.opening img, .vista img');
+            return images.length === 2 && [...images].every(img => img.complete && img.currentSrc === src);
+        }""", arg=src, timeout=15000)
+        # naturalWidth is density-corrected for srcset. Read the decoded pixels.
+        size = page.locator(".vista img").evaluate("""async img => {
+            const bitmap = await createImageBitmap(img);
+            const size = [bitmap.width, bitmap.height];
+            bitmap.close();
+            return size;
+        }""")
+        self.assertEqual(size, [3840, 2920] if src == MOUNTAIN_4K else [1920, 1460])
+
+    def check_mountain_sources(self, browser):
+        for width, height, dpr, src in [
+            (390, 844, 1, MOUNTAIN), (915, 412, 2, MOUNTAIN), (800, 1200, 1, MOUNTAIN),
+            (3840, 2160, 1, MOUNTAIN_4K), (1440, 900, 2, MOUNTAIN_4K),
+        ]:
+            with self.subTest(mountain=(width, height, dpr)):
+                page = browser.new_page(viewport={"width": width, "height": height}, device_scale_factor=dpr)
+                page.set_default_timeout(10000)
+                page.route("**/*", serve)
+                requests = []
+                page.on("request", lambda req, seen=requests: seen.append(req.url))
+                page.goto(URL)
+                self.check_mountain_source(page, src)
+                self.assertEqual([u for u in requests if u in (MOUNTAIN, MOUNTAIN_4K)], [src])
+                if width == 800:
+                    # Only the height changes. A taller portrait crop needs the larger image.
+                    page.set_viewport_size({"width": width, "height": 1440})
+                    self.check_mountain_source(page, MOUNTAIN_4K)
+                page.close()
 
     def check_static_mountain(self, browser):
         page = browser.new_page(reduced_motion="reduce")
         page.route("**/*", serve)
         page.goto(URL)
-        page.evaluate("document.querySelector('.vista img').decode()")
-        self.assertTrue(page.evaluate("""() => document.querySelector('.opening img').currentSrc ===
-            document.querySelector('.vista img').currentSrc"""))
-        for width, height in [(568, 320), (844, 390), (390, 844), (1366, 820), (1920, 800)]:
+        for width, height in [(568, 320), (844, 390), (390, 844), (1366, 820),
+                              (1920, 800), (1080, 1920), (3840, 2160)]:
             with self.subTest(static_view=(width, height)):
                 page.set_viewport_size({"width": width, "height": height})
+                large = width > 1920 or height * .85 > 1460
+                self.check_mountain_source(page, MOUNTAIN_4K if large else MOUNTAIN)
                 page.evaluate("document.getElementById('mountains').scrollIntoView()")
                 self.assertTrue(page.locator(".terrain-credit").evaluate("""credit =>
                   credit.getBoundingClientRect().bottom <= credit.closest(".stage").getBoundingClientRect().bottom
@@ -224,9 +281,9 @@ class Gallery(unittest.TestCase):
                 box = page.locator(".vista img").evaluate("""img => {
                   const {width, height} = img.getBoundingClientRect();
                   const [x, y] = getComputedStyle(img).objectPosition.split(" ").map(parseFloat);
-                  const zoom = Math.max(width/img.naturalWidth, height/img.naturalHeight);
-                  const left = x/100 * (img.naturalWidth - width/zoom);
-                  const top = y/100 * (img.naturalHeight - height/zoom);
+                  const zoom = Math.max(width/1920, height/1460);
+                  const left = x/100 * (1920 - width/zoom);
+                  const top = y/100 * (1460 - height/zoom);
                   return [left, top, left+width/zoom, top+height/zoom];
                 }""")
                 # Include the full solar disk and the summit below it.
@@ -265,14 +322,198 @@ class Gallery(unittest.TestCase):
             return ImageChops.difference(before, valley())
 
         air.wait_for(state="visible")
+        # A half-resolution layer produces alternating soft and sharp
+        # rows under the full-size terrain. Keep both grids aligned.
+        width, height = air.evaluate("c => [c.width, c.height]")
+        self.assertGreaterEqual(width, 1080)
+        self.assertGreaterEqual(height, 800)
+        self.assertEqual(width * 73, height * 96)
         # Ignore single-level rounding differences from compositing.
         self.assertGreater(sum(difference().convert("L").histogram()[2:]), 100)
 
+        page.set_viewport_size({"width": 1920, "height": 1460})
+        page.evaluate("document.getElementById('mountains').scrollIntoView()")
+        page.wait_for_function("""() => {
+            const air = document.querySelector('.vista-air')
+            return air.width === 1920 && air.height === 1460
+        }""")
+        # Moving the window to a 4K desktop must upgrade the terrain depth too.
+        with page.expect_response("**/mountains-depth-4k.png*", timeout=15000) as depth:
+            page.set_viewport_size({"width": 3840, "height": 2160})
+            page.evaluate("document.getElementById('mountains').scrollIntoView()")
+        self.assertEqual(depth.value.status, 200)
+        self.assertEqual(struct.unpack_from(">II", depth.value.body(), 16), (3840, 2920))
+        self.check_mountain_source(page, MOUNTAIN_4K)
+        page.wait_for_function("""() => {
+            const air = document.querySelector('.vista-air');
+            return !air.hidden && air.width > 1920 && air.width * 73 === air.height * 96;
+        }""")
+        # Compare on the same animation frame while the camera settles after resize.
+        self.assertTrue(air.evaluate("""air => {
+            const mist = air.getBoundingClientRect();
+            const mountain = document.querySelector('.vista img').getBoundingClientRect();
+            return ['left', 'top', 'width', 'height'].every(key => Math.abs(mist[key] - mountain[key]) < .01);
+        }"""))
+        page.set_viewport_size({"width": 1080, "height": 800})
+        page.evaluate("document.getElementById('mountains').scrollIntoView()")
+        page.wait_for_function("() => document.querySelector('.vista-air').width < 1920")
         page.emulate_media(reduced_motion="reduce")
         page.wait_for_selector("html:not(.travel)")
         page.evaluate("document.getElementById('mountains').scrollIntoView()")
         self.assertTrue(air.is_hidden())
         self.assertIsNone(difference().getbbox())
+        page.close()
+        self.check_mist_gpu_wait(browser)
+
+    def check_mist_gpu_wait(self, browser):
+        page = browser.new_page(viewport={"width": 1920, "height": 1080}, device_scale_factor=2)
+        page.route("**/*", serve)
+        # Keep the real asset selection, canvas and animation loop. Substitute
+        # deterministic fences for expensive, machine-dependent 4K draws.
+        page.add_init_script("""(() => {
+            const gl = WebGL2RenderingContext.prototype;
+            const events = window.mistEvents = [];
+            const waits = [0, 0, 1, 1, 2];
+            gl.drawArrays = function() {
+                events.push(['draw', this.canvas.width, this.canvas.height]);
+            };
+            gl.fenceSync = () => ({remaining: waits.shift() ?? 0, ready: false});
+            gl.clientWaitSync = function(fence, flags, timeout) {
+                if (flags !== 0 || timeout !== 0) return this.WAIT_FAILED;
+                if (fence.ready) return this.ALREADY_SIGNALED;
+                if (fence.remaining-- > 0) return this.TIMEOUT_EXPIRED;
+                fence.ready = true;
+                return this.CONDITION_SATISFIED;
+            };
+            gl.deleteSync = function(fence) {
+                events.push([fence.ready ? 'done' : 'early', this.canvas.width, this.canvas.height]);
+            };
+        })()""")
+        try:
+            page.goto(URL + "#mountains")
+            page.evaluate("document.getElementById('mountains').scrollIntoView({behavior:'instant'})")
+            # Two fast frames earn a native trial. Single misses on separate
+            # frames do not accumulate. Two on one fence end the trial only
+            # after completion. Three more fast frames must not restart it.
+            small, native = [2304, 1752], [3840, 2920]
+            sizes = [small] * 2 + [native] * 3 + [small] * 4
+            expected = [[event, *size] for size in sizes for event in ("draw", "done")]
+            page.wait_for_function("n => window.mistEvents.length >= n", arg=len(expected), timeout=15000)
+            self.assertEqual(page.evaluate("n => window.mistEvents.slice(0, n)", len(expected)), expected)
+            self.check_mountain_source(page, MOUNTAIN_4K)
+        finally:
+            page.close()
+        self.check_mist_switches(browser)
+
+    def check_mist_switches(self, browser):
+        page = browser.new_page(viewport={"width": 800, "height": 500}, device_scale_factor=2)
+        page.set_default_timeout(15000)
+        pending = []
+        page.route("**/*", serve)
+        page.route(MOUNTAIN, pending.append)
+        page.add_init_script("""(() => {
+            const gl = WebGL2RenderingContext.prototype, upload = gl.texImage2D;
+            const media = window.matchMedia.bind(window), events = window.mistEvents = [];
+            let resolution, detailed = false;
+            window.matchMedia = query => {
+                const result = media(query);
+                if (query.includes('resolution')) resolution = result;
+                return result;
+            };
+            gl.texImage2D = function(...args) {
+                upload.apply(this, args);
+                if (args.at(-1)?.naturalWidth !== 3840) return;
+                // Move to DPR 1 without a resize, before the first detailed draw.
+                detailed = true;
+                queueMicrotask(() => {
+                    Object.defineProperty(window, 'devicePixelRatio', {value: 1, configurable: true});
+                    resolution?.dispatchEvent(new Event('change'));
+                });
+            };
+            gl.drawArrays = function() {
+                if (!detailed) return;
+                events.push(['draw', this.canvas.width]);
+                // Resize back while the small frame is still in flight.
+                if (events.length === 1) queueMicrotask(() => {
+                    Object.defineProperty(window, 'devicePixelRatio', {value: 2});
+                    dispatchEvent(new Event('resize'));
+                });
+            };
+            gl.fenceSync = function() { return {width: this.canvas.width, detailed}; };
+            gl.clientWaitSync = function(fence) {
+                if (fence.detailed) events.push(['done', fence.width]);
+                return this.CONDITION_SATISFIED;
+            };
+            gl.deleteSync = () => {};
+        })()""")
+        try:
+            # Keep a small image decode outstanding while srcset selects 4K.
+            page.goto(URL + "#mountains", wait_until="domcontentloaded")
+            page.evaluate("""() => {
+                document.getElementById('mountains').scrollIntoView({behavior:'instant'});
+                const img = document.querySelector('.vista img');
+                window.oldDecode = img.decode().then(() => 'resolved', error => error.name);
+            }""")
+            self.assertTrue(pending)
+            with page.expect_request(MOUNTAIN_4K):
+                page.set_viewport_size({"width": 1920, "height": 1080})
+                page.evaluate("document.getElementById('mountains').scrollIntoView({behavior:'instant'})")
+            for route in pending:
+                route.abort()
+            self.check_mountain_source(page, MOUNTAIN_4K)
+            self.assertEqual(page.evaluate("window.oldDecode"), "EncodingError")
+            # Only completed 2304-wide frames qualify for the native trial.
+            expected = [[event, width] for width in (1920, 2304, 2304) for event in ("draw", "done")]
+            expected.append(["draw", 3840])
+            page.wait_for_function("n => window.mistEvents.length >= n", arg=len(expected))
+            self.assertEqual(page.evaluate("n => window.mistEvents.slice(0, n)", len(expected)), expected)
+        finally:
+            page.close()
+
+    def check_depth_fallback(self, browser):
+        # A lost depth request should reduce only the motion layer. Keep the
+        # full landscape and retry with the smaller depth exactly once.
+        requested = []
+
+        def unavailable(route):
+            path = urlsplit(route.request.url).path
+            if "mountains-depth" in path:
+                requested.append(path.rsplit("/", 1)[-1])
+                if path.endswith("-4k.png"):
+                    return route.fulfill(status=404)
+            return serve(route)
+
+        page = browser.new_page(viewport={"width": 1440, "height": 900}, device_scale_factor=2)
+        page.route("**/*", unavailable)
+        page.goto(URL + "#mountains")
+        page.evaluate("document.getElementById('mountains').scrollIntoView()")
+        self.check_mountain_source(page, MOUNTAIN_4K)
+        air = page.locator(".vista-air")
+        air.wait_for(state="visible", timeout=15000)
+        self.assertEqual(requested, ["mountains-depth-4k.png", "mountains-depth.png"])
+        self.assertEqual(air.evaluate("c => [c.width, c.height]"), [1920, 1460])
+        page.close()
+
+    def check_missing_valley_map(self, browser):
+        def missing_wind(route):
+            if urlsplit(route.request.url).path.endswith("/mountains-wind.png"):
+                return route.fulfill(status=404)
+            return serve(route)
+
+        page = browser.new_page(viewport={"width": 390, "height": 844})
+        page.set_default_timeout(5000)
+        page.route("**/*", missing_wind)
+        errors = []
+        page.on("pageerror", lambda exc: errors.append(str(exc)))
+        with page.expect_response("**/mountains-wind.png*") as response:
+            page.goto(URL + "#mountains")
+            page.evaluate("document.getElementById('mountains').scrollIntoView()")
+        self.assertEqual(response.value.status, 404)
+        page.evaluate("document.querySelector('.vista img').decode()")
+        page.wait_for_function("document.querySelector('.vista').style.clipPath === 'none'")
+        self.assertTrue(page.locator(".vista img").is_visible())
+        self.assertTrue(page.locator(".vista-air").is_hidden())
+        self.assertFalse(errors)
         page.close()
 
     def check_scroll(self, browser):
@@ -346,6 +587,10 @@ class Gallery(unittest.TestCase):
             page.mouse.wheel(0, int(1.45 * height))
             page.wait_for_function("document.querySelector('.vista').style.clipPath === 'none'")
             page.locator(".prologue .pill").click()
+            self.assertEqual(page.url, URL + "#how-it-works")
+            self.assertTrue(page.locator("#how-it-works .rule").is_visible())
+            page.locator("#how-it-works .rule a").click()
+            self.assertEqual(page.url, URL + "#pier")
             for anchor in ("pier", "demo", "hangar", "iss", "orbit", "studio", "hangar", "demo", "pier"):
                 scene = "iss" if anchor in ("orbit", "studio") else anchor
                 page.evaluate("id => document.getElementById(id).scrollIntoView()", anchor)
