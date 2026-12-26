@@ -1,6 +1,6 @@
 # Night Shift · Boeing 747-400
 
-[Compare on the site](https://haoming9527.github.io/realistic/#hangar) · [Prompt](prompt.txt) · [Run record](run.json) · [Download logs.zip](https://github.com/Haoming9527/realistic/releases/download/logs-v1/logs.zip)
+[Compare on the site](https://haoming9527.github.io/realistic/#night-shift) · [Prompt](prompt.txt) · [Run record](run.json) · [Download logs.zip](https://github.com/Haoming9527/realistic/releases/download/logs-v1/logs.zip)
 
 > Use Unreal Engine 5 to photograph a Boeing 747-400 in a vast maintenance hangar before dawn, with amber work lamps lighting the nearest engine’s fan blades and exposed piping under raised cowls and the distinctive upper deck rising above service platforms in cool skylight. Save a direct 1280 × 720 capture of the native 3D viewport as view.png.
 

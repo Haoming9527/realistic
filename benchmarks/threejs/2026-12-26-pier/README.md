@@ -1,6 +1,6 @@
 # Harbor
 
-[Compare on the site](https://haoming9527.github.io/realistic/#pier) · [Prompt](prompt.txt) · [Run record](run.json) · [Download logs.zip](https://github.com/Haoming9527/realistic/releases/download/logs-v1/logs.zip)
+[Compare on the site](https://haoming9527.github.io/realistic/#harbor) · [Prompt](prompt.txt) · [Run record](run.json) · [Download logs.zip](https://github.com/Haoming9527/realistic/releases/download/logs-v1/logs.zip)
 
 > Use Three.js to model a realistic working harbor on an overcast morning with an iron mooring bollard, coiled rope and a fishing boat beyond the wet quay, using only 3D geometry and procedural materials.
 

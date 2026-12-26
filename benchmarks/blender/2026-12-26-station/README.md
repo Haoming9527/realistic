@@ -1,6 +1,6 @@
 # The 6:18 departure
 
-[Compare on the site](https://haoming9527.github.io/realistic/#demo) · [Prompt](prompt.txt) · [Run record](run.json) · [Download logs.zip](https://github.com/Haoming9527/realistic/releases/download/logs-v1/logs.zip)
+[Compare on the site](https://haoming9527.github.io/realistic/#departure) · [Prompt](prompt.txt) · [Run record](run.json) · [Download logs.zip](https://github.com/Haoming9527/realistic/releases/download/logs-v1/logs.zip)
 
 > Use Blender to photograph a vast 1930s railway station at sunrise. Steam drifts above a locomotive under a glass roof. A brass clock reads 6:18. Two worn suitcases sit on the wet platform between the trains.
 

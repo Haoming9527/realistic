@@ -193,7 +193,7 @@ class Gallery(unittest.TestCase):
             page.goto(URL + "#top")
             scenes = page.locator("header").get_by_role("link", name="Scenes", exact=True)
             expect(scenes).to_be_in_viewport()
-            self.assertEqual(scenes.get_attribute("href"), "#pier")
+            self.assertEqual(scenes.get_attribute("href"), "#harbor")
             link = page.get_by_role("link", name="GitHub", exact=True)
             self.assertEqual(link.get_attribute("href"), "https://github.com/Haoming9527/realistic")
             self.assertTrue(link.locator("svg").is_visible())
@@ -735,7 +735,7 @@ class Gallery(unittest.TestCase):
         self.assertEqual(scenes, list(SCENES))
         for scene in scenes:
             page.locator(f'[data-scene="{scene}"]').click()
-            self.assertEqual(page.url, URL + "#" + scene)
+            self.assertEqual(page.url, URL + "#" + SCENES[scene][2].lower().replace(" ", "-"))
             check(scene)
         page.go_back()
         check("hangar")

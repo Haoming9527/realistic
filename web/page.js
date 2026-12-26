@@ -200,7 +200,7 @@
     route = {
       moving, pinned, width, height: scene.height,
       size: box.width, x: box.left + box.width / 2, y: box.top - scene.top + box.height / 2,
-      length: night.offsetHeight - scene.height, step: find("demo").offsetTop,
+      length: night.offsetHeight - scene.height, step: find("departure").offsetTop,
     };
     if (!moving) {
       // Locate the mist in the static object-fit: cover crop once per resize.
@@ -306,15 +306,20 @@
     if (id !== requested) select(id);
   }
 
+  // Public fragments follow the titles. Nested anchors preserve older links.
+  const sceneAnchors = {pier: "harbor", demo: "departure", hangar: "night-shift", iss: "iss"};
   function fromURL() {
-    const id = location.hash === "#threejs" ? "pier"
-      : ["#studio", "#orbit"].includes(location.hash) ? "iss" : location.hash.slice(1);
-    if (Object.hasOwn(gallery, id)) select(id);
-
+    const marker = find(location.hash.slice(1))?.closest(".markers > i");
+    if (!marker) return;
+    const id = scenes.find(button => sceneAnchors[button.dataset.scene] === marker.id)?.dataset.scene;
+    if (!id) return;
+    if (location.hash !== "#" + marker.id) history.replaceState(null, "", "#" + marker.id);
+    select(id);
   }
   function jump(id) {
-    if (location.hash !== "#" + id) history.pushState(null, "", "#" + id);
-    find(id).scrollIntoView({block: "start", behavior: "instant"});
+    const anchor = sceneAnchors[id];
+    if (location.hash !== "#" + anchor) history.pushState(null, "", "#" + anchor);
+    find(anchor).scrollIntoView({block: "start", behavior: "instant"});
     select(id);
   }
   scenes.forEach(button => button.addEventListener("click", () => jump(button.dataset.scene)));

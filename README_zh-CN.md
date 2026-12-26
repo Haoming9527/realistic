@@ -64,27 +64,27 @@ Realistic 将你的描述转化为可编辑的 3D 场景和一组画面检查项
   </thead>
   <tbody>
     <tr>
-      <td align="center"><a href="https://haoming9527.github.io/realistic/#demo"><img src="web/media/without.png" width="640" alt="日出时分，蒸汽机车停在绿色车厢旁"></a></td>
-      <td align="center"><a href="https://haoming9527.github.io/realistic/#demo"><img src="web/media/gallery/station-with.webp" width="640" alt="朝阳下，蒸汽机车与红色车厢之间的站台上有两只旧皮箱，黄铜时钟悬在上方"></a></td>
+      <td align="center"><a href="https://haoming9527.github.io/realistic/#departure"><img src="web/media/without.png" width="640" alt="日出时分，蒸汽机车停在绿色车厢旁"></a></td>
+      <td align="center"><a href="https://haoming9527.github.io/realistic/#departure"><img src="web/media/gallery/station-with.webp" width="640" alt="朝阳下，蒸汽机车与红色车厢之间的站台上有两只旧皮箱，黄铜时钟悬在上方"></a></td>
     </tr>
     <tr>
-      <td align="center"><a href="https://haoming9527.github.io/realistic/#demo"><strong>清晨 6:18 发车 ↗</strong></a></td>
+      <td align="center"><a href="https://haoming9527.github.io/realistic/#departure"><strong>清晨 6:18 发车 ↗</strong></a></td>
       <td align="center">Blender</td>
     </tr>
     <tr>
-      <td align="center"><a href="https://haoming9527.github.io/realistic/#pier"><img src="web/media/gallery/pier-v2/without.webp" width="640" alt="系缆桩后方的青绿色小船"></a></td>
-      <td align="center"><a href="https://haoming9527.github.io/realistic/#pier"><img src="web/media/gallery/pier-v2/with.webp" width="640" alt="潮湿的码头上，锈蚀的铁系缆桩和盘绕的编织缆绳正对一艘蓝色渔船"></a></td>
+      <td align="center"><a href="https://haoming9527.github.io/realistic/#harbor"><img src="web/media/gallery/pier-v2/without.webp" width="640" alt="系缆桩后方的青绿色小船"></a></td>
+      <td align="center"><a href="https://haoming9527.github.io/realistic/#harbor"><img src="web/media/gallery/pier-v2/with.webp" width="640" alt="潮湿的码头上，锈蚀的铁系缆桩和盘绕的编织缆绳正对一艘蓝色渔船"></a></td>
     </tr>
     <tr>
-      <td align="center"><a href="https://haoming9527.github.io/realistic/#pier"><strong>港湾 ↗</strong></a></td>
+      <td align="center"><a href="https://haoming9527.github.io/realistic/#harbor"><strong>港湾 ↗</strong></a></td>
       <td align="center">Three.js</td>
     </tr>
     <tr>
-      <td align="center"><a href="https://haoming9527.github.io/realistic/#hangar"><img src="web/media/gallery/night-shift/without.webp" width="640" alt="检修平台旁的波音 747-400"></a></td>
-      <td align="center"><a href="https://haoming9527.github.io/realistic/#hangar"><img src="web/media/gallery/night-shift/with.webp" width="640" alt="机库里，琥珀色工作灯照亮波音747打开的发动机，检修舷梯和路锥映在地面上"></a></td>
+      <td align="center"><a href="https://haoming9527.github.io/realistic/#night-shift"><img src="web/media/gallery/night-shift/without.webp" width="640" alt="检修平台旁的波音 747-400"></a></td>
+      <td align="center"><a href="https://haoming9527.github.io/realistic/#night-shift"><img src="web/media/gallery/night-shift/with.webp" width="640" alt="机库里，琥珀色工作灯照亮波音747打开的发动机，检修舷梯和路锥映在地面上"></a></td>
     </tr>
     <tr>
-      <td align="center"><a href="https://haoming9527.github.io/realistic/#hangar"><strong>夜班 ↗</strong></a></td>
+      <td align="center"><a href="https://haoming9527.github.io/realistic/#night-shift"><strong>夜班 ↗</strong></a></td>
       <td align="center">Unreal Engine 5</td>
     </tr>
     <tr>
@@ -98,7 +98,7 @@ Realistic 将你的描述转化为可编辑的 3D 场景和一组画面检查项
   </tbody>
 </table>
 
-[拖动滑块对比原图 ↗](https://haoming9527.github.io/realistic/#demo) · [对比方法](benchmarks/#how-to-compare) · [下载运行日志](https://github.com/Haoming9527/realistic/releases/download/logs-v1/logs.zip)
+[拖动滑块对比原图 ↗](https://haoming9527.github.io/realistic/#departure) · [对比方法](benchmarks/#how-to-compare) · [下载运行日志](https://github.com/Haoming9527/realistic/releases/download/logs-v1/logs.zip)
 
 ## 示例提示词
 
