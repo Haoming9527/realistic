@@ -10,13 +10,15 @@
     <meta property="og:image" content="https://haoming9527.github.io/realistic/media/station-comparison.png?v=1e9119e">
     <title>Realistic · A skill for 3D worlds</title>
     <link rel="icon" type="image/svg+xml" sizes="any" href="favicon.svg">
+    <link rel="preload" as="image" type="image/avif" fetchpriority="high" imagesrcset="media/optimized/arch-420.avif 420w, media/optimized/arch-800.avif 800w, media/optimized/arch-960.avif 960w, media/optimized/arch-1254.avif 1254w" imagesizes="(max-width: 760px) min(126vw, 58svh), min(62vw, 109svh, 1050px)">
+    <link rel="preload" as="font" type="font/woff2" href="fonts/DM-Sans.woff2" crossorigin>
     <link rel="preload" as="font" type="font/woff2" href="fonts/Instrument-Regular.woff2" crossorigin>
     <link rel="preload" as="font" type="font/woff2" href="fonts/Instrument-Italic.woff2" crossorigin>
-    <link rel="stylesheet" href="style.css?v=orbit1">
-    <script src="page.js?v=orbit1" defer></script>
-    <script src="model.js?v=orbit1" defer></script>
-    <script src="air.js?v=orbit1" defer></script>
-    <script src="terrain.js?v=orbit1" defer></script>
+    <link rel="stylesheet" href="style.css?v=delivery2">
+    <script src="page.js?v=delivery2" defer fetchpriority="low"></script>
+    <script src="model.js?v=delivery2" defer fetchpriority="low"></script>
+    <script src="air.js?v=delivery2" defer fetchpriority="low"></script>
+    <script src="terrain.js?v=delivery2" defer fetchpriority="low"></script>
   </head>
   <body>
     <svg width="0" height="0" aria-hidden="true" class="sprites">
@@ -32,17 +34,17 @@
         <div class="stage">
           <div class="front">
             <div class="hero-art" aria-hidden="true">
-              <img class="arch-original" src="media/arch.png" alt="" width="1254" height="1254" fetchpriority="high">
+              <picture>
+                <source type="image/avif" srcset="media/optimized/arch-420.avif 420w, media/optimized/arch-800.avif 800w, media/optimized/arch-960.avif 960w, media/optimized/arch-1254.avif 1254w" sizes="(max-width: 760px) min(126vw, 58svh), min(62vw, 109svh, 1050px)">
+                <img class="arch-original" src="media/optimized/arch-800.webp" srcset="media/optimized/arch-420.webp 420w, media/optimized/arch-800.webp 800w, media/optimized/arch-960.webp 960w, media/optimized/arch-1254.webp 1254w" sizes="(max-width: 760px) min(126vw, 58svh), min(62vw, 109svh, 1050px)" alt="" width="1254" height="1254" fetchpriority="high">
+              </picture>
               <!-- Match the final zoom in enter() for both crops. The clamp bounds the
                    height-based zoom from portrait to landscape. Static views cover 85svh. -->
               <picture class="opening">
-                <source media="(pointer: coarse) and (max-width: 760px), (pointer: coarse) and (max-height: 540px)"
-                        srcset="media/mountains.webp?v=5 1920w, media/mountains-mobile-4k.webp?v=1 3840w"
-                        sizes="(prefers-reduced-motion: reduce) or (height < 540px) or ((height < 635px) and (width <= 760px)) max(100vw, 111.8svh), max(107.36vw, clamp(150svh, 60vw + 111svh, 175.16svh))">
-                <img src="media/mountains.webp?v=5"
-                     srcset="media/mountains.webp?v=5 1920w, media/mountains-4k.webp?v=1 3840w"
-                     sizes="(prefers-reduced-motion: reduce) or (height < 540px) or ((height < 635px) and (width <= 760px)) max(100vw, 111.8svh), max(107.36vw, clamp(150svh, 60vw + 111svh, 175.16svh))"
-                     width="1920" height="1460" alt="" fetchpriority="high">
+                <img src="media/optimized/ridge-1920.webp"
+                     srcset="media/optimized/ridge-960.webp 960w, media/optimized/ridge-1440.webp 1440w, media/optimized/ridge-1920.webp 1920w, media/optimized/ridge-3840.webp 3840w"
+                     sizes="(max-width: 760px) min(145vw, 67svh), min(72vw, 126svh, 1210px)"
+                     width="1920" height="1460" alt="" fetchpriority="low">
               </picture>
             </div>
             <div class="wrap">
@@ -56,19 +58,16 @@
               <div class="intro">
                 <div class="eyebrow"><svg aria-hidden="true"><use href="#star"/></svg> An agent skill for 3D worlds</div>
                 <h1>Build a world.<br><em>Step inside.</em></h1>
-                <button class="quick" type="button" data-target="quick-command" aria-label="Copy install command"><code id="quick-command">npx skills add Haoming9527/realistic</code><svg aria-hidden="true"><use href="#copy"/></svg></button>
+                <button class="quick" type="button" data-target="quick-command" aria-label="Copy install command npx skills add Haoming9527/realistic"><code id="quick-command">npx skills add Haoming9527/realistic</code><svg aria-hidden="true"><use href="#copy"/></svg></button>
               </div>
             </div>
           </div>
           <div class="vista">
             <picture>
-              <source media="(pointer: coarse) and (max-width: 760px), (pointer: coarse) and (max-height: 540px)"
-                      srcset="media/mountains.webp?v=5 1920w, media/mountains-mobile-4k.webp?v=1 3840w"
-                      sizes="(prefers-reduced-motion: reduce) or (height < 540px) or ((height < 635px) and (width <= 760px)) max(100vw, 111.8svh), max(107.36vw, clamp(150svh, 60vw + 111svh, 175.16svh))">
-              <img src="media/mountains.webp?v=5"
-                   srcset="media/mountains.webp?v=5 1920w, media/mountains-4k.webp?v=1 3840w"
-                   sizes="(prefers-reduced-motion: reduce) or (height < 540px) or ((height < 635px) and (width <= 760px)) max(100vw, 111.8svh), max(107.36vw, clamp(150svh, 60vw + 111svh, 175.16svh))"
-                   width="1920" height="1460" alt="A low sun lights a copper-colored ridge above a valley filled with mist." draggable="false" fetchpriority="high">
+              <img src="media/optimized/ridge-1920.webp"
+                   srcset="media/optimized/ridge-960.webp 960w, media/optimized/ridge-1440.webp 1440w, media/optimized/ridge-1920.webp 1920w, media/optimized/ridge-3840.webp 3840w"
+                   sizes="(max-width: 760px) min(145vw, 67svh), min(72vw, 126svh, 1210px)"
+                   width="1920" height="1460" alt="A low sun lights a copper-colored ridge above a valley filled with mist." draggable="false" fetchpriority="low">
             </picture>
             <canvas id="model-canvas" width="1920" height="1460" inert role="group" aria-label="Mountain in 3D" aria-describedby="move-help"></canvas>
             <span id="move-help" class="sr-only">Drag or use the arrow keys to orbit the summit. Press End to see the far side. Pinch, use the wheel or press plus and minus to zoom. Double-click or press Home to reset.</span>
@@ -126,8 +125,8 @@
                     <button type="button" data-position="100" aria-pressed="false">With Realistic</button>
                   </figcaption>
                   <div class="frames" id="frames">
-                    <img src="media/without.png" alt="Without the skill. A black locomotive beside a green carriage, two brown cases and a clock above a bright wet platform." width="1500" height="900" draggable="false" loading="lazy">
-                    <img class="after" src="media/gallery/station-with.webp?v=1e9119e" alt="With Realistic. A brass clock above two worn suitcases between a steam locomotive and a red carriage at sunrise." width="1500" height="900" draggable="false" loading="lazy">
+                    <img src="media/optimized/demo-without-320.webp" alt="Without the skill. A black locomotive beside a green carriage, two brown cases and a clock above a bright wet platform." width="1500" height="900" draggable="false" loading="lazy">
+                    <img class="after" src="media/optimized/demo-with-320.webp" alt="With Realistic. A brass clock above two worn suitcases between a steam locomotive and a red carriage at sunrise." width="1500" height="900" draggable="false" loading="lazy">
                     <input type="range" dir="rtl" id="reveal" min="0" max="100" value="50" step="1" aria-label="Reveal the image made with Realistic" aria-valuetext="Half of each image">
                     <div class="divider" aria-hidden="true">
                       <svg viewBox="0 0 32 32"><path d="m12 10-6 6 6 6m8-12 6 6-6 6"/></svg>
@@ -153,19 +152,19 @@
             </div>
             <div class="scenes" role="group" aria-label="Choose a benchmark" hidden>
               <button type="button" data-scene="pier" aria-pressed="false">
-                <img src="media/gallery/pier-v2/thumb.webp?v=1e9119e" alt="" loading="lazy" width="448" height="252">
+                <img src="media/optimized/pier-192.webp" srcset="media/optimized/pier-96.webp 96w, media/optimized/pier-192.webp 192w, media/optimized/pier-320.webp 320w" sizes="(max-width: 760px) 21vw, 96px" alt="" loading="lazy" width="448" height="252">
                 <span>Harbor</span><small>Three.js</small>
               </button>
               <button type="button" data-scene="demo" aria-pressed="true">
-                <img src="media/gallery/station-thumb.webp?v=1e9119e" alt="" loading="lazy" width="448" height="252">
+                <img src="media/optimized/demo-192.webp" srcset="media/optimized/demo-96.webp 96w, media/optimized/demo-192.webp 192w, media/optimized/demo-320.webp 320w" sizes="(max-width: 760px) 21vw, 96px" alt="" loading="lazy" width="448" height="252">
                 <span>Departure</span><small>Blender</small>
               </button>
               <button type="button" data-scene="hangar" aria-pressed="false">
-                <img src="media/gallery/night-shift/thumb.webp?v=1e9119e" alt="" loading="lazy" width="448" height="252">
+                <img src="media/optimized/flight-192.webp" srcset="media/optimized/flight-96.webp 96w, media/optimized/flight-192.webp 192w, media/optimized/flight-320.webp 320w" sizes="(max-width: 760px) 21vw, 96px" alt="" loading="lazy" width="448" height="252">
                 <span>Night Shift</span><small>Unreal Engine</small>
               </button>
-              <button type="button" data-scene="iss" aria-pressed="false" aria-label="ISS · International Space Station · Godot 4.5">
-                <img src="media/gallery/iss/thumb.webp?v=1e9119e" alt="" loading="lazy" width="448" height="252">
+              <button type="button" data-scene="iss" aria-pressed="false" aria-label="ISS Godot 4.5 · International Space Station">
+                <img src="media/optimized/iss-192.webp" srcset="media/optimized/iss-96.webp 96w, media/optimized/iss-192.webp 192w, media/optimized/iss-320.webp 320w" sizes="(max-width: 760px) 21vw, 96px" alt="" loading="lazy" width="448" height="252">
                 <span>ISS</span><small>Godot 4.5</small>
               </button>
             </div>

@@ -187,7 +187,7 @@ footer.wrap{width:100%;padding:28px max(var(--gutter),calc(50% - 656px));border-
   .hero-art{left:50%;top:auto;bottom:-4%;translate:-50% 0;width:min(117vw,55svh);mask-image:linear-gradient(transparent,#000 8%,#000 94%,transparent)}
   .prologue h2{font-size:min(14.4vw,84px,12svh)}
   .prologue .eyebrow{font-size:10px}
-  .prologue .pill{font-size:14px;min-height:43px}
+  .prologue .pill{font-size:14px;min-height:48px}
   .prologue{bottom:5svh}
   nav{font-size:13px;gap:15px}
   .brand{font-size:28px;gap:7px}
@@ -244,12 +244,15 @@ footer.wrap{width:100%;padding:28px max(var(--gutter),calc(50% - 656px));border-
 @media(min-aspect-ratio:2/1){.vista :is(img,canvas){object-position:50% 47%}}
 .travel .vista :is(img,canvas){inset:50% auto auto 50%;translate:-50% -50%;width:1920px;height:1460px;max-width:none}
 .travel .prologue{opacity:0}
-.prologue:before{content:"";position:absolute;inset:-25% -10vw -10svh;background:linear-gradient(transparent,#02142688);z-index:-1}
+.prologue:before{content:"";position:absolute;inset:-25% -10vw -10svh;background:linear-gradient(transparent,#021426a8 calc(100% - 10svh),#021426b3);z-index:-1}
 .prologue{isolation:isolate}
-.terrain-credit{position:absolute;bottom:0;right:0;font-size:12px;color:var(--cream)}
+.terrain-credit{position:absolute;bottom:0;right:0;display:flex;align-items:center;min-height:48px;font-size:12px;color:var(--cream);text-shadow:0 1px 3px var(--navy)}
 @media(max-width:660px){
-  .prologue{bottom:max(28px,5svh)}
-  .terrain-credit{bottom:-20px;left:0;right:auto;font-size:11px}
+  .terrain-credit{font-size:11px}
+}
+@media(max-width:300px){
+  .prologue{padding-bottom:56px}
+  .terrain-credit{left:0;right:auto}
 }
 .mount-links,.mount-links a{display:flex;gap:12px;align-items:center}
 .mount-links{gap:24px;flex-wrap:wrap;font-size:15px}

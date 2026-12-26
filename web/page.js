@@ -96,25 +96,25 @@
   const gallery = {
     demo: {
       prompt: prompt.textContent,
-      files: images.map(image => image.getAttribute("src")),
+      width: 1500,
       alt: images.map(image => image.alt),
       record: "blender/2026-12-26-station",
     },
     hangar: {
       prompt: "Use Unreal Engine 5 to photograph a Boeing 747-400 in a vast maintenance hangar before dawn, with amber work lamps lighting the nearest engine’s fan blades and exposed piping under raised cowls and the distinctive upper deck rising above service platforms in cool skylight. Save a direct 1280 × 720 capture of the native 3D viewport as view.png.",
-      files: ["media/gallery/night-shift/without.webp", "media/gallery/night-shift/with.webp?v=1e9119e"],
+      width: 1280,
       alt: ["Without the skill. A Boeing 747-400 with service platforms beside its nose and an open engine lit by amber work lamps.", "With Realistic. A 747 with amber work lights on the open engine, service stairs and cones on a reflective hangar floor."],
       record: "unreal/2026-12-26-night-shift",
     },
     iss: {
       prompt: "Use Godot 4.5 with only native 3D geometry and procedural materials to photograph the International Space Station from an approaching spacecraft at sunrise, its golden solar arrays, long truss and connected modules lit by grazing sunlight above the blue rim and cloud bands of Earth. Save the 1280 × 720 opening view as view.png.",
-      files: ["media/gallery/iss/without.webp", "media/gallery/iss/with.webp?v=1e9119e"],
+      width: 1280,
       alt: ["Without the skill. The International Space Station’s golden solar arrays flank white modules above Earth’s blue rim.", "With Realistic. Sunlight catches paired solar arrays around the ISS above a blue arc of Earth."],
       record: "godot/2026-12-26-iss",
     },
     pier: {
       prompt: "Use Three.js to model a realistic working harbor on an overcast morning with an iron mooring bollard, coiled rope and a fishing boat beyond the wet quay, using only 3D geometry and procedural materials.",
-      files: ["media/gallery/pier-v2/without.webp", "media/gallery/pier-v2/with.webp?v=1e9119e"],
+      width: 1440,
       alt: ["Without the skill. A rope around an iron bollard and a turquoise fishing boat in front of misty cranes.", "With Realistic. A rusted iron bollard and braided rope on a damp quay facing a blue fishing boat."],
       record: "threejs/2026-12-26-pier",
     },
@@ -130,9 +130,13 @@
     // Decode both files before changing any label, link or visible image.
     let loaded;
     try {
-      loaded = await Promise.all(item.files.map(async src => {
+      loaded = await Promise.all(["without", "with"].map(async side => {
+        const name = id === "hangar" ? "flight" : id;
+        const base = "media/optimized/" + name + "-" + side + "-";
         const image = new Image();
-        image.src = src;
+        image.sizes = "min(90vw, 1312px)";
+        image.srcset = [320, 640, 960, item.width].map(w => base + w + ".webp " + w + "w").join(", ");
+        image.src = base + item.width + ".webp";
         await image.decode();
         return image;
       }));
@@ -151,6 +155,8 @@
     loaded.forEach((image, i) => {
       images[i].width = image.naturalWidth;
       images[i].height = image.naturalHeight;
+      images[i].sizes = image.sizes;
+      images[i].srcset = image.srcset;
       images[i].src = image.src;
       images[i].alt = item.alt[i];
     });
@@ -263,6 +269,12 @@
     frame = 0;
     const offset = -journey.getBoundingClientRect().top;
     const opening = night.getBoundingClientRect();
+    // The entrance needs only the arch-sized plate. Upgrade the same view
+    // as the visitor starts the approach, before it fills the screen.
+    if (opening.top < 0 && !range.dataset.expanded) {
+      range.dataset.expanded = "true";
+      range.sizes = "max(107.36vw, clamp(150svh, 60vw + 111svh, 175.16svh))";
+    }
     if (route.moving) {
       const target = clamp(-opening.top / route.length);
       // Finish the approach when the mountain fills the viewport.
@@ -284,7 +296,11 @@
       vista.toggleAttribute("data-entered", entered);
       if (!entered) terrain.dispatchEvent(new Event("mountain-reset"));
     }
-    if (!route.pinned || offset < -innerHeight) return;
+    if (offset < -innerHeight) return;
+    if (!route.pinned) {
+      if (!requested) select("pier");
+      return;
+    }
     const chapter = Math.round(clamp(offset / (route.step * (scenes.length - 1))) * (scenes.length - 1));
     const id = scenes[chapter].dataset.scene;
     if (id !== requested) select(id);
@@ -294,7 +310,7 @@
     const id = location.hash === "#threejs" ? "pier"
       : ["#studio", "#orbit"].includes(location.hash) ? "iss" : location.hash.slice(1);
     if (Object.hasOwn(gallery, id)) select(id);
-    else if (!route.pinned && !requested) select("pier");
+
   }
   function jump(id) {
     if (location.hash !== "#" + id) history.pushState(null, "", "#" + id);

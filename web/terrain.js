@@ -481,13 +481,17 @@
   window.addEventListener("scroll",schedule,{passive:true});
   document.addEventListener("visibilitychange",redraw);
   sync();
+  // The marker spans the final mountain view. On shorter screens and with
+  // reduced motion it starts directly below the hero. Wait for a real part
+  // of that view before fetching the elevation data and rock texture.
+  const approach = .2;
   new IntersectionObserver(entries=>{
-    nearby = entries[entries.length-1].isIntersecting;
+    nearby = entries[entries.length-1].intersectionRatio >= approach;
     if (nearby && !assets) {
       const low = "media/mountain-orbit-small.png";
       const relief = small ? image(low) : image("media/mountain-orbit.png").catch(()=>image(low));
       assets = Promise.all([relief,image("media/mountain-rock.jpg")]).catch(fallback);
     }
     schedule();
-  },{rootMargin:"0px 0px 120px 0px"}).observe(document.getElementById("mountains"));
+  },{threshold:approach}).observe(document.getElementById("mountains"));
 })();
