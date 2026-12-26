@@ -4,7 +4,11 @@ For an existing shot, keep its subject, framing, camera path and timing locked. 
 
 ## Find evidence for what the camera sees
 
-Start with the user's references. One clear photograph may establish both scale and light for a simple object. Look up another view when it resolves an uncertainty. A reverse angle can reveal the support behind a ledge. A close view can settle the contour of a rim. Trace one light source to a shadow, reflection or patch of reflected color.
+Start with the user's references. One clear photograph may establish both scale and light for a simple object. When evidence is missing and browsing is available and allowed, search for a real example using the object or location, physical condition and viewpoint. Prefer documentary photographs, original field footage, museum collections or manufacturer detail shots with known provenance. Open the actual image. Search snippets, captions and generated concepts alone cannot establish how a surface looks. Keep private user images and details out of external searches.
+
+Study the whole silhouette and a difficult visible junction. Use a second angle or close view when it resolves an uncertainty. Trace one light source to a shadow, reflection or patch of reflected color. Stop researching once the uncertain choice is resolved.
+
+In the project's working notes, connect each source to a decision and a check. For example, a side view of a rain-soaked stone wall might show a dry strip below a projecting cap. Model the overhang, limit the wetness mask and check for that strip in the first preview. If the render disagrees, revisit the evidence before adding noise. Keep reference images and notes out of the blind packet. Respect the user's asset restrictions.
 
 For a specific site, establish the year, side of the building and viewing direction. Verify one dimension and a second viewpoint. For an invented place, study comparable construction, climate and use.
 
@@ -34,7 +38,7 @@ With reliable object masks, count chair pixels inside the same fixed box in each
 
 ## Set the target before building
 
-Start with the supplied view or original shot. Otherwise choose a photograph, a written shot plan or, when permitted and useful, a generated planning concept. For a concept specify aspect ratio, eye height, lens or field of view, foreground edge, subject, distant landmark, weather and light direction. Inspect the image, label it as a concept and save it with its prompt. For Blender-only or no-generation work, use a real photograph or written shot description and keep generated images out of the materials.
+Preserve the supplied view or original shot. Plan the composition from the evidence above. If real images are inaccessible, mark which shapes, scales and lighting relationships are inferred. When permitted and useful, a planning concept can explore aspect ratio, eye height, lens, foreground edge, subject, distant landmark, weather and light direction. Label generated concepts and keep their prompts. For Blender-only or no-generation work, keep generated images out of the project.
 
 Use the concept for composition and atmosphere. Let measured evidence override invented geometry. Save the intended camera pose, crop, time, exposure and scene seed with a few observable anchors. For example, a fictional ferry shelter might have posts 3 m apart, the nearest post at 22% of frame width from the left, and a distant beacon just visible above the handrail. A wet sill reflects the sky while sheltered concrete stays matte.
 

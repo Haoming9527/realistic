@@ -20,7 +20,9 @@ Start with what the camera should see and what should change as the subject, lig
 
 ## Establish the target before building
 
-Use the supplied view first. Otherwise choose [photographic evidence or a planning concept](references/scene/reference.md#set-the-target-before-building) appropriate to the requested medium. If images are unavailable, write a shot plan. Identify a near edge, a defining contour and a distant landmark or shadow. Record where each belongs in the intended crop and which physical change the camera should reveal. For a real site, [align map, city model and survey data](references/scene/geography.md) before detailing. For a locked composition, [measure landmark drift](references/scene/reference.md#measure-framing-error) without moving the camera.
+**Look at real examples before modeling.** Start with the supplied view. For photorealistic work, if the available references leave important details unresolved, [search for and inspect real photographs](references/scene/reference.md#find-evidence-for-what-the-camera-sees) when permitted and available. Match the subject, viewpoint and light. For imagined subjects, study real counterparts for the parts or physical behavior. Record the source and what it changes in the build. If access is restricted, use permitted local evidence, identify assumptions and proceed.
+
+Identify a near edge, a defining contour and a distant landmark or shadow. [Set the target](references/scene/reference.md#set-the-target-before-building) for each in the intended crop. Compare the first permitted view against those observations. For a real site, [align map, city model and survey data](references/scene/geography.md) before detailing. For a locked composition, [measure landmark drift](references/scene/reference.md#measure-framing-error) without moving the camera.
 
 ## Choose a check that can change the result
 
