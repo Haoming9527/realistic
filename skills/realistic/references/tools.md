@@ -1,6 +1,6 @@
 # Local tools
 
-Run the examples from your project folder. Export `R` as the absolute path to the installed folder containing SKILL.md. Input and output paths are relative to your project unless specified otherwise. Python 3.9+ suffices for planning, receipts, technique lookup, projection and review logs. Image comparisons and media inspection also use local FFmpeg and ffprobe. These tools never install dependencies or contact a service.
+Use the relevant commands with the project’s own files and settings. Numerical examples illustrate syntax. Keep tests that create geometry or change lighting in a separate copy. Export `R` as the absolute path to the installed folder containing SKILL.md. Input and output paths are relative to your project unless specified otherwise. Python 3.9+ suffices for planning, receipts, technique lookup, projection and review logs. Image comparisons and media inspection also use local FFmpeg and ffprobe. These tools never install dependencies or contact a service.
 
 ## Choose an engine
 
@@ -13,7 +13,7 @@ Use the [shared scene schemas](scene/schemas.md) to move a camera pose, daylight
 - [Static illumination](three/hybrid.md) · compute diffuse transport and probes in Three.js or [export Cycles lightmaps](blender/bake-indirect.md).
 - [Physical checks](scene/validation.md) · select and measure controlled changes in captured views.
 - [Location](scene/geography.md) · align site data for Blender and Three.js.
-- [Shared camera](camera/director.md) · sample the same shot in Cycles and Three.js.
+- [Shared camera](camera/director.md) · replay tracks in Blender or Three.js and check exact poses in Godot or Unreal.
 - [Regression studies](review/regression.md) · collect anonymous paired judgments when comparing alternatives.
 
 ## Inspect a scene in any of the four engines
@@ -63,6 +63,8 @@ Start with [local planning](workflow/local.md) to estimate a render budget from 
 
 ## Time a shoot
 
+Read the exact frame rate, shot boundaries and optional audio rate from the edit. These independent examples show an edit with cuts and a cost estimate at a fractional rate.
+
 ```sh
 python3 "$R/scripts/world.py" plan --seconds 20 --fps 24 --ends 120 216 312 480 --rate 48000
 python3 "$R/scripts/world.py" plan --seconds 1001/100 --fps 24000/1001 --cold 5 --warm 1.3 1.5 1.8 --batch 60
@@ -72,6 +74,8 @@ Shot ends are 1-based, inclusive. Audio offsets count from zero. Exact decimals 
 
 ## Measure the controlled intervention
 
+Choose a signal and two regions from your own captures. This example tests for a shift toward red.
+
 ```sh
 python3 "$R/scripts/world.py" compare blue.png red.png --receiver 10 30 80 60 --control 120 30 80 60 --expect red --threshold 3
 ```
@@ -79,6 +83,8 @@ python3 "$R/scripts/world.py" compare blue.png red.png --receiver 10 30 80 60 --
 Use registered, lossless SDR stills at identical exposure. Each rectangle is x, y, width, height in pixels from the top left. Pick a matte patch in shade and a separate, unaffected control away from edges. Read the two raw deltas before interpreting their difference. A red test measures the change in red minus the mean change in green and blue after subtracting the control's change. A brighter/darker test uses a signed weighted change in displayed RGB. Set the threshold above the measured noise floor of a no-change pair. This is a screen-space diagnostic, not a radiometer. Expect exit 1 for a missed signal and 2 for invalid input. Omit `--expect` to report only.
 
 ## Check a final film
+
+Set the expected duration, frame rate, size and any required audio settings from the brief. This example checks a delivery that requires stereo sound.
 
 ```sh
 python3 "$R/scripts/world.py" verify final.mp4 --seconds 20 --fps 24 --size 1920 1080 --audio --rate 48000 --channels 2

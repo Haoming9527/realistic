@@ -2,7 +2,7 @@
 
 Suppose a patch of sun should cross the floor beside a door. An open doorway can admit sunlight onto floorboards that the camera cannot see. Sample the part of the frame where the patch belongs, then trace from each visible floor sample back to the sun. An offscreen awning can block these rays.
 
-Run from your project folder with a trusted Blender scene. The check uses the active camera and makes no pictures.
+Run from your project folder with a trusted Blender scene. Use the receiver, light, frame and region from your shot in place of the examples. The check uses the active camera and makes no pictures.
 
 ```sh
 blender -b scene.blend --python-exit-code 2 --python "$R/scripts/lightpath.py" -- \
@@ -65,7 +65,7 @@ For each fully shadowed sample, the tool looks for the nearest fully lit sample 
 
 Read `shadow_contrast.pairs`, then `median`, `p10` and `p90`. Each difference is lit minus shadow in displayed luma from 0 to 255. A positive median means the shadow usually reads darker. A negative lower percentile can reveal a surface change or another light. Zero pairs gives null measurements. The helper checks PNG dimensions up to 64 megapixels. It cannot tell whether a file matches the scene.
 
-For two skaters under different lights, 373 pairs under one skate gave a median of 21.8. Under the other, 226 pairs gave only 4.6 even though the blade touched the ice. Moving that blade farther into the floor would not solve the contrast problem. Check which part of the lamp is blocked, how much fill reaches the area, and the [width of the contact during exposure](../scene/detail.md). The numbers describe the whole finished picture at the sampled points, including other lights, material changes, grading and motion blur. They never decide the review or alter `passed`.
+If a contact shadow is faint, verify [the joint](sightline.md#a-joint-at-a-known-point) before moving the object. With confirmed contact, check which part of the lamp is blocked, how much fill reaches the area and the [width of the contact during exposure](../scene/detail.md). The numbers describe the finished picture at the sampled points, including other lights, material changes, grading and motion blur. They never decide the review or alter `passed`.
 
 ## What the test assumes
 

@@ -1,6 +1,6 @@
-# Did the repair erase nearby wear?
+# Did the repair affect nearby detail?
 
-Use two existing, aligned stills of the **same frame**. Hold the camera, exposure, lighting, focus, grade, sampling and noise seed fixed. Pick a target around the broad mark you meant to soften and a separate control around fine wear you want to keep. Avoid silhouettes and cast shadow edges that could dominate both measurements.
+Use two existing, aligned stills of the **same frame**. Hold the camera, exposure, lighting, focus, grade, sampling and noise seed fixed. Pick a target around the intended change and a control around a detail that should survive. In this example the repair softens a broad mark while keeping nearby fine wear. Avoid unrelated silhouettes and shadow edges that could dominate both measurements.
 
 Run [patches.py](../../scripts/patches.py) from your project folder. Replace the example rectangles with yours.
 
@@ -52,4 +52,4 @@ python3 "$R/scripts/patches.py" previews/view.png \
 
 Read `repeat.residual_rms` first. It gives local luma contrast for each patch in order. If either rounds to zero, `residual_correlation` is `null`. Otherwise it gives the normalized dot product of the signed residuals at corresponding pixels. A value near +1 means light and dark marks line up even if the panels differ in brightness. Near −1 the marks reverse polarity. Near zero there is little alignment at this offset. Even a small shift can hide a repeat.
 
-Inspect a strong match at delivery size. Compare a third panel as a control. Manufactured grooves may repeat by design. If the same distinctive chip appears in several places, vary the wear mask while preserving the grooves.
+Inspect a strong match at delivery size. Compare a third panel as a control if available. Manufactured grooves may repeat by design. If the same distinctive chip appears in several places, vary the wear mask while preserving the grooves.

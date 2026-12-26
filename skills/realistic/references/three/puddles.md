@@ -1,6 +1,6 @@
 # Break up a floor reflection
 
-Keep a lit, opaque floor with `receiveShadow` enabled. Add one horizontal [puddle overlay](../../scripts/three/puddles.mjs) just above it. Use the Three.js WebGL Reflector addon from the same release as the renderer.
+For shallow puddles on a level surface, keep the lit, opaque base with `receiveShadow` enabled. Fit one horizontal [puddle overlay](../../scripts/three/puddles.mjs) just above the wet area. The example assumes an 8 × 6 m floor. Use the Three.js WebGL Reflector addon from the same release as the renderer.
 
 ```js
 import * as THREE from 'three';

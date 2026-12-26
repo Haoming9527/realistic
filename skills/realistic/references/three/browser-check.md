@@ -2,7 +2,7 @@
 
 Run [browser_check.py](../../scripts/three/browser_check.py) on a trusted, built WebGL2 site. Use Python 3.9+, Pillow, Playwright 1.48+ and Chrome or Chromium. The script maps a dedicated static directory into a fresh browser context. No development server or listening port is needed. Bundle dependencies locally. Requests outside the build, hidden files, symlinks and WebSockets are blocked. Keep secrets and captures outside that directory.
 
-From your project folder, replace `SITE` with the build directory and `ROUND` with a new private output directory.
+From your project folder, replace `SITE` with the build directory and `ROUND` with a new private output directory. Use the application's own URLs and controls. This example holds W for 800 ms and then drags 360 pixels to the right.
 
 ```sh
 python3 "$R/scripts/three/browser_check.py" SITE ROUND --view / --view key:w:800 --view drag:360:0

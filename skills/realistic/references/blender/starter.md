@@ -1,6 +1,6 @@
 # Window light in Blender
 
-Build a tabletop scene with an arched opening, plaster walls and a stone ledge. The included subject is a fluted ceramic vase with an olive sprig. Everything is editable. Try it to study light, contact and surface relief, or start with an empty ledge for a suitable new subject.
+This optional demo shows how window light reveals contact and surface relief. It builds an editable tabletop set with an arched opening, plaster walls and a stone ledge. The sample subject is a fluted ceramic vase with an olive sprig. Use the set only when it fits the brief. For other settings, [work from the requested scene](build-and-replay.md).
 
 ## Make an editable set
 
@@ -13,7 +13,7 @@ blender -b --factory-startup --python-exit-code 1 -P "$R/scripts/starter.py" -- 
 
 The script builds and saves the scene without rendering. The geometry and material nodes are generated locally. No downloads, external texture files, add-ons or API keys are needed.
 
-For your own subject use a different output file.
+For a subject that belongs on this ledge, omit the vase and sprig with `--empty`. Choose a new output file.
 
 ```sh
 blender -b --factory-startup --python-exit-code 1 -P "$R/scripts/starter.py" -- \

@@ -2,36 +2,36 @@
 
 ## The first decision
 
-Set a familiar dimension, eye height and working distance. Read the horizon, overlaps, brightest area and shadow direction from a comparable photograph. Position the camera for the overlap, then use the lens for the crop. Keep a locked camera fixed. For a short deadline, [reserve time for review and delivery](local.md#leave-time-for-a-repair) now.
+Set the scale, camera height and working distance from the brief and references. Read the overlaps, brightest area, shadow direction and any visible horizon from a comparable photograph. When the viewpoint is free, position the camera for the overlap, then use the lens for the crop. Keep a locked camera fixed. For a short deadline, [reserve time for review and delivery](local.md#leave-time-for-a-repair) now.
 
-Build the subject, its support, a light and the geometry that receives or blocks it. For a tabletop scene, an optional [empty window set](../blender/starter.md) provides a starting point.
+Build the subject and the surroundings that shape its light, shadows and reflections. For a tabletop scene, an optional [empty window set](../blender/starter.md) provides a starting point. Choose the checks that apply to the intended picture.
 
 | What must read | Before spending samples | In the picture |
 | --- | --- | --- |
-| Place and scale | Frame a familiar object beside the subject, such as shears on a tailor's bench. | Can you still recognize the handles and estimate the subject's size after cropping and defocus? |
-| Weight | [Check the joint](../scene/assembly.md#can-the-camera-see-the-join) under load and from the lens. | Follow a short contact shadow into the support. |
+| Place and scale | Find a recognizable feature of known size, such as a handle on the subject. | Can you still use it to estimate size after cropping and defocus? |
+| Supported weight | [Check the joint](../scene/assembly.md#can-the-camera-see-the-join) under load and from the lens. | Follow the contact shadow into the support. |
 | Light through a gap | [Project both ends and the middle](../blender/staging.md) onto the real receiver. | Locate the distinctive outline inside the lit patch, clear of other shadows. |
-| Reflection | [Trace through the finite opening](../blender/blocking.md) to the reflected object. | Follow a recognizable edge to where the surface changes. |
+| Reflection | [Trace the path](../blender/blocking.md) to the reflected object, checking any openings along the way. | Follow a recognizable edge to where the surface changes. |
 | Worn finish | Model chips that change the silhouette. [Layer the material](../blender/surfaces.md) using the physical cause of wear. | Check that a reflection changes width or breaks at the exposed surface. |
 
 ## Spend one preview well
 
 For uncertain framing on an unrestricted still, try [one inexpensive preview](../blender/starter.md#optional-framing-preview) in a separate process. Keep the light, camera and view transform. Skip this for a one-render limit, films and locked review sets. Another preview needs a specific unanswered question the current pixels or geometry cannot resolve.
 
-Look at the existing picture about 360 pixels wide. Without rereading the prompt, identify the main event and the place. What makes the hour and scale clear? Keep the strongest cue. If a bright background cuts the subject in two, adjust the overlap or put a contrasting surface behind it. A plausible prop in the middle distance can establish both use and size. Follow the key light onto an adjacent wall return or another receiver. Check that distant forms have shading of their own before using haze to separate them.
+Look at the existing picture at the intended viewing size. Describe the subject and conditions you see before rereading the prompt. Compare that first impression with the brief and keep the strongest cue. If a bright background cuts the subject in two, check whether the overlap or lighting can change within the brief. Follow the key light onto a nearby surface. Check that distant forms have shading of their own before using haze to separate them.
 
 When glare hides part of a reflection, trace the reflected source. Check the reflecting patch, its surroundings and the brightest object directly lit by that source. For a rough patch, change its normals or coverage. For a clipped highlight, test highlight roll-off. Dimming every source risks losing the time of day. Check the whole picture again after a local repair.
 
-At actual size follow a highlight across the most recognizable feature. A smooth tube with a dark stripe where two pieces should turn away from each other needs a modeled return. Fine grain alone cannot split that highlight.
+At actual size check how light reveals the shape of the most recognizable feature. For example, if a highlight continues across a painted seam where two pieces should turn away from each other, model the return. Fine grain alone cannot split that highlight.
 
-Before the final render, compare two large surfaces under the same light. Can you tell them apart by highlight width, edge construction and where wear collects? [Diagnose repeated patterns or missing depth](../scene/look.md#check-the-first-view) while the first preview is still useful.
+If two materials should read differently under the same light, compare highlight width, edge construction and any visible wear. [Diagnose repeated patterns or missing depth](../scene/look.md#check-the-first-view) while the first preview is still useful.
 
 ## Finish and review
 
-Restore the delivery settings. Save the editable scene and one complete image. For a display-ready sRGB PNG, prepare anonymous pixels and the question together.
+Restore the delivery settings. Save the editable scene and one complete image. For a display-ready sRGB PNG, set `STILL` to the image and `LOG` to its private review path. Prepare anonymous pixels and the question together.
 
 ```sh
-python3 "$R/scripts/review.py" prepare private/photo.json --still finished.png --brief
+python3 "$R/scripts/review.py" prepare "$LOG" --still "$STILL" --brief
 ```
 
 Send only the returned `brief` and anonymous picture to one fresh independent reviewer. [Record the actual verdict](../review/review-log.md#one-photograph). Stop at the first pass unless the user requested sign-off. On failure, apply the repair below. Reserve [human review](../review/blind-review.md#ask-for-human-review) for a genuine choice or requested checkpoint.

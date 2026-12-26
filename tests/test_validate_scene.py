@@ -69,6 +69,32 @@ class SceneChecks(unittest.TestCase):
         )
         self.assertIn("No supported cues", self.invoke("--brief", "No lamps.", code=2))
 
+    def test_behaviors_do_not_require_a_known_object(self):
+        names = ["lighting", "reflection", "shadow", "continuity", "bounce"]
+        direct = self.invoke("--plan", *names)
+        mixed = self.invoke(
+            "--plan", "window", "lighting", "mirror", "shadow", "doorway", "indirect"
+        )
+        self.assertEqual(list(direct["captures"]), names)
+        self.assertEqual(direct["captures"], mixed["captures"])
+        self.assertIn("invalid choice", self.invoke("--plan", "anything", code=2))
+        self.assertIn("Missing fields", self.evaluate({"cues": names, "captures": {}}, code=2))
+
+    def test_visible_response_governs_the_result_for_any_source(self):
+        pair = self.pair([20, 30], [90, 31])
+        for subject in ("A welding arc", "A floating rune"):
+            brief = f"{subject} illuminates the surface below."
+            self.assertEqual(self.invoke("--brief", brief)["cues"], ["lighting"])
+            self.assertTrue(self.evaluate({"brief": brief, "captures": {"lighting": pair}})["passed"])
+        self.assertIn("No supported cues", self.invoke("--brief", "It emits no light.", code=2))
+        self.assertIn("No supported cues", self.invoke("--brief", "It does not emit light.", code=2))
+        direct = self.invoke("--plan", "lighting")
+        direct["captures"]["lighting"] = pair
+        self.image("b", 20, 30)
+        result = self.evaluate(direct, code=1)["checks"]["lighting"]
+        self.assertFalse(result["passed"])
+        self.assertIn("source", result["inspect"])
+
     def test_run_from_brief_with_controlled_evidence(self):
         data = {
             "brief": "A lantern on a desk.",

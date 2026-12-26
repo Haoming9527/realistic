@@ -1,6 +1,6 @@
 # Check what the camera sees
 
-Take the premise as given and test its visible consequences. If a train floats above a track, preserve the clearance. Check that its shadow crosses the rails and that a nearer post hides the train as it passes. Use the existing views at delivery size. Keep the camera fixed across repairs. Run geometry checks without extra renders.
+Test the visible consequences of the intended scene. Preserve deliberate gaps and unusual motion. Check that lighting, occlusion and surrounding surfaces respond consistently. Inspect the existing views at delivery size. Keep the camera fixed across repairs. Run geometry checks without extra renders.
 
 | Visible fault | What to inspect | What should change |
 | --- | --- | --- |
@@ -33,19 +33,15 @@ Take the premise as given and test its visible consequences. If a train floats a
 
 ## Check lookalikes in camera space
 
-Objects far apart on the ground can appear side by side. In a [camera track](../camera/motion.md#measure-framing-without-rendering), place anchors on distinctive features. Override moving anchors at each sample and use `null` for known occlusions. Tag shared traits in a separate file. For the linked `walk.json`, save this as `tags.json` beside it.
+In a [camera track](../camera/motion.md#measure-framing-without-rendering), anchor the features that look alike. Update moving anchors at each sample and use `null` for known occlusions. Supply a JSON object mapping each measured anchor ID to a list of its visible traits. Use the project’s IDs and tag only traits worth comparing.
 
-```json
-{"post": ["pointed-cap"], "spire": ["pointed-cap"]}
-```
+Set `TRACK` and `TAGS` to the two input files and `RADIUS` to a search radius in pixels based on the feature’s apparent size.
 
 ```sh
-python3 "$R/scripts/repeats.py" walk.json tags.json --within-px 25
+python3 "$R/scripts/repeats.py" "$TRACK" "$TAGS" --within-px "$RADIUS"
 ```
 
-The projected centers are 0, 9, 18 and 180 pixels apart. A 25-pixel radius finds one pair in three samples. Set the radius from the feature’s size on screen. For equally tall objects, `--max-depth-ratio 1.4` narrows the search to similar apparent sizes. The closest ten pairs appear by default. Use `--limit` for more or `--fail-on-hit` for a specific project rule.
-
-The tool checks frame bounds and tags. Inspect the reported positions in the picture for occlusion, visible similarity and intended repetition.
+For features of similar physical size, use `--max-depth-ratio` to narrow the search to similar apparent sizes. Inspect the reported positions for occlusion, visible similarity and intentional repetition before making changes.
 
 ## When different actions still look alike
 

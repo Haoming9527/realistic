@@ -48,18 +48,18 @@ class Rail(unittest.TestCase):
             return result.stderr
         return json.loads(result.stdout)
 
-    def test_documented_move_in_projection(self):
-        doc = (SKILL / "references/camera/rail.md").read_text(encoding="utf-8")
-        example = doc.split("```json\n")[1].split("```")[0]
+    def test_lateral_move_with_holds_in_projection(self):
+        data = track(pose(1, -0.15), pose(7, -0.15), pose(31, 0.15), pose(36, 0.15))
+        data["anchors"] = {"near": [0, 2, 1], "far": [0, 20, 1]}
         with TemporaryDirectory() as directory:
-            path = Path(directory) / "pass-post.json"
-            path.write_text(example, encoding="utf-8")
+            path = Path(directory) / "keys.json"
+            path.write_text(json.dumps(data), encoding="utf-8")
             dense = self.cli("", path=path)
         report = self.cli(dense, "--max-step-px", "10", script=PROJECTION)
         self.assertTrue(report["passed"])
         frames = report["frames"]
         self.assertEqual(len(frames), 36)
-        for name, travel in [("post", 150), ("spire", 15)]:
+        for name, travel in [("near", 150), ("far", 15)]:
             x = [f["points"][name]["xy_px"][0] for f in frames]
             self.assertEqual(x[18], 500)
             self.assertEqual(x[0] - x[-1], travel)

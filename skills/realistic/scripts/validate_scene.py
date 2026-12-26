@@ -27,8 +27,11 @@ CUES = {
     "doorway": "continuity",
     "lod-boundary": "continuity",
 }
+# Behaviors are first-class inputs. Keep object cues as convenient aliases.
+CHECKS = {**CUES, **{name: name for name in CUES.values()}}
 # Proposal only. Never infer which pixels to measure or how much change is real.
 PATTERNS = {
+    "lighting": r"illuminat(?:e|es|ing)|(?:emit|cast)s? light|lights up|emissive",
     "indirect": r"indirect (?:light(?:ing)?|illumination)|bounc(?:e|ed|ing) light|light bounces?",
     "color-bleeding": r"colou?r bleed(?:ing)?",
     "window": r"windows?|skylights?|clerestories|clerestory",
@@ -40,9 +43,9 @@ PATTERNS = {
     "lod-boundary": r"(?:lod|level of detail) (?:changes?|boundar(?:y|ies)|transitions?|switch(?:es|ing)?)",
 }
 REPAIR = {
-    "bounce": "Check donor illumination and visibility, then rebake indirect light.",
-    "lighting": "Trace the light path from the opened window or switched-on light.",
-    "shadow": "Check caster visibility, layer masks, bias and shadow map coverage.",
+    "bounce": "Check light reaching the donor and receiver. Refresh any cached bounce.",
+    "lighting": "Trace the changed source to the receiver. Check emission, blockers and exposure.",
+    "shadow": "Check caster visibility and the light path. For shadow maps, inspect coverage and bias.",
     "reflection": "Check reflected sightlines, roughness and stale or missing captures.",
     "continuity": "Inspect the peak and busiest tile for culling, LOD or probe switches.",
 }
@@ -61,11 +64,11 @@ def infer(brief):
         for match in re.finditer(rf"\b(?:{pattern})\b", text):
             preceding = text[max(0, match.start() - 40) : match.start()]
             if not re.search(
-                r"\b(?:no|without|avoid|omit) (?:any |a |the )?$", preceding
+                r"\b(?:no|not|never|without|avoid|omit) (?:any |a |the )?$", preceding
             ):
                 cues.append(cue)
                 break
-    require(cues, "No supported cues recognized. Check the brief or use --plan.")
+    require(cues, "No supported cues recognized. Use --plan with a behavior such as lighting or shadow.")
     return cues
 
 
@@ -73,8 +76,8 @@ def plan(cues):
     require(isinstance(cues, list) and cues, "Supply at least one scene cue")
     captures = {}
     for cue in cues:
-        require(isinstance(cue, str) and cue in CUES, f"Unknown cue {cue}")
-        test = CUES[cue]
+        require(isinstance(cue, str) and cue in CHECKS, f"Unknown cue {cue}")
+        test = CHECKS[cue]
         pair = {"before": f"{test}-a.png", "after": f"{test}-b.png"}
         if test == "continuity":
             pair.update(
@@ -231,7 +234,10 @@ def run(data, root):
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     group = cli.add_mutually_exclusive_group()
-    group.add_argument("--plan", choices=sorted(CUES), nargs="+")
+    group.add_argument(
+        "--plan", choices=sorted(CHECKS), nargs="+",
+        help="Choose behaviors directly or use scene cues as aliases",
+    )
     group.add_argument(
         "--brief", help="Suggest checks from an English scene description"
     )

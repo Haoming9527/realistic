@@ -7,11 +7,11 @@ blender -b scene.blend --disable-autoexec --python-exit-code 2 -P "$R/scripts/gl
   --surface '^Brass' --light 'Window panel' --columns 96
 ```
 
-Use the exact light object name and a case-insensitive pattern for the surface. Add `--frame 42` for animation. For a narrow strip add `--region .4 .5 .6 .7` using the left, top, right and bottom of the patch in fractions of the full picture. Increase sampling if the source is small.
+Use the exact light object name and a case-insensitive pattern for the surface. For animation pass the frame you are checking to `--frame`. For a narrow strip add `--region .4 .5 .6 .7` using the left, top, right and bottom of the patch in fractions of the full picture. Increase sampling if the source is small.
 
 - **No surface hits** means the first step is [checking what blocks the camera](blocking.md).
 - **No aligned paths** means none of the sampled ideal reflections reached the emitting side within the light's spread. Check the surface normals, emitter size and orientation. The script accounts for the finite shape of rectangular, square, disk and elliptical sources.
-- **Aligned, with few open paths.** Follow the named obstacles. A skate blade interrupting a reflected strip of light makes the contact legible. An unintended partition covering the entire window needs investigation. Only use `--through` for layers you can reasonably approximate as optically clear.
+- **Aligned, with few open paths.** Follow the named obstacles. A small break in a reflected strip of light can reveal contact. An unintended partition covering the entire source needs investigation. Only use `--through` for layers you can reasonably approximate as optically clear.
 - **Open paths, disabled source.** Inspect render visibility, power, color and glossy visibility. If a light was excluded to avoid double lighting, restore just the missing reflection where appropriate. Confirm that diffuse illumination and other materials stay unchanged.
 - **Open paths, enabled source.** Inspect the receiving shader, roughness, linked receivers, active light nodes, samples, optical blur and denoising on the next allowed picture.
 

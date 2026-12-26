@@ -1,6 +1,6 @@
 # Exposure across a lighting change
 
-Use a changing exposure when the camera moves between substantially different pools of light. Keep it fixed for product comparisons, physical experiments, locked grades and any shot where darkness is intentional. Decide whether the camera is carried, mounted or stationary before adding movement.
+Use exposure adaptation when the intended camera would meter a changing scene. Keep it fixed for product comparisons, physical experiments, locked grades and any shot where darkness is intentional. Decide whether the camera is carried, mounted or stationary before adding movement.
 
 ## Meter the light once
 
@@ -15,22 +15,21 @@ Use [adaptation.py](../../scripts/camera/adaptation.py) with the [director track
 ```python
 from camera.adaptation import blender_shot, readings
 
-# For a 120-frame move. Replace the examples with your own metered values.
-light = readings([(1, 0.24), (55, 1.6), (120, 0.08)])
-scene.camera = blender_shot(scene, track, light, reference=light[0],
-                            walking=True, focus_m=4, f_stop=5.6)
+# Supply (frame, linear luminance) pairs spanning the shot.
+light = readings(meter_samples)
+scene.camera = blender_shot(scene, track, light, reference=light[0])
 ```
 
 Use the two or three permitted linear stills or existing light estimates. The helper interpolates sparse readings in stops. For a sharp transition, use readings on either side of the threshold or supply the full per-frame list directly. The first and last frames must match the shot. Walking adds gentle lateral and vertical motion from distance traveled. Leave it off for smooth tracks. When focusing, measure depth along the optical axis in metres. For a scene-linear EXR finish, transfer each keyed exposure as a multiplier of `2 ** exposure` in the grade exactly once.
 
 ## Three.js
 
-Copy [adaptation.mjs](../../scripts/camera/adaptation.mjs) into the project. Use a metre-scale, unparented perspective camera and an exposure-aware display transform. With [walk controls](../three/walk.md), use the distance returned after collisions. At a wall the step phase stops and the residual sway eases out. Keep the same camera state for picking if pixel-accurate selection is needed.
+Copy [adaptation.mjs](../../scripts/camera/adaptation.mjs) into the project. Use a metre-scale, unparented perspective camera and an exposure-aware display transform. Set `initialMeterReading` from the approved opening exposure. For a fixed or mounted camera pass zero walking distance. With [walk controls](../three/walk.md), use the distance returned after collisions. At a wall the step phase stops and the residual sway eases out. Keep the same camera state for picking if pixel-accurate selection is needed.
 
 ```js
 import { Response, withCamera, readMeter } from './adaptation.mjs';
-const response = new Response({ reference: 0.24 });
-let level = 0.24;
+const response = new Response({ reference: initialMeterReading });
+let level = initialMeterReading;
 
 function draw(dt) {
   const moved = controls.update(dt); // elapsed seconds in, actual metres out
@@ -58,4 +57,4 @@ Start at zero. Skip the pass if the source already includes the falloff. Use squ
 
 ## Check the move
 
-Walk toward an opening and back. Verify that highlights recover promptly, shadows open more slowly, and a stationary subject settles without pumping. Compare exposure at equivalent elapsed times at two frame rates. Check that a point on the focus plane stays fixed across aperture samples and a nearer edge spreads. Freeze adaptation, motion and aperture sampling before a [threshold regression test](../scene/experiments.md).
+Check the actual transition at the intended pace. For free movement, test both directions. Verify that highlights recover promptly, shadows open more slowly, and a stationary subject settles without pumping. Compare exposure at equivalent elapsed times at two frame rates. Check that a point on the focus plane stays fixed across aperture samples and a nearer edge spreads. Freeze adaptation, motion and aperture sampling before a [threshold regression test](../scene/experiments.md).

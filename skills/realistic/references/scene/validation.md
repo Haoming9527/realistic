@@ -1,24 +1,26 @@
 # Test the behavior the scene depends on
 
-Use [validate_scene.py](../../scripts/validate_scene.py) with controlled captures from Blender, Three.js, Unreal or Godot. It reads existing files only. For film review, respect the two or three locked views per round. Skip tests that require additional captures and keep untested claims open.
+Identify what should change, where it should be visible and what should stay put. Use [validate_scene.py](../../scripts/validate_scene.py) with existing controlled captures from any renderer. Respect the render allowance. Skip checks that require extra frames during film review.
 
-Start with the user's brief. The planner matches common English terms, then selects one experiment per distinct behavior. Review the inferred cues against the actual scene, especially negations and ambiguous terms. A wet surface may have no measurable highlight. Use `--prompt-file prompt.txt` for a saved brief or `--plan window wet-floor` to specify the cues directly. If two lamps require independent checks, save a plan per lamp.
+Choose one or more behaviors directly with `--plan`. No particular object or scene is required. For example, if changing a light source should brighten one region, use `--plan lighting`. For two independent sources, make separate plans. Keep any intentional exceptions to ordinary physics.
+
+| Behavior | Optional aliases | Controlled change | Expected evidence |
+| --- | --- | --- | --- |
+| `lighting` | `window`, `lamp` | Enable a source or unblock a path | The receiving patch brightens |
+| `shadow` | `occluder` | Block light outside the sampled camera rays | The predicted patch darkens |
+| `bounce` | `indirect`, `color-bleeding` | Change a hidden donor from blue to red at similar luminance and refresh any cached transport | A shaded receiver gains red and loses blue |
+| `reflection` | `mirror`, `wet-floor` | Move a reflected bright feature with the camera locked | Its old reflection darkens and its destination brightens |
+| `continuity` | `doorway`, `lod-boundary` | Cross a boundary a small distance in each direction | Both directions stay within noise and parallax limits |
+
+Alternatively, use `--brief` or `--prompt-file` for suggestions from common English terms. Check for negation and ambiguity. In an existing manifest, supply either `cues` or a `brief`, never both. Unknown text does not establish a pass. For effects outside this table, define a project-specific test and evaluate it separately.
+
+Set `BEHAVIOR` to one relevant test and `PLAN` to a new manifest path. Fill in capture paths, measured regions and tolerances before running the second command.
 
 ```sh
-python3 "$R/scripts/validate_scene.py" --brief "Sunlight through a window onto wet tiles" > floor.json
-# Fill in the paths, patches and tolerances for this setup.
-python3 "$R/scripts/validate_scene.py" floor.json
+python3 "$R/scripts/validate_scene.py" --plan "$BEHAVIOR" > "$PLAN"
+# After completing the manifest
+python3 "$R/scripts/validate_scene.py" "$PLAN"
 ```
-
-For a project that already has a capture manifest, replace its `"cues"` field with `"brief": "your scene description"` to infer checks during execution. The checker requires matching evidence for every selected experiment. It never guesses patches or tolerances. Unrecognized briefs give an input error. Unmentioned phenomena remain untested.
-
-| Scene cue | Change from before to after | Expected response |
-|---|---|---|
-| `window`, `lamp` | Open a blocked window or turn on one lamp | A surface reached by the light brightens |
-| `occluder` | Insert a shadow caster outside the sampled camera rays | The predicted shadow patch darkens |
-| `indirect`, `color-bleeding` | Change a hidden donor from blue to red at similar luminance and rebake | A shaded matte receiver gains red and loses blue |
-| `mirror`, `wet-floor` | Move a bright reflected object with the camera locked | The old reflection darkens and the predicted destination brightens |
-| `doorway`, `lod-boundary` | Cross a boundary a tiny distance in each direction | Both directions remain within the measured noise and parallax limits |
 
 Use matched lossless SDR frames, the same viewport and color transform. Freeze time, seed, exposure, grain and temporal jitter. PNG decoding uses local FFmpeg. 8-bit PPM needs only Python 3.9+. Resolve file paths from the manifest folder. Keep the input manifest and JSON result together.
 
@@ -45,6 +47,6 @@ Calibrate `max_drift` from the largest absolute RGB channel mean change in uncha
 
 ## Crossings and results
 
-For continuity, follow [the two-way crossing procedure](experiments.md#does-the-doorway-blink). Fill `before`, `after` and two independent `reverse` paths. Set `threshold`, `max_fraction` and `max_tile_pixels` from repeat and within-room controls. Inspect the returned worst tile and peak location before adjusting a transition.
+For continuity, follow [the two-way crossing procedure](experiments.md#does-the-doorway-blink). Fill `before`, `after` and two independent `reverse` paths. Set `threshold`, `max_fraction` and `max_tile_pixels` from repeat and same-side controls. Inspect the returned worst tile and peak location before adjusting a transition.
 
 A completed check exits 0 when all selected responses pass, 1 for failed measurements and 2 for missing or invalid evidence. A pass covers only the measured response at these views. Verify geometry, attribution of the effect and the whole image independently.

@@ -8,7 +8,7 @@ Choose an approved [target](reference.md#set-the-target-before-building) for thi
 
 For each selected view, reuse the existing SDR image from Blender, Three.js, Unreal Engine or Godot. Keep camera, exposure, display transform and time fixed between repairs. Use flattened, upright sRGB images. An 8-bit PPM needs only Python. PNG and JPEG require local FFmpeg. Use an existing opaque frame from an HDR pipeline after its intended display transform.
 
-Save this example as `look.json`. Replace the paths and boxes with observations from the pictures. Compare similar materials away from edges and glare. To test the direction of the key, sample two sides of the same form.
+Build a comparison manifest from the two pictures. Use the actual paths, feature names and regions. Compare similar materials away from edges and glare. This example tests the direction of the key on two sides of one form.
 
 ```json
 {
@@ -28,8 +28,10 @@ Save this example as `look.json`. Replace the paths and boxes with observations 
 
 Use fractions `[left, top, width, height]` from the upper left. The focus needs at least one separate comparison area. Use paired boxes for matching features at different positions. For an exact rebuild, [measure framing drift](reference.md#measure-framing-error) separately.
 
+Set `REGIONS_FILE` to the manifest path. Add `--sheet` with a fresh output path for a side-by-side comparison.
+
 ```sh
-python3 "$R/scripts/art_direction.py" look.json --sheet reviews/look-01.png
+python3 "$R/scripts/art_direction.py" "$REGIONS_FILE"
 ```
 
 Image paths resolve beside the manifest. The optional sheet needs a fresh path in an existing directory relative to the working folder. The reference appears on the left. Use the small previews for layout and the originals for detail. Keep the sheet and JSON private. Give the [blind reviewer](../review/blind-review.md) only the anonymous finished views and neutral question. Stay within the existing frame budget.

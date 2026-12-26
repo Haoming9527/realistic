@@ -7,10 +7,13 @@ import sys
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from types import SimpleNamespace
+from unittest.mock import patch
 
 TOOLS = Path(__file__).resolve().parents[1] / "skills" / "realistic" / "scripts"
 sys.path.insert(0, str(TOOLS))
 import receipts
+import world
 
 
 class Tools(unittest.TestCase):
@@ -68,6 +71,30 @@ class Tools(unittest.TestCase):
         self.cli(
             "plan", "--seconds", "1", "--fps", "24", "--ends", "12", "12", "24", code=2
         )
+
+    def test_verify_frame_timebase(self):
+        clip = self.here / "clip.avi"
+        clip.touch()
+        args = SimpleNamespace(
+            file=clip, seconds="1/12", fps="24", rate=48000, size=None, audio=False
+        )
+        size = {"width": 16, "height": 16}
+        video = {**size, "index": 0, "avg_frame_rate": "24", "time_base": "1/23"}
+        frames = [{**size, "best_effort_timestamp": i} for i in range(2)]
+        with (
+            patch.object(world, "single_video", return_value=(video, [])),
+            patch.object(subprocess, "run") as probe,
+        ):
+            probe.return_value.stderr = b""
+            probe.return_value.stdout = json.dumps({"frames": frames})
+            with self.assertRaisesRegex(ValueError, "Time base too coarse"):
+                world.verify(args)
+            video["time_base"] = "1/24"
+            self.assertEqual(world.verify(args)["frames"], 2)
+            frames[1]["best_effort_timestamp"] = 2
+            probe.return_value.stdout = json.dumps({"frames": frames})
+            with self.assertRaisesRegex(ValueError, "Unexpected time at frame 2"):
+                world.verify(args)
 
     def test_recovery(self):
         source = self.here / "geometry"

@@ -4,7 +4,7 @@ A complete modeled object can be invisible behind the set. A perfectly reflectiv
 
 ## From Blender
 
-Give the subject, the reflecting surface and any optically clear layer distinct object names. Save a working copy with the camera active. Run from your project folder with a trusted scene.
+Give the subject, the reflecting surface and any optically clear layer distinct object names. Save a working copy with the camera active. Run from your project folder with a trusted scene. Substitute its file, object names and image regions in the examples below.
 
 ```sh
 blender -b scene.blend --python-exit-code 2 --python "$R/scripts/sightline.py" -- \
@@ -60,13 +60,13 @@ blender -b scene.blend --disable-autoexec --python-exit-code 2 -P "$R/scripts/si
   --region .30 .65 .70 .95 --columns 96 --image 0042.png --pair-radius 24
 ```
 
-Omit `--frame` to use the saved time. Include some path around the reflected shoe in the region. Each reflected subject sample is paired with the nearest control pixel on the same evaluated reflector object and material. A control reflects another object or the world. One control can serve several samples. The default search radius is 64 pixels.
+Omit `--frame` to use the saved time. Include some of the surrounding reflector in the region. Each reflected subject sample is paired with the nearest control pixel on the same evaluated reflector object and material. A control reflects another object or the world. One control can serve several samples. The default search radius is 64 pixels.
 
 When nearby pixels share the same blur, adjust `--columns` to space sample centers about one blur disc diameter apart and compare several regions.
 
-Read `reflection_contrast.pairs` first. Zero pairs gives a reason and null measurements. Check the region, grid spacing and material boundaries before widening the radius. The `median`, `p10` and `p90` summarize **reflected subject minus control** in displayed luma on a 0–255 scale. A negative median means the shoe area usually reads darker. A positive one means brighter.
+Read `reflection_contrast.pairs` first. Zero pairs gives a reason and null measurements. Check the region, grid spacing and material boundaries before widening the radius. The `median`, `p10` and `p90` summarize **reflected subject minus control** in displayed luma on a 0–255 scale. A negative median means the reflected subject usually reads darker. A positive one means brighter.
 
-A value near zero can accompany a faint return, a color difference at equal brightness or a mixture of bright and dark details. Check the spread and inspect the existing picture at delivery size. Surface texture, other light, roughness, grading and blur all affect these pixels. This comparison cannot isolate the shoe's contribution and never changes `passed`.
+A value near zero can accompany a faint return, a color difference at equal brightness or a mixture of bright and dark details. Check the spread and inspect the existing picture at delivery size. Surface texture, other light, roughness, grading and blur all affect these pixels. This comparison cannot isolate the subject's contribution and never changes `passed`.
 
 ## Does the boundary read?
 

@@ -10,7 +10,7 @@ Study the whole silhouette and a difficult visible junction. Use a second angle 
 
 In the project's working notes, connect each source to a decision and a check. For example, a side view of a rain-soaked stone wall might show a dry strip below a projecting cap. Model the overhang, limit the wetness mask and check for that strip in the first preview. If the render disagrees, revisit the evidence before adding noise. Keep reference images and notes out of the blind packet. Respect the user's asset restrictions.
 
-For a specific site, establish the year, side of the building and viewing direction. Verify one dimension and a second viewpoint. For an invented place, study comparable construction, climate and use.
+For a real site, identify the date, visible side and viewing direction. Check scale against an independent measurement or another viewpoint when available. For an invented place, study comparable construction, climate and use. Choose sources that cover the actual site and question.
 
 | Question | Evidence to use |
 | --- | --- |
@@ -32,35 +32,35 @@ For a reveal through a window or doorway, measure the skyline and light source i
 
 ## Match a prop from two views
 
-Align front and side orthographic outlines of a chair at the floor and centerline. Scale both by its known 800 mm height. A front width of 400 mm and side depth of 480 mm give width/height and depth/height ratios of 0.50 and 0.60. A model at 0.55 and 0.60 is 40 mm too wide. Preserve its depth. Reserve the seat height as an independent check. A modeled seat at 430 mm sits 20 mm below a measured 450 mm seat.
+Align two orthographic outlines at a common feature and scale both by a known dimension. Compare width and depth relative to height. For example, at 800 mm tall, a width ratio of 0.55 against a target of 0.50 means 40 mm of excess width. Preserve any correct depth. Check a second feature that was left out of the fit.
 
-With reliable object masks, count chair pixels inside the same fixed box in each aligned front view. Keep openings empty and exclude cast shadows and reflections. Occupancy of 38% versus 34% in the reference is four percentage points higher. Overlay the contours to locate the excess before changing the legs or back. Equal areas can hide different shapes. Skip the count if occlusion or uncertain edges could explain the difference.
+With reliable masks, count subject pixels inside the same fixed box in each aligned view. Exclude openings, cast shadows and reflections. Overlay the contours to locate excess width or missing volume. Equal areas can hide different shapes. Skip the count if occlusion or uncertain edges could explain the difference.
 
 ## Set the target before building
 
 Preserve the supplied view or original shot. Plan the composition from the evidence above. If real images are inaccessible, mark which shapes, scales and lighting relationships are inferred. When permitted and useful, a planning concept can explore aspect ratio, eye height, lens, foreground edge, subject, distant landmark, weather and light direction. Label generated concepts and keep their prompts. For Blender-only or no-generation work, keep generated images out of the project.
 
-Use the concept for composition and atmosphere. Let measured evidence override invented geometry. Save the intended camera pose, crop, time, exposure and scene seed with a few observable anchors. For example, a fictional ferry shelter might have posts 3 m apart, the nearest post at 22% of frame width from the left, and a distant beacon just visible above the handrail. A wet sill reflects the sky while sheltered concrete stays matte.
+Use any concept for composition and atmosphere. Prefer measured evidence for geometry. Save the intended camera pose, crop, time, exposure and scene seed with observable anchors. Choose features that constrain the requested view, such as a narrow gap where a distant shape clears a foreground edge.
 
 For a reference chosen for its mood, [compare the light and color](art-direction.md) on equivalent surfaces while allowing a different layout. For an exact reconstruction with known camera poses, [recover landmark positions](reconstruction.md) before refining materials.
 
 ## Measure framing error
 
-Before detailing, name a few precise points across the crop, such as the near post's top corner, a rail joint and the tip of the beacon. Save their intended positions as `target.json`. Use delivery dimensions and fractions `[x / width, y / height]` from the top left, increasing right and down.
+Choose precise landmarks across the actual crop. Record intended positions using delivery dimensions and fractions `[x / width, y / height]` from the top left, increasing right and down. This example illustrates the format. Choose names that identify the same points in both views.
 
 ```json
 {"size":[1920,1080],"anchors":{"post":[0.22,0.18],"joint":[0.55,0.64],"beacon":[0.78,0.4]}}
 ```
 
-Project the same points from the blockout. Save `actual.json` in the same format at the same crop and aspect ratio. Keep offscreen coordinates unclamped and mark unavailable points `null`. Choose a tolerance based on measurement uncertainty and the clearance the shot needs.
+Project the same points from the blockout at matching crop and aspect ratio. Keep offscreen coordinates unclamped and mark unavailable points `null`. Set `TARGET` and `ACTUAL` to the two JSON paths. Choose `MAX_ERROR_PX` from measurement uncertainty and the clearance the shot needs.
 
 ```sh
-python3 "$R/scripts/reference_fit.py" target.json actual.json --max-error-px 8
+python3 "$R/scripts/reference_fit.py" "$TARGET" "$ACTUAL" --max-error-px "$MAX_ERROR_PX"
 ```
 
-With a [camera track](../camera/motion.md#measure-framing-without-rendering), replace `actual.json` with the track input and add `--frame 1` to select a sample. The [checker](../../scripts/reference_fit.py) reports actual minus target in delivery pixels. A post at 30% instead of 22% yields a horizontal `delta_px` of +153.6. If only the post drifts, check its placement. If everything shifts together, check the crop and camera export. Preserve locked cameras.
+For a [camera track](../camera/motion.md#measure-framing-without-rendering), point `ACTUAL` at the track and add `--frame` with the matching frame number. The [checker](../../scripts/reference_fit.py) reports actual minus target in delivery pixels. In the example, moving the post from 22% to 30% yields a horizontal `delta_px` of +153.6. If one point drifts, check its placement. If everything shifts together, check the crop and camera export. Preserve locked cameras.
 
-Exit 1 flags missing, behind-camera or offscreen points and distances beyond tolerance. Exit 2 means invalid input. Projection alone cannot detect occlusion. Check that the beacon clears the rail in the permitted view.
+Exit 1 flags missing, behind-camera or offscreen points and distances beyond tolerance. Exit 2 means invalid input. Projection alone cannot detect occlusion. Check visibility in the permitted view.
 
 ## Compare the model with the target
 

@@ -1,6 +1,6 @@
 # A static diffuse bounce in Three.js
 
-Use [bounce.mjs](../../scripts/three/bounce.mjs) when a stationary, sunlit patch should cast colored light onto a shaded plane. Copy it beside your entry module. For instance, model terracotta paving as the donor and a pale courtyard wall as the receiver. Keep dynamic direct shadows and reflections in the live renderer.
+Use [bounce.mjs](../../scripts/three/bounce.mjs) when a stationary, sunlit patch should cast colored light onto a shaded plane. Copy it beside your entry module. Choose the donor and receiver from your scene. The example uses terracotta paving and a pale courtyard wall. Keep dynamic direct shadows and reflections in the live renderer.
 
 ```js
 import * as T from 'three';
@@ -35,4 +35,4 @@ wall.material.needsUpdate = true;
 
 ## Verify the cause
 
-At a locked camera and exposure, hide the donor outside the frame. Change only its albedo and rebake. The shaded receiver should change color while a control patch stays steady. Then insert an opaque divider between the surfaces. The indirect effect should vanish in its shadow. If a bright band persists near a corner, check surface normals and overlaps and refine the grid. An unresolved contact region may require a traced bake.
+In a test copy, lock the camera and exposure. Change only the donor's albedo and rebake. The shaded receiver should change color while a control patch stays steady. A temporary opaque divider between the surfaces should stop that bounce in its shadow. If a bright band persists near a corner, check surface normals and overlaps and refine the grid. An unresolved contact region may require a traced bake. Use the original materials and geometry for the final bake.

@@ -4,7 +4,7 @@ The optional [review helper](../../scripts/review.py) copies existing pictures, 
 
 ## Get the neutral question
 
-Start **once** with the command for your medium. If you already have the packet, proceed to the decision. Use display-ready sRGB PNGs, non-interlaced 8-bit or 16-bit RGB or opaque RGBA, up to 64 megapixels. Bake orientation and color conversion first. Copies retain pixels and remove metadata, profiles and identifying filenames.
+Start **once** with the command for your medium. Substitute your private log path, files and chosen frame or view numbers throughout the examples. If you already have the packet, proceed to the decision. Use display-ready sRGB PNGs, non-interlaced 8-bit or 16-bit RGB or opaque RGBA, up to 64 megapixels. Bake orientation and color conversion first. Copies retain pixels and remove metadata, profiles and identifying filenames.
 
 ```sh
 python3 "$R/scripts/review.py" prepare private/photo.json --still finished.png --brief
@@ -53,10 +53,10 @@ A renamed copy with identical RGB pixels can pass. Resizing or regrading invalid
 
 ## Prepare a film or interactive set
 
-Choose two or three distinct pictures. Keep the same positive numbers and order in each round. A, B and C follow argument order. Show the full images without overlays.
+Choose two or three distinct pictures with distinct numbers. Keep those numbers and their order in each round. A, B and C follow argument order. Show the full images without overlays.
 
-- Use `--frame NUMBER PNG` for film frames of the same dimensions.
-- Use `--view NUMBER PNG` for fixed views of one interactive experience. Views may differ in size. Keep each view's own dimensions through repairs.
+- Use `--frame NUMBER PNG` for film frames of the same dimensions. Keep the project's nonnegative frame numbers, including frame 0 on a zero-based timeline.
+- Use `--view NUMBER PNG` for fixed views of one interactive experience. Assign each view a positive integer. Views may differ in size. Keep each view's own dimensions through repairs.
 
 The examples below follow the film log. For interactive work, substitute your log path and keep the option used in the first round, even for older logs started with `--frame`. Both use `record --views` in picture order and `--overall` for the full set.
 
@@ -110,7 +110,7 @@ python3 "$R/scripts/review.py" prepare private/review.json --base-round 1 --brie
   --change "Lowered the wheel onto the road while keeping the original window light."
 ```
 
-After another failure, compare `repair.baseline` with the latest findings. When both reviewers gave an estimate, `repair.cgi_confidence` shows the two percentages. Keep using round 1 if the attempted repair lost the reflection. Run `keep` again only to change the saved choice. Saving a baseline grants no approval. The reviewer receives only the new pictures and neutral brief.
+After another failure, compare `repair.baseline` with the latest findings. When both reviewers gave an estimate, `repair.cgi_confidence` shows the two percentages. Stay with the saved round if the attempted repair lost a protected detail. Run `keep` again only to change the saved choice. Saving a baseline grants no approval. The reviewer receives only the new pictures and neutral brief.
 
 ## Record a human decision
 

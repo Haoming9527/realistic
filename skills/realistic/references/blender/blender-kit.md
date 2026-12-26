@@ -48,7 +48,7 @@ Assign the materials with [parts.py](../../scripts/parts.py) or the mesh's mater
 
 ## Preserve the shape in reflection
 
-On polished metal, trace reflection rays from the near edge, middle and far edge with [the staging tools](staging.md). If all three return the same bright sky, arrange a real dark surround or narrow flag outside the frame and a window the metal can reflect. Look for a graded band that describes curvature at normal viewing size. Reduce wear if scratch marks read before the shape.
+On polished metal, trace reflection rays from the near edge, middle and far edge with [the staging tools](staging.md). If all three return the same bright sky, look for a darker part of the surroundings the metal could reflect. In a studio setup, a narrow flag outside the frame can break up the bright band. Check that the reflection describes curvature at normal viewing size. Reduce wear if scratch marks read before the shape.
 
 On clear droplets or glass, inspect what the camera can see through the material. Check wall thickness, normal orientation, contact, transmission bounces and the shadow path to the supporting surface. A dark spot under a clear bead can indicate a blocked light path. Compare against a nearby dry patch. Preserve the reflection at the rim while restoring detail beneath the center.
 

@@ -5,8 +5,8 @@ Use one photographic standard for every scene. Even an impossible event can look
 ## Choose the review unit
 
 - **Photograph** · One complete picture at delivery size, one decision per composition. Keep the viewpoint through repairs.
-- **Film** · Lock two or three representative frame numbers before refinement. Include the closest resolved surface, difficult lighting and a wide view. Render only these stills per round, usually at 720p or 1080p. Preserve shot, aspect, camera, timing, shutter, lighting and display transform. Reduce samples if needed. Use existing pixels for crops. No extra tests, alternate angles, draft movies or full sequences.
-- **Interactive** · Capture two or three fixed poses in the actual application, including a near detail, transition and wider view. Use its release display settings.
+- **Film** · Lock two or three representative frame numbers before refinement. Choose moments in the planned edit that show the requested action and expose likely defects, such as a contact or a lighting transition. Render only these stills per round, usually at 720p or 1080p. Preserve shot, aspect, camera, timing, shutter, lighting and display transform. Reduce samples if needed. Use existing pixels for crops. No extra tests, alternate angles, draft movies or full sequences.
+- **Interactive** · Capture two or three fixed poses in the actual application at release display settings. Choose reachable views that test the main interaction and reveal what changes with the viewpoint.
 
 Show all requested layers. If the user explicitly excludes one from review, log the exception, restore and verify it in the release. Limit the claim to the reviewed material.
 
@@ -47,7 +47,7 @@ Without a request for human review or changes, a complete blind pass ends refine
 
 ## Repair and verify
 
-Check the most consequential diagnosis first. A bright line under a loaded wheel may mean a gap or excessive shadow bias. Measure the actual joint before moving the tire. Expect a continuous contact while the raised fender keeps a separate shadow.
+Check the most consequential diagnosis first. For example, a bright line under a loaded wheel may mean a gap or excessive shadow bias. Measure the actual joint before moving the tire. Verify contact and preserve the clearance of nearby parts.
 
 Address the issues present in the [strongest saved version](repairs.md#keep-the-strongest-version). Compare the same area and a protected detail against that version at matching scale. Check whether a new complaint disappears when you restore it. A missing mention cannot prove a repair. If a flaw returns, [test a different cause](repairs.md#when-a-defect-returns).
 

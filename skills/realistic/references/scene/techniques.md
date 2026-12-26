@@ -1,6 +1,6 @@
 # Choose a technique for a visible problem
 
-Start from one observable failure or a needed effect. Read only the most relevant results. Use the engine the scene actually runs on. A name in this index does not mean a specific build, GPU or browser supports the feature.
+Start from one observable failure or a needed effect. The commands below illustrate separate searches. Use terms from the brief. Read only the most relevant results. Use the engine the scene actually runs on. A name in this index does not mean a specific build, GPU or browser supports the feature.
 
 ```sh
 python3 "$R/scripts/techniques.py" --list
@@ -19,8 +19,8 @@ The offline search matches terms, abbreviations, symptoms and test language. For
 
 ## Apply the result
 
-1. Write a prediction in scene units, pixels, time or a visible relationship. For example, with a rigid blade planted on level ice, the lowest steel point stays at ice height while the cuff follows the shin. A glide allows horizontal travel. A planted walking foot should stay fixed relative to its support.
-2. Check the inputs before changing a shader. Inspect the mounting gap and the evaluated joint transforms at rest and under load. A contact shadow cannot fix a hovering sole.
-3. Choose one compatible method. In a path tracer, trace a reflection of an off-camera lamp. In a browser, a planar pass or a local probe can supply missing offscreen content. Account for each source once. Use one display transform, and keep that transform fixed through a lighting test.
+1. Predict a visible change and specify a nearby detail that should stay intact. Use scene units, pixels, time or a visual relationship the shot can reveal.
+2. Test a cause before changing the finish. For a contact problem, measure the gap in the support’s coordinates and check whether sliding, clearance or a fixed connection is intended.
+3. Choose a compatible method. For example, a reflection that needs offscreen content may require traced rays, a planar pass or a local probe. Account for each contribution once. Keep the display transform fixed through the comparison.
 4. Measure again, save the before and after values, and inspect the result. For a live-action film, respect [the blind review](../review/blind-review.md). Use data, shader math and existing passes between rounds. Confine new pictures to the two or three selected frames. Interactive tests are for the running experience.
 5. Check the result at viewing size. If the measurement passes but the defect remains visible, [isolate the next cause](field-checks.md) before changing the effect again.

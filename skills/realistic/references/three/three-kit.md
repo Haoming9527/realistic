@@ -18,7 +18,7 @@ Run the project's type check before rendering. Type checking catches unknown opt
 
 ## Start with the light path
 
-Choose a preset by the source of the light. Set the direction from the subject **toward** the light. Match a real opening and keep the shot's brightest feature in the right place. Use one rig at a time. Save a baseline view before replacing existing lights or an HDR environment.
+Choose a preset by the source of the light. Set the direction from the subject **toward** the light. Match any openings and keep the shot's brightest feature in the right place. Use one rig at a time. Preserve locked lighting and save a baseline view before replacing existing lights or an HDR environment. The example pairs the rig with wet concrete. Use the geometry and finish the brief calls for.
 
 ```js
 import * as T from 'three';
@@ -52,7 +52,7 @@ For unbroken overcast set `cloudCover: 1` on an outdoor look. A continuous grey 
 
 With cloud cover enabled, keep the generated 1024 × 512 map visible. It supplies the same cloud pattern, direction and intensity to the background, diffuse light and reflections. A separate sky dome can hide this sky while shiny surfaces continue to reflect it. The rig resets rotations on the maps it replaces and restores them on disposal. `background: false` leaves an existing backdrop untouched.
 
-Check a matte face and a curved metal edge in the same view. The face toward the bright cloud should lift gently. A broad reflection should turn across the metal and leave the darker side readable. On weathered iron, keep the oxide rough and restrict the wet sheen to exposed areas with `wetMask`. If the highlight misses the curve, adjust `sun` and rebuild the rig so the sky moves with the light.
+Check how existing surfaces respond to the sky. A matte face toward the bright cloud should lift gently. A broad reflection should turn across a curved metal edge and leave the darker side readable. On damp weathered iron, keep the oxide rough and restrict the wet sheen to exposed areas with `wetMask`. If the light direction is adjustable, change `sun` and rebuild the rig so the sky moves with the light.
 
 The rig generates one scene-linear HDR environment for diffuse and glossy light. Three prefilters it at first use. This is a lighting approximation. The sky cannot see local blockers, reflect nearby geometry or calculate bounce inside a room. To carry color from a fixed sunlit floor onto a shaded wall, [bake that path](bounce.md). Use a local probe for the room, a planar reflection for the floor or baked lighting for indirect shadows when those dominate. For interiors, place actual walls and openings and set `background: false` to keep the exterior view.
 
@@ -83,4 +83,4 @@ Choose `stone`, `concrete`, `wood`, `iron`, `paint` (painted steel), `metal`, `b
 
 Create these maps once per finish, share them across meshes and avoid rebuilding per frame. Each material uses two RGBA textures at `size: 256` by default. The second map stores bump height, roughness and metalness in RGB. Call `material.dispose()` when all users are done. It frees both textures.
 
-Inspect a dry and damp patch in the [same walk](../workflow/interactive.md). Strafe past a glancing highlight. The reflection must slide while grain and corrosion stay on the object. Check for smeared UVs, visible tiling, detached shadows and lost silhouettes before adding detail.
+Inspect the finish along the [actual route](../workflow/interactive.md). Compare dry and damp patches if both occur. As the view changes, reflections should slide while grain and wear stay on the object. Check for smeared UVs, visible tiling, detached shadows and lost silhouettes before adding detail.

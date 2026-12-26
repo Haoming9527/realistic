@@ -106,10 +106,7 @@ class Projection(unittest.TestCase):
         self.assertEqual(report["frames"][3]["points"]["post"]["travel_px"], 50)
 
     def test_acceleration_catches_equal_speed_reversals(self):
-        guide = SCRIPT.parents[1] / "references/camera/motion.md"
-        pan = json.loads(
-            guide.read_text(encoding="utf-8").split("```json\n")[1].split("```")[0]
-        )
+        pan = track(pose(1), pose(2, 0.02), pose(3, 0.04), pose(4, 0.4, cut=True))
         smooth = self.cli(pan, "--max-accel-px", "0")
         self.assertIsNone(smooth["first_accel_issue"])
         self.assertEqual(

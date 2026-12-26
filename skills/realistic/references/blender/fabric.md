@@ -46,6 +46,6 @@ Check the flagged triangle against its neighbors. For an inextensible flag, rota
 
 ## When motion is sound but the cloth still looks stiff
 
-Separate silhouette, shading and load. Identify the stretched front of a bent knee, the compressed side, and where excess fabric comes to rest at a boot. Compare the loaded and trailing legs at the same scale. A narrow knit may have a single gathered crease. A loose leg may hang straight past the calf and break over the tongue. Regular ridges around the whole leg suggest a corrugated tube.
+Follow the cloth from its supports. Where does it pull taut, compress or hang free? On a bent knee the front stretches and folds gather behind it. A curtain may hang straight below a tie and bunch tightly at the attachment. Compare the loaded and slack areas at the same scale. Evenly spaced ridges across both can make cloth look rigid.
 
-If the crease exists, [project its width through the shutter](../scene/detail.md). Check which side of each lip faces the key and which side can actually see it. A large fill can give both sides the same value. Test a plausible raking light with [paths to the visible garment](lightpath.md). Check that nearby ice, skin and seams keep their tone. If the whole contour is wrong, change the cut or support under the cloth before adjusting the light.
+If the crease exists, [project its width through the shutter](../scene/detail.md). Check which side of each lip faces the key and which side can actually see it. A large fill can give both sides the same value. If lighting can change, test a plausible raking light with [paths to the visible cloth](lightpath.md). Check that nearby surfaces keep their tone. If the whole contour is wrong, check the cut and support before adjusting the light.

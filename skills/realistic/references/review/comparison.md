@@ -27,21 +27,23 @@ If a shared production brief directs either team beyond the visible request, sho
 
 Check whether the skill already includes the chosen scene, its composition or a worked solution. Such a pair can demonstrate a feature. For evidence of transfer choose a new setting and a different combination of materials or actions. Freeze that choice before seeing either picture. Keep the test prompt out of the installed skill.
 
-When you choose the subject, start with a moment someone could actually photograph. Check the implied time, weather, access, power and recent activity together. If the scene needs a backstory to explain why anything works, simplify it. Borrow one recognizable motif from the intended setting. A doorway at sunset can test masonry scale, occlusion, colored bounce and atmospheric depth in one ordinary view. Keep a deliberately fantastical brief when the user requests one.
+When you choose the subject, pick a moment that makes the intended comparison visible. For example, light grazing a textured surface can reveal both relief and shadow detail. For an invented world, keep the premise fixed and compare its visible consequences.
 
 When the question is what happens with a short user prompt, give both sessions precisely that text. Let each decide tools, viewpoint, lighting and treatment within the request. Toggle the skill separately. Keep the user's exact wording available to copy. Do not silently add a starter scene, extra directions or a favorable example. Show both images even if the difference is slight. If the underlying tools differ, say so.
 
 A separate fixed-camera experiment can isolate decisions about materials. Label it separately, publish the shared technical constraints and distinguish the scene description from the full input. Treat a change of model or reasoning effort as a new pair. A single pair cannot attribute every visual difference to the skill.
 
-### Example brief
+### Example of an interactive comparison
 
-> Build a walkable ferry waiting room after rain. Afternoon sun hits a red bench beside the doorway. Its color spills onto the shaded plaster. A puddle reflects the window. Let me step sideways, cross the doorway and walk back.
+> A puddle reflects the window by a doorway. Let me step sideways, cross the threshold and walk back.
 
-Check the starting view, a sideways step and the return crossing. Look for a reflection stuck to the floor, a flash at the threshold or a route blocked by an invisible wall. Inspect native pixels where the reflected window meets the dry floor. Test movement with real controls. Report untestable behavior explicitly. Avoid subtracting pixels across independently composed scenes.
+For this request, test the sidestep and return crossing with real controls. Look for a reflection stuck to the floor, a flash at the threshold or a route blocked by an invisible wall. Report untestable behavior explicitly. Avoid subtracting pixels across independently composed scenes.
 
 ## One physical correction under lock
 
-Label the pair by the intervention, for example **“Before and after enabling indirect light from the bench.”** Use one scene revision and hold camera, materials, direct light, exposure, seed, grade and resolution fixed. Change only the bench's indirect contribution and refresh any affected bake. Predict a red shift on shaded plaster with little change behind a divider. Measure both registered patches with [world.py](../../scripts/world.py) `compare`. A global red cast weakens the claim.
+Label the pair by the intervention. Use one scene revision and hold everything except the tested variable fixed, including the camera, seed, grade and resolution. Refresh any affected bake. Predict a change in one region and identify another that should stay the same. Measure both registered patches with [world.py](../../scripts/world.py) `compare`.
+
+For example, when enabling indirect light from a red surface, expect a red shift on a nearby receiver with little change behind a divider. A global red cast weakens the claim.
 
 For a doorway flash, use [continuity.py](../../scripts/media/continuity.py) on nearly coincident poses in each direction before and after the fix. Calibrate against unchanged and within-room pairs as in [experiments.md](../scene/experiments.md). A quiet crossing says little about the rest of the route.
 

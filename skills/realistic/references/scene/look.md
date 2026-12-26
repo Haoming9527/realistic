@@ -6,9 +6,9 @@ For a film under [blind review](../review/blind-review.md), use the permitted vi
 
 Work in scene-linear light. Decode color textures once, treat normals, roughness, occlusion and height as data. Check a neutral surface, dark recess and bright specular at the same exposure. Keep the high range until the output transform. Use one display transform and disclose SDR versus actual HDR delivery. A bright SDR movie can come from a linear HDR render.
 
-Start with a source that belongs in the scene. A clear afternoon has a shared sun direction across sky, shadows, glass and highlights. Check for a second sun inside the environment. An overcast sky has broad directional structure and occlusion under awnings. At night, group lamps into families with different color and throw. A window needs room depth or parallax, a luminous interior, and reflected street light at grazing angles. A tiny source can be visible to camera and reflection rays while a matched area source supplies local spill. Avoid counting that energy twice. Distinguish this approximation from traced illumination.
+Trace each important source through the view. For direct sun, match the sky direction to shadows and highlights. Check for an unintended duplicate in the environment. For broad sky light, compare open and sheltered surfaces. At a window, compare light coming through the pane with what it reflects at grazing angles. A tiny lamp can stay visible to camera and glossy rays while a matched area source supplies local spill. Count its energy once and disclose the approximation.
 
-Use a surface's real scale. Separate body color, micro-normal and roughness. Test glancing angles and rotate the light. A stationary painted highlight on a wet floor gives away the material. Put dust on horizontal ledges, drips below joints and handling marks around a latch. Reserve high contrast for a few edges and contact zones. Do not apply ambient occlusion a second time to a fully traced scene.
+Set material scale from the object. Separate body color, fine normals and roughness. When the light or eye moves, check that a highlight shifts while a painted mark stays attached. Trace any wear to handling, weather or exposure. Avoid adding ambient occlusion where the lighting already accounts for it.
 
 ## Static or live
 
@@ -18,9 +18,9 @@ Use a surface's real scale. Separate body color, micro-normal and roughness. Tes
 
 ## Prove an effect
 
-See [experiments.md](experiments.md) for the test procedure and a two-way threshold check. Choose a shaded matte patch reached indirectly and a nearby control with a different light path. Disable auto-exposure, temporal jitter, bloom and changing noise. Hide the donor from the crop. Save a baseline, then change just the donor from muted blue to red at similar luminance. Recompute indirect light. Compare **only the shaded receiver** and control with [the crop tool](../tools.md). The receiver should shift red relative to the control. Also inspect a blocked receiver or disable the indirect channel. If both patches move together, suspect grading or a fill. One A/B result supports the specific path. It cannot certify a renderer.
+Where [controlled tests](experiments.md) are permitted, change one input that should affect a visible surface. Choose a nearby control with a different light path. For indirect light, change the color of a contributing surface at similar luminance and recompute the bounce. Compare the shaded receiver and control at fixed exposure. If both shift together, check for another light path or a shared display adjustment.
 
-Test a reflection by moving sideways until its bright source leaves the screen. Its reflection should still follow the geometry. Move the source separately. For adaptation, pan from bright sky into shadow and record a short strip. Highlights should settle quickly on entry to brightness and shadow detail should return gradually after turning away. Keep adaptation off for comparisons.
+If a light moves offscreen but its image should remain in a mirror, check visibility from the mirrored eye. For exposure adaptation, follow a transition between light and shade. Compare the recovery of bright and dark detail with the intended timing.
 
 ## Check the first view
 
@@ -40,15 +40,15 @@ Keep the original settings for a matched comparison. If changes improve one regi
 
 | What you see | Isolate before changing the look |
 | --- | --- |
-| Glass looks painted black | Toggle the outside reflection, pane transmission, then the room behind it separately. Check face normals and layer depth. |
-| A seam shows sky or a bright line | Check a silhouette and depth pass, bevel coverage, clip range and coplanar surfaces. Inspect a slightly offset camera. |
+| Glass looks painted black | Trace the outside reflection and transmission through the pane. Check face normals, layer depth and what lies behind the glass. |
+| A seam shows sky or a bright line | Check the silhouette, existing depth data, bevel coverage, clip range and coplanar surfaces. Trace both sides of the seam. |
 | A bulb disappears or twinkles | Compare linear peak, projected diameter, sample variance and the encoded pixel. Integrate a small emitter's footprint before clipping its energy. |
-| Stone looks miniature | Compare course and joint widths to a known feature. Test the same wall with the normal map off, then with a grazing key. |
+| Stone looks miniature | Compare course and joint widths with a known feature. Check normal map scale and shadow width against the geometry. |
 | The distant city looks pasted on | Check atmospheric separation, depth-dependent motion, setbacks, exposure and what appears behind the foreground during travel. |
-| A still passes but the move crawls | Disable temporal filters, hold seeds, inspect neighboring crops. Separate stochastic noise from undersampled detail and level changes. |
+| A still passes but the move crawls | Compare neighboring frames when available. Separate stochastic noise from undersampled detail, temporal filtering and level changes. |
 
-**A white patch can come from very few samples.** Inspect the existing linear image before denoising and glare. Compare the median, upper tail and maximum in the affected patch, plus a nearby textured surface and an intended light source. In one ice reflection the median stayed near 0.26 but a few values exceeded 4,000. After glare, most of the patch displayed as white. Darkening the entire picture would have cost the rest of the shot.
+**A few extreme samples can wash out a whole patch.** Inspect the existing linear image before denoising and glare. Compare the median, upper tail and maximum with a nearby textured surface and an intended bright source. If a few isolated peaks spread into a white patch after glare, check their light paths before changing exposure.
 
-Check the size, aim and power of the source and the surface normals first. Distinguish a persistent reflected light from rare, extreme contributions. Where more samples cannot fit the budget, a per-sample limit in the renderer can reduce variance at the cost of energy. Choose it from the actual exposure. Check the intended bright sources and shadows again. In the same shot, the affected patch recovered its texture while the 95th percentile of a tree's lights stayed at 217 on a 0–255 scale. A stable still cannot establish temporal stability.
+Check source size, aim, power and surface normals. If rare outliers persist and sampling is limited, a per-sample cap can reduce variance at the cost of energy. Choose it from the actual exposure. Verify that texture returns and intended bright sources and shadows survive.
 
-Add restrained glare from bright energy, depth of field from an actual focus distance, and motion blur from the shot clock. Compare the clean frame before accepting any lens effect. A camera treatment cannot supply missing geometry.
+When the shot calls for lens effects, derive glare from bright energy, defocus from focus distance and motion blur from shutter timing. Check against the existing clean frame when available.

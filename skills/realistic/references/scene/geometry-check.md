@@ -10,7 +10,7 @@ Use one adapter below, or supply equivalent JSON. Export to a fresh file in a pr
 
 ### Blender and Unreal Engine
 
-Set the environment variable `R` to the installed skill folder and `BOUNDS_FILE` to a new absolute filename ending in `bounds.json` before launching the editor. Run this in the active editor's Python environment with only the intended parts selected. The [Python adapters](../../scripts/scene_bounds.py) use evaluated Blender mesh names or Unreal actor labels as the keys in this example. Substitute an explicit ID-to-object mapping for repeated labels or comparisons between engines.
+Before launching the editor, set `R` to the installed skill folder and `BOUNDS_FILE` to a fresh absolute output path. Select the parts to measure and run this in the editor's Python environment. The [Python adapters](../../scripts/scene_bounds.py) use Blender mesh names or Unreal actor labels as keys here. Supply an explicit ID-to-object mapping for repeated labels or comparisons between engines.
 
 ```python
 import json, os, sys
@@ -39,28 +39,28 @@ Blender uses the scene scale. Supply `metres_per_unit` explicitly for unitless s
 
 ### Three.js
 
-For Y-up projects copy [scene-bounds.mjs](../../scripts/three/scene-bounds.mjs) alongside a Node scene script. With the current Three.js namespace `T` and the selected object references in scope, write a new file. For browser scenes return the same `sceneBounds` result from the application to your capture harness and write JSON on the host.
+For a Y-up Node scene, import [scene-bounds.mjs](../../scripts/three/scene-bounds.mjs) from its project location. Pass the Three.js namespace, a plain object keyed by part ID with scene objects as values, the scale and a fresh output path. In a browser return the same `sceneBounds` result to the host for writing.
 
 ```js
 import {writeFileSync} from "node:fs";
 import {sceneBounds} from "./scene-bounds.mjs";
 
-const bounds = sceneBounds(T, {worktop, case: caseMesh, wall}, 1);
-writeFileSync("bounds.json", JSON.stringify(bounds), {flag: "wx"});
+function exportBounds(T, parts, metresPerUnit, outputPath) {
+  const bounds = sceneBounds(T, parts, metresPerUnit);
+  writeFileSync(outputPath, JSON.stringify(bounds), {flag: "wx"});
+}
 ```
 
-The adapter measures each root including descendants. Exclude unrelated nodes by selecting the actual mesh. Both Three.js and Godot map (X, Y, Z) to (X, −Z, Y). Replace `1` with the number of metres per engine unit.
+The adapter measures each root including descendants. Exclude unrelated nodes by selecting the actual mesh. Both Three.js and Godot map (X, Y, Z) to (X, −Z, Y). Supply metres per engine unit.
 
 ### Godot 4
 
-Copy [scene_bounds.gd](../../scripts/godot/scene_bounds.gd) into an unused project path and match the preload path. Call this function with three live `MeshInstance3D` references. Use the printed path to locate the file. The adapter reads transformed mesh resource bounds.
+Match the preload path to [scene_bounds.gd](../../scripts/godot/scene_bounds.gd) in the project. Pass a dictionary mapping IDs to live `MeshInstance3D` nodes, the scale and a fresh writable path. The adapter reads transformed mesh resource bounds.
 
 ```gdscript
-func export_bounds(worktop, case_mesh, wall):
+func export_bounds(parts: Dictionary, metres_per_unit: float, path: String):
     var adapter = preload("res://scene_bounds.gd")
-    var parts = {"worktop": worktop, "case": case_mesh, "wall": wall}
-    var bounds = adapter.measure(parts, 1.0)
-    var path = "user://bounds.json"
+    var bounds = adapter.measure(parts, metres_per_unit)
     if bounds.is_empty() or FileAccess.file_exists(path):
         push_error("Check the meshes and choose a fresh path")
         return
@@ -75,7 +75,7 @@ func export_bounds(worktop, case_mesh, wall):
 
 ## Run the checks
 
-A minimal `bounds.json` for a worktop, a case and a wall looks like this.
+Use the exported bounds and write checks only for relationships in the brief. The two examples below illustrate the formats with a case on a worktop near a wall.
 
 ```json
 {"objects":[
@@ -85,7 +85,7 @@ A minimal `bounds.json` for a worktop, a case and a wall looks like this.
 ]}
 ```
 
-Set tolerances from the assembly scale, measurement precision and visible error budget. Keep them fixed across revisions. Put the requirements in a separate `checks.json`.
+In the separate checks file use the actual IDs, targets and axes. Set tolerances from the assembly scale, measurement precision and visible error budget. Keep them fixed across revisions.
 
 ```json
 {"checks":[
@@ -96,8 +96,10 @@ Set tolerances from the assembly scale, measurement precision and visible error 
 ]}
 ```
 
+Set `BOUNDS_FILE` and `CHECKS_FILE` to the two project paths.
+
 ```sh
-python3 "$R/scripts/geometry_check.py" bounds.json checks.json
+python3 "$R/scripts/geometry_check.py" "$BOUNDS_FILE" "$CHECKS_FILE"
 ```
 
 The [checker](../../scripts/geometry_check.py) also exposes `check_geometry(bounds, plan)` for decoded JSON. Either file may use `-` for standard input. Exit 0 means all declared bounds checks passed, 1 means at least one missed its target, and 2 means the evidence or plan was invalid. Missing objects invalidate the plan.

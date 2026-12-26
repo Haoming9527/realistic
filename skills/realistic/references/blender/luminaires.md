@@ -1,6 +1,6 @@
 # Aim a fixture or rotate an environment
 
-Use [luminaires.py](../../scripts/luminaires.py) in Blender 4+ Cycles. Keep the [daylight preset](blender-kit.md) for a procedural sky and Sun together. Choose individual sources below when the brief fixes a practical, a beam or a highlight. Each call adds one editable source. Preserve locked lighting. Use the installed skill's scripts folder on `sys.path`.
+Use [luminaires.py](../../scripts/luminaires.py) in Blender 4+ Cycles. The [daylight preset](blender-kit.md) pairs a procedural sky with a Sun. For a specific fixture, beam or highlight, choose the matching example below and supply your own coordinates and asset paths. Each call adds one editable source. Preserve locked lighting. Use the installed skill's scripts folder on `sys.path`.
 
 ## Place a reflection
 

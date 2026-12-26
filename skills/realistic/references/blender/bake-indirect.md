@@ -8,7 +8,7 @@ Use [bake_indirect.py](../../scripts/bake_indirect.py) to keep the color and occ
 2. Keep the original material UVs. Add a second UV layer called `Lightmap` for each receiver. Unwrap the whole mesh, including all material slots, into the unit square. Use UV Editor → Select Overlap. The script checks bounds, collapsed triangles and obvious stacking but cannot detect every overlap. Leave at least twice the margin between islands and extra padding for any mipmaps.
 3. Export the same evaluated geometry to GLB with UVs enabled. Check whether the second UV layer survived export as `TEXCOORD_1`. Avoid changing vertex positions, unwrap or triangulation after baking.
 
-Run once per mesh with a fresh output name. Start with a small diagnostic map before increasing resolution and samples.
+Run once per mesh. Substitute your scene file, receiver name and a fresh EXR path in the example. Start with a small diagnostic map before increasing resolution and samples.
 
 ```sh
 blender -b --factory-startup --disable-autoexec source/plaza.blend --python-exit-code 2 \
@@ -54,4 +54,6 @@ When [combining with local probes](../three/hybrid.md#combine-with-a-cycles-set)
 
 ## Verify with one local change
 
-Place an off-camera colored panel near one end of the receiver. Rebake after changing red to blue. Expect the nearby end of the map to change most and a distant control to change less. A reversed response suggests a UV flip. Hide the panel and confirm its tint disappears. Rebuild the affected maps after changes to static geometry, albedo, lighting or the sky. A door that opens into sunlight may need two bake states or live lighting.
+For an optional UV check in a test copy, place a temporary colored panel near one end of the receiver. Rebake after changing red to blue. Expect the nearby end of the map to change most and a distant control to change less. A reversed response suggests a UV flip. Bake the final maps from the original set without the panel.
+
+Rebuild the affected maps after changes to static geometry, albedo, lighting or the sky. A door that opens into sunlight may need two bake states or live lighting.

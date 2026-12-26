@@ -1,8 +1,10 @@
-# Test a light path or a doorway
+# Isolate a light path or a visibility change
 
-Use these captures for interactive worlds or unrestricted still work. **For a film under [blind review](../review/blind-review.md), skip all extra captures**, including controls, alternate views and diagnostic passes. Use only the same two or three production stills and one fresh independent blind review agent per round. Repeat after fixes with no fixed round limit. Stop at the first pass, then render the film once.
+Choose a test only if its effect matters to the brief and controlled captures are permitted. Adapt the geometry, source, motion and control regions to the project. **For a film under [blind review](../review/blind-review.md), skip all extra captures**, including controls, alternate views and diagnostic passes. Use only the same two or three production stills and one fresh independent blind review agent per round. Repeat after fixes with no fixed round limit. Stop at the first full pass. If a user decision is pending, wait. Render the requested film once after approval.
 
 ## Can the hidden surface light the wall?
+
+This optional color-bleeding test works for any illuminated donor and receiving surface. Use the project’s own light source. The example uses daylight.
 
 Choose a sunlit matte donor outside the camera frustum, a shaded neutral receiver facing it, and a similar control behind a divider. Check the sun can reach the donor and the receiver can see it. Keep both sampled patches away from edges, reflections, clipping and direct light.
 
@@ -16,6 +18,8 @@ python3 "$R/scripts/world.py" compare blue.png red.png \
 Calibrate the threshold above the variation in repeated unchanged captures. The numbers here are illustrative. Look for more red on the receiver relative to the control. Check the raw patch deltas too. A moving control can produce a misleading pass. Repeat the color swap with the indirect contribution disabled or a blocker between donor and receiver. The relative shift should collapse. Direct sun patches should keep their positions. A persistent shift suggests a leak, stale bake, color correction or a second path. [The comparison guide](../tools.md) explains the displayed RGB measurement.
 
 ## Does the doorway blink?
+
+Use this test for an unexpected discontinuity at a boundary, such as a change in visibility, level of detail or lighting. The example uses a doorway in a browser. Adapt the boundary and capture method to the target renderer.
 
 Save the doorway plane, direction of approach, eye height, lens and bad pose in the project's browser test. Use the real visibility update. Freeze simulation time, seed, exposure, viewport and pixel ratio. Disable grain, camera bob, motion blur and temporal jitter. Let assets load and use identical warm-up steps. Wait for each requested pose to be rendered before saving its lossless canvas image.
 

@@ -1,25 +1,27 @@
 # Picture and sound on one clock
 
-Share event IDs across animation, effects and mix. For frame `f` numbered from 1, the zero-based sample offset per channel is `round((f - 1) × sample_rate / fps)`. Use the exact frame rate and record intentional delays separately.
+Read the project’s timeline origin, exact frame rate, cuts and retiming before placing cues. Keep animation, simulations and any audio on the same presentation clock. For a silent shot, skip the audio steps.
 
-A tram interior cuts to the platform after frame 48. Both shots share one 24 fps clock with 48 kHz sound.
+## Map an event to the timeline
 
-| Event | Frame | Visible action | Sound and target sample |
-| --- | ---: | --- | --- |
-| stop | 25 | Thumb bottoms out on the button | Switch click at 48,000 |
-| bell | 47 | Striker hits the bell | Ring at 92,480 including 10 ms travel time. Carry the tail across the cut. |
-| line | 61 | Passenger parts lips on “Please wait” | First /p/ burst at 120,000 |
+Use a shared ID for each event that needs synchronization. Record the visible instant, the intended offset and the matching simulation or sound cue. Use the actual onset in the recording, allowing for leading silence, propagation, deliberate overlaps and tails across cuts.
 
-Align the audible transient, allowing for silence at the head of the recording. For dialogue, mark a lip closure and release against the waveform. Check a later stressed syllable for drift. Preserve breaths and deliberate overlaps.
+For constant-rate output, let `f0` be the first frame at time zero, `f` the event frame, `fps` the exact rate and `delay` the intentional offset in seconds. With a mix starting at time zero, the zero-based target sample per channel is
+
+```text
+round(((f - f0) / fps + delay) × sample_rate)
+```
+
+Use rational rates when available. Round once per event from the common origin. For retimed or variable-rate material use the event’s presentation time instead of dividing by a nominal rate. Subtract the audio start time if its origin differs. Preserve intentional lead-ins when a cue precedes the first displayed frame.
 
 ## Test without pictures
 
-Generate the set once from a saved seed and stable object IDs. Evaluate animation at absolute time. Advance physics from known initial conditions in fixed steps. Bake the cache far enough to cover shutter samples before and after the shot.
+Use stable object IDs and reproducible randomness where needed. Advance history-dependent physics from known initial conditions. Cache enough time for any shutter samples outside the shot.
 
-Compare **numeric transforms only**. Evaluate frames 46–50 in order, reopen the scene and query 49, 46, 50, 47, 48. Match each frame to its own baseline for a fixed seat, a moving joint and a simulated strap. Record peak errors in millimetres and degrees. If they exceed project tolerances, check for missing caches, resampled randomness or dependence on the previous frame.
+Select frames around the most timing-sensitive event. Evaluate transforms in order, reopen the scene and query the same times out of order using the cache or replay from a known state. Compare each result with its own baseline in consistent coordinates. If a position or orientation exceeds the shot’s tolerance, check cache coverage, changing seeds, time units and dependence on the previous query.
 
 ## Finish
 
-Follow [blind review](../review/blind-review.md). Render only the same two or three representative stills per round, then give just those images to exactly one fresh independent blind reviewer. If you [ask for human review](../review/blind-review.md#ask-for-human-review), wait for the user's decision. Render the full film once after approval. No other renders.
+Follow [blind review](../review/blind-review.md). Use only the same two or three key stills per round. Render the requested film once after approval, waiting for a decision if you [ask for human review](../review/blind-review.md#ask-for-human-review).
 
-Play the encoded film at full speed with sound. For early and late cues record `decoded onset − target sample`. A constant offset suggests a track shift. Growing error suggests a clock mismatch. Fix mix or mux errors from cached pictures. Hand off the sheet, seed, cache revision and playback findings, including unresolved visual defects.
+Check the [encoded result](../workflow/delivery.md) at playback speed. For synchronized audio, compare decoded onset against the target sample early and late in the edit. A constant offset suggests a track shift. Growing error suggests clock drift. A jump near a cut points to a local edit. Correct packaging or mix errors from cached material.

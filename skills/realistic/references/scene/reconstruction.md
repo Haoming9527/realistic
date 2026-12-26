@@ -10,7 +10,7 @@ Use a local right-handed frame with Z up. Enter square-pixel, centred, undistort
 
 ## Recover and cross-check
 
-Save the following as `observations.json`. In this example a plinth foot lies on a surveyed floor and a joint appears in two photographs taken one metre apart. A third view checks both. Omit hidden anchors. Use the same [screen fractions](reference.md#measure-framing-error) from the top left in each view.
+Record the calibrated views and visible landmarks from your photographs. Use [screen fractions](reference.md#measure-framing-error) from the top left. Omit hidden points. The example combines a point on a surveyed plane with a joint visible from two camera positions. A third view checks both.
 
 ```json
 {
@@ -35,13 +35,15 @@ Save the following as `observations.json`. In this example a plinth foot lies on
 }
 ```
 
+Set `OBSERVATIONS` to the measured JSON file and `MAX_ERROR_PX` to the allowed reprojection error in each view’s pixels.
+
 ```sh
-python3 "$R/scripts/reconstruct.py" observations.json --max-error-px 2 --min-angle-deg 2
+python3 "$R/scripts/reconstruct.py" "$OBSERVATIONS" --max-error-px "$MAX_ERROR_PX"
 ```
 
-The accepted `anchors` are approximately `foot = [0,5,0]` and `joint = [0,5,1.5]`. Use them directly in a [camera track](../camera/motion.md#measure-framing-without-rendering). A plane entry names a single anchor and intersects its steepest available ray with that known plane. One image suffices for such points. Without a plane, the helper chooses the ray pair with the strongest crossing angle from distinct camera positions and takes the midpoint of their closest approach. It reprojects into every observation. A `check_only` camera never participates in fitting.
+The example returns `foot = [0,5,0]` and `joint = [0,5,1.5]` in `anchors`. Use the accepted points from your own measurements in a [camera track](../camera/motion.md#measure-framing-without-rendering). A known plane needs only one view. The helper intersects the steepest available ray with the plane. Otherwise it chooses two rays with the strongest crossing angle from distinct camera positions and takes the midpoint of their closest approach. It reprojects into every observation. A `check_only` camera never participates in fitting.
 
-- Check `fit_views`, `angle_deg` and the stereo `ray_gap_m`. The angle is the acute crossing angle between lines or between a ray and a plane. Weak angles amplify marking errors. Use a wider baseline or less grazing view. The default minimum of 2 degrees is a numerical screen. Choose it for the scene.
+- Check `fit_views`, `angle_deg` and the stereo `ray_gap_m`. The angle is the acute crossing angle between lines or between a ray and a plane. Weak angles amplify marking errors. Use a wider baseline or less grazing view. Set `--min-angle-deg` to adjust the default 2-degree minimum.
 - `one_px_shift_m` reports the largest position change from perturbing one selected mark by one pixel horizontally or vertically in either direction. Compare that scale with the feature being built. This measures sensitivity with fixed calibration. It cannot bound systematic errors. A singular or backwards perturbation fails the anchor.
 - Inspect `reprojection` for disagreement in each view's own pixels. Check feature identity, crop and calibration before moving geometry. A ray intersecting a plane always fits its own source view. Verify that plane independently. Exit 1 flags unresolved landmarks, exit 2 indicates bad input. Only accepted landmarks enter `anchors`.
 

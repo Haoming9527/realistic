@@ -228,6 +228,11 @@ def picture_sizes(log):
     return dict.fromkeys(log["frames"], log["size"])
 
 
+def minimum_id(mode):
+    """Film frames may start at zero. Number interactive views from one."""
+    return 0 if mode == "sequence" else 1
+
+
 def state(log):
     """Validate the private history, without opening any path stored in it."""
     require(isinstance(log, dict) and log.get("schema") == SCHEMA, "Invalid review log")
@@ -238,7 +243,7 @@ def state(log):
     require(
         isinstance(frames, dict)
         and list(frames) == list("ABC"[: len(frames)])
-        and all(type(v) is int and v > 0 for v in frames.values())
+        and all(type(v) is int and v >= minimum_id(mode) for v in frames.values())
         and len(set(frames.values())) == len(frames)
         and (
             frames == {"A": 1}
@@ -423,8 +428,8 @@ def prepare(args, log):
         )
     numbers = [int(n) for n, _ in candidates]
     require(
-        min(numbers) > 0 and len(set(numbers)) == len(numbers),
-        f"Use distinct positive {unit} numbers",
+        min(numbers) >= minimum_id(mode) and len(set(numbers)) == len(numbers),
+        f"Use distinct {unit} numbers starting at {minimum_id(mode)} or higher",
     )
     require(
         len({Path(path).resolve() for _, path in candidates}) == len(numbers),

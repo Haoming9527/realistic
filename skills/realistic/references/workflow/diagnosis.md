@@ -18,9 +18,9 @@ Compare the actual views with the [strongest saved version](../review/repairs.md
 
 ## Materials and light
 
-**A polished surface stays dull beside a bright lamp.** [Trace the reflection into the lamp](../blender/glints.md) before adjusting roughness. A source can light the room while a visibility flag hides it from glossy rays. Restore that path and look for a highlight along the rolled edge. Preserve the diffuse light.
+**A polished surface stays dull beside a bright lamp.** [Trace the reflection into the lamp](../blender/glints.md) before adjusting roughness. A source can light the room while a visibility flag hides it from glossy rays. Restore that path and look for a highlight at the predicted reflection point. Preserve the diffuse light.
 
-**A detail changes in the mesh but keeps repeating in the picture.** Changing bulb spacing may leave bright bands across a whole tree. Inspect large groups at viewing size. Vary the paths of the strands while keeping regular spacing along each one. Recheck at the same exposure.
+**A detail changes in the mesh but keeps repeating in the picture.** Inspect the larger groups at viewing size. For example, changing bulb spacing may leave bright bands if entire strands follow identical paths. If the bands are unintended, vary the paths while keeping the spacing along each strand. Recheck at the same exposure.
 
 **Brushed metal turns glossy after import.** Read a known texel before filtering or shader remapping. In [glTF](https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html#materials), green carries roughness and blue carries metalness. With unit factors, green byte 128 should give 0.502. A reading near 0.216 suggests accidental sRGB decoding. Bind the packed map as linear data and check both channels again.
 
@@ -32,7 +32,7 @@ Compare the actual views with the [strongest saved version](../review/repairs.md
 
 **A glove looks like skin.** Check the material on the glove. A proximity mask on a scanned person may include anything held near the cheek. Separate parts before applying skin scattering. Recheck the grip and wrist together.
 
-**Fabric still looks cylindrical after adding folds.** Compare the lip and shadowed side of each fold at its projected width. If both receive nearly the same light, test an existing side source across the fabric. Protect the seams and the shape of the bent leg. If [motion and focus blur](../scene/detail.md) hide the fold, work on broader tension lines first.
+**Fabric still looks cylindrical after adding folds.** Compare the lip and shadowed side of each fold at its projected width. If both receive nearly the same light, test an existing side source across the fabric. Protect the seams and the shape beneath the fabric. If [motion and focus blur](../scene/detail.md) hide the fold, work on broader tension lines first.
 
 **Different actions look synchronized.** Compare [individual silhouettes across the whole frame](../scene/field-checks.md#when-different-actions-still-look-alike). Check contact and balance through the motion after changing the gesture.
 

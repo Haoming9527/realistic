@@ -2,19 +2,19 @@
 
 ## Shape the subject
 
-Trace the outline in the reference. Match the widest point, a turn and a characteristic gap or overlap from the working lens. Build one recognizable feature in cross-section before repeating it.
+From the working lens, compare the intended silhouette with the model. Locate a characteristic turn, gap or overlap. Use the relevant cross-section to decide which details need geometry.
 
 - **A rolled rim** turns back underneath. A bevel on a slab misses the hollow edge of a pressed tray. Follow where a window highlight narrows and turns.
-- **A broken edge** exposes volume. Cut a wedge from a porcelain skirt, connect both sides with fracture faces and continue the sheltered glaze underneath. Give the exposed ceramic its own [roughness and fine relief](../blender/surfaces.md). A flush stain on intact glaze needs no missing volume.
+- **A broken edge** exposes volume. Join both sides of the break with fracture faces. If the core differs from its coating, give it its own [roughness and fine relief](../blender/surfaces.md). A flush stain needs no missing volume.
 - **A tear** changes section along its length. Where a skin lifts from a porous core, trace the lip out to its tip and back along its underside. Join that profile to flatter sections where the tear closes. Span a few cavities with thin webs attached on both sides. A height field can deepen a trench but cannot bridge air. Look for a narrow lit edge over separate pockets of shadow.
 - **Imprints** follow the material. Press grooves into the surface before deforming it. Let them spread under tension, flatten under load and end at a tear. Preserve even spacing on a rigid molded part.
-- **A deposit** builds up where the environment allows. Pack silt on the sheltered side of a paddle's spine and taper it toward the blade. Keep part of the varnish visible. If the ridge would catch the light or change the outline, shape it in the mesh.
+- **A deposit** follows flow and shelter. Find where material settles and where it washes away. Model a raised ridge if it catches the light or changes the outline.
 
 For Blender examples, see the turned profile in [ceramic.py](../../scripts/window_study/ceramic.py) or the changing sections in [sprig.py](../../scripts/window_study/sprig.py). Adapt the construction to your subject. When a feature disappears, check [size, defocus and motion](detail.md) before adding more subdivisions.
 
 ## Solve the view
 
-Establish the ground plane, horizon and two vanishing directions using edges that are actually parallel. A sloping street, a converging roof and a tilted camera produce different clues. Fit a known height and a second dimension at a different depth. Hold a third measurement or silhouette back as a check. Account for a crop, shift lens or panorama before changing the building to fit. A single picture rarely fixes both focal length and distance.
+Where parallel edges are visible, use them to recover vanishing directions. Distinguish a sloping surface from camera tilt. Fit known dimensions at different depths when available. Hold a measurement or silhouette back as a check. Account for cropping, lens shift or panorama projection before changing the geometry. A single picture rarely fixes both focal length and distance.
 
 For a city block, subtract a nearby origin before converting geodata to floats. Document axis order, units, vertical reference and map north. Mark steps and curb heights on a section along the path. Distinguish a facade projection, ground footprint and distance along an angled wall. If scene and web coordinates differ, transform test points on all three axes and confirm handedness and normals.
 
@@ -32,19 +32,19 @@ Sample the route at endpoints, bends and midpoints. Union the visible footprints
 
 ## Construct by cause
 
-**City.** Block setbacks and roof services before repeating bays. Establish a floor-to-floor rhythm interrupted by a lobby, corners and service entries. Cut wall courses around openings. Continue the lining into each reveal. Build a separate frame, gasket, pane, blind and shallow room. Give related rooms related occupancy, shades and color. A flat grid of random luminous rectangles reads as a texture. Break up long straight edges with believable drainage, joints, stains, cables and fasteners.
+**Facades.** Match setbacks and floor spacing before repeating bays. Cut wall courses around openings. Continue the lining into each reveal. At an oblique angle, follow the view past the frame to whatever lies behind the glass. Let actual room use determine which windows are lit or shaded.
 
-**Interior.** Trace how a person reaches a seat, turns a handle or opens a door. Start with an inhabitable floor plan. Let daylight enter through a real aperture with depth. Use a return wall or distant environment beyond it. Give a ceramic mug a hollow mouth, rolled rim, foot ring, inner glaze and a handle that joins twice. Check the gap at table level. Build hidden support where it affects occlusion.
+**Interiors.** Trace the action through the plan. Can the occupant reach the handle and clear the door swing? Follow light through any opening. Build its depth, the view beyond and any hidden support that affects occlusion.
 
 **Vegetation.** Shape the whole crown from asymmetric growing conditions, then vary large limbs before shaping smaller sprays. Taper, branch and seat smaller limbs into their parents. Let weight bend distal ends. Leave gaps that admit sky. Connect wind to a shared moving field with lag by stiffness. For distant needles and luminous tips, preserve coverage and energy across distance. Independent random points per frame boil.
 
-**People and traffic.** Keep proportions, articulation, clothing volume and stride credible. Use ground position to drive stance and distance to drive phase. Lock the sole while planted. For a skate, constrain the blade to the ice, push laterally, transfer weight, then coast. Measure contact from the finished motion, including in-between poses. Vary gait, direction, grouping and pause, and check paths for collisions. If people are background scale, keep them there. A badly resolved close face can dominate a frame.
+**Moving subjects.** Match stride or wheel rotation to distance traveled. Check planted contacts relative to the support. Allow sliding during a glide and preserve clearance during flight. Inspect paths for collisions between keys and check silhouettes where subjects overlap.
 
-**Water, ice and wet stone.** Define where water collects by slope, edge and shelter. Leave some dry roughness. Change normals, reflection width and diffuse response together. Skate cuts follow arcs and intersect. Puddles inherit the light, architecture and moving objects around them. Look along the surface for gaps under its boundary.
+**Wet surfaces.** Trace where liquid collects from slope, edges and shelter. Compare roughness, relief and diffuse response across any wet boundary. Look along the surface for gaps. Check what the liquid reflects as the viewpoint changes.
 
 ## Turn a profile in Blender
 
-With the skill's `scripts` directory on the Python path, trace a bowl in `(height, radius)` metres. Start at the bottom center, move up the outside, cross the lip and return along the inside. The two poles give the base 7 mm of thickness.
+For a surface of revolution, trace the section in `(height, radius)` metres along the object's axis. Use the actual profile, origin and material. This optional bowl example runs with the skill's `scripts` directory on the Python path. The section goes up the outside and back down the inside, leaving 7 mm between the poles.
 
 ```python
 import parts

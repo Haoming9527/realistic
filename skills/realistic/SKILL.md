@@ -5,9 +5,13 @@ description: "Builds and repairs photorealistic 3D scenes, still photographs, ci
 
 # Realistic
 
-Honor the requested medium, assets, camera and timing. Design original shapes, finishes and lighting from the brief. Treat examples as techniques. Let the subject determine the tools and style. On a deadline [reserve time for a real repair and review](references/workflow/local.md#leave-time-for-a-repair). Follow only the route relevant to the deliverable.
+Start with the user’s brief and the actual project. Preserve its medium, subject, assets, scale, camera, timing and delivery constraints. Where choices are open, design the scene for the requested result.
 
-For an exact repeat, [reopen the recorded build](references/blender/build-and-replay.md), keeping the original intact.
+**Examples are optional.** Take only the relevant technique. Derive objects, dimensions, motion, lighting, timing, labels, paths and tolerances from the current work. Never add a prop, action, effect or sound just to match an example. Keep standalone demonstrations separate from the deliverable.
+
+Use only the guides that apply. On a deadline [reserve time for a real repair and review](references/workflow/local.md#leave-time-for-a-repair).
+
+For an exact repeat, reopen the project’s recorded build in a copy. In Blender, [replay the recipe](references/blender/build-and-replay.md) if one was saved.
 
 ## Choose one route
 
@@ -24,11 +28,11 @@ Decide what the camera can see, what should change with motion and what must sta
 
 **Look at real examples before modeling.** Start with the supplied view. For photorealistic work, if the available references leave important details unresolved, [search for and inspect real photographs](references/scene/reference.md#find-evidence-for-what-the-camera-sees) when permitted and available. Match the subject, viewpoint and light. For imagined subjects, study real counterparts for the parts or physical behavior. Record the source and what it changes in the build. If access is restricted, use permitted local evidence, identify assumptions and proceed.
 
-Identify a near edge, a defining contour and a distant landmark or shadow. [Set the target](references/scene/reference.md#set-the-target-before-building) for each in the intended crop. Compare the first permitted view against those observations. For a real site, [align map, city model and survey data](references/scene/geography.md) before detailing. For a locked composition, [measure landmark drift](references/scene/reference.md#measure-framing-error) without moving the camera.
+Choose a few cues that distinguish the subject at delivery size, such as a contour, scale relationship, material boundary or change of light. [Set the target](references/scene/reference.md#set-the-target-before-building) for those cues in the intended crop. Compare the first permitted view against those observations. For geographic reconstruction, [align available location data](references/scene/geography.md) before detailing. For a locked composition, [measure landmark drift](references/scene/reference.md#measure-framing-error) without moving the camera.
 
 ## Choose a check that can change the result
 
-Use these selectively in Blender, Three.js, Godot or Unreal. Start with the most consequential uncertainty. With an open brief, choose the composition and visual language freely.
+Use the checks that apply in the project’s renderer. Start with the most consequential uncertainty. With an open brief, choose the composition and visual language freely.
 
 When passing data between tools or engines, use the [shared schemas](references/scene/schemas.md) for camera tracks, daylight and materials, measured bounds and geometry checks. Verify axes, units and framing before rendering.
 
@@ -41,27 +45,27 @@ When passing data between tools or engines, use the [shared schemas](references/
 
 Check the host OS, CPU architecture, installed engine and graphics device. Use the project’s supported renderer. Resolve tools from PATH or installed applications and match native libraries to the process architecture. Keep requested settings fixed and report the device actually used.
 
-Set `R` to the folder containing this SKILL.md. Run examples from the project. For a project install under `.agents/skills`, use `export R="$PWD/.agents/skills/realistic"` in a POSIX shell. In PowerShell set `$R = (Resolve-Path '.agents/skills/realistic').Path` then `$env:R = $R`. Adjust for other install locations. Use `py -3` or your environment’s Python in place of `python3` as needed. In PowerShell join continued lines, use `&` before a quoted executable path and save inputs as UTF-8.
+Set `R` to the folder containing this SKILL.md. Use the project’s working folder for inputs and outputs. Choose unused output paths. For a project install under `.agents/skills`, use `export R="$PWD/.agents/skills/realistic"` in a POSIX shell. In PowerShell set `$R = (Resolve-Path '.agents/skills/realistic').Path` then `$env:R = $R`. Adjust for other install locations. Use `py -3` or your environment’s Python in place of `python3` as needed. In PowerShell join continued lines, use `&` before a quoted executable path and save inputs as UTF-8.
 
 Respect an existing project's layout. For a new project run `python3 "$R/scripts/project.py" my-scene` with a name based on the brief, or [create the folders](scripts/project.py) with the host's file tools. Then enter the new project folder. Keep editable files in `source/`, inputs and credits in `assets/`, intermediate images in `previews/`, private review records in `reviews/` and portable final files in `deliverables/`. Keep previews and review notes out of the published site. Check packed assets or relative paths from the delivery folder.
 
-## Use the installed tools early
+## Choose tools for the renderer
 
-- **Blender** · For new Cycles work, import [blender_kit](references/blender/blender-kit.md) from `$R/scripts` for daylight, window lighting and procedural materials. [Aim a fixture or rotate an HDRI](references/blender/luminaires.md) and [connect local PBR maps](references/blender/pbr-maps.md) when available. For [large environments](references/scene/large-scenes.md), share dimensions and camera before splitting the work. Use [turned profiles](references/scene/construction.md#turn-a-profile-in-blender) for curved sections or [mesh builders](scripts/parts.py) for custom structures.
-- **Three.js** · Start with the [lighting and surface module](references/three/three-kit.md). [Use supplied PBR maps](references/three/pbr-maps.md) at the measured scale. Keep scene construction callable separately from the browser so you can check visibility in Node. See [Build a Three.js view](#build-a-threejs-view).
-- **Godot 4** · Open the [Godot guide](references/godot/guide.md) before building. For new work copy [kit.gd](scripts/godot/kit.gd) into the project. Use its rounded geometry, batched structural members, scaled finishes and reflection test where they fit. Verify the chosen renderer in a drawn frame. Check what the brightest surface actually reflects and where the subject touches its support.
+- **Blender** · In Cycles, use [blender_kit](references/blender/blender-kit.md) from `$R/scripts` for daylight, window lighting and procedural materials. [Aim a fixture or rotate an HDRI](references/blender/luminaires.md) and [connect local PBR maps](references/blender/pbr-maps.md) when available. For [large environments](references/scene/large-scenes.md), share dimensions and camera before splitting the work. Use [turned profiles](references/scene/construction.md#turn-a-profile-in-blender) for curved sections or [mesh builders](scripts/parts.py) for custom structures.
+- **Three.js** · Use the [lighting and surface module](references/three/three-kit.md) where it complements the project. [Use supplied PBR maps](references/three/pbr-maps.md) at the measured scale. Keep scene construction callable separately from the browser so you can check visibility in Node. See [Build a Three.js view](#build-a-threejs-view).
+- **Godot 4** · Open the [Godot guide](references/godot/guide.md) before building. Copy [kit.gd](scripts/godot/kit.gd) if its helpers suit the scene. Use its rounded geometry, batched structural members, scaled finishes and reflection test where they fit. Verify the chosen renderer in a drawn frame. Inspect any important reflections, contacts or gaps.
 - **Unreal Engine 5** · Use [Unreal Editor staging](references/unreal/guide.md) in a copy of the level. Confirm unit conversion, material slots, sightlines and a lit viewport capture. Keep packaged behavior in the project.
-- **Camera moves** · [Plan a track](references/camera/director.md) for Blender or Three.js, sample exact poses in Godot or Unreal, or preserve the existing move. When crossing lighting zones, [adapt exposure and tie motion to distance](references/camera/adaptation.md). Lock exposure for physical tests.
+- **Camera moves** · [Plan a track](references/camera/director.md) for Blender or Three.js, sample exact poses in Godot or Unreal, or preserve the existing move. Where the camera calls for it, [adapt exposure or tie walking motion to distance](references/camera/adaptation.md). Lock exposure for physical tests.
 
 For repairs, preserve what already works. For new scenes, choose the forms and light that best express the idea. Only optimize repetition when it serves the design or a measured performance need.
 
 ## Cover the entire brief
 
 1. **Read the prompt as a picture.** Pair every required subject, action, condition and constraint with a visible test. Decide where each will read in the shot. Include the setting and the effect of the light. Use the supplied target or [photographs](references/scene/reference.md) for dimensions and wear. Build the requested 3D world in depth. Keep concept art separate. Never project a generated picture onto a relief mesh as a substitute for geometry.
-2. **Stage the whole view before detailing one object.** Block near, middle and far shapes together. Use a familiar scale cue, an uncluttered silhouette and room to see the required action. If an opening defines the place, let the viewer see through it and follow the light it admits. Respect locked cameras. Check [Blender sightlines](references/blender/sightline.md) or [Three.js coverage](references/three/framing.md#measure-what-survives-occlusion). When a view is free, favor the angle that explains the most important relationship.
-3. **Make weight visible.** Match [one distinctive cross-section](references/scene/construction.md#shape-the-subject). Trace each important connection through both ends. Check that load-bearing parts touch, shadows start at contact, taut material changes direction around its support and slack settles under gravity. Keep the working joint visible.
-4. **Carry the light through the scene.** Trace source, obstruction, landing point and reflected path. Find two independent signs of the requested conditions. A bright opening can shape both a cast shadow and a curved highlight. Under cloud, match the sky, soft reflections and distant contrast. Vary highlight strength by angle and roughness. Avoid identical bright accents on every fitting.
-5. **Check the surroundings.** Look past the main subject. Give secondary objects thickness, recessed edges and a reason to be there. Show depth through glass. Vary repeated forms by function and distance. Place wear at contacts, runoff below joints and dampness in low spots. In an open world also look back along the route.
+2. **Stage the whole view before detailing one object.** Block the visible depth and composition together. Make the intended scale, silhouette and action legible. If an opening defines the place, let the viewer see through it and follow the light it admits. Respect locked cameras. Check [Blender sightlines](references/blender/sightline.md) or [Three.js coverage](references/three/framing.md#measure-what-survives-occlusion). When a view is free, favor the angle that explains the most important relationship.
+3. **Show how the subject holds together.** Check the [shape](references/scene/construction.md#shape-the-subject) and any important connections. Follow load paths where weight matters. Test clearances, deformation and motion against the forces or constraints in the depicted world.
+4. **Carry the light through the scene.** Trace relevant paths from the light source to the camera. Look for consistent evidence of the requested conditions. A bright opening can shape both a cast shadow and a curved highlight. Under cloud, match the sky, soft reflections and distant contrast. Vary highlight strength by angle and roughness. Avoid identical bright accents on every fitting.
+5. **Check the surroundings.** Look past the main subject. Give secondary objects thickness, recessed edges and a reason to be there. Where relevant, show depth through glass and vary repeated forms by function. Apply wear or moisture only where use or weather explains it. Preserve deliberate uniformity. In an open world also look back along the route.
 
 ## Before spending more render time
 
@@ -95,7 +99,7 @@ For new offline work, [set up the camera, daylight and optional finishing nodes]
 
 ## Test the intended behavior
 
-Choose the most consequential uncertainty. If several surfaces fail together, test the shared light, camera, atmosphere or finishing first. If one surface fails, compare it with a nearby working surface under the same conditions. Name two plausible causes and [choose a check](references/scene/validation.md) that distinguishes them. Predict a change in one place and protect another. Use existing views and geometry before spending another render.
+Choose the most consequential uncertainty. Select [physical checks](references/scene/validation.md) by the response you expect, even when the subject has no familiar name. If several surfaces fail together, test the shared light, camera, atmosphere or finishing first. If one surface fails, compare it with a nearby working surface under the same conditions. Choose a check that distinguishes plausible causes. Predict a change in one place and protect another. Use existing views and geometry before spending another render.
 
 For film and interactive work, keep review fast with matched previews at the smallest size that still resolves the issue. Keep each crop, aspect, pose, lighting, simulation time and display transform fixed. Cache unchanged work and invalidate anything affected by the edit. For a photograph, review the finished pixels. A measurement can rule out a cause. It cannot approve an image.
 
@@ -117,13 +121,13 @@ After each verdict, consider [human review](references/review/blind-review.md#as
 
 If the user wants changes, turn their feedback and the critique into a targeted repair. Verify the improvement and run one fresh blind review. Otherwise stop on the first complete blind pass when no user decision is pending. No fixed round limit. Respect user limits. Never retry unchanged pictures or grant yourself approval.
 
-Deliver approved stills unchanged. For a requested film, render once after approval and [verify playback](references/workflow/delivery.md). Include source, credits, evidence and limits. For repeatability [save and verify a recipe](references/blender/build-and-replay.md#save-a-recipe). Only for requested comparisons, [choose the claim](references/review/comparison.md) and [mask paired views for scoring](references/review/regression.md).
+Deliver approved stills unchanged. For a requested film, render once after approval and [verify playback](references/workflow/delivery.md). Include source, credits, evidence and limits. For repeatability save the project settings and inputs. In Blender, [verify the saved recipe](references/blender/build-and-replay.md#save-a-recipe). Only for requested comparisons, [choose the claim](references/review/comparison.md) and [mask paired views for scoring](references/review/regression.md).
 
 ## Troubleshoot one visible problem
 
 Open only the relevant guide. The [tool index](references/tools.md) lists the commands.
 
-- **Light looks flat** · [Window setup](references/blender/starter.md), [light paths](references/scene/look.md), [blocked light](references/blender/lightpath.md), [missing highlights](references/blender/glints.md), [controlled tests](references/scene/experiments.md).
+- **Light looks flat** · [Light paths](references/scene/look.md), [blocked light](references/blender/lightpath.md), [missing highlights](references/blender/glints.md), [controlled tests](references/scene/experiments.md), [optional window demo](references/blender/starter.md).
 - **Detail disappears** · [First obstruction](references/blender/blocking.md), [visible area](references/blender/sightline.md), [fine marks](references/scene/detail.md), [cloth tension](references/blender/fabric.md), [repair boundaries](references/review/patches.md).
 - **Motion looks artificial** · [Live-action brief](references/camera/cinema.md), [reference motion](references/camera/motion.md), [new camera path](references/camera/rail.md), [picture and sound timing](references/camera/timing.md).
 - **Choosing an approach** · [Techniques by symptom](references/scene/techniques.md), [location and scale checks](references/scene/field-checks.md).

@@ -1,14 +1,14 @@
-# A film through a place
+# Plan and verify a film
 
 ## Lock the edit
 
 [For an existing sequence](../camera/cinema.md#refine-an-existing-sequence), save the original. Match the subject, shot boundaries, camera transforms, lens, focus, horizon, crop and pace. Read a reference clip for changes of scale, near edges crossing far landmarks and what each cut reveals. Describe uncertainty when inferring a camera.
 
-[For a new place](../camera/cinema.md#build-a-new-place), block real dimensions and the path before detail. Choose where a foreground object will reveal the subject and where the eye should land. Give the subject its recognizable silhouette, thickness and support. Continue the set around corners and behind the camera for reflections. Preserve single takes.
+[For new work](../camera/cinema.md#build-a-new-place), block the scale, action and framing before detail. Decide what should hold attention and what changes over time. Include geometry visible through motion, shadows, reflections or transmission. Preserve any requested single take.
 
-Record inclusive shot frames, sensor, lens, focus target, landmarks and intended action. Specify exact frame rate, raster, color output and audio clock. At 24 fps, frames 1 through 480 play for 20 seconds. The first and last poses are 479/24 seconds apart. [Plan picture and sound](../camera/timing.md) on one timeline.
+Record inclusive shot frames, projection, focus, intended action, frame rate, output size and color transform. For constant-rate delivery, N frames play for N/fps seconds. Their first and last samples are (N − 1)/fps seconds apart. [Map events to the project timeline](../camera/timing.md).
 
-For a new shot, [author a move once and replay it in both engines](../camera/director.md). Keep authored cuts separate. Check the selected frames using the final sensor fit and aspect ratio.
+Work in the project’s renderer. Use a fixed view or [author a move](../camera/rail.md) as the shot requires. When transferring a [camera track](../camera/director.md), verify the same landmarks at the same times. Keep cuts separate. Check the final sensor fit and aspect ratio.
 
 ## Check the path without rendering
 
@@ -18,22 +18,18 @@ Even small steps can hide a sudden reversal. To [find jolts between keys](../cam
 
 ## Review just two or three stills
 
-Lock two or three frame numbers that expose near detail, hard lighting and wide repetition. **These are the entire render allowance per round**, including diagnostics. Keep full framing, materials, shutter and display transform. Use 720p or 1080p and reduce samples before changing the look. No rough animation or extra angles.
+Lock two or three frame numbers that best expose the shot’s most important risks. Include a difficult intermediate moment if endpoints hide the problem. **These are the entire render allowance per round**, including diagnostics. Keep full framing, materials, shutter and display transform. Use 720p or 1080p and reduce samples before changing the look. No rough animation or extra angles.
 
 Read device, denoising and effective settings from the allowed work. [Estimate cost](local.md) from setup, sampling, output and grading. A small preview cannot certify a faster production profile.
 
 At playback size check what reads first. At native size follow contact, reflected detail and light falloff. If the foreground competes with the subject, check overlapping silhouettes, brightness and focus. Preserve locked choices. Prepare display-ready sRGB PNGs with the same dimensions.
 
-```sh
-python3 "$R/scripts/review.py" prepare private/review.json --frame 24 near.png --frame 81 wide.png --brief
-```
-
-Substitute your locked numbers. Send only the returned question and anonymous pictures to one fresh independent reviewer. [Record the actual decision](../review/review-log.md#record-the-actual-decision). Verify every requested effect yourself. By default, repair and repeat on the same frames until all views and the set pass together. If you [ask for human review](../review/blind-review.md#ask-for-human-review), wait for the user's decision. Explicit acceptance of those stills ends refinement. Report any user exception and its scope.
+Use the [review helper](../review/review-log.md#prepare-a-film-or-interactive-set) with each locked frame number and its image. Keep the same order on every round. Send only the returned question and anonymous pictures to one fresh independent reviewer. [Record the actual decision](../review/review-log.md#record-the-actual-decision). Verify every requested effect yourself. By default, repair and repeat on the same frames until all views and the set pass together. If you [ask for human review](../review/blind-review.md#ask-for-human-review), wait for the user's decision. Explicit acceptance of those stills ends refinement. Report any user exception and its scope.
 
 ## Render once and check playback
 
-Freeze the approved settings, assets, grading and dependencies. Render the full sequence once. Save raw frames, developed frames and audio separately. [Validate each output](../tools.md) before reusing it. Resume only missing or invalid frames.
+Freeze the approved settings, assets, grading and dependencies. Render the full sequence once. Keep source frames, developed frames and any audio separately. [Validate each output](../tools.md) before reusing it. Resume only missing or invalid frames.
 
-Inspect the first and last frames, consecutive frames through the hardest movement and a moment withheld from tuning. Watch the encode at speed for flicker, slipping textures, exposure jumps, strobing and cut errors. Listen across both ends and the transitions. Use original or cleared audio. [Check frame count, timestamps and decoded sound](delivery.md). Fix packaging from cached pictures and tracks. Verify any hosted copy separately.
+Inspect the first and last frames, the most sensitive transition and a moment withheld from tuning when available. Watch the encode at speed for flicker, slipping textures, exposure jumps, strobing and cut errors. If there is audio, use original or cleared tracks and listen across both ends and transitions. [Check frame count, timestamps and decoded sound](delivery.md). Fix packaging from cached pictures and tracks. Verify any hosted copy separately.
 
 Reopen the [editable source](../camera/cinema.md#handoff). Include the movie, dependencies, credits, actual findings and changes, settings and outstanding limits.

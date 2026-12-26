@@ -780,12 +780,28 @@ class Review(unittest.TestCase):
                 self.cli("record", "--reviewer", "r01", *flags, code=2)
                 self.assertEqual(self.log.read_bytes(), initial)
 
+    def test_frame_zero_survives_preparation_and_locked_revisions(self):
+        frames = ["--frame", "0", *self.frames[2:]]
+        self.cli("prepare", *frames)
+        self.assertEqual(self.cli("status", code=1)["state"], "pending")
+        self.assertEqual(json.loads(self.log.read_text())["frames"], {"A": 0, "B": 81})
+        self.cli(
+            "record", "--reviewer", "first",
+            "--views", "pass", "fail", "--overall", "fail",
+            "--finding", "B", "The right edge is detached.",
+        )
+        picture(self.root / "second.png", seed=45)
+        change = ["--change", "Reattached the right edge"]
+        self.cli("prepare", *self.frames, *change, code=2)
+        self.cli("prepare", *frames, *change)
+        self.assertEqual(self.cli("status", code=1)["state"], "pending")
+
     def test_bad_packets(self):
         self.cli("status", code=2)
         self.cli("prepare", *self.frames[:3], code=2)
         self.cli("prepare", *self.frames, *self.frames, code=2)
         self.cli("prepare", *self.frames[:-1], "./first.png", code=2)
-        for number in ["0", "-4", "81"]:
+        for number in ["-1", "-4", "81"]:
             self.cli("prepare", "--frame", number, *self.frames[2:], code=2)
         for options in [{"width": 1}, {"alpha": 254}]:
             picture(self.root / "first.png", **options)

@@ -2,7 +2,7 @@
 
 Before drawing a Three.js view, name every required object, including secondary subjects and parts that extend beyond the main shape. Use a group for an assembly. Check each requested pose at its actual aspect ratio. For a deliberately cropped view, test only the parts that need to remain whole.
 
-Copy [framing.mjs](../../scripts/three/framing.mjs) into the project. This example uses an existing Three.js namespace, a perspective camera and two scene objects. Set the pose and lens first.
+Copy [framing.mjs](../../scripts/three/framing.mjs) into the project. This example uses an existing Three.js namespace, a perspective camera and two scene objects. Set the pose and lens first. Supply your viewport dimensions, required objects and margin.
 
 ```js
 import { frameSubjects } from './framing.mjs';
@@ -24,7 +24,7 @@ The helper projects a conservative world-axis box after clipping to the cameraâ€
 
 ## Check the visible connection
 
-Both objects can fit while a post hides the line wound around it. Pick a few points on the bend that the viewer should see. For a tube built from `path` with a 1 cm radius at unit scale, sample its centerline in the mesh's local coordinates. Allow just over one radius in world units for the nearest facing surface. Replace the sample fractions with positions on your bend.
+Pick a few points along the connection the viewer needs to see. For example, a post can hide a cable wound around it even when both objects fit in frame. Here the cable is a tube built from `path` with a 1 cm radius at unit scale. Sample its centerline in the mesh's local coordinates and allow just over one radius in world units for the nearest facing surface.
 
 ```js
 import { inspectJoints } from './framing.mjs';
@@ -38,7 +38,7 @@ for (const [name, check] of Object.entries(joints)) {
 }
 ```
 
-The first surface hit must belong to the specified mesh and fall within tolerance of the point. `other mesh` identifies a different first hit by name or UUID. `wrong surface` can mean another turn of the same cable is in front. Try a sideways camera move or adjust the route and recheck. For thin fittings, sample an exposed surface near the join with a smaller tolerance.
+The first surface hit must belong to the specified mesh and fall within tolerance of the point. `other mesh` identifies a different first hit by name or UUID. `wrong surface` can mean another turn of the same cable is in front. If the view is adjustable, try a sideways camera move and recheck. For thin fittings, sample an exposed surface near the join with a smaller tolerance.
 
 This tests sightlines through opaque mesh geometry. It cannot prove physical contact or judge legibility. Confirm the result, including any transparency and shader displacement, in the [browser](browser-check.md).
 
@@ -58,7 +58,7 @@ The light ray checks caster geometry, shadow flags and shadow camera coverage. T
 
 ## Measure what survives occlusion
 
-Use the actual scene and camera before spending time on finishes. Test the main shape, a secondary subject and the setting that explains the light. Choose your own names. This runs in Node when scene construction is separate from DOM and WebGL setup.
+Use the actual scene and camera before spending time on finishes. Name the meshes or groups that must be visible in this shot. The example checks a subject, its support and the view outside. This runs in Node when scene construction is separate from DOM and WebGL setup.
 
 ```js
 import { visibleCoverage } from './framing.mjs';

@@ -29,8 +29,10 @@ Save a private JSON record beside each round's images. These fictional values il
 
 For the current record, update measurements, settings and paths honestly. Keep matching view names. Change the camera identifier if the lens, crop, transform or frame changes. Record all relevant controls under `settings`, including exposure, device, display transform, seed, capture method and warmup where applicable. Additional settings are compared exactly. The tool relies on these declarations.
 
+Set `BASELINE` and `CURRENT` to the corresponding record paths.
+
 ```sh
-python3 "$R/scripts/progress.py" reviews/approved/round.json reviews/current/round.json
+python3 "$R/scripts/progress.py" "$BASELINE" "$CURRENT"
 ```
 
 - `resources` holds nonnegative measurements for the same work, such as elapsed render time or peak memory reported by Blender. For Three.js, Godot or Unreal use available profiler readings from the same route and device, such as median frame time or draw calls. Compare like units and sampling intervals. Leave out any estimated savings.

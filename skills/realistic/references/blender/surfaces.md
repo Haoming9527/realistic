@@ -17,7 +17,7 @@ finally:
 
 ## Bare clay at the foot of a glazed cup
 
-Start with one upright, 100 mm tall cup and its own glazed material. The potter leaves the bottom 3 mm unglazed to keep it from sticking to the kiln shelf. Use the cup's local height to locate that band. Fine clay grain affects only the exposed surface.
+Choose the boundary from the actual fabrication process. This optional example uses an upright 100 mm cup and its own glazed material. The potter leaves the bottom 3 mm unglazed to keep it from sticking to the kiln shelf. Use the cup's local height to locate that band. Fine clay grain affects only the exposed surface.
 
 ```python
 mat = bpy.context.object.active_material
@@ -45,7 +45,7 @@ clay = surfaces.dry_layer(
 
 ## Worn paint on a moving handle
 
-Select the handle in Object Mode. Use a single-user mesh and its own painted material with one shared Cycles and Eevee output. Supply a list of weights from 0 to 1 per vertex for each process. Use hand contact for `rub` and sheltered recesses for `dust`. Check there are vertices across each transition. The second layer covers the first wherever their masks overlap.
+For a surface that changes with use, identify the actual contact regions. In this separate example, select a painted handle in Object Mode. Use a single-user mesh and its own painted material with one shared Cycles and Eevee output. Supply a list of weights from 0 to 1 per vertex for each process. Use hand contact for `rub` and sheltered recesses for `dust`. Check there are vertices across each transition. The second layer covers the first wherever their masks overlap.
 
 ```python
 obj = bpy.context.object

@@ -316,7 +316,7 @@ def verify(args):
     if args.size:
         require(size == args.size, f"Wrong size {size}")
     timebase = Fraction(video["time_base"])
-    require(timebase < 1 / fps, "Time base too coarse for frame checks")
+    require(0 < timebase <= 1 / fps, "Time base too coarse for frame checks")
     require(Fraction(video["avg_frame_rate"]) == fps, "Unexpected frame rate")
     check = subprocess.run(
         [

@@ -33,7 +33,7 @@ mode = develop.setup(scene, threshold=1.5, strength=.04, denoise=True)
 bpy.context.view_layer.update()
 ```
 
-- [Camera and daylight](../../scripts/daylight.py) use world coordinates and linear color. The subject lands at a fraction of the image measured from the top left. A level camera uses lens shift to place it. Move the eye for perspective before adjusting the lens. The sky is a soft directional gradient that follows the Sun. Use measured lighting or a suitable environment when available. Check that the light enters the room and falls on the target.
+- [Camera and daylight](../../scripts/daylight.py) use world coordinates and linear color. The subject lands at a fraction of the image measured from the top left. A level camera uses lens shift to place it. Move the eye for perspective before adjusting the lens. The sky is a soft directional gradient that follows the Sun. Use measured lighting or a suitable environment when available. Check that the light reaches the intended surface.
 - [Construction](../scene/large-scenes.md#assemble-in-blender) includes the `parts` API for editable profiles, batched boxes, tubes, bars and lettering. Model what will appear in reflections, including surfaces outside the frame. Use the [surface helpers](surfaces.md) for layered wetness or deposits. Trace the actual hit with `stage` before adjusting a mirror.
 - [Finishing](../../scripts/media/develop.py) is optional for new single-layer AgX stills. Start with zero glow for neutral work. Compare bright edges at native size. `oidn` means the compositor uses guided denoising. `raw` means it leaves the render unfiltered before any requested effects. In that case preserve enough sampling time. Keep the existing finish on a locked shot. Do not apply AgX twice.
 

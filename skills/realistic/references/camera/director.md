@@ -1,59 +1,46 @@
-# Replay one camera across four engines
+# Replay a camera track
 
-For a new shot, choose a small change in viewpoint that reveals something about the subject. Orbit a workbench to separate its silhouette from a doorway, or [author a rail](rail.md) to travel through the doorway. Preserve an existing camera unless the user requests a change.
+Keep the project’s renderer, timeline and existing camera unless the brief requests a change. Use the adapter for the target engine. Cross-engine replay is optional.
 
 ## Make a track
 
-From your project folder, generate a five-second move at 24 fps, easing in and out at a constant radius. The offset is in metres. This example starts five metres from the subject in plan and turns 18 degrees around its vertical axis.
+Take evaluated poses from the project or [sample a new path](rail.md). Use the [track schema](../../schemas/camera-track.schema.json) and keep the exact frame rate with the shot. Use a separate track per cut when replaying it. Confirm that positions, aspect, lens and time match the source.
 
-```sh
-python3 "$R/scripts/director.py" --eye 0 -5 1.6 --target 0 0 1 --frames 120 --degrees 18 > shot.json
-python3 "$R/scripts/projection.py" shot.json > framing.json
-```
+For an orbit around a fixed point, [director.py](../../scripts/director.py) interpolates a constant-radius turn with easing. Set `--eye` and `--target` in metres, `--degrees` to the signed turn, `--frames` to the inclusive frame count, and `--size`, `--sensor` and `--lens-mm` to the intended camera. This generator numbers poses from 1. Map these to the project timeline before replay. Use the original poses for a fixed camera or a different move.
 
-The target stays centred. Add a named foreground point and a background point to the JSON `anchors` to measure their [relative travel](motion.md). Check collisions on the actual set. For a custom path, generate `shot.json` with `rail.py` instead. Keep each shot separate across cuts.
+[Measure framing](motion.md#measure-framing-without-rendering) at the important instants. Check collisions in the actual scene. The adapters below take the project track as `track`.
 
 ## Blender
 
-Run inside a new Blender scene with the skill’s `scripts` folder on `sys.path`. The adapter creates a new camera and keys its position, orientation and lens. Sparse keys use the same interpolation as `rail.py`.
+In a working copy, make the skill’s `scripts` directory importable. Use the existing frame rate and match the horizontal gate and output size. `blender_camera` creates a new unparented camera and keys its position, orientation and lens. It samples sparse keys like `rail.py`. Keep any approved camera intact.
 
 ```python
-import bpy, director, json
-from pathlib import Path
-track = json.loads(Path("shot.json").read_text())
-scene = bpy.context.scene
-scene.render.resolution_x, scene.render.resolution_y = track["size"]
-scene.render.fps, scene.render.fps_base = 24, 1.0
-scene.frame_start, scene.frame_end = track["frames"][0]["frame"], track["frames"][-1]["frame"]
-scene.camera = director.blender_camera(scene, track)
-scene.frame_set(scene.frame_start)
+import director
+
+shot_camera = director.blender_camera(scene, track)
 ```
+
+Inspect the new camera at the intended frames before making it active. Verify cuts and subframe motion separately.
 
 ## Three.js
 
-Copy [director.mjs](../../scripts/three/director.mjs) and the dense track into your project. Use a fresh unparented perspective camera with square pixels, unit zoom and the same aspect. The adapter converts Blender coordinates `(x, y, z)` to Three.js `(x, z, -y)`. Apply the same conversion to landmarks. Update camera aspect on resize.
+Import [director.mjs](../../scripts/three/director.mjs) for a dense track. Use an unparented perspective camera with square pixels, unit zoom and the intended aspect. It converts Z-up metres `(x, y, z)` to `(x, z, -y)`. Apply the same conversion to landmarks. Pass the actual frame rate, including any fractional part.
 
 ```js
 import { director } from './director.mjs';
-const track = await fetch('./shot.json').then(r => r.json());
-const seek = director(THREE, camera, track, 24);
-seek((61 - track.frames[0].frame) / 24);
+const seek = director(THREE, camera, track, fps);
+seek((projectFrame - track.frames[0].frame) / fps);
 renderer.render(scene, camera);
 ```
 
-Pass elapsed seconds from a single clock into `seek` before each draw. Use the same time for animation and sound. Freeze camera controls while directing. Seek clamps at either end. At 24 fps, frames 1, 61 and 120 sample times 0, 2.5 and 119/24 seconds. Lock only two or three [review views](../review/blind-review.md), including any diagnostics. Check subframes separately if shutter blur matters. The two adapters match at sample times and can interpolate rotation slightly differently between them.
+During playback, pass seconds since the start of this shot into `seek`. Suspend conflicting controls during directed playback. Match animation and audio to the same clock. Seeking clamps to the first and last poses. Rotation interpolation can differ from Blender between samples.
 
 ## Godot 4
 
-For a fixed view, load the same track with `JSON.parse_string`. Copy [kit.gd](../../scripts/godot/kit.gd) into the project. Use a Node3D already in the tree and match the viewport aspect to the track. The helper creates a current Camera3D at one exact frame and returns null on error.
-
-```gdscript
-var track = JSON.parse_string(FileAccess.get_file_as_string("res://shot.json"))
-var camera = preload("res://kit.gd").camera_from_track(self, track, 1)
-```
+Load the track with `JSON.parse_string`. Put [kit.gd](../../scripts/godot/kit.gd) at the project's chosen resource path. Given a Node3D already in the tree, call `kit.camera_from_track(parent, track, frame)` with an exact frame number. It creates a current Camera3D and returns null on error. Match the viewport aspect.
 
 ## Unreal Engine 5
 
-In [Editor Python](../unreal/guide.md), load the track as a dictionary and use `shot = ue_stage.Shot.from_track(track, 1)`. The adapter converts the coordinates to Unreal axes in metres. Pass the shot to the rig for placement in centimetres.
+In [Editor Python](../unreal/guide.md), load the track as a dictionary and use `shot = ue_stage.Shot.from_track(track, frame)` for an existing frame. The adapter converts the coordinates to Unreal axes in metres. Pass the shot to the rig for placement in centimetres.
 
-Godot and Unreal sample one exact key and support the default Z-up horizon. For a shot shared by all four engines, use one dense sequence without cuts or roll. Run `python3 "$R/scripts/projection.py" shot.json --portable` and check the same named landmark at an authored frame before comparing renders.
+Godot and Unreal sample exact keys with the default Z-up horizon. To transfer poses between all four engines, check a dense track without cuts or roll using `python3 "$R/scripts/projection.py" "$TRACK" --portable` with `TRACK` set to its path. Verify landmarks at the same times. Keep a shot with unsupported features in its original rig.

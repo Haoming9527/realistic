@@ -1,6 +1,6 @@
 # Will a fine mark survive the shot?
 
-Measure a short groove, painted stripe or seam on its supporting surface. Use the delivery raster and the [camera track format](../camera/motion.md). Mark the endpoints of the centerline in world metres. Save this example as `stroke.json`.
+Use the shot’s delivery raster and [camera track](../camera/motion.md#measure-framing-without-rendering). Mark the endpoints of a short groove, painted stripe or seam in world metres. The following example shows three samples within one exposure at a grazing angle.
 
 ```json
 {
@@ -14,13 +14,13 @@ Measure a short groove, painted stripe or seam on its supporting surface. Use th
 }
 ```
 
-Run [detail.py](../../scripts/detail.py) from the project folder containing `stroke.json`.
+Set `TRACK` to the track path. Run [detail.py](../../scripts/detail.py) with the measured width, surface normal and camera settings. The values below illustrate a 4 mm groove.
 
 ```sh
-python3 "$R/scripts/detail.py" stroke.json --width-mm 4 --normal 0 0 1 --focus-m 2.5 --f-stop 4
+python3 "$R/scripts/detail.py" "$TRACK" --width-mm 4 --normal 0 0 1 --focus-m 2.5 --f-stop 4
 ```
 
-The 4 mm score projects to **0.40 px** across at this grazing angle. Its center moves **1.98 px** across the line during exposure. Defocus adds a blur circle about **1.98 px** in diameter. Each blur is about five times the apparent width. Try focusing on the surface and shortening the exposure separately. If the view is editable, check a steeper angle. Preserve the physical width when it matters.
+Here the groove spans **0.40 px**. Motion across the groove and the defocus diameter each reach **1.98 px**, about five times its width. If the shot allows changes, test focus and exposure time separately. For a locked camera check whether surrounding relief reveals the mark at its real width.
 
 ## Measure the cause
 

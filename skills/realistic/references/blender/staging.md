@@ -1,6 +1,6 @@
 # Put a reflection or a shadow in the shot
 
-Before detailing a railing, check where its shadow lands. [Load the helper in Blender](#blender-setup) and try three world points.
+[Load the helper in Blender](#blender-setup) and trace the shadow or reflection your shot needs. Use world points from your geometry, the actual receiving plane and your light's object name. The first example predicts where three points on a railing cast shadows.
 
 ```python
 floor = ((0, 0, 0), (0, 0, 1))
@@ -41,7 +41,7 @@ A plane pairs a **world point and world normal** facing the camera. For scaled m
 
 ## Land a wheel's shadow on the floor
 
-Given a fixed Sun and a wheel of radius 0.35, solve for the hub above a floor contact.
+To place a shadow at a chosen image point, trace back toward the light until the ray reaches the caster's height. This example uses a fixed Sun and a wheel whose hub sits 0.35 units above the floor.
 
 ```python
 floor = ((0, 0, 0), (0, 0, 1))
@@ -60,11 +60,11 @@ path = stage.sunlight(scene, graph, uv, floor, through=hub_center)
 sun.rotation_euler = path.direction.to_track_quat("Z", "Y").to_euler(sun.rotation_mode)
 ```
 
-Use the real center if the hub origin is offset. Test a shutter at X = 3 by comparing `path.at(((3, 0, 0), (1, 0, 0))).z` with its bottom edge.
+Use the real center if the hub origin is offset. Check intervening geometry along the ray. For example, if a shutter lies at X = 3, compare `path.at(((3, 0, 0), (1, 0, 0))).z` with its bottom edge.
 
 ## Frame a doorway in a mirror
 
-Look along +Y from Y = −5 at a mirror on Y = 0. Find a curtain opening and a doorway behind the camera.
+Trace from the chosen image point to the reflector, then check where the reflected ray crosses each relevant plane. In this example the camera looks along +Y from Y = −5 at a mirror on Y = 0. The reflected ray must pass through a curtain opening to reach a doorway behind the camera.
 
 ```python
 mirror = ((0, 0, 0), (0, -1, 0))
@@ -73,7 +73,7 @@ gap = path.at(((0, -2, 0), (0, 1, 0)))
 door = path.at(((0, -7, 0), (0, 1, 0)))
 ```
 
-Check that `path.hit` falls on glass. Align the opening with `gap` and the detail with `door`. Repeat for both edges.
+Check that `path.hit` falls on the reflective surface. Compare `gap` and `door` with the actual openings. Repeat for both edges and move only what the brief leaves free.
 
 ## Test a moving camera
 
