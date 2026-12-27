@@ -244,4 +244,4 @@ GitHub Pages deploys this directory automatically. For a different domain, updat
 
 ---
 
-[Skill instructions](skills/realistic/SKILL.md) · [Photographs](skills/realistic/references/workflow/photograph.md) · [Films](skills/realistic/references/workflow/film.md) · [Blind review](skills/realistic/references/review/blind-review.md) · [Tool guide](skills/realistic/references/tools.md)
+[Skill instructions](skills/realistic/SKILL.md) · [Photographs](skills/realistic/references/workflow/photograph.md) · [Films](skills/realistic/references/workflow/film.md) · [Blind review](skills/realistic/references/review/blind-review.md) · [Tool guide](skills/realistic/references/tools.md) · [MIT License](LICENSE)

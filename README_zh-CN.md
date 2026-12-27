@@ -227,4 +227,4 @@ python3 -m unittest discover -s tests -p test_skill.py -v
 
 ---
 
-[技能说明](skills/realistic/SKILL.md) · [静帧](skills/realistic/references/workflow/photograph.md) · [短片](skills/realistic/references/workflow/film.md) · [盲评](skills/realistic/references/review/blind-review.md) · [工具索引](skills/realistic/references/tools.md)
+[技能说明](skills/realistic/SKILL.md) · [静帧](skills/realistic/references/workflow/photograph.md) · [短片](skills/realistic/references/workflow/film.md) · [盲评](skills/realistic/references/review/blind-review.md) · [工具索引](skills/realistic/references/tools.md) · [MIT 许可证](LICENSE)

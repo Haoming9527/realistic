@@ -1,8 +1,8 @@
 {
   "name": "realistic",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Install the Realistic 3D agent skill with the Skills CLI.",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "homepage": "https://haoming9527.github.io/realistic/",
   "repository": {
     "type": "git",

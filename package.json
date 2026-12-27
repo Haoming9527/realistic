@@ -2,6 +2,7 @@
   "name": "realistic-copy",
   "version": "0.0.0",
   "private": true,
+  "license": "MIT",
   "bin": {
     "realistic-copy": "tools/install.mjs"
   },
@@ -11,6 +12,7 @@
   "files": [
     "tools/install.mjs",
     "skills/realistic/SKILL.md",
+    "skills/realistic/LICENSE",
     "skills/realistic/agents/openai.yaml",
     "skills/realistic/references/**/*.{md,tsv}",
     "skills/realistic/scripts/**/*.{py,cpp,mjs,d.mts,gd}",

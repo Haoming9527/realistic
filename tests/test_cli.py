@@ -85,7 +85,7 @@ class InstallCLI(unittest.TestCase):
         }
         self.assertEqual(
             {f["path"] for f in package["files"]},
-            {"package.json", "README.md", "tools/install.mjs"}
+            {"package.json", "README.md", "tools/install.mjs", "LICENSE"}
             | {f"skills/realistic/{p.as_posix()}" for p in files},
         )
         tarball = (self.root / package["filename"]).as_uri()
@@ -120,7 +120,10 @@ class InstallCLI(unittest.TestCase):
         self.assertNotEqual(checkout["name"], package["name"])
         self.assertNotIn(package["name"], checkout["bin"])
         self.assertEqual({f["path"] for f in package["files"]},
-                         {"package.json", "README.md", "cli.mjs"})
+                         {"package.json", "README.md", "cli.mjs", "LICENSE"})
+        for directory in (SOURCE, SHORTCUT):
+            self.assertEqual((directory / "LICENSE").read_bytes(), (ROOT / "LICENSE").read_bytes())
+        self.assertEqual(json.loads((SHORTCUT / "package.json").read_text())["license"], "MIT")
         fixture = self.root / "skills"
         fixture.mkdir()
         (fixture / "package.json").write_text(json.dumps({

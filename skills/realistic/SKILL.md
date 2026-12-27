@@ -1,5 +1,6 @@
 ---
 name: realistic
+license: MIT
 description: "Build, repair or review photorealistic 3D stills, films and interactive worlds in Blender, Three.js, Godot 4, Unreal Engine 5 or the project's renderer. Use for scene reconstruction, materials, texture mapping, lighting, skeletal animation, camera motion and blind review of photorealism. Excludes ordinary photo edits, flat artwork and UI."
 ---
 
