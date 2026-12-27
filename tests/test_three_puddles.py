@@ -8,6 +8,11 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+if __package__:
+    from .three_runtime import FIXTURES, stage_three
+else:
+    from three_runtime import FIXTURES, stage_three
+
 
 @unittest.skipUnless(
     os.getenv("REALISTIC_BROWSER_TEST"), "Set REALISTIC_BROWSER_TEST for Chromium"
@@ -18,9 +23,9 @@ class Puddles(unittest.TestCase):
         helpers = root / "skills/realistic/scripts/three"
         with TemporaryDirectory() as folder:
             site = Path(folder) / "site"
-            shutil.copytree(root / "tests/vendor/three", site / "lib")
+            stage_three(site / "lib")
             shutil.copyfile(helpers / "puddles.mjs", site / "puddles.mjs")
-            shutil.copyfile(Path(__file__).with_suffix(".html"), site / "index.html")
+            shutil.copyfile(FIXTURES / "puddles.html", site / "index.html")
             run = subprocess.run(
                 [
                     sys.executable,

@@ -1,14 +1,17 @@
 """Check supplied texture bindings against the offline Three.js build."""
 
-import shutil
 import subprocess
 import unittest
-from pathlib import Path
+
+if __package__:
+    from .three_runtime import FIXTURES, requires_three
+else:
+    from three_runtime import FIXTURES, requires_three
 
 
-@unittest.skipUnless(shutil.which("node"), "Node.js is required for Three.js checks")
+@requires_three
 class ThreePBRMaps(unittest.TestCase):
     def test_materials(self):
         subprocess.run(
-            ["node", str(Path(__file__).with_suffix(".mjs"))], check=True, timeout=15
+            ["node", FIXTURES / "pbr_maps.mjs"], check=True, timeout=15
         )

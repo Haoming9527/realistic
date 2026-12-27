@@ -2,7 +2,7 @@
 
 The studio shows a glazed jug, unglazed clay and brushes in warm light from a divided window. The pier shows a bollard, rope and fishing boat beside wet concrete in overcast light. Each scene has a wide and a close view.
 
-Run from the checkout with Chrome or a Playwright Chromium installation. The runner stages the bundled Three.js library locally and keeps renders outside the tracked source.
+Run `npm ci --ignore-scripts` once in the repository root with Node.js 18 or newer. The runner stages the pinned Three.js modules and addons locally for Chrome or Playwright Chromium and keeps renders outside the tracked source.
 
 ```sh
 uv run --with playwright --with pillow tests/visual/three/run.py --gpu require --out .work/quality/three

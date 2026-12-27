@@ -4,6 +4,12 @@ import json
 import struct
 import unittest
 from pathlib import Path
+from tempfile import TemporaryDirectory
+
+if __package__:
+    from .three_runtime import requires_three, stage_three
+else:
+    from three_runtime import requires_three, stage_three
 
 ROOT = Path(__file__).resolve().parents[1]
 WEB = ROOT / "web"
@@ -32,9 +38,8 @@ class DistributionNotices(unittest.TestCase):
             asset = json.loads(source.read(length))["asset"]
         self.assertIn("©swisstopo", asset["copyright"])
 
-    def test_vendored_code(self):
-        vendor = ROOT / "tests/vendor/three"
-        notice = (vendor / "LICENSE").read_text(encoding="utf-8")
+    def test_dependency_licenses(self):
+        notice = (ROOT / "NOTICES.md").read_text(encoding="utf-8")
         self.assertIn("three.js authors", notice.lower())
         self.assertIn("Permission is hereby granted", notice)
         dependencies = json.loads((ROOT / "package-lock.json").read_text(encoding="utf-8"))
@@ -42,3 +47,16 @@ class DistributionNotices(unittest.TestCase):
             with self.subTest(package=name):
                 self.assertIn(package.get("license"), {"MIT", "Apache-2.0", "BSD-3-Clause"},
                               "Review new terms and required notices before changing the allowed licenses.")
+
+    @requires_three
+    def test_three_browser_distribution(self):
+        with TemporaryDirectory() as folder:
+            lib = Path(folder) / "site/lib"
+            stage_three(lib)
+            self.assertEqual(
+                {file.name for file in lib.iterdir()},
+                {"LICENSE", "three.module.js", "three.core.js", "Reflector.js", "RoundedBoxGeometry.js"},
+            )
+            upstream = (ROOT / "node_modules/three/LICENSE").read_text(encoding="utf-8")
+            self.assertEqual((lib / "LICENSE").read_text(encoding="utf-8"), upstream)
+            self.assertIn(upstream.strip(), (ROOT / "NOTICES.md").read_text(encoding="utf-8"))

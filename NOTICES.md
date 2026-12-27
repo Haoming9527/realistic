@@ -8,10 +8,36 @@ The [MIT license](LICENSE) covers the original Realistic software and documentat
 | npm installer | [Installer license](tools/npm/LICENSE). The installer invokes the separate Skills CLI. |
 | Static website | Deploy the entire web directory with its [credits and license](web/credits.txt), both [font licenses](web/fonts/) and the Octicons notice in the HTML. |
 | Terrain and derived imagery | Terrain and aerial imagery ©swisstopo. Keep this source credit with publications and downstream distributions. See the [survey terms](https://www.swisstopo.admin.ch/en/terms-of-use-free-geodata-and-geoservices) and [reconstruction sources](showcase/mountains/#source-and-reconstruction), including the CC0 cliff texture. |
-| Offline Three.js tests | The vendored Three.js r180 modules and addons ship with the [upstream MIT notice](tests/vendor/three/LICENSE). Retain the source comments. |
+| Offline Three.js tests | Tests use the Three.js r180 development dependency. Keep the [upstream MIT notice](#threejs) and source comments with copies of the runtime or addons. |
 | Benchmark images and records | See [run records](benchmarks/) for the rendered comparisons and their references, and [Night Shift credits](web/credits.txt) for Unreal Engine. Linked photos remain subject to their owners' terms. |
 
 Development dependencies are listed in [package-lock.json](package-lock.json). Check their own license and notice files before redistributing a build that incorporates them. Engine executables, external services and assets acquired separately have their own terms. No endorsement by their creators is implied.
+
+## Three.js
+
+```text
+The MIT License
+
+Copyright © 2010-2025 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+```
 
 ## Inspiration and acknowledgements
 

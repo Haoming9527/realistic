@@ -1,4 +1,4 @@
-"""Exercise the installed ES module against the offline Three.js build shipped with this repo."""
+"""Exercise a standalone installation against the checkout's pinned Three.js dependency."""
 
 import shutil
 import subprocess
@@ -6,14 +6,19 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+if __package__:
+    from .three_runtime import FIXTURES, requires_three
+else:
+    from three_runtime import FIXTURES, requires_three
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
-@unittest.skipUnless(shutil.which("node"), "Node.js is required for Three.js checks")
+@requires_three
 class ThreeComponents(unittest.TestCase):
     def test_walk(self):
         subprocess.run(
-            ["node", str(ROOT / "tests/test_walk.mjs")], check=True, timeout=15
+            ["node", FIXTURES / "walk.mjs"], check=True, timeout=15
         )
 
     def test_standalone_install(self):
@@ -24,7 +29,7 @@ class ThreeComponents(unittest.TestCase):
                     ROOT / "skills/realistic/scripts/three" / name, kit.with_name(name)
                 )
             result = subprocess.run(
-                ["node", str(ROOT / "tests/test_three_components.mjs"), kit.as_uri()],
+                ["node", FIXTURES / "components.mjs", kit.as_uri()],
                 check=False,
                 capture_output=True,
                 text=True,

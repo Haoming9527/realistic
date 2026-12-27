@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import * as T from './vendor/three/three.module.js';
-const { lightScene, surface, contactShade } = await import(process.argv[2] ?? '../skills/realistic/scripts/three/kit.mjs');
+import * as T from 'three';
+const { lightScene, surface, contactShade } = await import(process.argv[2] ?? '../../../skills/realistic/scripts/three/kit.mjs');
 const scene = new T.Scene();
 const renderer = {
   shadowMap: { enabled: false, type: T.BasicShadowMap },
@@ -194,7 +194,7 @@ for (const sign of [-1, 1]) {
 
 // One area element and one receiver texel at their centres give an exact point-pair check.
 const { bakeBounce } = await import(
-  process.argv[2] ? new URL('./bounce.mjs', process.argv[2]) : '../skills/realistic/scripts/three/bounce.mjs'
+  process.argv[2] ? new URL('./bounce.mjs', process.argv[2]) : '../../../skills/realistic/scripts/three/bounce.mjs'
 );
 const plane = () => new T.Mesh(new T.PlaneGeometry(1, 1, 2, 4), new T.MeshStandardMaterial());
 const donor = plane(),
@@ -256,7 +256,7 @@ donor.material.dispose();
 
 // Every subject must fit independently, including child geometry at the edge of a closer view.
 const { frameSubjects } = await import(
-  process.argv[2] ? new URL('./framing.mjs', process.argv[2]) : '../skills/realistic/scripts/three/framing.mjs'
+  process.argv[2] ? new URL('./framing.mjs', process.argv[2]) : '../../../skills/realistic/scripts/three/framing.mjs'
 );
 const camera = new T.PerspectiveCamera(90, 2, 1, 20);
 const frame = { width: 800, height: 400, margin: 20 };

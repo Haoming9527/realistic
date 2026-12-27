@@ -8,14 +8,19 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+if __package__:
+    from .three_runtime import FIXTURES, requires_three, stage_three
+else:
+    from three_runtime import FIXTURES, requires_three, stage_three
+
 ROOT = Path(__file__).resolve().parents[1]
 HELPERS = ROOT / "skills/realistic/scripts/three"
 
 
 class Hybrid(unittest.TestCase):
-    @unittest.skipUnless(shutil.which("node"), "Node.js required")
+    @requires_three
     def test_indirect_light(self):
-        subprocess.run(["node", ROOT / "tests/test_hybrid.mjs"], check=True, timeout=20)
+        subprocess.run(["node", FIXTURES / "hybrid.mjs"], check=True, timeout=20)
 
     @unittest.skipUnless(os.getenv("REALISTIC_BROWSER_TEST"), "Opt in to Chromium")
     def test_webgl(self):
@@ -24,9 +29,9 @@ class Hybrid(unittest.TestCase):
         with TemporaryDirectory() as folder:
             site = Path(folder) / "site"
             views = Path(folder) / "views"
-            shutil.copytree(ROOT / "tests/vendor/three", site / "lib")
+            stage_three(site / "lib")
             shutil.copyfile(HELPERS / "hybrid.mjs", site / "hybrid.mjs")
-            shutil.copyfile(Path(__file__).with_suffix(".html"), site / "index.html")
+            shutil.copyfile(FIXTURES / "hybrid.html", site / "index.html")
             subprocess.run(
                 [
                     sys.executable, HELPERS / "browser_check.py", site, views,

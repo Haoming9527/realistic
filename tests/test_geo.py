@@ -9,6 +9,10 @@ import sys
 import tempfile
 import unittest
 
+if __package__:
+    from .three_runtime import requires_three
+else:
+    from three_runtime import requires_three
 
 ROOT = Path(__file__).resolve().parents[1]
 GEO = ROOT / "skills/realistic/scripts/geo"
@@ -104,10 +108,10 @@ class Survey(unittest.TestCase):
         self.assertEqual(result.returncode, 2)
         self.assertIn(b"holes", result.stderr)
 
-    @unittest.skipUnless(shutil.which("node"), "Node is required")
+    @requires_three
     def test_three(self):
         script = """
-import * as T from './tests/vendor/three/three.module.js';
+import * as T from 'three';
 import {loadSite, checkControl} from './skills/realistic/scripts/geo/load_site.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

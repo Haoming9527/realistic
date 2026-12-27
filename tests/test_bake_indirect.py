@@ -8,6 +8,11 @@ import subprocess
 from tempfile import TemporaryDirectory
 import unittest
 
+if __package__:
+    from .three_runtime import requires_three
+else:
+    from three_runtime import requires_three
+
 ROOT = Path(__file__).resolve().parents[1]
 SKILL = ROOT / "skills/realistic"
 BLENDER = os.getenv("BLENDER_BIN") or shutil.which("blender")
@@ -106,7 +111,7 @@ for path, kwargs in [(p, {}), (folder / 'out.exr', {'uv': 'missing'}),
 assert p.read_bytes() == b"keep" and state() == original
 """)
 
-    @unittest.skipUnless(shutil.which("node"), "Node.js required for the second renderer")
+    @requires_three
     def test_linear_energy_matches_three(self):
         """Compare a sunlit diffuse wall and its floor in matching metre-scale sets."""
         self.run_blender("""
@@ -130,7 +135,7 @@ sun.data.angle = 0
 """)
         cycles = json.loads((self.path / "mean.json").read_text())
         js = """
-import * as T from './tests/vendor/three/three.module.js';
+import * as T from 'three';
 import {bakeHybrid} from './skills/realistic/scripts/three/hybrid.mjs';
 const sun = new T.DirectionalLight(0xffffff, 1);
 sun.position.set(0, 1, 1);

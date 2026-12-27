@@ -11,6 +11,11 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import Mock, patch
 
+if __package__:
+    from . import three_runtime
+else:
+    import three_runtime
+
 SCRIPT = (
     Path(__file__).resolve().parents[1]
     / "skills/realistic/scripts/three/browser_check.py"
@@ -48,6 +53,13 @@ class BrowserCheck(unittest.TestCase):
         self.site.mkdir()
         self.entry = self.site / "index.html"
         self.entry.write_text(PAGE)
+
+    def test_missing_three_dependency(self):
+        library = self.site / "lib"
+        with patch.object(three_runtime, "THREE", self.root / "missing"):
+            with self.assertRaisesRegex(FileNotFoundError, "npm ci --ignore-scripts"):
+                three_runtime.stage_three(library)
+        self.assertFalse(library.exists())
 
     def test_isolated_origin(self):
         (self.root / "private").write_text("private")
@@ -280,7 +292,7 @@ class BrowserCheck(unittest.TestCase):
         from PIL import Image, ImageStat
 
         root = Path(__file__).resolve().parents[1]
-        shutil.copytree(root / "tests/vendor/three", self.site / "lib")
+        three_runtime.stage_three(self.site / "lib")
         shutil.copyfile(root / "tests/visual/three/bounce.html", self.entry)
         shutil.copyfile(SCRIPT.parent / "bounce.mjs", self.site / "bounce.mjs")
         self.run_cli(

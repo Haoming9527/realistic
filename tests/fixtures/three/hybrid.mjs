@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import * as T from './vendor/three/three.module.js';
-import { bakeHybrid, probeMaterial } from '../skills/realistic/scripts/three/hybrid.mjs';
+import * as T from 'three';
+import { bakeHybrid, probeMaterial } from '../../../skills/realistic/scripts/three/hybrid.mjs';
 
 function plane(position, rx = 0) {
   const mesh = new T.Mesh(new T.PlaneGeometry(4, 4), new T.MeshStandardMaterial());

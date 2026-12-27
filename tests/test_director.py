@@ -16,6 +16,11 @@ import projection
 
 sys.path.pop(0)
 
+if __package__:
+    from .three_runtime import requires_three
+else:
+    from three_runtime import requires_three
+
 
 class Director(unittest.TestCase):
     def setUp(self):
@@ -43,13 +48,10 @@ class Director(unittest.TestCase):
             expected = self.points[i]["points"]["near"]["xy_px"]
             self.assertLess(math.dist(actual, expected), 0.001)
 
-    @unittest.skipUnless(
-        shutil.which("node") and (ROOT / "tests/vendor/three/three.module.js").is_file(),
-        "Node and the site Three.js module required",
-    )
+    @requires_three
     def test_three(self):
         source = """
-import * as T from './tests/vendor/three/three.module.js';
+import * as T from 'three';
 import {director} from './skills/realistic/scripts/three/director.mjs';
 import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';

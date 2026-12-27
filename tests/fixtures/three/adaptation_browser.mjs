@@ -1,5 +1,18 @@
-// Optional offline integration test. Run from the checkout with playwright-core and Chromium installed.
+// Optional offline integration test. Install playwright-core and Chromium after npm ci --ignore-scripts.
 import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
+function threeBuild(name) {
+  const path = fileURLToPath(new URL(`../../../node_modules/three/build/${name}`, import.meta.url));
+  assert.ok(existsSync(path), `Missing ${path}. Run npm ci --ignore-scripts in the repository root.`);
+  return path;
+}
+const files = new Map([
+  ['/three.module.js', threeBuild('three.module.js')],
+  ['/three.core.js', threeBuild('three.core.js')],
+  ['/adaptation.mjs', fileURLToPath(new URL('../../../skills/realistic/scripts/camera/adaptation.mjs', import.meta.url))],
+]);
 const { chromium } = await import(process.argv[2] ?? 'playwright-core');
 const browser = await chromium.launch({
   chromiumSandbox: true,
@@ -12,11 +25,7 @@ try {
     const url = new URL(route.request().url());
     if (url.origin !== 'https://scene.invalid') return route.abort();
     if (url.pathname === '/') return route.fulfill({ body: '<html></html>', contentType: 'text/html' });
-    const path = {
-      '/three.module.js': 'tests/vendor/three/three.module.js',
-      '/three.core.js': 'tests/vendor/three/three.core.js',
-      '/adaptation.mjs': 'skills/realistic/scripts/camera/adaptation.mjs',
-    }[url.pathname];
+    const path = files.get(url.pathname);
     return path ? route.fulfill({ path, contentType: 'text/javascript' }) : route.abort();
   });
   await page.goto('https://scene.invalid/');

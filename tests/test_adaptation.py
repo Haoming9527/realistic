@@ -15,6 +15,11 @@ from camera.adaptation import Response, meter, readings
 
 sys.path.pop(0)
 
+if __package__:
+    from .three_runtime import FIXTURES, requires_three
+else:
+    from three_runtime import FIXTURES, requires_three
+
 
 def scene(walking):
     # Crossing a bright opening and returning to shade, or static dim broadcast.
@@ -77,11 +82,11 @@ class Adaptation(unittest.TestCase):
                 for got, wanted in zip(row, [ev, x, 1.6 + y]):
                     self.assertAlmostEqual(got, wanted, places=5)
 
-    @unittest.skipUnless(shutil.which("node"), "Requires Node")
+    @requires_three
     def test_three(self):
         self.verify(
             subprocess.run(
-                ["node", str(Path(__file__).with_suffix(".mjs"))],
+                ["node", FIXTURES / "adaptation.mjs"],
                 check=False,
                 text=True,
                 input=json.dumps([scene(True), scene(False)]),

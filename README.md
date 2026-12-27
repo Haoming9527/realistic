@@ -159,7 +159,7 @@ Use the [Three.js helpers](skills/realistic/references/three/three-kit.md#typesc
 To change a helper in a repository checkout, edit the [TypeScript source](src/), then rebuild and test with Node.js 18+.
 
 ```sh
-npm ci
+npm ci --ignore-scripts
 npm run build
 npm test
 ```
@@ -216,7 +216,7 @@ Open `window.blend` or try the [optional 594 × 396 framing preview](skills/real
 
 - A coding agent that supports skills. Blind review requires independent sub-agents with image input. Visual judgments can vary.
 - Blender 4+ with Cycles and AgX for the included set. The [interactive workflow](skills/realistic/references/workflow/interactive.md) also works with an existing browser renderer.
-- The optional Three.js helpers use the project’s Three.js installation. Browser checks require Chromium, Playwright and Pillow. The offline JavaScript tests use Node.js 18+ and the bundled Three.js library.
+- The optional Three.js helpers use the project’s Three.js installation. Browser checks require Chromium, Playwright and Pillow. The offline JavaScript tests use Node.js 18+ and the Three.js version pinned in the repository.
 - Python 3.9+ for the standalone helpers. Image and media checks use FFmpeg and ffprobe. The install command installs the skill only.
 
 Use the engine and graphics backend supported by your machine. The [setup guide](skills/realistic/SKILL.md#keep-each-project-together) covers POSIX shells and PowerShell. The [portability tests](https://github.com/Haoming9527/realistic/actions/workflows/portability.yml) check the package and standalone helpers on Windows, macOS and Linux.
@@ -234,7 +234,7 @@ python3 -m unittest discover -s tests -p test_skill.py -v
 
 These checks verify specific behavior. Only the independent review judges the finished picture. Results depend on the agent, scene, assets and time available.
 
-Run the offline tests from the repository root with `python3 -m unittest discover -s tests`. Check the summary for skipped tests if Blender or FFmpeg is missing.
+From the repository root, install test dependencies once with `npm ci --ignore-scripts`. Then run the offline tests with `python3 -m unittest discover -s tests`. Check the summary for skipped tests if Blender or FFmpeg is missing.
 
 </details>
 

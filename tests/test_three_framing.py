@@ -1,14 +1,17 @@
 """Run joint visibility checks using the project's offline Three.js build."""
 
-import shutil
 import subprocess
 import unittest
-from pathlib import Path
+
+if __package__:
+    from .three_runtime import FIXTURES, requires_three
+else:
+    from three_runtime import FIXTURES, requires_three
 
 
-@unittest.skipUnless(shutil.which("node"), "Node.js is required for Three.js checks")
+@requires_three
 class JointVisibility(unittest.TestCase):
     def test_camera_rays(self):
         subprocess.run(
-            ["node", str(Path(__file__).with_suffix(".mjs"))], check=True, timeout=15
+            ["node", FIXTURES / "framing.mjs"], check=True, timeout=15
         )

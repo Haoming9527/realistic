@@ -9,6 +9,11 @@ import tempfile
 import unittest
 from pathlib import Path
 
+if __package__:
+    from .three_runtime import FIXTURES, requires_three
+else:
+    from three_runtime import FIXTURES, requires_three
+
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = ROOT / "skills/realistic/scripts"
 GODOT = os.getenv("GODOT") or shutil.which("godot4") or shutil.which("godot")
@@ -122,36 +127,9 @@ Path(os.environ["BOUNDS_OUTPUT"]).write_text(json.dumps([before, blender_bounds(
             ]
         )
 
-    @unittest.skipUnless(shutil.which("node"), "Node needed")
+    @requires_three
     def test_three(self):
-        script = self.folder / "measure.mjs"
-        script.write_text(
-            """
-import { writeFileSync } from 'node:fs';
-const T = await import(process.argv[2]);
-const { sceneBounds } = await import(process.argv[3]);
-const parent = new T.Group();
-parent.position.set(2,0,-3.5);
-const load = new T.Mesh(new T.BoxGeometry(3,1,2));
-load.rotation.y = Math.PI/2;
-const base = new T.Mesh(new T.BoxGeometry(6,0.5,8));
-parent.add(load,base);
-load.position.y = 0.5;
-base.position.y = -0.25;
-const before = sceneBounds(T,{load,base});
-load.position.y += 0.02;
-writeFileSync(process.env.BOUNDS_OUTPUT,JSON.stringify([before,sceneBounds(T,{load,base})]));
-""",
-            encoding="utf-8",
-        )
-        self.verify(
-            [
-                "node",
-                script,
-                (ROOT / "tests/vendor/three/three.module.js").as_uri(),
-                (SCRIPTS / "three/scene-bounds.mjs").as_uri(),
-            ]
-        )
+        self.verify(["node", FIXTURES / "measure_bounds.mjs"])
 
     @unittest.skipUnless(GODOT, "Godot 4 needed")
     def test_godot(self):

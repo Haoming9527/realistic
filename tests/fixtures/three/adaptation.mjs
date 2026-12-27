@@ -1,12 +1,12 @@
-import * as T from './vendor/three/three.module.js';
-import { director } from '../skills/realistic/scripts/three/director.mjs';
+import * as T from 'three';
+import { director } from '../../../skills/realistic/scripts/three/director.mjs';
 import {
   Response,
   meter,
   withCamera,
   readMeter,
   lensFalloff,
-} from '../skills/realistic/scripts/camera/adaptation.mjs';
+} from '../../../skills/realistic/scripts/camera/adaptation.mjs';
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 

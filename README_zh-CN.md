@@ -148,7 +148,7 @@ Realistic 将你的描述转化为可编辑的 3D 场景。智能体可以根据
 
 - **编程智能体**需支持技能。独立盲评还要求它能启动可接收图片的独立子智能体。不同评审者的判断可能有差异。
 - **Blender 示例**需要 Blender 4 或更高版本，支持 Cycles 和 AgX。
-- **Three.js 辅助脚本**使用项目中已安装的 Three.js。浏览器检查需要 Chromium、Playwright 和 Pillow。离线 JavaScript 测试使用 Node.js 18 或更高版本及仓库自带的 Three.js。
+- **Three.js 辅助脚本**使用项目中已安装的 Three.js。浏览器检查需要 Chromium、Playwright 和 Pillow。离线 JavaScript 测试使用 Node.js 18 或更高版本及仓库锁定版本的 Three.js。
 - **独立脚本**需要 Python 3.9 或更高版本。图像和媒体检查会用到 FFmpeg 和 ffprobe。
 
 [配置指南](skills/realistic/SKILL.md#keep-each-project-together)涵盖 POSIX Shell 和 PowerShell。[跨平台测试](https://github.com/Haoming9527/realistic/actions/workflows/portability.yml)在 Windows、macOS 和 Linux 上检查安装包与独立脚本。
@@ -162,7 +162,7 @@ Realistic 将你的描述转化为可编辑的 3D 场景。智能体可以根据
 
 JavaScript 项目可直接使用 [Three.js 辅助模块](skills/realistic/references/three/three-kit.md#typescript)。TypeScript 项目将配套的 `.d.mts` 文件复制到对应的 `.mjs` 模块旁即可。两者都使用项目中已有的 Three.js，使用技能无需编译。
 
-如需修改模块，请在仓库中编辑 [TypeScript 源码](src/)，用 Node.js 18 或更高版本依次运行 `npm ci`、`npm run build` 和 `npm test`。
+如需修改模块，请在仓库中编辑 [TypeScript 源码](src/)，用 Node.js 18 或更高版本依次运行 `npm ci --ignore-scripts`、`npm run build` 和 `npm test`。
 
 在仓库根目录运行 `npm run validate -- camera-track shot.json` 即可检查相机轨迹。其余规范名称为 `scene-look`、`scene-bounds` 和 `geometry-checks`。[Python 工具](skills/realistic/references/scene/schemas.md)还会验证物体间的关系等需要场景数据才能判断的条件。
 
@@ -219,7 +219,7 @@ python3 -m unittest discover -s tests -p test_skill.py -v
 
 示例测试会检查镜头移动途中立柱是否挡住阴影，以及材质示例能否生成可编辑的节点和遮罩。成片的视觉效果仍需独立评审。
 
-运行 `python3 -m unittest discover -s tests` 可执行完整的离线测试。若未安装 Blender 或 FFmpeg，请查看测试摘要中跳过的项目。
+先在仓库根目录运行一次 `npm ci --ignore-scripts` 安装测试依赖，再运行 `python3 -m unittest discover -s tests` 执行完整的离线测试。若未安装 Blender 或 FFmpeg，请查看测试摘要中跳过的项目。
 
 ## 部署演示网站
 

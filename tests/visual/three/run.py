@@ -1,4 +1,7 @@
-"""Run from the checkout via uv run --with playwright --with pillow tests/visual/three/run.py."""
+"""Compare the studio and pier lighting fixtures in Chromium.
+
+Run npm ci --ignore-scripts in the checkout before the first browser check.
+"""
 
 import argparse
 import shutil
@@ -10,6 +13,10 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 SCRIPTS = ROOT / "skills/realistic/scripts"
+sys.path.insert(0, str(ROOT / "tests"))
+from three_runtime import stage_three
+
+sys.path.pop(0)
 
 
 def main():
@@ -36,9 +43,10 @@ def main():
 
     with tempfile.TemporaryDirectory() as folder:
         stage = Path(folder)
+        shutil.copytree(HERE / "scenes", stage / "scenes")
         for file in ("index.html", "scenes.mjs"):
             shutil.copy2(HERE / file, stage)
-        shutil.copytree(ROOT / "tests/vendor/three", stage / "lib")
+        stage_three(stage / "lib")
         shutil.copy2(SCRIPTS / "three/kit.mjs", stage)
         for scene in ("studio", "pier"):
             for variant in ("before", "after"):
