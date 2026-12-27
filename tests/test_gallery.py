@@ -212,17 +212,19 @@ class Gallery(unittest.TestCase):
     def check_navigation(self, browser):
         from playwright.sync_api import expect
 
-        for width, motion in [(320, "reduce"), (390, "no-preference"), (1440, "no-preference")]:
-            page = browser.new_page(viewport={"width": width, "height": 844}, reduced_motion=motion)
+        for width, motion in [(320, "reduce"), (390, "no-preference"), (901, "reduce"), (1440, "no-preference")]:
+            page = browser.new_page(
+                viewport={"width": width, "height": 844}, reduced_motion=motion, has_touch=width < 500,
+            )
             page.set_default_timeout(5000)
             page.route("**/*", serve)
             page.goto(URL + "#install")
             page.evaluate("document.fonts.ready")
             expect(page.locator("#tab-agent")).to_be_in_viewport()
             page.goto(URL + "#top")
-            scenes = page.locator("header").get_by_role("link", name="Scenes", exact=True)
-            expect(scenes).to_be_in_viewport()
-            self.assertEqual(scenes.get_attribute("href"), "#harbor")
+            install = page.locator("header").get_by_role("link", name="Install", exact=True)
+            expect(install).to_be_in_viewport()
+            self.assertEqual(install.get_attribute("href"), "#install")
             link = page.get_by_role("link", name="GitHub", exact=True)
             self.assertEqual(link.get_attribute("href"), "https://github.com/Haoming9527/realistic")
             self.assertTrue(link.locator("svg").is_visible())
@@ -231,9 +233,18 @@ class Gallery(unittest.TestCase):
                                  page.locator("header nav").bounding_box()["x"])
             navigation = page.locator("header, .rule")
             for role in ("link", "button"):
-                shortcuts = navigation.get_by_role(role, name=re.compile(r"^(Install|Benchmarks)$", re.IGNORECASE),
+                shortcuts = navigation.get_by_role(role, name=re.compile(r"^(Scenes|Benchmarks)$", re.IGNORECASE),
                                                    include_hidden=True)
                 self.assertEqual(shortcuts.count(), 0)
+            if width < 500:
+                install.tap()
+            else:
+                install.click()
+            expect(page).to_have_url(URL + "#install")
+            expect(page.locator("#tab-agent")).to_be_in_viewport()
+            expect(page.locator("#tab-agent")).to_have_attribute("aria-selected", "true")
+            expect(page.locator("#via-agent")).to_be_visible()
+            self.assertEqual(len({tab.bounding_box()["y"] for tab in page.get_by_role("tab").all()}), 1)
             page.close()
 
     def check_mountain_source(self, page, width, *, opening=False):
@@ -616,15 +627,13 @@ class Gallery(unittest.TestCase):
                 self.assertLessEqual(rect["y"] + rect["height"], height + 1)
             page.mouse.wheel(0, round(page.locator("#install").bounding_box()["y"]))
             expect(page.locator("#tab-agent")).to_be_in_viewport()
-            page.evaluate("""() => {
-              navigator.clipboard.writeText = async text => { window.lastCopy = text }
-            }""")
             tabs = page.get_by_role("tab")
             self.assertEqual(
-                tabs.all_text_contents(), ["Your agent", "Skills", "Codex", "Claude plugin"]
+                tabs.all_text_contents(), ["Your agent", "CLI", "Skills", "Codex", "Claude plugin"]
             )
-            self.assertEqual(page.locator('[role="tabpanel"]').count(), 4)
-            for method in ("agent", "skills", "codex", "claude"):
+            methods = ("agent", "cli", "skills", "codex", "claude")
+            self.assertEqual(page.locator('[role="tabpanel"]').count(), len(methods))
+            for method in methods:
                 tab = page.locator("#tab-" + method)
                 tab.click()
                 self.assertEqual(tab.get_attribute("aria-selected"), "true")
@@ -643,24 +652,33 @@ class Gallery(unittest.TestCase):
                         page.evaluate("window.lastCopy"), page.locator("#" + code).inner_text()
                     )
                 self.assertEqual(page.evaluate("document.body.scrollWidth"), width)
-            page.locator("#tab-agent").press("ArrowRight")
-            self.assertTrue(page.locator("#tab-skills:focus-visible").is_visible())
-            command = page.locator("#command")
-            copy = page.locator("#via-skills button")
-            copy.click()
-            page.wait_for_selector("#notice")
-            self.assertEqual(page.locator("#notice").inner_text(), "Install instructions copied")
-            self.assertEqual(command.inner_text(), install_command)
-            if width < 500:
+            page.locator("#tab-agent").focus()
+            for method in methods[1:]:
+                page.keyboard.press("ArrowRight")
+                self.assertTrue(page.locator(f"#tab-{method}:focus-visible").is_visible())
+                self.assertTrue(page.locator("#via-" + method).is_visible())
+            for method, selector, expected in (
+                ("cli", "#cli-command", install_command),
+                ("skills", "#command", "npx skills add Haoming9527/realistic"),
+            ):
+                page.locator("#tab-" + method).click()
+                command = page.locator(selector)
+                copy = page.locator(f"#via-{method} button")
+                self.assertEqual(command.inner_text(), expected)
+                copy.click()
+                self.assertEqual(page.evaluate("window.lastCopy"), expected)
+                expect(page.locator("#notice")).to_have_text("Install instructions copied")
+                if width >= 500:
+                    continue
                 page.evaluate("document.fonts.ready")
                 for phone in (320, 360, 375, 390, 393, 412, 430):
-                    with self.subTest(phone=phone):
+                    with self.subTest(method=method, phone=phone):
                         page.set_viewport_size({"width": phone, "height": height})
                         page.evaluate("window.lastCopy = null")
                         copy.click()
-                        self.assertEqual(page.evaluate("window.lastCopy"), install_command)
+                        self.assertEqual(page.evaluate("window.lastCopy"), expected)
                         boxes = [tab.bounding_box() for tab in tabs.all()]
-                        self.assertEqual(len(boxes), 4)
+                        self.assertEqual(len(boxes), len(methods))
                         self.assertEqual(len({b["y"] for b in boxes}), 1)
                         button = copy.bounding_box()
                         for box in [*boxes, button]:
