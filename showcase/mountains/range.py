@@ -32,6 +32,7 @@ import sky
 import spurs
 import stone
 import talus
+from lighting.shaders import connect, op
 
 out = Path(sys.argv[sys.argv.index("--") + 1]).resolve()
 out.mkdir(parents=True, exist_ok=True)
@@ -186,24 +187,6 @@ for label, origin, target, watts, size in (
         spread_deg=144,
         rgb=(1.0, 0.751, 0.573),
     )
-
-
-def connect(tree, kind, **values):
-    n = tree.nodes.new("ShaderNode" + kind)
-    for key, value in values.items():
-        socket = n.inputs[int(key) if key.isdigit() else key]
-        if isinstance(value, bpy.types.NodeSocket):
-            tree.links.new(value, socket)
-        else:
-            socket.default_value = value
-    return n
-
-
-def op(tree, operation, a, b):
-    n = connect(tree, "Math", **{"0": a, "1": b})
-    n.operation = operation
-    return n.outputs[0]
-
 
 # The disk follows the same ray as the daylight source. Optical depth and
 # a warm forward lobe represent dust along the line of sight.
