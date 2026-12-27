@@ -1,9 +1,10 @@
 """Meter-based UE5 shot planning. Only Rig needs Unreal Editor Python."""
 
 from dataclasses import dataclass
-from math import atan2, cos, degrees, dist, hypot, isclose, isfinite, radians, sin
+from math import atan2, cos, degrees, dist, hypot, isclose, isfinite, radians, sin, tan
 from pathlib import Path
 import struct
+from sys import float_info
 
 
 def _triple(values):
@@ -15,6 +16,16 @@ def _triple(values):
 
 def _cm(point):
     return tuple(v * 100 for v in _triple(point))
+
+
+def _snap_edge(pixel, extent):
+    """Remove projection roundoff at the two boundaries of a pixel axis."""
+    tolerance = 8 * float_info.epsilon * extent
+    if abs(pixel) <= tolerance:
+        return 0.0
+    if abs(pixel - extent) <= tolerance:
+        return float(extent)
+    return pixel
 
 
 def from_blender(point):
@@ -46,6 +57,13 @@ class Shot:
             raise ValueError("Camera eye and target must differ")
 
     @classmethod
+    def from_horizontal_fov(cls, eye, target, resolution, fov_deg, sensor_mm=36):
+        """Match the effective horizontal field of a perspective viewport."""
+        if not isfinite(fov_deg) or not 0 < fov_deg < 180:
+            raise ValueError("Horizontal field of view must be between 0 and 180 degrees")
+        return cls(eye, target, resolution, sensor_mm / (2 * tan(radians(fov_deg) / 2)), sensor_mm)
+
+    @classmethod
     def from_track(cls, track, frame):
         """Sample one exact, Z-up director.py pose. Never interpolate silently."""
         keys = [key for key in track["frames"] if key["frame"] == frame]
@@ -74,8 +92,27 @@ class Shot:
         up = z * cos(pitch) - horizontal * sin(pitch)
         w, h = self.resolution
         scale = w * self.focal_mm / (forward * self.sensor_mm)
-        u, v = w * 0.5 + scale * right, h * 0.5 - scale * up
+        u = _snap_edge(w * 0.5 + scale * right, w)
+        v = _snap_edge(h * 0.5 - scale * up, h)
         return {"depth_m": forward, "pixel": (u, v), "in_frame": 0 <= u < w and 0 <= v < h}
+
+    def framing(self, landmarks):
+        """Report the edge crossed by each requested point, separately from occlusion."""
+        if not landmarks:
+            raise ValueError("Choose the landmarks that must be readable")
+        w, h = self.resolution
+        checks = {}
+        for name, point in landmarks.items():
+            view = self.project(point)
+            if view["pixel"] is None:
+                outside = ["at_or_behind_eye"]
+            else:
+                x, y = view["pixel"]
+                outside = [edge for edge, crossed in (
+                    ("left", x < 0), ("right", x >= w), ("top", y < 0), ("bottom", y >= h)
+                ) if crossed]
+            checks[name] = dict(view, outside=outside)
+        return checks
 
     def patch(self, point, size=16):
         """Propose a square pixel region for validate_scene.py without clipping it."""
@@ -143,6 +180,7 @@ class Rig:
                 manual_focus_distance=100 * dist(shot.eye, shot.target),
                 smooth_focus_changes=False,
             ))
+            self._pose = cine.get_world_transform()
             if light is not None:
                 self.sun = self._spawn(ue.DirectionalLight, light[:2])
                 component = self.sun.get_editor_property("light_component")
@@ -165,8 +203,24 @@ class Rig:
         self.owned.append(actor)
         return actor
 
+    def _check_framing(self):
+        """Reject editor changes that invalidate the planned landmark pixels."""
+        cine = self.camera.get_cine_camera_component()
+        if not cine.get_world_transform().is_near_equal(self._pose):
+            raise RuntimeError("Camera moved. Restore its pose or stage a new shot.")
+        film = cine.get_editor_property("filmback")
+        width, height = self.shot.resolution
+        if (not cine.get_editor_property("constrain_aspect_ratio")
+                or not isclose(film.sensor_width, self.shot.sensor_mm, rel_tol=1e-6)
+                or not isclose(film.sensor_height, self.shot.sensor_mm * height / width,
+                               rel_tol=1e-6)
+                or not isclose(cine.get_editor_property("current_focal_length"),
+                               self.shot.focal_mm, abs_tol=0.001)):
+            raise RuntimeError("Restore the shot's lens, filmback and constrained aspect ratio.")
+
     def inspect(self, actor, anchors, channel):
         """Query other collision blockers to named points on one subject."""
+        self._check_framing()
         ue = self.ue
         materials = [
             [m.get_path_name() if m else None for m in mesh.get_materials()]
@@ -194,6 +248,7 @@ class Rig:
             raise ValueError("Use a PNG destination and nonnegative delay")
         if path.exists():
             raise FileExistsError(path)
+        self._check_framing()
         # The editor capture command pilots the first active viewport and later
         # releases its lock. Never take over a user's or Sequencer's camera.
         level = self.ue.get_editor_subsystem(self.ue.LevelEditorSubsystem)

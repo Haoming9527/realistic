@@ -96,10 +96,10 @@ TOOLS = {
         "exposure": "Check active camera attributes and renderer support before enabling native auto exposure.",
     },
     "unreal": {
-        "framing": "For a matching unrolled camera use Shot.project, then Rig.inspect for blockers. Verify the actual viewport.",
+        "framing": "Use Shot.framing on required contours together, then Rig.inspect for blockers. Verify the actual viewport.",
         "contact": "Export the selected actors with scene_bounds.unreal_bounds. Check for inflated component bounds.",
         "surface": "Check material instance inputs, linear mask channels and the normal map convention.",
-        "light": "Check light mobility, range and shadow casting in the Lit viewport.",
+        "light": "Check fixture aim, receiver coverage, mobility, range and contact shadows in the Lit viewport.",
         "reflection": "Inspect the active reflection method. Check off-screen coverage separately from diffuse GI.",
         "continuity": "Check streaming, detail and lighting transitions at target scalability after warm-up.",
         "exposure": "Inspect camera and post-process volume overrides along the same timed path.",

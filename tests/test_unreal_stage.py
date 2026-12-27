@@ -76,7 +76,11 @@ class MockEditor(unittest.TestCase):
         self.cam, self.sun = Mock(), Mock()
         self.editor.spawn_actor_from_class.side_effect = [self.cam, self.sun]
         self.cine = self.cam.get_cine_camera_component.return_value
-        self.cine.get_editor_property.return_value = 35
+        self.settings = {}
+        ue.CameraFilmbackSettings.side_effect = Mock
+        self.cine.set_editor_property.side_effect = self.settings.__setitem__
+        self.cine.get_editor_property.side_effect = self.settings.__getitem__
+        self.cine.get_world_transform.return_value.is_near_equal.return_value = True
         self.shot = stage.Shot((1, 0, 2), (4, 0, 2), (1, 1))
 
     def test_setup_light_focus_and_blocker(self):
@@ -103,13 +107,44 @@ class MockEditor(unittest.TestCase):
                          [call(self.sun), call(self.cam)])
 
     def test_failure_restores_selection_and_removes_only_camera(self):
-        self.cine.get_editor_property.return_value = 50
+        self.cine.get_editor_property.side_effect = [50]
         with self.assertRaises(ValueError):
             stage.Rig(self.shot)
         self.editor.destroy_actor.assert_called_once_with(self.cam)
         self.editor.set_selected_level_actors.assert_called_once_with(
             self.editor.get_selected_level_actors.return_value
         )
+
+    def test_changed_framing_stops_traces_and_captures_until_restored(self):
+        shot = stage.Shot((1, 0, 2), (4, 0, 2), (720, 1280))
+        rig = stage.Rig(shot)
+        pose = self.cine.get_world_transform.return_value
+        moved = Mock()
+        moved.is_near_equal.return_value = False
+        actor = Mock()
+        actor.get_components_by_class.return_value = []
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "portrait.png"
+            for change in [
+                patch.dict(self.settings, current_focal_length=70),
+                patch.dict(self.settings, constrain_aspect_ratio=False),
+                patch.object(self.settings["filmback"], "sensor_width", 24),
+                patch.object(self.settings["filmback"], "sensor_height", 36),
+                patch.object(self.cine, "get_world_transform", return_value=moved),
+            ]:
+                with change:
+                    with self.assertRaises(RuntimeError):
+                        rig.inspect(actor, {"center": shot.target}, "Visibility")
+                    with self.assertRaises(RuntimeError):
+                        rig.capture(path)
+            moved.is_near_equal.assert_called_with(pose)
+            self.ue.SystemLibrary.line_trace_single.assert_not_called()
+            self.ue.AutomationLibrary.take_high_res_screenshot.assert_not_called()
+            rig.inspect(actor, {"center": shot.target}, "Visibility")
+            self.ue.SystemLibrary.line_trace_single.assert_called_once()
+            rig.capture(path)
+            self.ue.AutomationLibrary.take_high_res_screenshot.assert_called_once()
+            rig.close()
 
     def test_async_capture_contract(self):
         with tempfile.TemporaryDirectory() as folder:

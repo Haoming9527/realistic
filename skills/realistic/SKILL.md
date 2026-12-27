@@ -28,9 +28,11 @@ For requested comparisons, [set fair conditions](references/review/comparison.md
 
 ## Build for the intended view
 
-Choose what the viewer should notice first and what gives it scale. Check the silhouette, supports, surroundings and light together in the intended crop. Include what appears through openings, in reflections and during motion. Keep deliberate gaps distinct from poor contact. Build editable geometry when the user asks for a 3D scene.
+Choose what the viewer should notice first and what gives it scale. Before locking a free composition, trace each defining relationship in the delivery crop. Can you follow the action to its consequence, or a form to its attachment? Check where the frame edge, another surface or glare breaks that reading. Respect intentional crops and locked views. Include what appears through openings, in reflections and during motion.
 
-Follow the light from its source past blockers to a receiver. Let surface relief and roughness shape the highlight. Keep reflections out of base color. Use evidence of wear where the scene calls for it.
+Build editable geometry when the user asks for a 3D scene. Check supports and distinguish deliberate gaps from poor contact. Use evidence of wear where the scene calls for it.
+
+Follow the light past blockers to its receiver. When light should reveal something, [check the shape it reveals](references/scene/art-direction.md#follow-the-light-in-the-picture) at viewing size. Let relief and roughness shape the highlight. Keep reflections out of base color.
 
 ## Choose checks that can change the result
 
@@ -46,7 +48,7 @@ Inspect the first permitted view at delivery size. Compare what reads first with
 
 Choose a [physical check](references/scene/validation.md) that separates plausible causes. Predict one visible change and name a nearby detail to protect. Use existing pixels and geometry first. For a [controlled test](references/scene/experiments.md), vary one cause and hold exposure, framing, time and display transform fixed unless one of them is the variable. Use the smallest preview that resolves the issue within the review allowance.
 
-Fix the largest visible cause first. Spend samples on noise and geometry on visible shape, contact and shadow. Invalidate affected caches. For moving views, check that surface marks stay attached while reflections respond to the viewpoint.
+Fix the largest visible cause first. Spend samples on noise and geometry on visible shape, contact and shadow. If a repair hides the symptom by removing a physical interaction, restore the interaction and fix its cause. Recheck contact, shadows and reflections wherever that change reaches. Invalidate affected caches. For moving views, check that surface marks stay attached while reflections respond to the viewpoint.
 
 ## Review and decide
 

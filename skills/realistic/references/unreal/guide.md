@@ -9,7 +9,8 @@ Import `Shot` and `Rig` from [ue_stage.py](../../scripts/unreal/ue_stage.py) wit
 | Problem | Check | Next decision |
 | --- | --- | --- |
 | Scale or spacing looks wrong | Export [actor bounds](../scene/geometry-check.md) and compare a known dimension and a clearance in meters. | If both agree, inspect the camera and lens before resizing assets. |
-| A feature disappears | Use [`shot.project(point)`](#frame-a-native-preview) to test framing. For an in-frame point, use `rig.inspect` to test for a blocker. | Check the image against the trace. When only distant views fail, inspect streaming and detail transitions. |
+| A feature disappears or is cut off | [Project required contours together](#frame-a-native-preview) with `shot.framing(landmarks)`. Use `rig.inspect` for blockers. | Check the image against the trace. When only distant views fail, inspect streaming and detail transitions. |
+| A practical light is bright but reveals little | [Check its housing, beam and receiver](#light-a-surface-from-a-visible-source) in the Lit viewport. | Protect local shadows and the surrounding light as you adjust aim. |
 | A surface looks flat, leaks light or loses a reflection | [Isolate the light path](#choose-a-lighting-path) at the target device's quality settings. | Check the effective GI and reflection methods separately, including camera and post-process overrides. |
 | A moving view flashes | Cross the boundary both ways with exposure locked and test [`continuity`](../scene/validation.md). | A persistent jump points to geometry, streaming or lighting. If it vanishes, restore adaptation and check exposure recovery on the same route. |
 
@@ -27,11 +28,15 @@ Check the returned actor references against the expected map. Look for the inten
 
 Use the intended subject, framing and delivery resolution. Preserve an existing Cine Camera Actor and Sequencer timing for a locked shot. For a separate preview, `Shot(eye, target, resolution, focal_mm, sensor_mm)` takes global positions in meters along UE axes (+X forward, +Y right, +Z up), pixel dimensions, focal length and sensor width in millimeters. It assumes square pixels and no roll. The rig converts positions to UE centimeters and derives sensor height from the aspect ratio.
 
+For a perspective viewport with known effective horizontal field of view, use `Shot.from_horizontal_fov(eye, target, resolution, fov_deg)`. Match the actual output aspect and axis constraint. For a vertical angle, convert using the effective image width and height first. Lens shift, roll, distortion or unusual projection require the project's projection.
+
+Before locking the shot, pass `shot.framing(landmarks)` a dictionary of names and world points in meters. Include the outer edges of features that must read together, their junction and a cue for scale. Omit deliberately cropped parts. Each entry reports its pixel, depth, frame membership and crossed edges in `outside`. A point at or behind the eye has no pixel. When a free camera adjustment fixes one edge, check every required point again. Inputs are samples, so also inspect the silhouette and occlusion in the actual capture.
+
 For an existing Z-up track, use [Shot.from_track(track, frame)](../camera/director.md#unreal-engine-5) at an exact recorded frame. It converts the camera axes. Apply `from_blender((x, y, z))`, which returns `(y, x, z)`, to matching source landmarks. Check a known point to catch double conversion by an importer. For [surveyed coordinates](../scene/geography.md), this mapping applies to local east, north and up in meters when north points along UE +X and east along +Y. For shared daylight or material values see [scene inputs](../scene/schemas.md).
 
 Use `rig = Rig(shot)` to stage a transient camera. Pass the subject actor, named world points in meters and the project's visibility trace channel to `rig.inspect(subject, anchors, channel)`. Choose landmarks that test the composition, including an edge where occlusion matters. An out-of-frame point has no trace result. The ray ignores the subject itself. Collision shapes can disagree with foliage, transparent surfaces, Nanite detail or the visible silhouette. Check the actual image for occlusion and missing materials even when all slots report paths.
 
-For `rig.capture(output_path)`, use an idle, unlocked viewport with Exact Camera View enabled, no piloted camera and Sequencer paused. Queue one capture per rig and leave the viewport active until the task finishes. Return control to the editor between checks. Then verify `rig.result()` and release the transient actors with `rig.close()`.
+For `rig.capture(output_path)`, use an idle, unlocked viewport with Exact Camera View enabled, no piloted camera and Sequencer paused. The rig rechecks its transient camera pose, focal length, sensor dimensions and aspect constraint before inspection and capture. If they changed, restore the planned setup or stage a new rig for an authorized revision. Queue one capture per rig and leave the viewport and camera unchanged until the task finishes. Return control to the editor between checks. Then verify `rig.result()` and release the transient actors with `rig.close()`.
 
 ### Optional native smoke test
 
@@ -70,6 +75,14 @@ If the test level has no lighting, try `Rig(shot, sun=(214, 35, 6))` for this di
 ### Unattended captures
 
 For unattended captures, pass `-ExecutePythonScript="ABSOLUTE_SCRIPT_PATH"` to the full editor. Add `-RenderOffscreen` only when the installed build and graphics backend support it. Otherwise use a visible editor viewport. A commandlet or `-nullrhi` cannot supply the lit viewport. Keep the script alive with `unreal.EditorPythonScripting.set_keep_python_script_alive(True)`. Use a Slate post-tick callback to wait for the viewport, configure Exact Camera View, queue the shot once, then check both the task and the written file on later ticks. Set a timeout, unregister the callback and release the keep-alive flag on exit. Never sleep on the editor thread. Check the renderer log for the device actually used.
+
+## Light a surface from a visible source
+
+In the first permitted Lit view, check the [visible light path](../scene/art-direction.md#follow-the-light-in-the-picture) at the final exposure. Compare the emitting face with the light component's position and forward axis. When the fixture moves, keep the source aligned with it. Check whether an emissive surface already contributes indirect light before adding a second source.
+
+- For a directed beam, inspect a Spot Light's inner and outer cones against the nearest and farthest parts of the receiver. For a broad luminous face consider a Rect Light. A Point Light shines behind the housing too. Check blockers, attenuation and shadow settings before compensating with more lights.
+- For an abrupt bright patch, distinguish cone falloff or range from a cast shadow. Check source size and the active shadow method on the target renderer. If a change softens the patch but removes grounding elsewhere, restore shadow casting and adjust the responsible source or blocker locally.
+- Check the saved result at the actual scalability and rendering backend. If a feature is unavailable, verify a simpler supported lighting path on the same surfaces. A loaded map or actor count alone cannot verify the rendered view.
 
 ## Choose a lighting path
 

@@ -7,7 +7,12 @@ import re
 import sys
 from pathlib import Path
 
-from review import note, require, save, state, unique_keys
+if __package__:
+    from .review import note, require, save, state, unique_keys
+else:
+    if __name__ == "__main__" and sys.flags.isolated:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from review import note, require, save, state, unique_keys
 
 VERSION = "realistic-repairs-v1"
 LEGACY = "realistic-lessons-v1"

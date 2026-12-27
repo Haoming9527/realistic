@@ -4,6 +4,18 @@ Start with the first thing a viewer should notice at thumbnail size. Name a seco
 
 Choose an approved [target](reference.md#set-the-target-before-building) for this relationship. Record the intended light source, which side it reaches and where its effect should stop. Preserve deliberate differences in weather, palette and composition. Without a suitable image, sketch the order of light and dark in words and check it visually.
 
+## Follow the light in the picture
+
+If a source should reveal a surface, cover just the source on the displayed image. Look for the lit side of a form, a turn into shade and a shadow or reflection that places it. Use the existing picture. No extra render is needed. When the light itself is the subject, preserve its prominence and check its effect on the surroundings instead.
+
+| What you see | What to test | What to keep |
+| --- | --- | --- |
+| The source draws the eye but its target is unreadable | Check the emitting face, beam direction, falloff and blockers together. A visible fixture and a separate light can point different ways. Aim or shield them together where appropriate. | The motivated spill and the surrounding light that establishes time or place |
+| A shadow looks cut out | Check caster geometry, source extent and the gap to the receiver. For a broad source, widen the penumbra with distance while keeping contact tight. | Contact shadows and intentional hard light |
+| Highlighted details dissolve into clutter | Follow one continuous contour through an overlap to its attachment. Test silhouette, depth and local light before multiplying small parts. | Meaningful occlusion and legible negative space |
+
+On the next permitted view, compare the changed area and a second area reached by the same light. For an ambiguous tonal edge, optionally [sample both at viewing size](../review/patches.md#check-an-edge-at-viewing-size). Color alone can separate forms of similar brightness.
+
 ## Compare existing pictures
 
 For each selected view, reuse the existing SDR image from Blender, Three.js, Unreal Engine or Godot. Keep camera, exposure, display transform and time fixed between repairs. Use flattened, upright sRGB images. An 8-bit PPM needs only Python. PNG and JPEG require local FFmpeg. Use an existing opaque frame from an HDR pipeline after its intended display transform.

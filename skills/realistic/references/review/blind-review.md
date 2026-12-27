@@ -67,6 +67,6 @@ Reconsider the decision after every new verdict. **No fixed round limit.** Never
 
 ## After approval
 
-Run `review.py status` before delivery and before rendering a full film. Confirm `approved` by blind review or `accepted` by the user. Verify the brief and freeze the accepted settings. A visible revision needs a new review.
+Before delivery or a full film render, check the private record for a complete independent pass or explicit user acceptance of this version. Resolve any pending user decision first. Match the pixels and project inputs to the reviewed version. If using the [optional helper](review-log.md), confirm `approved` or `accepted` with `review.py status`, supplying `--still` for a photograph and any tracked inputs. Verify the brief and freeze the accepted settings. A visible revision needs a new review.
 
 Deliver the [approved photograph](review-log.md#one-photograph) unchanged. For a world [check the route](../workflow/interactive.md) in the release build. For a film render **one complete sequence**, recover only missing or invalid frames and [check motion, image and sound](../workflow/film.md). Keep the full film on hold until approval unless the user explicitly requests an exception.

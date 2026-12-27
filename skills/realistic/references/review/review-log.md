@@ -63,7 +63,7 @@ Sets also need a top-level `continuity` pair with `consistent`, `broken` or `inc
 
 - Record `overall` as reported. A failed picture or broken continuity means `fail` even if another check is inconclusive. Preserve both judgments. A `pass` requires every picture to pass and continuity to hold where applicable. Any unresolved check without a failure leaves the round pending. Attempting to record it exits 2.
 - The report also names what to `preserve`, what would make the reviewer `reconsider`, the `reason` for the overall decision and the reviewer's numeric `confidence` (0–100%). Confidence never grants approval.
-- A pass has an empty `findings` array. A failure needs one to five findings in priority order, covering every failed picture. Each gives the `picture` letter, `issue` with location and observation, likely `explanation`, `suggested_repair` and visible `verification`. For a continuity failure, identify where the break appears.
+- A pass has an empty `findings` array. A failure needs one to five findings in priority order, covering every failed picture. Each gives the `picture` letter, `issue` with location and observation, likely `explanation`, `suggested_repair` and visible `verification`. Assign findings only to failed pictures. A continuity break may also be located in a picture that passes on its own. If a finding contradicts a verdict, ask the same reviewer to clarify.
 
 When `record` or `status` returns `needs_changes`, read the private `repair` object. Apply user feedback first. Verify each proposed cause against the scene, then check the predicted visible difference and a protected detail at the same scale. Decide whether to [invite the user to review](#record-a-human-decision) before starting another round. Keep all prior findings away from the next reviewer.
 
@@ -167,4 +167,8 @@ For packed work, append one `--input LABEL FILE` per important file to the **ini
 
 ## Continue an older review
 
-The helper keeps earlier rounds intact. A pending round or a revision after a failure uses the current report format. A blind pass saved under version 1 remains in the handoff as historical evidence. Its status is `legacy_pass` because the older format did not require the current checks. For a new delivery, obtain explicit user acceptance of those pixels or submit a genuinely revised version for a new review.
+Finish a pending round or revise a failed one in the original log using the current report format. A version 1 blind pass stays in the handoff as historical evidence. It lacks the current checks, so `legacy_pass` blocks delivery and `prepare` cannot append a round.
+
+To deliver the same pixels, [record explicit user acceptance](#record-a-human-decision). Record `revise` only if the user requests changes. That returns the log to `needs_changes` so you can prepare the revision there.
+
+If a new delivery changes the pictures for another reason, preserve the old log and [start a new one](#get-the-neutral-question) with the revised pictures and one fresh independent reviewer. Never resubmit an unchanged set.

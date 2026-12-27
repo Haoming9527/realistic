@@ -93,6 +93,22 @@ class ReviewContract(ReviewCLI):
         self.rejects(passed)
         self.assertEqual(self.cli("status", code=1)["state"], "pending")
 
+    def test_ranked_issues_require_failed_pictures_or_a_continuity_break(self):
+        self.cli("prepare", "--view", "1", "a.png", "--view", "2", "b.png")
+        for other in ("pass", "inconclusive"):
+            with self.subTest(other=other):
+                response = report("fail", other)
+                response["findings"].append(finding("B", "Bright gap below the tire."))
+                self.rejects(response)
+        self.assertEqual(self.cli("status", code=1)["state"], "pending")
+        corrected = report("fail", "pass")
+        self.assertEqual(self.record("observer", corrected)["state"], "needs_changes")
+        saved = json.loads(self.log.read_text())
+        saved["rounds"][0]["findings"].append(finding("B", "Bright gap below the tire."))
+        self.log.write_text(json.dumps(saved))
+        self.cli("status", code=2)
+        self.cli("handoff", code=2)
+
     def test_continuity_can_block_unanimous_passes(self):
         self.cli("prepare", "--frame", "0", "a.png", "--frame", "8", "b.png")
         passed = report("pass", "pass")

@@ -64,24 +64,99 @@ def audit(args):
                 duplicate_files=duplicates if args.duplicates else None, errors=errors)
 
 
-def has_jpeg_end(data, size):
-    # FFmpeg can silently supply a missing JPEG end marker. Allow trailing metadata.
-    while size > 1:
-        start = data.seek(max(0, size - 65536))
-        if b"\xff\xd9" in data.read(size - start):
+def skip_jpeg_scan(data):
+    """Stop at the next marker, ignoring stuffed bytes, padding and restarts."""
+    while True:
+        block = data.read(65536)
+        if len(block) < 2:
+            return False
+        marker = re.search(rb"\xff[^\x00\xff\xd0-\xd7]", block)
+        if marker:
+            data.seek(marker.start() - len(block), 1)
             return True
-        size = start + 1  # Overlap by one byte for markers spanning two blocks.
+        if block.endswith(b"\xff"):
+            data.seek(-1, 1)  # A marker may straddle two blocks.
+
+
+def has_jpeg_end(data, size):
+    # FFmpeg may invent EOI. Walk the outer segments so an embedded thumbnail
+    # cannot supply it. Ignore trailing data after the outer EOI.
+    data.seek(2)  # SOI was checked by the caller.
+    while data.tell() < size:
+        if data.read(1) != b"\xff":
+            return False
+        marker = data.read(1)
+        while marker == b"\xff":
+            marker = data.read(1)
+        if marker == b"\xd9":
+            return True
+        if marker == b"\x01":  # Standalone TEM marker.
+            continue
+        if not marker or marker in (b"\x00", b"\xd8") or b"\xd0" <= marker <= b"\xd7":
+            return False
+        length = int.from_bytes(data.read(2), "big")
+        if length < 2 or data.seek(length - 2, 1) > size:
+            return False
+        # Progressive images can have several scans separated by tables.
+        if marker in (b"\xda", b"\xdc") and not skip_jpeg_scan(data):
+            return False
     return False
+
+
+def static_png(data, size):
+    # APNG declares animation before the first IDAT. image2pipe only sees
+    # the default image. Read chunk types, never strings inside the payload.
+    data.seek(8)
+    while data.tell() + 12 <= size:
+        length = int.from_bytes(data.read(4), "big")
+        kind = data.read(4)
+        if kind in (b"acTL", b"IEND") or data.tell() + length + 4 > size:
+            return False
+        if kind == b"IDAT":
+            return True
+        data.seek(length + 4, 1)  # Payload and CRC.
+    return False
+
+
+def single_page_tiff(data, size, header):
+    # image2pipe may decode only the first page. Check the link after its
+    # main directory, ignoring nested directories such as EXIF inside entries.
+    order = "little" if header[:2] == b"II" else "big"
+    version = int.from_bytes(header[2:4], order)
+    if version == 42:
+        header_size, count_size, entry_size, offset_size = 8, 2, 12, 4
+    elif version == 43:  # BigTIFF
+        if int.from_bytes(header[4:6], order) != 8 or header[6:8] != b"\0\0":
+            return False
+        header_size, count_size, entry_size, offset_size = 16, 8, 20, 8
+    else:
+        return False
+    if len(header) < header_size:
+        return False
+    first = int.from_bytes(header[header_size - offset_size:header_size], order)
+    if first < header_size or first + count_size > size:
+        return False
+    data.seek(first)
+    count = int.from_bytes(data.read(count_size), order)
+    link = first + count_size + count * entry_size
+    if not count or link + offset_size > size:
+        return False
+    data.seek(link)
+    return data.read(offset_size) == bytes(offset_size)
 
 
 def decodes_still(path):
     # Hand FFmpeg only the open file, never a filename pattern or a playlist.
     with path.open("rb", buffering=0) as data:
-        header = data.read(12)
+        header = data.read(16)
         size = data.seek(0, 2)
         if header.startswith(b"\xff\xd8") and not has_jpeg_end(data, size):
             return False
-        if header[4:] == b"ftypavif":
+        if header.startswith(b"\x89PNG\r\n\x1a\n") and not static_png(data, size):
+            return False
+        if header[:2] in (b"II", b"MM") and not single_page_tiff(data, size, header):
+            return False
+        if header[4:12] == b"ftypavif":
             demuxer = ["-f", "mov"]
         else:
             # Without a packet size the pipe reader can split EXR and TIFF data.

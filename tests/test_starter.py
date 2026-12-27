@@ -32,6 +32,8 @@ class Starter(unittest.TestCase):
             scripts / "window_study",
             ignore=shutil.ignore_patterns("__pycache__"),
         )
+        (scripts / "camera").mkdir()
+        shutil.copy2(SCRIPTS / "camera/joints.py", scripts / "camera")
         for name in ("starter.py", "lightpath.py", "sightline.py"):
             shutil.copy2(SCRIPTS / name, scripts)
         self.script = scripts / "starter.py"
