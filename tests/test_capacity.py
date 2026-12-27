@@ -33,7 +33,9 @@ class Capacity(unittest.TestCase):
         self.assertEqual(self.check(0, "--pool", "shared", "40", "10")["max_jobs"], 4)
 
     def test_storage_only(self):
-        self.assertFalse(self.check(0)["memory_checked"])
+        report = self.check(1)
+        self.assertFalse(report["memory_checked"])
+        self.assertEqual(report["max_jobs"], 1)
         self.assertEqual(self.check(1, remaining=10**30)["max_jobs"], 0)
         self.assertEqual(self.check(1, scratch=10**30)["max_jobs"], 0)
 
@@ -41,3 +43,25 @@ class Capacity(unittest.TestCase):
         self.check(2, "--pool", "gpu", "100", "0")
         self.check(2, "--pool", "ram", "3", "1", "--pool", "ram", "3", "2")
         self.check(2, remaining=-1)
+
+    def test_machine_budget(self):
+        import contextlib
+        import io
+        from unittest.mock import patch
+        from skills.realistic.scripts import capacity
+
+        for available, cpu, expected in [(120, 8, 4), (60, 8, 2), (120, 2, 1), (15, 8, 0)]:
+            with self.subTest(available=available, cpu=cpu), TemporaryDirectory() as output:
+                host = dict(available_bytes=available, cpu_count=cpu)
+                command = ["capacity", output, "--jobs", "4", "--remaining", "0", "--reserve", "0",
+                           "--scratch", "0", "--pool", "shared", "auto", "20", "--memory-reserve",
+                           "20", "--threads", "2"]
+                log = io.StringIO()
+                with patch.object(capacity, "machine", return_value=host), patch.object(sys, "argv", command):
+                    with contextlib.redirect_stdout(log):
+                        self.assertEqual(capacity.main(), int(expected < 4))
+                self.assertEqual(json.loads(log.getvalue())["max_jobs"], expected)
+
+    def test_invalid_topology(self):
+        self.check(2, "--pool", "gpu", "auto", "100", "--memory-reserve", "5")
+        self.check(2, "--pool", "shared", "500", "100", "--pool", "ram", "500", "100")

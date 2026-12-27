@@ -26,7 +26,17 @@ LIMITS = {
 }
 
 # Choose by observed behavior. Inputs, tolerances and the repair belong to the project.
+MEASURE = {
+    "blender": "Run preflight.py inside Blender. Compare evaluated instances and unique mesh data with the render log.",
+    "threejs": "Read renderer.info after the same complete frame and count unique geometry in the loaded scene.",
+    "godot": "Read Performance monitors in the running target build and check MultiMesh visibility groups.",
+    "unreal": "Capture stat unit and stat RHI on the target RHI. Inspect asset references with Size Map.",
+}
 CHECKS = {
+    "capacity": "Queue excess jobs and remeasure. Unknown memory or scratch costs cannot certify a parallel launch.",
+    "growth": "Investigate positive deltas under the same workload. Protect silhouette, variation and movement.",
+    "handoff": "Reopen the package away from the source tree and verify dependencies, renderer and output settings.",
+    "resume": "Check the approved revision, decode remaining images and verify dependent simulation history first.",
     "reference": "Compare fixed landmarks in the intended crop. A common offset suggests "
                  "camera or crop error. Check local offsets against an independent dimension.",
     "framing": "Check clipping before obstruction. Verify the intended overlap and preserve deliberate crops.",
@@ -111,7 +121,21 @@ def choose(engine, output, issue, fixed=False):
     verify = CHECKS[issue]
     if fixed and issue != "bounce":
         raise ValueError("--fixed applies only to bounce with fixed contributors")
-    if issue == "reference":
+    if issue in ("capacity", "growth", "handoff", "resume"):
+        guides.append("workflow/production.md")
+        if issue == "capacity":
+            first = MEASURE[engine] + " Run capacity.py on the worker with auto host memory, a reserve and measured peaks. Count unified memory once. Supply dedicated VRAM separately."
+            guides.append("workflow/local.md")
+        elif issue == "resume" and output == "film":
+            first = "Use production.py frames on existing numbered output. Check the actual span for each shot."
+            guides.append("workflow/film.md")
+        elif issue == "growth":
+            first = MEASURE[engine] + " Run production.py stage against the previous matching scope."
+        else:
+            first = MEASURE[engine] + " Run production.py stage with required dependencies for this revision."
+            if issue == "resume":
+                verify = "Check saved source, caches and accepted output against the last valid checkpoint."
+    elif issue == "reference":
         first = "Inspect sources first. Use reference_fit.py for corresponding screen landmarks in a matched view."
         guides = ["scene/reference.md"]
     elif issue == "detail":

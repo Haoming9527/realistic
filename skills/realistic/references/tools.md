@@ -4,6 +4,8 @@ Use the relevant commands with the project’s own files and settings. Numerical
 
 ## Choose one check
 
+For scaling, unexpected resource growth, moving a project or interrupted work, see [production checks](workflow/production.md) and use `capacity`, `growth`, `handoff` or `resume` respectively.
+
 Use [route.py](../scripts/route.py) when you know what the viewer should see but need the first operation for this renderer. The selector reads no scene data. Follow `first` in the indicated guide, inspect the actual result against `verify` and respect `budget`. Guide paths are relative to `R`. Use the [technique index](scene/techniques.md) for effects outside its scope.
 
 Optional examples for a moving receiver in fixed light, an existing film with a missing reflection and a controlled shadow test. Substitute the engine, output and problem. Set `PLAN` to a new file in the project for the last example.

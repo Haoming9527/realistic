@@ -37,11 +37,12 @@ Optional capacity check with [capacity.py](../../scripts/capacity.py). Set the v
 ```sh
 python3 "$R/scripts/capacity.py" "$OUTPUT_DIR" --jobs "$JOBS" \
   --remaining "$NEW_BYTES" --reserve "$KEEP_FREE" --scratch "$TEMP_PER_JOB" \
-  --pool ram "$USABLE_RAM" "$PEAK_PER_JOB" --metric geometry "$OLD_BYTES" "$CURRENT_BYTES"
+  --memory-reserve "$RAM_HEADROOM" --pool ram auto "$PEAK_PER_JOB" --metric geometry "$OLD_BYTES" "$CURRENT_BYTES"
 ```
 
 - Use an existing directory on the target volume. Count all remaining outputs, caches, exports and simultaneous retained versions once in NEW_BYTES. Exclude files already on disk. TEMP_PER_JOB covers additional scratch at peak. Check separate volumes individually and take the lowest limit.
-- Measure usable memory with workers stopped, after reserving headroom for other work. Count independent GPU memory with another `--pool` argument. On unified memory replace both with one combined measurement. Omitted pools remain unknown. Repeat `--metric` for comparable counts, bytes or milliseconds at the same resolution and scene state.
+- Run on the actual worker just before scheduling. Automatic host memory uses Linux MemAvailable and visible cgroup v2 limits, Windows available physical memory or conservative macOS free pages. For quotas or unsupported hosts, supply measured usable bytes in place of auto and omit the memory reserve flag. Use `--threads` with the configured thread count per job to limit CPU concurrency. Check quotas and current load separately.
+- Measure usable memory with workers stopped, after reserving headroom for other work. Count independent GPU memory with another `--pool` argument. On unified memory replace both with `--pool shared auto "$COMBINED_PEAK"` and keep the reserve. Never use host availability for dedicated VRAM. Omitted pools remain unknown. With no pool supplied, the tool caps concurrency at one. This does not establish that a single job fits. Repeat `--metric` for comparable counts, bytes or milliseconds at the same resolution and scene state.
 - Exit 1 means the requested batch exceeds an estimate. Reduce to at most `max_jobs` and recheck. Zero means even one job exceeds a limit. If the persistent output alone exceeds free space, serializing cannot fix it. Change destination or staging before proceeding. Exit 2 indicates invalid inputs. A fit estimates only supplied limits and never authorizes a render.
 
 ## Trace unexpected growth

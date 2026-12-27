@@ -89,6 +89,63 @@ class InstalledRoute(unittest.TestCase):
         self.assertEqual(result.returncode, code, result.stderr + result.stdout)
         return result.stderr if code == 2 else json.loads(result.stdout)
 
+    def test_production_routes(self):
+        for engine, tool in zip(route.ENGINES, ("preflight.py", "renderer.info", "Performance", "stat RHI")):
+            for output in route.LIMITS:
+                advice = route.choose(engine, output, "capacity")
+                self.assertIn(tool, advice["first"])
+                self.assertIn("capacity.py", advice["first"])
+                resume = route.choose(engine, output, "resume")
+                self.assertEqual("production.py frames" in resume["first"], output == "film")
+                self.assertIn("production.py stage", route.choose(engine, output, "growth")["first"])
+                self.assertIn("production.py stage", route.choose(engine, output, "handoff")["first"])
+
+    def test_stage_gate(self):
+        args = ("production.py", "stage", "same target")
+        base = self.invoke(*args, "--metric", "calls", "8", "--metric", "nodes", "3")
+        path = self.project / "baseline.json"
+        path.write_text(json.dumps(base))
+        current = self.invoke(*args, "--metric", "calls", "10", "--limit", "calls", "10",
+                              "--previous", path)
+        self.assertEqual(current["delta"], {"calls": 2})
+        self.assertEqual(current["no_longer_measured"], ["nodes"])
+        self.invoke(*args, "--metric", "calls", "11", "--limit", "calls", "10", code=1)
+        self.invoke(*args, "--limit", "calls", "10", code=1)
+        self.invoke("production.py", "stage", "other", "--metric", "nodes", "4",
+                    "--previous", path, code=2)
+
+    def test_dependencies(self):
+        first, other = self.project / "one", self.project / "two"
+        args = ("production.py", "stage", "pack", "--require", first, "--require", other, "--duplicates")
+        first.write_bytes(b"ab")
+        self.invoke(*args, code=1)
+        other.write_bytes(b"ab")
+        report = self.invoke(*args, "--limit", "file_bytes", "4")
+        self.assertEqual(len(report["duplicate_files"]), 1)
+        other.write_bytes(b"cd")
+        self.assertEqual(self.invoke(*args)["duplicate_files"], [])
+        self.invoke(*args, "--limit", "file_bytes", "3", code=1)
+
+    def test_partial_sequence(self):
+        args = ("production.py", "frames", self.project, "take-###.exr", "7", "9")
+        (self.project / "take-007.exr").write_bytes(b"nonempty")
+        (self.project / "take-009.exr").touch()
+        report = self.invoke(*args, code=1)
+        self.assertEqual(report["missing"], [8])
+        self.assertEqual(report["empty"], [9])
+        for i in (8, 9):
+            (self.project / f"take-{i:03}.exr").write_bytes(b"nonempty")
+        self.assertFalse(self.invoke(*args)["decode_checked"])
+        self.invoke("production.py", "frames", self.project, "fixed.exr", "7", "9", code=2)
+
+    @unittest.skipUnless(shutil.which("ffmpeg"), "requires ffmpeg")
+    def test_decode_distinguishes_nonempty_corruption(self):
+        (self.project / "01.ppm").write_bytes(b"P6\n1 1\n255\nabc")
+        (self.project / "02.ppm").write_bytes(b"corrupt")
+        report = self.invoke("production.py", "frames", self.project, "##.ppm", "1", "2",
+                             "--decode", code=1)
+        self.assertEqual(report["decode_failed"], [2])
+
     def test_manifest_protocol(self):
         for behavior in set(validate_scene.CHECKS.values()):
             target = self.project / (behavior + " test.json")

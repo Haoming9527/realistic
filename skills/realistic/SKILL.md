@@ -20,6 +20,10 @@ Start with the matching output guide. Open additional guides only to answer a sp
 
 For requested comparisons, [set fair conditions](references/review/comparison.md) before either run and [mask the results](references/review/regression.md) for scoring.
 
+## Make constraints executable
+
+Turn each repeatable requirement into a rule with a trigger, observable result and action on failure. When code can decide it, run the smallest reliable check before the dependent step and after relevant changes. Prefer existing checks. For a gap, add a project-local check with a passing case and a failing case. Stop on a proven violation or missing required evidence. Keep estimates and subjective judgments separate. Never invent thresholds or let a metric approve a picture.
+
 ## Choose the first check
 
 Name the effect the viewer should see, what can change and what must hold. Check the actual renderer and device. Start with the [engine guide](#renderer) if the tool is clear. Otherwise use the [local selector](references/tools.md#choose-one-check) for the first uncertain step. Set `R` to the folder containing this file and substitute the values below.
@@ -36,7 +40,7 @@ Run the suggested check on the actual scene when applicable. If required data or
 
 ## Build for the intended view
 
-Before expanding a heavy scene, baking or starting parallel jobs, [check capacity](references/workflow/local.md#check-capacity) from the first permitted work. Compare cost after major edits. Preserve the requested quality and reduce concurrency first.
+For costly work use [production checks](references/workflow/production.md). Route `capacity` before scaling or running concurrent jobs, `growth` after significant changes, `handoff` before moving a project and `resume` after interruption. Keep the requested quality and reduce concurrency first.
 
 1. **Establish the target.** Inspect supplied material first. If important details remain uncertain, [search for and inspect real photographs](references/scene/reference.md) when permitted and available. Match viewpoint, light and scale. Record the source and what it changed. If access is limited, use local evidence and state assumptions.
 2. **Accept the premise.** Apply the same standard to every subject. Preserve its identity and the rules of its world. Show how each action affects its surroundings. Distinguish contact from intentional gaps.
