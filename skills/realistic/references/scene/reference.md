@@ -2,6 +2,10 @@
 
 For an existing shot, keep its subject, framing, camera path and timing locked. Use the original as the baseline. If the user supplies a target image, preserve it and identify which features they want matched.
 
+## Check what may ship
+
+Record the source, creator, terms and intended use of each external input. Distinguish studying a reference from including it in a texture, background, mesh, soundtrack or source bundle. Check permission for each intended distribution, including editable files. If permission is unclear, keep the material out of the deliverable and use an independently created or cleared alternative. Preserve required notices with exported copies. Inspect packed dependencies and downloadable archives as well as the visible result.
+
 ## Find evidence for what the camera sees
 
 Start with the user's references. One clear photograph may establish both scale and light for a simple object. When evidence is missing and browsing is available and allowed, search for a real example using the object or location, physical condition and viewpoint. Prefer documentary photographs, original field footage, museum collections or manufacturer detail shots with known provenance. Open the actual image. Search snippets, captions and generated concepts alone cannot establish how a surface looks. Keep private user images and details out of external searches.

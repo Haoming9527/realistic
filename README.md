@@ -37,7 +37,7 @@ The [npm shortcut](tools/npm/) passes options through to the Skills CLI. To targ
 
 Realistic turns your prompt into an editable 3D scene. Your agent can [choose a check](skills/realistic/references/tools.md#choose-one-check) based on the renderer, the output and what looks wrong. Each suggestion explains which tool to try first and what to look for in the result.
 
-[Explore the 3D model](https://haoming9527.github.io/realistic/#mountains) · [Download the terrain mesh](web/media/mountain.glb) · [Rebuild the scene](showcase/mountains/)
+[Explore the 3D model](https://haoming9527.github.io/realistic/#mountains) · [Download the terrain mesh](web/media/mountain.glb) · [Rebuild the scene](showcase/mountains/) · ©swisstopo
 
 A window reflection painted onto a glazed jug can look photorealistic in a still. Walk past it and the illusion breaks. The reflection should slide across the glaze while the speckles stay put.
 
@@ -244,4 +244,4 @@ GitHub Pages deploys this directory automatically. For a different domain, updat
 
 ---
 
-[Skill instructions](skills/realistic/SKILL.md) · [Photographs](skills/realistic/references/workflow/photograph.md) · [Films](skills/realistic/references/workflow/film.md) · [Blind review](skills/realistic/references/review/blind-review.md) · [Tool guide](skills/realistic/references/tools.md) · [MIT License](LICENSE)
+[Skill instructions](skills/realistic/SKILL.md) · [Photographs](skills/realistic/references/workflow/photograph.md) · [Films](skills/realistic/references/workflow/film.md) · [Blind review](skills/realistic/references/review/blind-review.md) · [Tool guide](skills/realistic/references/tools.md) · [MIT License](LICENSE) · [Licensing and credits](NOTICES.md)

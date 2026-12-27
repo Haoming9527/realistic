@@ -1,0 +1,58 @@
+Realistic | Source credits and license
+
+The MIT license below covers Realistic's original website code. Keep this
+file with the site, together with the font licenses and the GitHub mark
+notice in index.html. Third-party material retains its own terms.
+
+Opening illustration
+The doorway artwork (media/arch.png) was generated with an AI image tool
+for Realistic. The interactive terrain was built separately.
+
+Mountain
+Terrain and aerial imagery ©swisstopo (swissALTI3D and SWISSIMAGE).
+The fictional landscape includes modified relief and survey textures.
+Keep the source credit when publishing the terrain, mesh, views or maps,
+including cropped, compressed and interactive versions.
+https://www.swisstopo.admin.ch/en/terms-of-use-free-geodata-and-geoservices
+
+Marble Cliff 05 by Amal Kumar, Poly Haven (CC0).
+https://polyhaven.com/a/marble_cliff_05
+https://polyhaven.com/license
+
+Fonts and icon
+DM Sans, SIL Open Font License 1.1, see fonts/DMSans-OFL.txt
+Instrument Serif, SIL Open Font License 1.1, see fonts/InstrumentSerif-OFL.txt
+GitHub mark from Primer Octicons, MIT, see index.html.
+The mark identifies the link to the project on GitHub.
+
+Benchmarks
+Night Shift uses Unreal® Engine. Unreal® is a trademark or registered trademark
+of Epic Games, Inc. in the United States of America and elsewhere.
+Unreal® Engine, Copyright 1998 – 2026, Epic Games, Inc. All rights reserved.
+
+Reference photographs are linked in the benchmark records. The software license
+does not grant permission to republish them or use third-party trademarks.
+Realistic is independent of the engine vendors and reference providers.
+https://github.com/Haoming9527/realistic/tree/main/benchmarks
+
+MIT License
+
+Copyright (c) 2026 Haoming9527
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.

@@ -43,7 +43,7 @@ npx realistic install
 
 Realistic 将你的描述转化为可编辑的 3D 场景。智能体可以根据渲染器、输出形式和画面中的问题[选择检查方法](skills/realistic/references/tools.md#choose-one-check)。每条建议都会说明先用哪个工具，以及如何观察结果。
 
-[探索 3D 山景](https://haoming9527.github.io/realistic/#mountains) · [下载地形网格](web/media/mountain.glb) · [重建场景](showcase/mountains/)
+[探索 3D 山景](https://haoming9527.github.io/realistic/#mountains) · [下载地形网格](web/media/mountain.glb) · [重建场景](showcase/mountains/) · ©swisstopo
 
 把窗户的倒影画在陶壶贴图上，静帧里的倒影也能像照片一样真实。可一旦从壶边走过，就会发现倒影和釉面上的斑点粘在了一起。真实的倒影应该随视角移动，斑点则留在原处。
 
@@ -227,4 +227,4 @@ python3 -m unittest discover -s tests -p test_skill.py -v
 
 ---
 
-[技能说明](skills/realistic/SKILL.md) · [静帧](skills/realistic/references/workflow/photograph.md) · [短片](skills/realistic/references/workflow/film.md) · [盲评](skills/realistic/references/review/blind-review.md) · [工具索引](skills/realistic/references/tools.md) · [MIT 许可证](LICENSE)
+[技能说明](skills/realistic/SKILL.md) · [静帧](skills/realistic/references/workflow/photograph.md) · [短片](skills/realistic/references/workflow/film.md) · [盲评](skills/realistic/references/review/blind-review.md) · [工具索引](skills/realistic/references/tools.md) · [MIT 许可证](LICENSE) · [许可与署名](NOTICES.md)
