@@ -23,6 +23,8 @@ These instructions apply to contributors in this repository. The installable ski
 
 Check the existing diff first. Preserve unrelated edits. When splitting work, give contributors separate files and integrate their changes before testing.
 
+Keep each source file at or below 500 physical lines, including tests and generated helpers. Split by responsibility and group related modules in a folder. Keep documented commands and imports stable. Run `python3 -B -m unittest discover -s tests -p test_source_layout.py` to check the limit.
+
 Design shared behavior for Blender, Three.js, Godot and Unreal Engine. State where an adapter supports only part of a workflow. Use the project's renderer, units, axes, color pipeline and clock. Resolve tools from the host environment. Avoid machine-specific paths, processor assumptions and mandatory cloud services.
 
 ## Check changes
