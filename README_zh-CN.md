@@ -13,25 +13,25 @@
 
 ## 快速开始
 
-在项目根目录运行以下命令。
+使用 Node.js 22.20 或更高版本，在项目根目录运行以下命令。
 
 ```sh
-npx skills add Haoming9527/realistic
+npx realistic install
 ```
 
-选择 **realistic** 和你使用的编程工具，然后开启新会话。在 Codex 中输入 `$realistic`，在 Claude Code 中输入 `/realistic`，或在 Cursor 中选择该技能。接着输入下方任意一条[示例提示词](#示例提示词)。
+在 Skills CLI 中选择你使用的编程工具，然后开启新会话。在 Codex 中输入 `$realistic`，在 Claude Code 中输入 `/realistic`，或在 Cursor 中选择该技能。接着输入下方任意一条[示例提示词](#示例提示词)。
 
 安装命令只会安装技能。请按项目需要另行安装渲染引擎和[相关依赖](#环境要求)。
 
 <details>
 <summary><strong>其他安装方式</strong></summary>
 
-如需指定工具，在上面的命令末尾加上 `--skill realistic -a codex`、`--skill realistic -a claude-code` 或 `--skill realistic -a cursor`。
+[npm 快捷命令](tools/npm/)会将参数传递给 Skills CLI。要直接指定工具，可运行 `npx realistic install -a codex`，也可将 `codex` 替换为 `claude-code` 或 `cursor`。
 
 也可以在[安装页面](https://haoming9527.github.io/realistic/#install)选择安装方式。
 
 - **让智能体安装**。请智能体将 [Realistic](https://github.com/Haoming9527/realistic/tree/main/skills/realistic) 安装到当前项目的技能目录，并确认能找到随附脚本。
-- **命令行**。使用 Node.js 18 或更高版本，在项目中运行 `npx github:Haoming9527/realistic install`。安装程序会将技能复制到 `.agents/skills/realistic`，保留已有安装。
+- **直接复制**。使用 Node.js 18 或更高版本，在项目中运行 `npx github:Haoming9527/realistic install`。安装程序会将技能复制到 `.agents/skills/realistic`，保留已有安装。
 - **Codex**。输入 `$skill-installer install https://github.com/Haoming9527/realistic/tree/main/skills/realistic`。重启 Codex 后，用 `$realistic` 开始提问。
 - **Claude Code 插件**。依次运行 `/plugin marketplace add Haoming9527/realistic` 和 `/plugin install realistic@realistic`。必要时执行 `/reload-plugins`，再在新会话中调用 `/realistic`。
 

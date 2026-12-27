@@ -1,9 +1,9 @@
 {
-  "name": "realistic",
+  "name": "realistic-copy",
   "version": "0.0.0",
   "private": true,
   "bin": {
-    "realistic": "tools/install.mjs"
+    "realistic-copy": "tools/install.mjs"
   },
   "engines": {
     "node": ">=18"

@@ -1,0 +1,21 @@
+{
+  "name": "realistic",
+  "version": "1.0.0",
+  "description": "Install the Realistic 3D agent skill with the Skills CLI.",
+  "license": "UNLICENSED",
+  "homepage": "https://haoming9527.github.io/realistic/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Haoming9527/realistic.git",
+    "directory": "tools/npm"
+  },
+  "bugs": "https://github.com/Haoming9527/realistic/issues",
+  "keywords": ["agent-skills", "blender", "threejs", "godot", "unreal-engine"],
+  "bin": {
+    "realistic": "cli.mjs"
+  },
+  "files": ["cli.mjs"],
+  "engines": {
+    "node": ">=22.20.0"
+  }
+}

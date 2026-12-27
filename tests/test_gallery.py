@@ -503,7 +503,7 @@ class Gallery(unittest.TestCase):
     def check_scroll(self, browser):
         from playwright.sync_api import expect
 
-        install_command = "npx skills add Haoming9527/realistic"
+        install_command = "npx realistic install"
         for width, height in [(390, 844), (1366, 820)]:
             page = browser.new_page(viewport={"width": width, "height": height})
             page.set_default_timeout(4000)
@@ -513,6 +513,7 @@ class Gallery(unittest.TestCase):
             page.evaluate("navigator.clipboard.writeText = async text => { window.lastCopy = text }")
             self.assertEqual(page.locator(".prologue .eyebrow").text_content().strip(), "Made with Realistic")
             quick = page.locator(".intro .quick")
+            self.assertEqual(quick.get_attribute("aria-label"), "Copy install command " + install_command)
             self.assertEqual(page.locator(".intro p").count(), 0)
             rect = quick.bounding_box()
             self.assertGreaterEqual(rect["x"], 0)

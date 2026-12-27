@@ -17,6 +17,7 @@ else:
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "skills/realistic"
 CLI = ROOT / "tools/install.mjs"
+SHORTCUT = ROOT / "tools/npm"
 
 
 class InstallEnvironment(unittest.TestCase):
@@ -103,6 +104,45 @@ class InstallCLI(unittest.TestCase):
     def test_no_writes_for_help_or_unknown_options(self):
         self.assertIn("install", self.command("node", CLI, "--help"))
         self.command("node", CLI, "install", "--force", status=2)
+        self.assertFalse((self.project / ".agents").exists())
+
+    @unittest.skipUnless(npm_command("npm") and npm_command("npx"), "Requires npm")
+    def test_published_shortcut(self):
+        # Use the actual npm launchers and a local stand-in for the interactive Skills CLI.
+        npm, npx = npm_command("npm"), npm_command("npx")
+        (package,) = json.loads(self.command(
+            npm, "pack", "--json", "--pack-destination", self.root, cwd=SHORTCUT
+        ))
+        self.assertEqual(package["name"], "realistic")
+        # npx resolves local names and bin entries ahead of the registry.
+        checkout = json.loads((ROOT / "package.json").read_text())
+        self.assertTrue(checkout["private"])
+        self.assertNotEqual(checkout["name"], package["name"])
+        self.assertNotIn(package["name"], checkout["bin"])
+        self.assertEqual({f["path"] for f in package["files"]},
+                         {"package.json", "README.md", "cli.mjs"})
+        fixture = self.root / "skills"
+        fixture.mkdir()
+        (fixture / "package.json").write_text(json.dumps({
+            "name": "skills", "version": "1.0.0", "bin": {"skills": "skills.cjs"},
+        }))
+        (fixture / "skills.cjs").write_text(
+            "#!/usr/bin/env node\n"
+            "console.log(JSON.stringify([process.cwd(), ...process.argv.slice(2)]));\n"
+            "if (process.argv.includes('--cancel')) process.exitCode = 7;\n"
+        )
+        self.command(npm, "install", "--ignore-scripts", "--no-audit", "--no-fund",
+                     self.root / package["filename"], fixture)
+        self.assertIn("npx realistic install", self.command(npx, "realistic", "--help"))
+        self.assertEqual(self.command(npx, "realistic", "--version").strip(), package["version"])
+        self.command(npx, "realistic", "unknown", status=2)
+        for flags in ([], ["--skill", "realistic", "-a", "codex", "-y"],
+                      ["--agent", "claude-code", "a name with spaces"]):
+            with self.subTest(flags=flags):
+                cwd, *args = json.loads(self.command(npx, "realistic", "install", *flags))
+                self.assertTrue(self.project.samefile(cwd))
+                self.assertEqual(args, ["add", "Haoming9527/realistic", *flags])
+        self.command(npx, "realistic", "install", "--cancel", status=7)
         self.assertFalse((self.project / ".agents").exists())
 
     def test_no_symlink_traversal(self):

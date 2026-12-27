@@ -12,10 +12,10 @@
 **Realistic** gives your coding agent tools for 3D lighting, materials, camera moves and blind visual review. Build editable 3D scenes for photorealistic stills, films and interactive walkthroughs.
 
 ```sh
-npx skills add Haoming9527/realistic
+npx realistic install
 ```
 
-Run this in your project, choose **realistic** and your agent, then start a new session. Use `$realistic` in Codex, `/realistic` in Claude Code or select the skill in Cursor.
+Run this in your project with Node.js 22.20 or later. Choose your agent in the Skills CLI, then start a new session. Use `$realistic` in Codex, `/realistic` in Claude Code or select the skill in Cursor.
 
 <details>
 <summary><strong>More ways to install</strong></summary>
@@ -23,13 +23,13 @@ Run this in your project, choose **realistic** and your agent, then start a new 
 [Choose an install method](https://haoming9527.github.io/realistic/#install) or use one of these.
 
 - **Your agent** · Ask your coding agent to install [Realistic](https://github.com/Haoming9527/realistic/tree/main/skills/realistic) into its project skills folder and check that it can find the scripts.
-- **CLI** · Run `npx github:Haoming9527/realistic install` in your project with Node.js 18+. It copies the skill to `.agents/skills/realistic` and leaves existing installs intact.
+- **Direct copy** · Run `npx github:Haoming9527/realistic install` in your project with Node.js 18+. It copies the skill to `.agents/skills/realistic` and leaves existing installs intact.
 - **Codex** · Paste `$skill-installer install https://github.com/Haoming9527/realistic/tree/main/skills/realistic` in Codex. Restart Codex and start your prompt with `$realistic`.
 - **Claude plugin** · In Claude Code, run `/plugin marketplace add Haoming9527/realistic` and then `/plugin install realistic@realistic`. Run `/reload-plugins` if needed. Invoke `/realistic` in a fresh session.
 
 Each installation uses the same [skill folder](skills/realistic/). The [installation tests](tests/integration/) check the installed files for all three hosts and native discovery in Codex and Claude Code. Independent visual review requires a host that can start a fresh reviewer with image input.
 
-To target one agent directly, append `--skill realistic -a codex`, `--skill realistic -a claude-code` or `--skill realistic -a cursor` to the install command.
+The [npm shortcut](tools/npm/) passes options through to the Skills CLI. To target one agent, run `npx realistic install -a codex`, replacing `codex` with `claude-code` or `cursor` as needed.
 
 </details>
 
