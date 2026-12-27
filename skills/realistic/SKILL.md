@@ -6,7 +6,13 @@ description: "Build, repair or review photorealistic 3D stills, films and intera
 
 # Realistic
 
-Start with the brief and the actual project. Preserve the user's subject, medium, assets, locked settings, timing and budget. Derive dimensions, actions and tolerances from this project. Examples are optional and belong outside the deliverable.
+Honor the brief, the existing project and the user's limits. Where the brief leaves room, choose the viewpoint, visual language, materials, lighting and construction method freely. Design an original scene. Let the subject determine the tools.
+
+## Look at real examples before modeling
+
+Inspect the user's references first. For a new photorealistic scene without adequate references, [search for and open real photographs](references/scene/reference.md#find-evidence-for-what-the-camera-sees) before building when permitted and available. Match the physical conditions and viewpoint. For an invented world, study real counterparts for its surfaces, anatomy or the way light travels. Keep the imagined premise intact.
+
+Find a defining contour, a revealing junction or an interaction with light. Record the source and the decision it informed. Compare the first allowed view against that observation. References inform choices. Only match a specific composition when requested. If research is restricted or unavailable, work from permitted evidence and state important assumptions. For a repair, start with the supplied result and research the uncertain detail.
 
 ## Choose the deliverable
 
@@ -20,32 +26,19 @@ Start with the matching output guide. Open additional guides only to answer a sp
 
 For requested comparisons, [set fair conditions](references/review/comparison.md) before either run and [mask the results](references/review/regression.md) for scoring.
 
-## Make constraints executable
-
-Turn each repeatable requirement into a rule with a trigger, observable result and action on failure. When code can decide it, run the smallest reliable check before the dependent step and after relevant changes. Prefer existing checks. For a gap, add a project-local check with a passing case and a failing case. Stop on a proven violation or missing required evidence. Keep estimates and subjective judgments separate. Never invent thresholds or let a metric approve a picture.
-
-## Choose the first check
-
-Name the effect the viewer should see, what can change and what must hold. Check the actual renderer and device. Start with the [engine guide](#renderer) if the tool is clear. Otherwise use the [local selector](references/tools.md#choose-one-check) for the first uncertain step. Set `R` to the folder containing this file and substitute the values below.
-
-```sh
-python3 "$R/scripts/route.py" ENGINE OUTPUT ISSUE
-```
-
-- `ENGINE` is `blender`, `threejs`, `godot` or `unreal`. Use `photo`, `film` or `interactive` for `OUTPUT`.
-- Pick one `ISSUE`. For a mismatch use `reference`, `framing` or `contact`. For light reaching a surface use `lighting`, `shadow` or `bounce`. For lost detail, sliding marks or missing highlights use `detail`, `surface` or `reflection`. Use `motion` for timing or movement. For a sudden flash try `continuity` before `exposure`.
-- Add `--fixed` to `bounce` only when the contributing lights, blockers and reflecting surfaces stay fixed. A camera move alone permits a static bake. Keep view-dependent effects live.
-
-Run the suggested check on the actual scene when applicable. If required data or support is missing, use the nearest observable check and report what remains unknown. A plan alone provides no evidence.
-
 ## Build for the intended view
 
-For costly work use [production checks](references/workflow/production.md). Route `capacity` before scaling or running concurrent jobs, `growth` after significant changes, `handoff` before moving a project and `resume` after interruption. Keep the requested quality and reduce concurrency first.
+Choose what the viewer should notice first and what gives it scale. Check the silhouette, supports, surroundings and light together in the intended crop. Include what appears through openings, in reflections and during motion. Keep deliberate gaps distinct from poor contact. Build editable geometry when the user asks for a 3D scene.
 
-1. **Establish the target.** Inspect supplied material first. If important details remain uncertain, [search for and inspect real photographs](references/scene/reference.md) when permitted and available. Match viewpoint, light and scale. Record the source and what it changed. If access is limited, use local evidence and state assumptions.
-2. **Accept the premise.** Apply the same standard to every subject. Preserve its identity and the rules of its world. Show how each action affects its surroundings. Distinguish contact from intentional gaps.
-3. **Stage the whole shot.** Locate every required subject, action and lighting effect in the intended crop. Block near, middle and distant forms together. Include what appears through openings, in reflections or during motion. Build editable geometry. Never substitute a projected generated image for the requested 3D world.
-4. **Follow the light.** Trace the source through blockers to the receiving surface and back to the camera. Match contact, shadow direction and highlight width to geometry and roughness. Anchor texture scale to the object. Keep highlights out of base color. Let use and weather explain surface variation.
+Follow the light from its source past blockers to a receiver. Let surface relief and roughness shape the highlight. Keep reflections out of base color. Use evidence of wear where the scene calls for it.
+
+## Choose checks that can change the result
+
+The bundled tools, starter scenes, example values and folder layouts are optional. Use the project's native tools, write a custom solution or use a [renderer guide](#renderer). Verify measurable requirements against actual project data. Derive tolerances from the brief and viewing conditions. Never turn an artistic choice into a numeric target or use a score to approve a picture.
+
+If the cause is unclear, the [tool selector](references/tools.md#choose-one-check) suggests a first check by engine, output and symptom. For example, inspect the reflected path when a highlight disappears. Check camera framing first if several landmarks disappear together. Skip checks unrelated to the shot.
+
+For expensive work, [estimate capacity](references/workflow/production.md) from measured costs on the target device. Reduce concurrency before reducing quality.
 
 ## Test a cause before rendering again
 
@@ -57,18 +50,21 @@ Fix the largest visible cause first. Spend samples on noise and geometry on visi
 
 ## Review and decide
 
-For photorealistic deliverables, follow the [blind review procedure](references/review/blind-review.md). Check fidelity to the prompt separately.
+For photorealistic deliverables, follow the [blind review procedure](references/review/blind-review.md). Check prompt fidelity separately. The review standard applies with any toolchain.
 
-- **Isolate.** Spawn exactly one fresh independent blind-review sub-agent per finished round with empty history. In Codex use `fork_turns="none"` when available. Send only [anonymous pictures and the neutral brief](references/review/review-log.md#get-the-neutral-question). Hide the prompt, references, engine, build history and previous verdicts.
-- **Judge.** Does the scene look photorealistic in its own world? Base the verdict on visible interactions. Leave the origin of the pictures out of the decision. Record a verdict per view and overall, subjective confidence and the strongest cue to preserve. For a failure, rank up to five inconsistencies by impact. Require location, visible evidence, explanation, physical repair and a way to verify it.
+- **Isolate.** Spawn exactly one fresh independent blind-review sub-agent per finished round with empty history. In Codex use `fork_turns="none"` when available. Send only [anonymous pictures and the neutral brief](references/review/review-log.md#get-the-neutral-question).
+- **Judge.** Would a camera there have captured this? Accept the premise in every world. Require photographic evidence across the whole frame, a difficult subject detail and a separate area. A visible CGI tell anywhere fails the picture. Check continuity across views.
+- **Record.** Preserve the reviewer's response verbatim, including evidence, confidence and any ranked repairs. Ask the same reviewer to clarify incomplete evidence. The optional [review helper](scripts/review.py) prepares anonymous copies, checks the report and verifies delivery. If using the helper, request [structured formatting](references/review/review-log.md#record-the-actual-decision) from that same reviewer after the verdict. Never supply a judgment yourself.
 - **Repair.** Keep the [strongest editable version](references/review/repairs.md) and its matching views. Compare the same areas at matched scale, pose and display settings. Keep a change only if the fault recedes and protected details survive across the set. Otherwise restore the stronger version and test another cause. If a defect returns, check what earlier attempts actually changed. A confidence change invites inspection. Scores alone cannot rank or approve a version.
-- **Stop or repeat.** Stop at the first explicit pass for every view and the set, unless a user decision is pending. Otherwise repair and repeat without a fixed round limit. Never resubmit unchanged pixels for another opinion.
+- **Stop or repeat.** Stop at the first explicit pass for every view and the set unless a user decision is pending. On failure, repair and repeat within user limits. No fixed round limit. Never resubmit unchanged pixels for another opinion.
 - **Human decision.** For a requested checkpoint, a creative choice or a repair that risks a valued detail, [show the exact set](references/review/blind-review.md#ask-for-human-review) and pause. Explicit acceptance ends refinement for that version. Record it separately from the blind verdict. For requested changes, repair and review the revised set.
-- **Pending.** If review is unavailable, inconclusive or interrupted by a hard limit, report what remains unresolved. Keep the full film on hold unless the user explicitly authorizes an exception.
+- **Pending.** If independent review is unavailable, inconclusive or interrupted, report the unresolved issues. Keep user acceptance separate from any blind verdict.
 
 ## Deliver the accepted version
 
-Return the requested artifact first. Preserve approved still pixels. For keyframes alone, stop there. For a film, render the full sequence once after approval, recover only invalid or missing frames and [verify playback and audio](references/workflow/delivery.md). For interactive work, test the release build on the intended devices and report what you actually measured.
+Verify the exact reviewed version before delivery or a full render. With the helper, check `review.py status` for `approved` by blind review or `accepted` by the user. Hold full film rendering until approval unless the user explicitly authorizes an exception.
+
+Return the requested artifact first. Preserve approved still pixels. For keyframes alone, stop there. For a film, render the full sequence once, recover only invalid or missing frames and [verify playback and audio](references/workflow/delivery.md). For interactive work, test the release build on the intended devices and report what you actually measured.
 
 Include editable source, dependencies, credits, settings, concise review findings, changes and limits. Verify relative paths or packed assets from the delivery folder. Keep previews and private reviews out of published files.
 
@@ -76,7 +72,7 @@ Include editable source, dependencies, credits, settings, concise review finding
 
 Use the installed engine and supported device. Check architecture and dependencies before choosing binaries. Set `R` to the absolute directory containing this file. For a project install, use `export R="$PWD/.agents/skills/realistic"` in POSIX shells or `$R = (Resolve-Path '.agents/skills/realistic').Path` and `$env:R = $R` in PowerShell. Adapt paths and the Python launcher to the host.
 
-Work in the project's own folders and choose unused output paths. For a new project, [create separate folders](scripts/project.py) for source, assets, previews, reviews and deliverables. On a deadline, [reserve time for repair and review](references/workflow/local.md#leave-time-for-a-repair).
+Work in the project's own folders and choose unused output paths. For a new project, you can [create separate folders](scripts/project.py) for source, assets, previews, reviews and deliverables. On a deadline, [reserve time for repair and review](references/workflow/local.md#leave-time-for-a-repair).
 
 ## Open only the guide you need
 

@@ -2,19 +2,19 @@
 
 Use recursive forks when the silhouette repeats at several scales. Start with the largest gap in a crown or the main path of a strike. For a specific tree or bolt, place the defining forks from reference before filling in smaller branches.
 
-In Blender 4+, put the installed skill's `scripts` folder on the Python path. [branching.py](../../scripts/branching.py) uses [parts.py](../../scripts/parts.py) to link one editable 3D curve per call. Coordinates and base radius are in metres. The two calls below illustrate independent examples. Use only the branching behavior that fits the subject.
+In Blender 4+, put the installed skill's `scripts` folder on the Python path. [branching.py](../../scripts/branching.py) uses [parts.py](../../scripts/parts.py) to link one editable 3D curve per call.
+
+Supply world coordinates and base radius in metres. `branch` converts them to Blender units using the active scene's `unit_settings.scale_length` and leaves the object scale at one. If the root or strike misses its mark, check the input units. Multiply coordinates read from Blender's world matrix by `scale_length` once to get metres. Leave measurements already in metres unchanged. Check both ends of the first spline against the intended anchors before adjusting the forks.
+
+These optional examples use the project's anchors, radii, materials and seed. Choose the call that fits the subject.
 
 ```python
 import branching
-import parts
 
-bark = parts.mat("Bark", (0.09, 0.055, 0.03), rough=0.8)
-tree = branching.branch("Bare tree", (0, 0, 0), (0.6, 0, 7), 0.16, bark,
-                        kind="tree", levels=3, seed=17)
-
-channel = parts.mat("Flash", (0.72, 0.84, 1.0), glow=80)
-bolt = branching.branch("Strike", (20, 110, 160), (8, 110, 0), 0.06, channel,
-                        kind="lightning", levels=2, seed=11)
+tree = branching.branch(tree_name, root_m, leader_m, trunk_radius_m, bark,
+                        kind="tree", levels=generations, seed=seed)
+bolt = branching.branch(bolt_name, cloud_m, strike_m, channel_radius_m, flash,
+                        kind="lightning", levels=generations, seed=seed)
 ```
 
 The first spline joins the supplied endpoints. Every smaller spline starts on a parent point and tapers. `levels=0` gives just the lead path. Raise it up to 4 to add generations without changing existing paths. Hold the seed fixed across a shot. Check [projected detail](../scene/detail.md) before adding fine forks.

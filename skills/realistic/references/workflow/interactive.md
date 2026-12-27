@@ -2,11 +2,11 @@
 
 Describe what the visitor can do and what they should see. Choose a free walk, constrained path or guided orbit to suit the brief. Label a panorama tour clearly. These checks apply to an interactive deliverable. For film work under [blind review](../review/blind-review.md), keep to the selected stills and skip additional views and test passes.
 
-Choose a movement that tests the requested effect. For example, a sidestep should move a reflection across a wet surface while the surface marks stay put.
+Study [real views](../scene/reference.md#find-evidence-for-what-the-camera-sees) from a comparable eye height and distance. Choose a movement that tests the requested effect. For example, a sidestep should move a reflection across a wet surface while the surface marks stay put.
 
 For [Godot](../godot/guide.md) or [Unreal Editor](../unreal/guide.md), verify the native viewport first. Test navigation in a running build on the intended renderer. Apply the pose and return checks below with engine controls.
 
-For Three.js, start with the [lighting and materials kit](../three/three-kit.md) and optional [walk controller](../three/walk.md). Before committing to a large scene, [project each requested subject](../three/framing.md) from representative positions visitors can reach. Include small features needed to recognize it. [Trace important joins](../three/framing.md#check-the-visible-connection) from each camera. Compare sky, shadows and glossy surfaces when changing the environment. A separate sky dome can hide the light source still reflected in every surface. Then capture the working view with [browser_check.py](../three/browser-check.md). If a live preview fails, diagnose that first. A failed capture leaves review open.
+In Three.js, keep the project’s own setup or adapt the [lighting and materials kit](../three/three-kit.md) and [walk controller](../three/walk.md) when useful. Before committing to a large scene, [project each requested subject](../three/framing.md) from representative positions visitors can reach. Include small features needed to recognize it. [Trace important joins](../three/framing.md#check-the-visible-connection) from each camera. Compare sky, shadows and glossy surfaces when changing the environment. A separate sky dome can hide the light source still reflected in every surface. Then capture the working view with the project’s tools or [browser_check.py](../three/browser-check.md). If a live preview fails, diagnose that first. A failed capture leaves review open.
 
 ## Test one interaction before expanding
 

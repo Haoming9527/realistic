@@ -24,8 +24,8 @@ class Repairs(unittest.TestCase):
         self.records = self.base / "private/records.json"
         self.log = self.base / "judgments.json"
 
-    def write(self, *values, base_round=None):
-        """A v1 photograph log or a two-view sequence whose finding is in B."""
+    def write(self, *values, base_round=None, fail_a=()):
+        """A v1 photograph log or a sequence whose finding defaults to B."""
         sequence = len(values[0].rstrip("+-")) == 2
         frames = {"A": 24, "B": 81} if sequence else {"A": 1}
         rounds = []
@@ -37,8 +37,9 @@ class Repairs(unittest.TestCase):
             }
             if v[-1] in "+-":
                 verdict = "pass" if v[-1] == "+" else "fail"
+                target = "B" if sequence and i + 1 not in fail_a else "A"
                 finding = {
-                    "picture": "B" if sequence else "A",
+                    "picture": target,
                     "issue": "private example",
                     "explanation": "Fused.",
                     "suggested_repair": "Separate.",
@@ -47,7 +48,7 @@ class Repairs(unittest.TestCase):
                 row.update(
                     reviewer=f"fresh{i}",
                     overall=verdict,
-                    views={"A": "pass", "B": verdict} if sequence else {"A": verdict},
+                    views={k: verdict if k == target else "pass" for k in frames},
                     findings=[finding] if verdict == "fail" else [],
                     reason="A private review.",
                 )
@@ -253,6 +254,41 @@ class Repairs(unittest.TestCase):
         )
         self.assertEqual(self.read_item()["checks"][-1]["before"]["pixels"], "c" * 64)
 
+    def test_local_check_compares_the_target_with_the_selected_baseline(self):
+        # B passed in the checkpoint, then failed in a discarded attempt.
+        self.write("0a-", "1b-", "2a+", base_round=1, fail_a=(1,))
+        self.propose("--round", "2")
+        saved = self.records.read_bytes()
+        self.observe(bad=True)  # Only A changed relative to the checkpoint.
+        self.write("3d-", "3e+")
+        self.observe(bad=True)  # No local improvement to reproduce.
+        self.assertEqual(self.records.read_bytes(), saved)
+
+        self.write("0a-", "1b-", "2c+", base_round=1, fail_a=(1,))
+        self.assertEqual(self.observe()["status"], "provisional")
+        check = self.read_item()["checks"][0]
+        self.assertEqual(check["base_round"], 1)
+        self.assertEqual(check["before"]["view"], "B")
+        self.assertEqual(check["before"]["pixels"], "a" * 64)
+        self.write("3d-", "3e+")
+        self.assertEqual(self.observe()["status"], "reproduced")
+
+        data = json.loads(self.records.read_text())
+        local = data["repairs"]["join"]["checks"][0]
+        local["before"]["pixels"] = local["pixels"]
+        self.records.write_text(json.dumps(data))
+        self.invoke("list", bad=True)
+
+    def test_skipped_round_is_the_default_local_baseline(self):
+        self.write("0a-", "1b-", "2b+", fail_a=(2,))
+        self.propose("--round", "1")
+        self.observe(bad=True)
+        self.write("0a-", "1b-", "2c+", fail_a=(2,))
+        self.assertEqual(self.observe()["status"], "provisional")
+        self.assertEqual(self.read_item()["checks"][0]["before"]["pixels"], "b" * 64)
+        self.write("3b-", "3e+")  # The new baseline repeats the local one.
+        self.observe(bad=True)
+
     def test_transfer_compares_the_selected_view_to_the_checkpoint(self):
         self.write("a-")
         self.propose()
@@ -296,6 +332,61 @@ class Repairs(unittest.TestCase):
         self.observe(bad=True)  # The actual baseline repeats the local result.
         self.assertEqual(self.records.read_bytes(), original)
 
+    def test_lessons_file_migrates_only_on_a_successful_update(self):
+        # The former tool saved full references but no local "before" snapshot.
+        source = {
+            "case": "a" * 64, "round": 1, "view": "A", "frame": 1,
+            "pixels": "a" * 64, "reviewer": "fresh0", "overall": "fail",
+        }
+        local = {
+            **source, "round": 2, "pixels": "b" * 64, "reviewer": "fresh1",
+            "overall": "pass", "result": "improved", "change": "Separated seams",
+            "evidence": "Visible gap", "control": "Closed cuff",
+        }
+        item = {
+            "source": source, "finding": 1, "hypothesis": "Fused parts",
+            "expected": "Gap at wrist", "protect": "Cuff", "checks": [local],
+        }
+        other = {**item, "hypothesis": "Wrong pivot", "checks": []}
+        data = {
+            "schema": "realistic-lessons-v1",
+            "lessons": {"join": item, "pivot": other},
+        }
+        self.records.parent.mkdir()
+        self.records.write_text(json.dumps(data))
+        original = self.records.read_bytes()
+        self.assertEqual(self.invoke("list")["join"]["status"], "provisional")
+        self.assertEqual(self.records.read_bytes(), original)
+        self.write("a-")
+        self.propose(bad=True)
+        self.observe(bad=True)
+        self.assertEqual(self.records.read_bytes(), original)
+
+        self.write("c-", "d+")
+        self.assertEqual(self.observe()["status"], "reproduced")
+        saved = json.loads(self.records.read_text())
+        self.assertEqual(saved["schema"], "realistic-repairs-v1")
+        self.assertNotIn("lessons", saved)
+        self.assertEqual(saved["repairs"]["pivot"], other)
+        updated = saved["repairs"]["join"]
+        transfer = updated["checks"].pop()
+        self.assertEqual(updated, item)
+        self.assertEqual(transfer["before"]["pixels"], "c" * 64)
+        self.assertEqual(self.invoke("list")["join"]["status"], "reproduced")
+
+    def test_mixed_or_duplicate_maps_cannot_erase_records(self):
+        self.records.parent.mkdir()
+        self.write("a-")
+        for raw in (
+            '{"schema": "realistic-lessons-v1", "lessons": {}, "repairs": {}}',
+            '{"schema": "realistic-repairs-v1", "lessons": {}, "repairs": {}}',
+            '{"schema": "realistic-lessons-v1", "lessons": {"join": {}}, "lessons": {}}',
+        ):
+            with self.subTest(raw=raw):
+                self.records.write_text(raw)
+                self.propose(bad=True)
+                self.assertEqual(self.records.read_text(), raw)
+
     def test_legacy_local_history_can_continue_without_losing_evidence(self):
         self.write("0a-")
         self.propose()
@@ -303,10 +394,12 @@ class Repairs(unittest.TestCase):
         self.observe()
         data = json.loads(self.records.read_text())
         item = data["repairs"]["join"]
+        del item["checks"][0]["before"]
         for entry in (item["source"], *item["checks"]):
             del entry["frame"]
             entry["case"] = "0" * 64
-        self.records.write_text(json.dumps(data))
+        legacy = {"schema": "realistic-lessons-v1", "lessons": data["repairs"]}
+        self.records.write_text(json.dumps(legacy))
         saved = self.records.read_bytes()
         self.write("0a-", "0f-", "0d+")  # A different local review history.
         self.observe(bad=True)
@@ -319,6 +412,25 @@ class Repairs(unittest.TestCase):
         self.write("0c-", "0e+")
         self.assertEqual(self.observe()["status"], "reproduced")
 
+    def test_ambiguous_old_local_result_cannot_establish_reproduction(self):
+        self.write("0a-", "1b-", "2c+", base_round=1, fail_a=(1,))
+        self.propose("--round", "2")
+        self.observe()
+        self.write("3d-", "3e+")
+        self.assertEqual(self.observe()["status"], "reproduced")
+        data = json.loads(self.records.read_text())
+        # A record from before local comparisons could represent an unchanged
+        # rollback. The later transfer alone cannot verify that repair.
+        local = data["repairs"]["join"]["checks"][0]
+        local["pixels"] = local.pop("before")["pixels"]
+        del local["base_round"]
+        self.records.write_text(json.dumps(data))
+        saved = self.records.read_bytes()
+        self.assertEqual(self.invoke("list")["join"]["status"], "provisional")
+        self.write("4e-", "4f+")
+        self.observe(bad=True)
+        self.assertEqual(self.records.read_bytes(), saved)
+
     def test_older_transfer_without_a_baseline_stays_provisional(self):
         self.write("a-")
         self.propose()
@@ -328,6 +440,7 @@ class Repairs(unittest.TestCase):
         self.observe()
         data = json.loads(self.records.read_text())
         item = data["repairs"]["join"]
+        del item["checks"][0]["before"]
         del item["checks"][-1]["before"]
         for entry in (item["source"], *item["checks"]):
             del entry["frame"]

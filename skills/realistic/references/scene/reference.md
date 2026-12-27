@@ -10,6 +10,8 @@ Record the source, creator, terms and intended use of each external input. Disti
 
 Start with the user's references. One clear photograph may establish both scale and light for a simple object. When evidence is missing and browsing is available and allowed, search for a real example using the object or location, physical condition and viewpoint. Prefer documentary photographs, original field footage, museum collections or manufacturer detail shots with known provenance. Open the actual image. Search snippets, captions and generated concepts alone cannot establish how a surface looks. Keep private user images and details out of external searches.
 
+For an invented subject, look for a real example of the interaction in question. Study how a load deforms a surface or how light passes through a thin edge. Borrow the observed behavior where it fits the world. Leave the design, camera and story open unless the brief fixes them.
+
 Study the whole silhouette and a difficult visible junction. Use a second angle or close view when it resolves an uncertainty. Trace one light source to a shadow, reflection or patch of reflected color. Stop researching once the uncertain choice is resolved.
 
 In the project's working notes, connect each source to a decision and a check. For example, a side view of a rain-soaked stone wall might show a dry strip below a projecting cap. Model the overhang, limit the wetness mask and check for that strip in the first preview. If the render disagrees, revisit the evidence before adding noise. Keep reference images and notes out of the blind packet. Respect the user's asset restrictions.

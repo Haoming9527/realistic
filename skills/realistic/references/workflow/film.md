@@ -4,7 +4,7 @@
 
 [For an existing sequence](../camera/cinema.md#refine-an-existing-sequence), save the original. Match the subject, shot boundaries, camera transforms, lens, focus, horizon, crop and pace. Read a reference clip for changes of scale, near edges crossing far landmarks and what each cut reveals. Describe uncertainty when inferring a camera.
 
-[For new work](../camera/cinema.md#build-a-new-place), block the scale, action and framing before detail. Decide what should hold attention and what changes over time. Include geometry visible through motion, shadows, reflections or transmission. Preserve any requested single take.
+[For new work](../camera/cinema.md#build-a-new-place), study [reference footage](../scene/reference.md#find-evidence-for-what-the-camera-sees) for timing and weight, then block the scale, action and framing before detail. Decide what should hold attention and what changes over time. Include geometry visible through motion, shadows, reflections or transmission. Preserve any requested single take.
 
 Record inclusive shot frames, projection, focus, intended action, frame rate, output size and color transform. For constant-rate delivery, N frames play for N/fps seconds. Their first and last samples are (N − 1)/fps seconds apart. [Map events to the project timeline](../camera/timing.md).
 
@@ -26,7 +26,7 @@ Read device, denoising and effective settings from the allowed work. [Estimate c
 
 At playback size check what reads first. At native size follow contact, reflected detail and light falloff. If the foreground competes with the subject, check overlapping silhouettes, brightness and focus. Preserve locked choices. Prepare display-ready sRGB PNGs with the same dimensions.
 
-Use the [review helper](../review/review-log.md#prepare-a-film-or-interactive-set) with each locked frame number and its image. Keep the same order on every round. Send only the returned question and anonymous pictures to one fresh independent reviewer. [Record the actual decision](../review/review-log.md#record-the-actual-decision). Verify every requested effect yourself. By default, repair and repeat on the same frames until all views and the set pass together. If you [ask for human review](../review/blind-review.md#ask-for-human-review), wait for the user's decision. Explicit acceptance of those stills ends refinement. Report any user exception and its scope.
+Pair each locked frame number with its image, optionally using the [review helper](../review/review-log.md#prepare-a-film-or-interactive-set). Keep the same order on every round. Send only the [set question](../review/blind-review.md#neutral-reviewer-brief) and anonymous pictures to one fresh independent reviewer. [Record the actual decision](../review/review-log.md#record-the-actual-decision). Verify every requested effect yourself. By default, repair and repeat on the same frames until all views and the set pass together. If you [ask for human review](../review/blind-review.md#ask-for-human-review), wait for the user's decision. Explicit acceptance of those stills ends refinement. Report any user exception and its scope.
 
 ## Render once and check playback
 

@@ -41,6 +41,12 @@ python3 "$R/scripts/repairs.py" test private/repairs.json sleeve-seam \
 python3 "$R/scripts/repairs.py" list private/repairs.json
 ```
 
-Supply both conditions or omit both. Choose `improved`, `unclear` or `regressed` for the specific defect. The first check needs a changed picture in the same view. Another case needs its own reviewed before and after pair. Use its review file and the matching view, such as `--view B`. Never spend a render just to confirm reuse.
+Supply both conditions or omit both. Choose `improved`, `unclear` or `regressed` for the specific defect. First test the view named in the finding. Compare it with the selected checkpoint, or the preceding round if no checkpoint was selected. Restoring that view unchanged cannot demonstrate a repair, even if another view changed.
+
+Another case needs its own reviewed before and after pair using the same baseline rule. Use its review file and the matching view, such as `--view B`. Never spend a render just to confirm reuse.
 
 A local improvement stays provisional until the same correction works on a different case. An unclear result calls for a narrower test. Discard a regressing fix. The tool checks image identities and recorded outcomes. Only the independent reviewer can grant a blind pass.
+
+### Continue older records
+
+`list` reads older `realistic-lessons-v1` files without rewriting them. The next successful `propose` or `test` saves the history in `realistic-repairs-v1` format. Older local checks without a recorded baseline count toward reproduction only when the finding came from the first round and the check from the second. Later checks with an unknown baseline remain in the history.

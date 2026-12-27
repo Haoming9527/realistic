@@ -1,20 +1,17 @@
 """Verify numbered interactive views using only synthetic PNG fixtures."""
 
 import json
-import os
-import subprocess
-import sys
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 if __package__:
-    from .test_review import SCRIPT, picture
+    from .test_review import SCRIPT, ReviewCLI, finding, picture, report
 else:
-    from test_review import SCRIPT, picture
+    from test_review import SCRIPT, ReviewCLI, finding, picture, report
 
 
-class ReviewViews(unittest.TestCase):
+class ReviewViews(ReviewCLI):
     def setUp(self):
         temp = TemporaryDirectory()
         self.addCleanup(temp.cleanup)
@@ -26,24 +23,6 @@ class ReviewViews(unittest.TestCase):
         self.views = ["--view", "21", "wide.png", "--view", "8", "phone.png"]
         self.frames = ["--frame", "21", "wide.png", "--frame", "8", "other.png"]
         self.sizes = {"A": [9, 5], "B": [3, 5]}
-        self.passed = ["--views", "pass", "pass", "--overall", "pass"]
-
-    def cli(self, action, *args, code=0, script=SCRIPT):
-        temp = str(self.root)
-        result = subprocess.run(
-            [sys.executable, "-B", "-S", script, action, self.log, *args],
-            cwd=self.root,
-            env=dict(os.environ, TMPDIR=temp, TEMP=temp, TMP=temp),
-            text=True,
-            capture_output=True,
-            timeout=10,
-        )
-        self.assertEqual(result.returncode, code, result.stderr + result.stdout)
-        if code == 2:
-            self.assertNotIn("Traceback", result.stderr)
-            self.assertFalse(result.stdout)
-            return
-        return json.loads(result.stdout)
 
     def test_three_views_share_one_anonymous_review(self):
         result = self.cli("prepare", *self.views, "--view", "5", "other.png", "--brief")
@@ -58,27 +37,36 @@ class ReviewViews(unittest.TestCase):
         self.assertEqual(status["frames"], {"A": 21, "B": 8, "C": 5})
         self.assertEqual(status["sizes"], {**self.sizes, "C": [9, 5]})
         saved = self.log.read_bytes()
-        passed = ["--views", "pass", "pass", "pass", "--overall", "pass"]
-        for verdict in (
-            self.passed,
-            ["--views", "fail", "pass", "pass", *passed],
-            ["--overall", "fail", *passed],
-            ["--views", "pass", "uncertain", "pass", "--overall", "pass"],
-            ["--views", "pass", "pass", "pass", "--overall", "unavailable"],
-            ["--views", "pass", "fail", "pass", "--overall", "pass"],
-        ):
-            self.cli("record", "--reviewer", "one", *verdict, code=2)
+        passed = report("pass", "pass", "pass")
+        unknown = report("pass", "pass", "pass")
+        unknown["pictures"]["B"]["verdict"] = "uncertain"
+        self.cli(
+            "record", "--reviewer", "one", "--views", "pass", "pass", "pass",
+            "--overall", "pass", code=2,
+        )
+        cases = {
+            "missing reason": {k: v for k, v in passed.items() if k != "reason"},
+            "missing view": report("pass", "pass"),
+            "unknown verdict": unknown,
+            "unknown overall": {**passed, "overall": "unavailable"},
+            "failed B": report("pass", "fail", "pass", overall="pass", findings=[]),
+        }
+        for name, response in cases.items():
+            with self.subTest(case=name):
+                self.record("one", response, code=2)
+        for flags in (("--views", "fail", "pass", "pass"), ("--overall", "fail")):
+            self.record("one", passed, *flags, code=2)
         self.assertEqual(self.log.read_bytes(), saved)
         self.assertEqual(self.cli("status", code=1)["state"], "pending")
-        record = ["record", "--packet", packet, "--reviewer", "one", *passed]
         second = packet / "B.png"
         clean = second.read_bytes()
         second.write_bytes((packet / "A.png").read_bytes())
         self.cli("brief", "--packet", packet, code=2)
-        self.cli(*record, code=2)
+        self.record("one", passed, "--packet", packet, code=2)
         second.write_bytes(clean)
-        self.assertEqual(self.cli(*record)["state"], "approved")
-        self.cli(*record, code=2)
+        result = self.record("one", passed, "--packet", packet)
+        self.assertEqual(result["state"], "approved")
+        self.record("one", passed, "--packet", packet, code=2)
         self.assertEqual(self.cli("ask", "--packet", packet)["state"], "awaiting_human")
         self.cli("human", "--round", "1", "--decision", "accept")
         self.assertEqual(self.cli("status")["state"], "accepted")
@@ -105,10 +93,7 @@ class ReviewViews(unittest.TestCase):
 
     def test_equal_sizes_share_the_sequence_brief_but_cannot_switch_modes(self):
         sequence = self.cli("prepare", *self.frames, "--brief")
-        self.cli(
-            "record", "--reviewer", "one", "--views", "pass", "fail",
-            "--overall", "fail", "--finding", "B", "No contact shadow.",
-        )
+        self.record("one", report("pass", "fail"))
         picture(self.root / "other.png", width=9, seed=8)
         views = [*self.views[:-1], "other.png"]
         self.cli("prepare", *views, "--change", "Restored contact.", code=2)
@@ -119,10 +104,13 @@ class ReviewViews(unittest.TestCase):
 
     def test_revision_preserves_numbers_order_and_each_original_size(self):
         self.cli("prepare", *self.views)
-        self.cli(
-            "record", "--reviewer", "one", "--views", "pass", "pass",
-            "--overall", "fail", "--finding", "A", "The light changes sides.",
+        failed = report(
+            "pass", "pass", overall="fail",
+            continuity=["broken", "The shadows reverse direction between views."],
+            reason="The same wall switches from shade to direct sun.",
+            findings=[finding("A", "The light changes sides.")],
         )
+        self.record("one", failed)
         saved = self.log.read_bytes()
         change = ["--change", "Matched the light direction."]
         picture(self.root / "new.png", width=4, seed=10)
@@ -148,10 +136,8 @@ class ReviewViews(unittest.TestCase):
         source.write_bytes(b"original")
         inputs = ["--input", "source", source]
         first = self.cli("prepare", *self.views, *inputs, "--brief")
-        self.cli(
-            "record", "--reviewer", "one", "--views", "pass", "fail",
-            "--overall", "fail", "--finding", "B", "Floating curb.",
-        )
+        failed = report("pass", "fail", findings=[finding("B", "Floating curb.")])
+        self.record("one", failed)
         self.cli(
             "keep", "--round", "1", "--source", "private-base", "--protect",
             "Preserve paving.", "--evidence", "Visible joints.", *inputs,
@@ -166,14 +152,17 @@ class ReviewViews(unittest.TestCase):
         self.cli("prepare", *self.views, *change, *base, code=2)
         revised = self.cli("prepare", *self.views, *inputs, *change, *base, "--brief")
         self.assertEqual(first["brief"], revised["brief"])
-        self.cli("record", "--reviewer", "ONE", *self.passed, code=2)
-        self.cli("record", "--reviewer", "two", *self.passed)
+        passed = report(
+            "pass", "pass", reason="Curb contact holds as highlights shift across views."
+        )
+        self.record("ONE", passed, code=2)
+        self.record("two", passed)
         self.assertEqual(self.cli("status", *inputs)["verified_inputs"], ["source"])
-        report = self.cli("handoff")
-        self.assertEqual(report["sizes"], self.sizes)
-        self.assertEqual(report["rounds"][1]["base_round"], 1)
+        handoff = self.cli("handoff")
+        self.assertEqual(handoff["sizes"], self.sizes)
+        self.assertEqual(handoff["rounds"][1]["base_round"], 1)
         for private in ("private-base", "pixels", "packet", "inputs", "checkpoint"):
-            self.assertNotIn(private, json.dumps(report))
+            self.assertNotIn(private, json.dumps(handoff))
         trace = self.cli(
             "trace", "--view", "B", "--terms", "curb",
             script=SCRIPT.with_name("repairs.py"),

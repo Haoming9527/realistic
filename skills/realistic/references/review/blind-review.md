@@ -1,6 +1,6 @@
-# Does the scene look photorealistic in its own world?
+# Does this look like a photograph?
 
-Apply one standard to every subject. Accept the depicted premise and judge photorealism from the visible interactions. A suspended object may clear the floor. A load resting on that same floor needs support. Test either claim against the light, shadows and surrounding geometry. The builder separately checks the subject, action and composition against the user's brief.
+Accept the depicted event. Require the same photographic appearance in every world. A suspended object can clear the floor. Check how it occludes its surroundings and casts a shadow. A load resting on the floor needs support. In either case the whole view and its most demanding details must look photographed together. The builder checks fidelity to the user's brief separately.
 
 ## Choose the review unit
 
@@ -12,25 +12,37 @@ Show all requested layers. If the user explicitly excludes one from review, log 
 
 ## Run one independent review
 
-[Prepare anonymous copies and the matching brief](review-log.md#get-the-neutral-question) or supply unlabelled full pictures stripped of metadata. Spawn exactly **one fresh independent sub-agent** per finished round with empty history. Send only the matching question and anonymous images. Keep the prompt, artist, engine, production details, references, prior results and file history private. Never involve an outside service without authorization.
+Prepare anonymous pictures once per finished round with [`review.py prepare --brief`](review-log.md#get-the-neutral-question) or an equivalent method. Spawn exactly **one fresh independent sub-agent** with empty history. Send only the neutral brief below and anonymous images. Keep the prompt, artist, engine, production details, references, prior results and file history private. Never involve an outside service without authorization.
 
 - In Codex, use a fresh agent with `fork_turns="none"` when that option is available.
 - In Claude Code, start a new subagent with image reading and no inherited conversation. Avoid resuming a builder or passing project history.
 - In other hosts, use an equivalent isolated image reviewer. Check that the reviewer can actually see the anonymous pictures and receives no identifying project instructions.
 
-If the host cannot isolate a reviewer or show it the pictures, save the anonymous packet locally, report the missing capability and leave approval pending. Continue any independent technical checks. Never count a text description, numeric check or the builder's opinion as a visual pass.
+If the host cannot isolate a reviewer with image access, report the blocker and leave the blind verdict pending. Keep available review files private and continue independent technical checks. Honor explicit user decisions separately. Neither a technical check nor the builder's opinion can grant a visual pass.
 
 ### Neutral reviewer brief
 
-Use this brief for every picture.
+For a single photograph use this version.
 
-> Inspect only the supplied visual material. Do not speculate about its origin, read other files, consult others, alter the pictures or create images. At normal viewing size, describe what you notice first, the place, conditions and action. Name the strongest cue worth preserving. Then inspect native detail. Take the depicted premise as given. Does the scene look photorealistic in its own world? Trace how the visible elements affect one another through scale, weight, contact, motion, shadows and reflected light. Check whether perspective, materials, focus and exposure agree across the scene. Give the visible evidence before your verdict. Pass if the difficult details hold up together and explain why. Fail if a visible inconsistency breaks the illusion. Rank the three to five most consequential problems, fewer if fewer are present. For each, locate it precisely, describe what you see, explain what you would expect under the same conditions, suggest a physical repair that preserves the premise and composition, and give a visible check for that repair. Separate observations from possible causes. If the evidence is insufficient, say “inconclusive” and identify what is missing. Give your subjective confidence in the verdict (0–100%) and state what evidence would change your mind.
+> Inspect only the supplied image. Before looking for flaws, describe the apparent place, conditions and activity without guessing the creator. At normal viewing size, say what you notice first and which visible cues establish place, scale and light. Name the strongest cue worth preserving. Then check native resolution. Take the depicted premise as given, even if impossible. Does everything look photographed together? Trace how elements affect one another through weight, contact, shadows or reflected light. Would you judge it a genuine camera photograph or artificial CGI from its appearance? Be highly critical. Explain the verdict using visible evidence about scale, construction, surfaces, light, wear and optics. If it falls short, rank three to five visible tells by their impact on the whole picture, fewer if fewer are present. For each give the precise location, what you see, why it differs from a plausible photograph, one specific physical repair that keeps the composition and premise, and what should look different there after repair. Distinguish observation from possible cause. If it passes, identify which difficult details hold up. If you cannot decide, say what remains uncertain. Give a percentage (0–100%) for your subjective confidence in your verdict and state what specific visible evidence would change your mind. Do not infer origin from filenames or surroundings, read other files, change the image, consult others or create images.
 
-For two or three pictures, append this instruction.
+For film and interactive views use the following version.
 
-> Give a verdict for each picture and the set overall. Identify the picture for each finding. Check continuity of light, scale, materials and motion across views, allowing for changes in viewpoint and time. State what the stills cannot establish. Report confidence for the overall verdict.
+> Independently inspect only the supplied pictures. Before looking for flaws, describe the apparent place, conditions and activity without guessing the creator. At normal viewing size, say what you notice first, what establishes scale and light and which cue to preserve across the set. Then check native detail. Take the depicted premise as given, even if impossible. Does everything look photographed together? Trace how elements affect one another through weight, contact, shadows or reflected light. Check continuity across views, allowing for changes in viewpoint and time. For each picture and the set overall choose “genuine live-action footage” or “artificial CGI” on visual appearance. Be highly critical about proportions, materials, light, evidence of use and optics. Give a brief reason for each verdict. If a view is inconclusive, say why. If the set falls short, rank only the three to five most decisive visible tells. Report fewer if fewer are visible. For each finding identify the picture and exact location, describe the visible evidence, explain in detail why it breaks the illusion and what a camera would likely show there. Separate what you see from hypotheses about the cause. Suggest a specific physical correction that preserves the composition and premise, and describe an observable check for the same view. If all pass, explain which difficult details look convincing and any limits of a still judgment. Give a percentage (0–100%) for your subjective confidence in the overall verdict and state what specific visible evidence would change your mind. Do not infer the source from filenames or surroundings, read code or other files, change the pictures, create images or consult anyone else.
 
-**Review format.** Record the verdict, evidence and ranked findings. A pass requires an explicit judgment that each picture and the set overall are photorealistic. Record a single picture's verdict as the overall result. If a reviewer relies on a guess about origin, rejects the premise itself or gives no visible evidence, ask that same reviewer for clarification. Leave an unresolved or inconclusive review pending. Self-review cannot grant a pass.
+**Review format.** Keep the first judgment in the reviewer's own words. Judge photographic appearance, including the whole frame, a demanding subject detail and an independent area. A visible CGI tell in any of them fails the picture. Require explicit photographic verdicts for all pictures and continuity across a set. An unresolved judgment leaves approval pending. Confidence cannot grant approval.
+
+Ask the same reviewer to clarify missing evidence or a conclusion based on the subject's existence. Never dismiss a concern about one location because another looks convincing. Keep the reviewer's original wording and the clarification together. If they conflict, resolve the conflict with that reviewer before recording a decision.
+
+### Optional report format
+
+Only after receiving the independent answer, use this follow-up with that same reviewer if [recording a structured report](review-log.md#record-the-actual-decision). Keep both replies. This step records the judgment and cannot grant a second opinion.
+
+> Format your existing review as JSON. Preserve your verdicts, observations and confidence. Use only visible evidence from the supplied pictures. Leave unsupported judgments inconclusive. In "pictures" key each picture by letter. Give each a "first" impression string, then "frame", "subject" and "elsewhere" each as [judgment, specific visible evidence] for the full picture, a difficult detail on the subject and a separate area. Use distinct observations and judge each as "photographic", "rendered" or "inconclusive". Give each picture a "verdict" of "pass", "fail" or "inconclusive". At the top level include "reason", "preserve" (strongest cue), "reconsider" (what would change your mind), "confidence" (numeric percentage), "overall" (pass, fail or inconclusive) and "findings" (a ranked array). For each finding include "picture" (letter), "issue" (location and observation), "explanation" (expected appearance and possible cause), "suggested_repair" and "verification" (visible change to check). Cover every failed picture. Use an empty array if there are no findings. Return JSON only.
+
+For a set, append the following.
+
+> Include "continuity" at the top level as [judgment, specific cross-view evidence]. Use "consistent", "broken" or "inconclusive". Include the limits of stills in your reason.
 
 ## Ask for human review
 
@@ -55,4 +67,6 @@ Reconsider the decision after every new verdict. **No fixed round limit.** Never
 
 ## After approval
 
-Confirm brief fidelity and freeze the accepted settings. A visible revision needs a new review. Deliver the [approved photograph](review-log.md#one-photograph) unchanged. For a world [check the route](../workflow/interactive.md) in the release build. For a film render **one complete sequence**, recover only missing or invalid frames and [check motion, image and sound](../workflow/film.md). Keep the full film on hold until approval unless the user explicitly requests an exception.
+Run `review.py status` before delivery and before rendering a full film. Confirm `approved` by blind review or `accepted` by the user. Verify the brief and freeze the accepted settings. A visible revision needs a new review.
+
+Deliver the [approved photograph](review-log.md#one-photograph) unchanged. For a world [check the route](../workflow/interactive.md) in the release build. For a film render **one complete sequence**, recover only missing or invalid frames and [check motion, image and sound](../workflow/film.md). Keep the full film on hold until approval unless the user explicitly requests an exception.

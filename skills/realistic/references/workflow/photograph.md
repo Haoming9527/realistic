@@ -2,7 +2,7 @@
 
 ## The first decision
 
-Set the scale, camera height and working distance from the brief and references. Read the overlaps, brightest area, shadow direction and any visible horizon from a comparable photograph. When the viewpoint is free, position the camera for the overlap, then use the lens for the crop. Keep a locked camera fixed. For a short deadline, [reserve time for review and delivery](local.md#leave-time-for-a-repair) now.
+Set the scale, camera height and working distance from the brief and [photographic references](../scene/reference.md#find-evidence-for-what-the-camera-sees). Read the overlaps, brightest area, shadow direction and any visible horizon from a comparable photograph. When the viewpoint is free, position the camera for the overlap, then use the lens for the crop. Keep a locked camera fixed. For a short deadline, [reserve time for review and delivery](local.md#leave-time-for-a-repair) now.
 
 Build the subject and the surroundings that shape its light, shadows and reflections. For a tabletop scene, an optional [empty window set](../blender/starter.md) provides a starting point. Choose the checks that apply to the intended picture.
 
@@ -30,12 +30,12 @@ If two materials should read differently under the same light, compare highlight
 
 ## Finish and review
 
-Restore the delivery settings. Save the editable scene and one complete image. For a display-ready sRGB PNG, set `STILL` to the image and `LOG` to its private review path. Prepare anonymous pixels and the question together.
+Restore the delivery settings. Save the editable scene and one complete image. For an optional way to anonymize a display-ready sRGB PNG, set `STILL` to the image and `LOG` to its private review path. Prepare anonymous pixels and the question together.
 
 ```sh
 python3 "$R/scripts/review.py" prepare "$LOG" --still "$STILL" --brief
 ```
 
-Send only the returned `brief` and anonymous picture to one fresh independent reviewer. [Record the actual verdict](../review/review-log.md#one-photograph). Stop at the first pass unless the user requested sign-off. On failure, apply the repair below. Reserve [human review](../review/blind-review.md#ask-for-human-review) for a genuine choice or requested checkpoint.
+Send only the [photograph question](../review/blind-review.md#neutral-reviewer-brief) and anonymous picture to one fresh independent reviewer. [Record the actual verdict](../review/review-log.md#one-photograph). Stop at the first pass unless the user requested sign-off. On failure, apply the repair below. Reserve [human review](../review/blind-review.md#ask-for-human-review) for a genuine choice or requested checkpoint.
 
 For requested changes, target the user's concern. For other repairs, address the strongest visible cause first, then the remaining findings. Keep the composition. Compare the repaired region and one successful detail in the same view. Send the revision for one fresh blind review. Verify the accepted pixels and reopen the scene before handoff.

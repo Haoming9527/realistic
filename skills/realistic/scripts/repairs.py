@@ -7,9 +7,10 @@ import re
 import sys
 from pathlib import Path
 
-from review import note, require, save, state
+from review import note, require, save, state, unique_keys
 
 VERSION = "realistic-repairs-v1"
+LEGACY = "realistic-lessons-v1"
 
 
 def reference(log, index=None, view=None, finding=None):
@@ -40,16 +41,31 @@ def reference(log, index=None, view=None, finding=None):
     }
 
 
-def pair_transfer(log, check):
+def pair_views(log, check):
     """Use the version the repair started from, even after a rollback."""
     current = check["round"]
     row = log["rounds"][current - 1]
     base = row.get("base_round", current - 1)
     before = reference(log, base, check["view"])
-    require(before["pixels"] != check["pixels"], "The transfer view must change")
+    require(
+        before["pixels"] != check["pixels"],
+        "The tested view must change from its baseline",
+    )
     if base != current - 1:
         check["base_round"] = base
     check["before"] = before
+
+
+def local_improvement(origin, check):
+    # Older local checks omitted the baseline. Only the second round has
+    # exactly one possible starting point, even with checkpoints.
+    return (
+        check["case"] == origin["case"]
+        and check["result"] == "improved"
+        and check["view"] == origin["view"]
+        and check["pixels"] != origin["pixels"]
+        and ("before" in check or (origin["round"] == 1 and check["round"] == 2))
+    )
 
 
 def observation(item, log, index, view):
@@ -77,14 +93,11 @@ def observation(item, log, index, view):
         require(check["view"] == origin["view"], "Recheck the same view first")
     else:
         require(
-            any(
-                c["case"] == origin["case"] and c["result"] == "improved"
-                for c in item["checks"]
-            ),
+            any(local_improvement(origin, c) for c in item["checks"]),
             "Verify a local improvement before testing transfer",
         )
-        if check["round"] > 1:
-            pair_transfer(log, check)
+    if check["round"] > 1:
+        pair_views(log, check)
 
     selected = first[list(log["frames"]).index(check["view"])]
     for prior in history:
@@ -95,7 +108,7 @@ def observation(item, log, index, view):
             require(check["round"] > prior["round"], "Use a later reviewed round")
             actual = reference(log, prior["round"], prior["view"])
             if "before" in prior:
-                pair_transfer(log, actual)
+                pair_views(log, actual)
             require(
                 all(
                     prior[k] == v
@@ -145,9 +158,7 @@ def decision(item):
     local = paired = False
     for check in results:
         require(check["result"] == "improved", "Unknown observation result")
-        if check["case"] == source["case"]:
-            local = True
-        elif "before" in check:
+        if "before" in check:
             # A missing pair is normal for older records. A broken pair is not.
             before = check["before"]
             base = check.get("base_round", check["round"] - 1)
@@ -159,8 +170,13 @@ def decision(item):
                 and 1 <= base < check["round"]
                 and before["round"] == base
                 and before["pixels"] != check["pixels"],
-                "Invalid transfer baseline",
+                "Invalid repair baseline",
             )
+        else:
+            require("base_round" not in check, "Missing repair baseline")
+        if local_improvement(source, check):
+            local = True
+        elif check["case"] != source["case"] and "before" in check:
             paired = True
     if local and paired:
         return "reproduced"
@@ -203,17 +219,24 @@ def trace(log, view, terms, limit):
     }
 
 
+def read_json(path):
+    return json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique_keys)
+
+
 def run(args):
     if args.action == "trace":
-        return trace(
-            json.loads(args.log.read_text(encoding="utf-8")),
-            args.view,
-            args.terms,
-            args.limit,
-        )
+        return trace(read_json(args.log), args.view, args.terms, args.limit)
     if args.records.exists():
-        data = json.loads(args.records.read_text(encoding="utf-8"))
-        require(data["schema"] == VERSION, "Choose a repair file")
+        data = read_json(args.records)
+        if data["schema"] == LEGACY:
+            # Change only the envelope. A successful update saves it atomically.
+            require("repairs" not in data, "Conflicting lessons and repairs")
+            data["repairs"] = data.pop("lessons")
+            data["schema"] = VERSION
+        require(
+            data["schema"] == VERSION and "lessons" not in data,
+            "Choose a repair file",
+        )
     else:
         data = {"schema": VERSION, "repairs": {}}
     items = data["repairs"]
@@ -232,7 +255,7 @@ def run(args):
     require(
         re.fullmatch("[a-z0-9][a-z0-9_-]{0,63}", args.key), "Use a short lowercase key"
     )
-    log = json.loads(args.log.read_text(encoding="utf-8"))
+    log = read_json(args.log)
     state(log)
     if args.action == "propose":
         require(
@@ -295,7 +318,7 @@ def main():
         s.add_argument(
             "--round",
             type=int,
-            help="review round (default last). Transfer compares the same view "
+            help="review round (default last). Tests compare the same view "
             "in the selected base round or, by default, the preceding round",
         )
         if action == "propose":

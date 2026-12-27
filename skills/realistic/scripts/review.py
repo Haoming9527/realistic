@@ -14,10 +14,43 @@ import zlib
 from pathlib import Path
 
 PNG = b"\x89PNG\r\n\x1a\n"
-SCHEMA = "realistic-review-v1"
+LEGACY = "realistic-review-v1"
+SCHEMA = "realistic-review-v2"
 LABEL = re.compile(r"[A-Za-z0-9_.-]{1,64}")
 DIGEST = re.compile("[0-9a-f]{64}")
 DETAILS = ("explanation", "suggested_repair", "verification")
+CHECKS = ("frame", "subject", "elsewhere")
+REPORT = {
+    "pictures",
+    "reason",
+    "preserve",
+    "reconsider",
+    "confidence",
+    "overall",
+    "findings",
+}
+NEW_FIELDS = {"pictures", "preserve", "reconsider", "continuity"}
+PLACEHOLDERS = {
+    "n a",
+    "na",
+    "none",
+    "unknown",
+    "todo",
+    "tbd",
+    "ok",
+    "yes",
+    "no",
+    "looks good",
+    "looks real",
+    "no issues",
+    "pass",
+    "fail",
+    "photographic",
+    "rendered",
+    "consistent",
+    "broken",
+    "inconclusive",
+}
 READY = ("approved", "accepted")
 
 
@@ -148,6 +181,104 @@ def review_text(value):
     return value.strip()
 
 
+def unique_keys(pairs):
+    """Reject duplicate votes or fields at any depth, before JSON can overwrite them."""
+    result = {}
+    for key, value in pairs:
+        require(key not in result, f"Duplicate JSON field: {key}")
+        result[key] = value
+    return result
+
+
+def evidence(value):
+    """Catch empty answers and obvious placeholders. Only a reviewer can assess meaning."""
+    words = " ".join(re.findall(r"[^\W_]+", review_text(value).casefold()))
+    require(words and words not in PLACEHOLDERS, "Supply specific visible evidence")
+    return words
+
+
+def assessment(pair, positive, negative):
+    require(
+        isinstance(pair, list)
+        and len(pair) == 2
+        and pair[0] in (positive, negative, "inconclusive"),
+        f"Expected [judgment, evidence] with {positive}, {negative} or inconclusive",
+    )
+    return pair[0], evidence(pair[1])
+
+
+def decision(votes, negative):
+    if negative in votes:
+        return "fail"
+    return "inconclusive" if "inconclusive" in votes else "pass"
+
+
+def validate_report(report, frames):
+    """Derive decisions from the weakest observation, independent of confidence."""
+    fields = REPORT | ({"continuity"} if len(frames) > 1 else set())
+    require(
+        isinstance(report, dict) and report.keys() == fields,
+        "Expected exactly these report fields: " + ", ".join(sorted(fields)),
+    )
+    pictures = report["pictures"]
+    require(
+        isinstance(pictures, dict) and pictures.keys() == frames.keys(),
+        "Assess each supplied picture by letter",
+    )
+    for key in ("reason", "preserve", "reconsider"):
+        evidence(report[key])
+    views = {}
+    observations = set()
+    for label, view in pictures.items():
+        require(
+            isinstance(view, dict) and view.keys() == {"first", *CHECKS, "verdict"},
+            f"{label} needs first, frame, subject, elsewhere and verdict",
+        )
+        evidence(view["first"])
+        checks = [assessment(view[k], "photographic", "rendered") for k in CHECKS]
+        details = frozenset(text for _, text in checks)
+        require(
+            len(details) == len(CHECKS),
+            f"{label} needs distinct evidence for each check",
+        )
+        require(
+            details not in observations,
+            f"{label} repeats another picture's entire assessment",
+        )
+        observations.add(details)
+        views[label] = decision([vote for vote, _ in checks], "rendered")
+        require(
+            view["verdict"] == views[label],
+            f"{label} verdict conflicts with its checks",
+        )
+    votes = list(views.values())
+    if len(frames) > 1:
+        continuity, _ = assessment(report["continuity"], "consistent", "broken")
+        votes.append(decision([continuity], "broken"))
+    expected = decision(votes, "fail")
+    require(expected != "inconclusive", "Inconclusive review remains pending")
+    require(
+        report["overall"] == expected, "Overall verdict conflicts with the evidence"
+    )
+    covered = set()
+    require(isinstance(report["findings"], list), "Expected a findings array")
+    for finding in report["findings"]:
+        require(
+            isinstance(finding, dict)
+            and finding.keys() == {"picture", "issue", *DETAILS}
+            and finding["picture"] in frames,
+            "Provide a complete finding for a supplied picture",
+        )
+        for key in ("issue", *DETAILS):
+            evidence(finding[key])
+        covered.add(finding["picture"])
+    require(
+        all(v != "fail" or k in covered for k, v in views.items()),
+        "Cover every failed picture in the findings",
+    )
+    return views
+
+
 def validate_verdict(entry, frames, still):
     """Apply the same rules to a new decision and to a saved one."""
     verdict, views, findings = entry["overall"], entry["views"], entry["findings"]
@@ -161,17 +292,18 @@ def validate_verdict(entry, frames, still):
     require(
         isinstance(views, dict)
         and views.keys() == frames.keys()
-        and all(v in ("pass", "fail") for v in views.values()),
+        and all(v in ("pass", "fail", "inconclusive") for v in views.values()),
         "Supply one verdict per picture",
     )
     require(isinstance(findings, list), "Invalid findings")
-    if still or "reason" in entry:
+    # Older sets could omit their rationale. Preserve those records unchanged.
+    if still or "reason" in entry or "inconclusive" in views.values():
         review_text(entry.get("reason"))
     if still:
         require(views["A"] == verdict, "The single verdict must agree")
     if verdict == "pass":
         require(
-            "fail" not in views.values() and not findings,
+            all(v == "pass" for v in views.values()) and not findings,
             "Every picture must pass without findings",
         )
     else:
@@ -213,6 +345,17 @@ def baseline(rounds):
     return next((r["checkpoint"] for r in reversed(rounds) if "checkpoint" in r), None)
 
 
+def check_revision_inputs(rounds, base, inputs):
+    """Inherit tracked labels from the actual base, excluding discarded attempts."""
+    previous = rounds[base - 1].get("inputs", {}) if base else {}
+    require(
+        isinstance(inputs, dict)
+        and previous.keys() <= inputs.keys()
+        and all(LABEL.fullmatch(k) and DIGEST.fullmatch(v) for k, v in inputs.items()),
+        "Invalid or missing input fingerprints",
+    )
+
+
 def picture_sizes(log):
     """Map every label to its locked dimensions, including fixed-size v1 logs."""
     if log.get("mode") == "views":
@@ -235,7 +378,10 @@ def minimum_id(mode):
 
 def state(log):
     """Validate the private history, without opening any path stored in it."""
-    require(isinstance(log, dict) and log.get("schema") == SCHEMA, "Invalid review log")
+    require(
+        isinstance(log, dict) and log.get("schema") in (SCHEMA, LEGACY),
+        "Invalid review log",
+    )
     frames = log["frames"]
     # Before stills were supported, two- and three-frame logs had no mode.
     mode = log.get("mode", "sequence")
@@ -267,8 +413,16 @@ def state(log):
         and all(isinstance(r, dict) for r in rounds),
         "Invalid review history",
     )
+    if log["schema"] == SCHEMA:
+        strict_from = log.get("strict_from")
+        require(
+            type(strict_from) is int and 1 <= strict_from <= len(rounds),
+            "Invalid first strict review round",
+        )
+    else:
+        require("strict_from" not in log, "Invalid legacy log")
+        strict_from = len(rounds) + 1
     reviewers, sets, rejected = set(), set(), set()
-    labels = set()
     selected = None
     for i, entry in enumerate(rounds):
         if selected is not None or "base_round" in entry:
@@ -296,28 +450,13 @@ def state(log):
         )
         for change in changes:
             note(change)
-        inputs = entry.get("inputs", {})
-        require(
-            isinstance(inputs, dict)
-            and labels <= inputs.keys()
-            and all(
-                LABEL.fullmatch(k) and DIGEST.fullmatch(v) for k, v in inputs.items()
-            ),
-            "Invalid or missing input fingerprints",
-        )
-        labels = inputs.keys()
+        check_revision_inputs(rounds, selected or i, entry.get("inputs", {}))
         if "overall" not in entry:
             require(
                 i == len(rounds) - 1
-                and not {
-                    "views",
-                    "reviewer",
-                    "reason",
-                    "findings",
-                    "human",
-                    "confidence",
-                    "checkpoint",
-                }.intersection(entry),
+                and not (
+                    REPORT | {"continuity", "views", "reviewer", "human", "checkpoint"}
+                ).intersection(entry),
                 "Only the last round may be pending and its verdict must be empty",
             )
             review_text(entry["packet"])
@@ -327,6 +466,19 @@ def state(log):
         require(alias.casefold() not in reviewers, "Use a fresh independent reviewer")
         reviewers.add(alias.casefold())
         validate_verdict(entry, frames, still)
+        if i + 1 >= strict_from:
+            report = {
+                k: v for k, v in entry.items() if k in REPORT or k == "continuity"
+            }
+            require(
+                validate_report(report, frames) == entry["views"],
+                "Saved votes disagree with the report",
+            )
+        else:
+            require(
+                NEW_FIELDS.isdisjoint(entry),
+                "Unexpected strict fields in legacy history",
+            )
         current = round_state(entry)
         if "checkpoint" in entry:
             choice = entry["checkpoint"]
@@ -337,11 +489,13 @@ def state(log):
                 and 1 <= choice["round"] <= i + 1,
                 "Choose a reviewed checkpoint from this history",
             )
-            selected = choice["round"]
+            # Earlier rounds already required changes. A pass can enter repairs
+            # only on an explicit user request, even when it pins an older base.
             require(
-                rounds[selected - 1]["overall"] == "fail",
-                "Only a failed blind round can be a repair checkpoint",
+                entry["overall"] == "fail" or current == "needs_changes",
+                "A passing round requires a user revision request before keep",
             )
+            selected = choice["round"]
             for key in ("source", "protect", "evidence"):
                 note(choice[key])
         require(
@@ -351,6 +505,10 @@ def state(log):
         rejected.update(
             d for k, d in zip(frames, pixels) if entry["views"][k] == "fail"
         )
+    # Keep prior decisions available for inspection. Their evidence cannot establish
+    # a new blind pass. An explicit user acceptance remains a separate decision.
+    if current == "approved" and log["schema"] == LEGACY:
+        return "legacy_pass"
     return current
 
 
@@ -401,7 +559,6 @@ def keep(args, log):
     rounds = log["rounds"]
     require(1 <= args.round <= len(rounds), "Choose an existing round")
     original = rounds[args.round - 1]
-    require(original["overall"] == "fail", "Choose a failed blind round")
     verify_inputs(original.get("inputs", {}), args.input)
     rounds[-1]["checkpoint"] = {
         "round": args.round,
@@ -446,8 +603,6 @@ def prepare(args, log):
         )
         require(frames == log["frames"], f"Keep the original {unit} numbers and order")
         require(changes, "Describe the corrections with --change")
-        previous = log["rounds"][-1].get("inputs", {})
-        require(previous.keys() <= inputs.keys(), "Keep the previous input labels")
     else:
         require(not changes, "Save changes for a revision")
         log["mode"] = mode
@@ -459,6 +614,7 @@ def prepare(args, log):
         args.base_round == (choice["round"] if choice else None),
         "Use keep to select a checkpoint and --base-round to match it",
     )
+    check_revision_inputs(log["rounds"], args.base_round or len(log["rounds"]), inputs)
     hashes = []
     packet = Path(tempfile.mkdtemp(prefix="pictures-"))
     try:
@@ -482,6 +638,8 @@ def prepare(args, log):
         if inputs:
             entry["inputs"] = inputs
         log["rounds"].append(entry)
+        if log["schema"] == LEGACY:
+            log.update(schema=SCHEMA, strict_from=len(log["rounds"]))
         state(log)
         result = {"packet": str(packet), "pictures": [f"{key}.png" for key in frames]}
         if args.brief:
@@ -521,7 +679,7 @@ def check_copies(folder, log):
     return labels
 
 
-def checked_brief(packet, log):
+def checked_brief(packet, log, report_format=False):
     """Return the matching question and labels without any production context."""
     require(state(log) == "pending", "Only a pending round needs a reviewer")
     pictures = check_copies(packet, log)
@@ -533,17 +691,32 @@ def checked_brief(packet, log):
         / "blind-review.md"
     )
     text = guide.read_text(encoding="utf-8")
-    section = text.partition("### Neutral reviewer brief")[2].partition(
-        "**Review format.**"
-    )[0]
-    parts = [line[2:] for line in section.splitlines() if line.startswith("> ")]
-    require(
-        len(parts) == 2 and all(parts),
-        "Expected the shared brief and set instructions",
+    # Keep the independent first impression free of report fields and scoring.
+    start, stop = (
+        ("### Optional report format", "## Ask for human review")
+        if report_format else ("### Neutral reviewer brief", "**Review format.**")
     )
-    brief, continuity = parts
+    _, heading, tail = text.partition(start)
+    section, end, _ = tail.partition(stop)
+    require(heading and end, "Missing review brief boundaries")
+    # The first two quotes are alternative questions. In the optional follow-up
+    # the second quote instead adds continuity fields for sets.
+    paragraphs = re.split(r"\n(?:[ \t]*\n)+", section.strip())
+    # Inspect even a misplaced quote. Dropping a partial block could remove
+    # a required check while still returning two apparently valid blocks.
+    blocks = [p.splitlines() for p in paragraphs if re.search(r"(?m)^[ \t]*>", p)]
+    require(
+        len(blocks) == 2
+        and all(
+            line.startswith("> ") and line[2:].strip()
+            for block in blocks
+            for line in block
+        ),
+        "Expected two complete reviewer instructions",
+    )
+    brief, sequence = ("\n".join(line[2:] for line in block) for block in blocks)
     if len(pictures) > 1:
-        brief += "\n\n" + continuity
+        brief = brief + "\n\n" + sequence if report_format else sequence
     return {"pictures": pictures, "brief": brief}
 
 
@@ -551,38 +724,16 @@ def record(args, log):
     require(
         state(log) == "pending", "Prepare a round before recording its single verdict"
     )
-    if args.packet is not None:
-        check_copies(args.packet, log)
+    check_copies(args.packet, log)
     require(len(args.reviewer) == 1, "Use exactly one fresh independent reviewer")
-    require(
-        len(args.views) == len(args.overall) == 1,
-        "Supply --views and --overall exactly once",
+    require(len(args.report) == 1, "Supply exactly one reviewer report")
+    report = json.loads(
+        args.report[0].read_text(encoding="utf-8"), object_pairs_hook=unique_keys
     )
-    views = args.views[0]
-    require(len(views) == len(log["frames"]), "Supply one verdict per picture in order")
-    if log.get("mode") == "still":
-        require(args.reason is not None, "Record the rationale for this photograph")
-        require(
-            all(len(issue) == 5 for issue in args.finding),
-            "Use --critique for a photograph, with explanation, repair and check",
-        )
-    findings = []
-    # Both flags append to one list so mixed reviews retain the critic's order.
-    for label, issue, *details in args.finding:
-        finding = {"picture": label, "issue": review_text(issue)}
-        finding.update(zip(DETAILS, map(review_text, details)))
-        findings.append(finding)
-    entry = log["rounds"][-1]
-    if args.confidence is not None:
-        entry["confidence"] = args.confidence
-    if args.reason is not None:
-        entry["reason"] = review_text(args.reason)
-    entry.update(
-        reviewer=args.reviewer[0],
-        views=dict(zip(log["frames"], views)),
-        overall=args.overall[0],
-        findings=findings,
-    )
+    views = validate_report(report, log["frames"])
+    if log["schema"] == LEGACY:
+        log.update(schema=SCHEMA, strict_from=len(log["rounds"]))
+    log["rounds"][-1].update(report, reviewer=args.reviewer[0], views=views)
 
 
 def human_review(args, log):
@@ -608,18 +759,22 @@ def human_review(args, log):
 
 def run(args):
     if args.log.exists():
-        log = json.loads(args.log.read_text(encoding="utf-8"))
+        log = json.loads(
+            args.log.read_text(encoding="utf-8"), object_pairs_hook=unique_keys
+        )
         require(
-            isinstance(log, dict) and log.get("schema") == SCHEMA and log.get("rounds"),
+            isinstance(log, dict)
+            and log.get("schema") in (SCHEMA, LEGACY)
+            and log.get("rounds"),
             "Invalid review log",
         )
     else:
         require(args.action == "prepare", "Review log does not exist")
-        log = {"schema": SCHEMA, "rounds": []}
+        log = {"schema": SCHEMA, "strict_from": 1, "rounds": []}
     if args.action == "prepare":
         return prepare(args, log)
     if args.action == "brief":
-        return checked_brief(args.packet, log)
+        return checked_brief(args.packet, log, args.report_format)
     if args.action == "record":
         record(args, log)
     if args.action == "keep":
@@ -660,15 +815,25 @@ def run(args):
             original = log["rounds"][choice["round"] - 1]
             repair = status["repair"]
             repair["baseline"] = dict(choice)
+            if original["overall"] == "pass":
+                repair["baseline"]["blind_verdict"] = "pass"
+                if "feedback" in original["human"]:
+                    repair["baseline"]["user_feedback"] = original["human"]["feedback"]
             if original is not last:
                 repair["baseline"]["findings"] = original["findings"]
-                repair["next"] = (
-                    "Compare the same views with the saved base. Keep this candidate "
-                    "only if it fixes the fault and preserves the protected cue. "
-                    "Otherwise restore the base and try a different repair."
-                )
+                if last["overall"] == "pass":
+                    repair["next"] = (
+                        "To build on the passing version the user saw, select this "
+                        "round with keep and use its number for --base-round."
+                    )
+                else:
+                    repair["next"] = (
+                        "Compare the same views with the saved base. Keep this candidate "
+                        "only if it fixes the fault and preserves the protected cue. "
+                        "Otherwise restore the base and try a different repair."
+                    )
                 if (
-                    last["overall"] == "fail"
+                    original["overall"] == last["overall"] == "fail"
                     and "confidence" in original
                     and "confidence" in last
                 ):
@@ -729,11 +894,17 @@ def main():
     ):
         parser = commands.add_parser(action)
         parser.add_argument("log", type=Path)
+        if action == "brief":
+            parser.add_argument(
+                "--report-format",
+                action="store_true",
+                help="after the verdict, ask the same reviewer to format their answer",
+            )
         if action in ("brief", "record", "ask"):
             parser.add_argument(
                 "--packet",
                 type=Path,
-                required=action != "record",
+                required=True,
                 help="check the anonymous folder returned by prepare",
             )
         if action in ("prepare", "status", "keep"):
@@ -812,38 +983,12 @@ def main():
                 "--reviewer", action="append", required=True, metavar="ALIAS"
             )
             parser.add_argument(
-                "--views",
-                nargs="+",
+                "--report",
+                type=Path,
                 action="append",
-                choices=("pass", "fail"),
                 required=True,
-            )
-            parser.add_argument(
-                "--overall", action="append", choices=("pass", "fail"), required=True
-            )
-            parser.add_argument(
-                "--confidence", type=float, help="reviewer's subjective percentage"
-            )
-            parser.add_argument(
-                "--reason",
-                "--rationale",
-                help="reviewer's explanation of the overall decision",
-            )
-            parser.add_argument(
-                "--critique",
-                nargs=5,
-                action="append",
-                dest="finding",
-                default=[],
-                metavar=("PICTURE", "OBSERVATION", "EXPLANATION", "REPAIR", "CHECK"),
-                help="record a located observation, consequence, suggested repair and verification",
-            )
-            parser.add_argument(
-                "--finding",
-                nargs=2,
-                action="append",
-                metavar=("PICTURE", "ISSUE"),
-                help="record a short finding from an earlier or abbreviated review",
+                metavar="FILE",
+                help="the independent reviewer's full JSON reply",
             )
     args = cli.parse_args()
     try:

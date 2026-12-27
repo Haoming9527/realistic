@@ -63,12 +63,14 @@ def branch(name, start, end, radius, material, *, kind, levels=3, seed=0):
     ):
         raise ValueError("Expected a positive finite span and radius")
 
+    # Generate in metres so scene units cannot affect the seeded paths.
+    metres_per_unit = bpy.context.scene.unit_settings.scale_length
     tree = kind == "tree"
     jitter, decay = (0.045, 0.35) if tree else (0.17, 0.53)
     forward = delta.normalized()
     curve = bpy.data.curves.new(name, "CURVE")
     curve.dimensions = "3D"
-    curve.bevel_depth = radius
+    curve.bevel_depth = radius / metres_per_unit
     curve.bevel_resolution = 2 if tree else 0
     curve.use_fill_caps = True
 
@@ -84,7 +86,7 @@ def branch(name, start, end, radius, material, *, kind, levels=3, seed=0):
         spline.points.add(len(points) - 1)
         taper = 0.90 if tree or depth else 0.12
         for i, (point, xyz) in enumerate(zip(spline.points, points)):
-            point.co = (*xyz, 1)
+            point.co = (xyz / metres_per_unit).to_4d()
             point.radius = width * (1 - taper * i / (len(points) - 1))
         if depth == levels:
             continue
@@ -110,7 +112,7 @@ def branch(name, start, end, radius, material, *, kind, levels=3, seed=0):
             pending.append((base, tip, child, depth + 1))
 
     obj = parts.link(name, curve)
-    obj.location = origin
+    obj.location = origin / metres_per_unit
     if material is not None:
         curve.materials.append(material)
     return obj

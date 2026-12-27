@@ -1,6 +1,6 @@
 # Local tools
 
-Use the relevant commands with the project’s own files and settings. Numerical examples illustrate syntax. Keep tests that create geometry or change lighting in a separate copy. Export `R` as the absolute path to the installed folder containing SKILL.md. Input and output paths are relative to your project unless specified otherwise. Python 3.9+ suffices for planning, receipts, technique lookup, projection and review logs. Image comparisons and media inspection also use local FFmpeg and ffprobe. These tools never install dependencies or contact a service.
+These tools are optional. Use a helper when it answers a specific question more directly than the project’s existing tools. Use the project’s own files and settings. Numerical examples illustrate syntax. Keep tests that create geometry or change lighting in a separate copy. Export `R` as the absolute path to the installed folder containing SKILL.md. Input and output paths are relative to your project unless specified otherwise. Python 3.9+ suffices for planning, receipts, technique lookup, projection and review logs. Image comparisons and media inspection also use local FFmpeg and ffprobe. These tools never install dependencies or contact a service.
 
 ## Choose one check
 

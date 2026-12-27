@@ -64,6 +64,40 @@ def audit(args):
                 duplicate_files=duplicates if args.duplicates else None, errors=errors)
 
 
+def has_jpeg_end(data, size):
+    # FFmpeg can silently supply a missing JPEG end marker. Allow trailing metadata.
+    while size > 1:
+        start = data.seek(max(0, size - 65536))
+        if b"\xff\xd9" in data.read(size - start):
+            return True
+        size = start + 1  # Overlap by one byte for markers spanning two blocks.
+    return False
+
+
+def decodes_still(path):
+    # Hand FFmpeg only the open file, never a filename pattern or a playlist.
+    with path.open("rb", buffering=0) as data:
+        header = data.read(12)
+        size = data.seek(0, 2)
+        if header.startswith(b"\xff\xd8") and not has_jpeg_end(data, size):
+            return False
+        if header[4:] == b"ftypavif":
+            demuxer = ["-f", "mov"]
+        else:
+            # Without a packet size the pipe reader can split EXR and TIFF data.
+            demuxer = ["-f", "image2pipe", "-frame_size", str(size)]
+        data.seek(0)
+        result = subprocess.run(
+            ["ffmpeg", "-nostdin", "-v", "error", "-xerror", "-protocol_whitelist", "pipe",
+             *demuxer, "-i", "pipe:0", "-map", "0:v:0", "-frames:v", "2",
+             "-progress", "pipe:1", "-f", "null", "-"],
+            stdin=data, capture_output=True,
+        )
+    # A decoder can log an error but return success after concealing damaged pixels.
+    counts = [line for line in result.stdout.splitlines() if line.startswith(b"frame=")]
+    return result.returncode == 0 and not result.stderr.strip() and counts[-1:] == [b"frame=1"]
+
+
 def sequence(args):
     marks = list(re.finditer(r"#+", args.pattern))
     if len(marks) != 1 or args.last < args.first or Path(args.pattern).name != args.pattern:
@@ -78,15 +112,8 @@ def sequence(args):
             missing.append(frame)
         elif path.stat().st_size == 0:
             empty.append(frame)
-        elif args.decode:
-            with path.open("rb") as data:
-                result = subprocess.run(
-                    ["ffmpeg", "-v", "error", "-xerror", "-protocol_whitelist", "pipe",
-                     "-f", "image2pipe", "-i", "pipe:0", "-frames:v", "1", "-f", "null", "-"],
-                    stdin=data, stderr=subprocess.PIPE,
-                )
-            if result.returncode:
-                failed.append(frame)
+        elif args.decode and not decodes_still(path):
+            failed.append(frame)
     return dict(missing=missing, empty=empty, decode_checked=args.decode, decode_failed=failed,
                 errors=sorted(missing + empty + failed))
 

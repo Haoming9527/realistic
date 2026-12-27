@@ -1,4 +1,4 @@
-"""Check branching topology, taper and detail stability in Blender."""
+"""Check branching scale, topology, taper and detail stability in Blender."""
 
 import shutil
 import subprocess
@@ -40,6 +40,7 @@ def verify():
     from itertools import pairwise
     from math import isfinite
 
+    import bpy
     from mathutils import Vector
 
     sys.path.insert(
@@ -54,13 +55,21 @@ def verify():
 
     for kind, end in [("tree", (1, -1, 9)), ("lightning", (3, -2, -4))]:
 
-        def make(levels, seed=42, kind=kind, end=end):
+        def make(levels, seed=42, *, scale=1.0, kind=kind, end=end):
+            units = bpy.context.scene.unit_settings
+            units.scale_length = scale
             obj = branching.branch(
                 kind, base, end, 0.1, material, kind=kind, levels=levels, seed=seed
             )
-            assert obj.location == base
+            check.assertAlmostEqual(units.scale_length, scale)
+            assert obj.scale == Vector((1, 1, 1))
             assert obj.data.materials[0] == material
-            check.assertAlmostEqual(obj.data.bevel_depth, 0.1)
+            bpy.context.view_layer.update()
+            lead = obj.data.splines[0].points
+            for point, target in [(lead[0], base), (lead[-1], Vector(end))]:
+                world_m = (obj.matrix_world @ point.co.xyz) * scale
+                check.assertLess((world_m - target).length, 1e-6)
+            check.assertAlmostEqual(obj.data.bevel_depth * lead[0].radius * scale, 0.1)
             if levels == 1:
                 mesh = obj.to_mesh()
                 assert len(mesh.polygons) > 0
@@ -77,6 +86,12 @@ def verify():
         assert paths[: len(small)] == small
         assert paths == make(3)
         assert paths[0] != make(0, 17)[0]
+        # Changing the scene units preserves the seeded forks and taper.
+        scaled = make(1, scale=0.01)
+        for path, other in zip(small, scaled, strict=True):
+            for (xyz, radius), (raw, taper) in zip(path, other, strict=True):
+                check.assertLess((Vector(xyz) - Vector(raw) * 0.01).length, 1e-6)
+                check.assertEqual(radius, taper)
         span = Vector(end) - base
         assert Vector(paths[0][0][0]) == Vector()
         assert Vector(paths[0][-1][0]) == span
