@@ -36,6 +36,8 @@ Run the suggested check on the actual scene when applicable. If required data or
 
 ## Build for the intended view
 
+Before expanding a heavy scene, baking or starting parallel jobs, [check capacity](references/workflow/local.md#check-capacity) from the first permitted work. Compare cost after major edits. Preserve the requested quality and reduce concurrency first.
+
 1. **Establish the target.** Inspect supplied material first. If important details remain uncertain, [search for and inspect real photographs](references/scene/reference.md) when permitted and available. Match viewpoint, light and scale. Record the source and what it changed. If access is limited, use local evidence and state assumptions.
 2. **Accept the premise.** Apply the same standard to every subject. Preserve its identity and the rules of its world. Show how each action affects its surroundings. Distinguish contact from intentional gaps.
 3. **Stage the whole shot.** Locate every required subject, action and lighting effect in the intended crop. Block near, middle and distant forms together. Include what appears through openings, in reflections or during motion. Build editable geometry. Never substitute a projected generated image for the requested 3D world.
