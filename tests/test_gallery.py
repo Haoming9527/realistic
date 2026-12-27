@@ -14,10 +14,7 @@ SITE = Path(__file__).resolve().parents[1] / "web"
 BENCHMARKS = SITE.parent / "benchmarks"
 URL = "https://example.invalid/realistic/"
 DATE = "2026-12-26"
-CACHE_VERSION = "?v=1e9119e"
-MOUNTAIN = URL + "media/mountains.webp?v=5"
-MOUNTAIN_4K = URL + "media/mountains-4k.webp?v=1"
-MOUNTAIN_MOBILE_4K = URL + "media/mountains-mobile-4k.webp?v=1"
+RIDGES = {w: URL + f"media/optimized/ridge-{w}.webp" for w in (960, 1440, 1920, 3840)}
 SKILL_REVISION = "a0f386cd41d706523bfe11e5f7cb4f7045ee5f1e"
 SIDES = ("without-realistic", "with-realistic")
 SCENES = {
@@ -40,6 +37,24 @@ def media_paths(label):
         return "media/without.png", "media/gallery/station-with.webp", "media/gallery/station-thumb.webp"
     directory = "pier-v2" if label == "pier" else label
     return tuple(f"media/gallery/{directory}/{name}.webp" for name in ("without", "with", "thumb"))
+
+
+def scene_fragment(scene):
+    return "#" + SCENES[scene][2].lower().replace(" ", "-")
+
+
+def optimized_base(scene):
+    return "media/optimized/" + ("flight" if scene == "hangar" else scene)
+
+
+def decoded_size(image):
+    # naturalWidth is density-corrected for srcset. Read the decoded pixels.
+    return image.evaluate("""async img => {
+        const bitmap = await createImageBitmap(img);
+        const size = [bitmap.width, bitmap.height];
+        bitmap.close();
+        return size;
+    }""")
 
 
 def serve(route):
@@ -129,7 +144,7 @@ class PublishedBenchmarks(unittest.TestCase):
             text = (SITE.parent / filename).read_text(encoding="utf-8")
             for scene, (_, label, _, _) in SCENES.items():
                 with self.subTest(readme=filename, scene=scene):
-                    images = re.findall(rf'href="[^"]+/#{scene}"><img src="web/([^"]+)"', text)
+                    images = re.findall(rf'href="[^"]+/{scene_fragment(scene)}"><img src="web/([^"]+)"', text)
                     self.assertEqual(images, list(media_paths(label)[:2]))
 
     def test_only_gallery_runs_are_published(self):
@@ -144,15 +159,29 @@ class PublishedBenchmarks(unittest.TestCase):
                 {p.parent.relative_to(BENCHMARKS).as_posix() for p in paths}, records
             )
         html = (SITE / "index.html").read_text(encoding="utf-8")
-        images = set(re.findall(r'"(media/(?:gallery/|with(?:out)?\.png)[^"]*)"', script + html))
-        expected_images = set()
-        for _, label, _, _ in SCENES.values():
-            baseline, assisted, thumb = media_paths(label)
-            expected_images.update((baseline, assisted + CACHE_VERSION, thumb + CACHE_VERSION))
-        self.assertEqual(images, expected_images)
+        originals = {p for _, label, *_ in SCENES.values() for p in media_paths(label)}
         self.assertEqual(
             {p.relative_to(SITE).as_posix() for p in (SITE / "media/gallery").rglob("*.webp")},
-            {urlsplit(src).path for src in images if src.startswith("media/gallery/")},
+            {p for p in originals if p.startswith("media/gallery/")},
+        )
+        # The page lazy-loads the first pair and builds each full srcset in select().
+        previews, pairs = set(), set()
+        for scene, (engine, label, *_) in SCENES.items():
+            base = optimized_base(scene)
+            record = BENCHMARKS / engine / f"{DATE}-{label}/run.json"
+            width = json.loads(record.read_text(encoding="utf-8"))["runs"]["without-realistic"]["size"][0]
+            previews.update(f"{base}-{w}.webp" for w in (96, 192, 320))
+            for side in ("without", "with"):
+                pairs.update(f"{base}-{side}-{w}.webp" for w in (320, 640, 960, width))
+        images = {
+            p.relative_to(SITE).as_posix() for p in (SITE / "media/optimized").glob("*.webp")
+            if not p.name.startswith(("arch-", "ridge-"))
+        }
+        self.assertEqual(images, previews | pairs)
+        gallery = html.split('<section class="journey"', 1)[1].split("</section>", 1)[0]
+        inline = set(re.findall(r'media/optimized/[\w-]+\.webp', gallery))
+        self.assertEqual(
+            inline, previews | {"media/optimized/demo-without-320.webp", "media/optimized/demo-with-320.webp"}
         )
 
 
@@ -207,27 +236,21 @@ class Gallery(unittest.TestCase):
                 self.assertEqual(shortcuts.count(), 0)
             page.close()
 
-    def check_mountain_source(self, page, src):
-        page.wait_for_function("""src => {
-            const images = document.querySelectorAll('.opening img, .vista img');
-            return images.length === 2 && [...images].every(img => img.complete && img.currentSrc === src);
-        }""", arg=src, timeout=15000)
-        # naturalWidth is density-corrected for srcset. Read the decoded pixels.
-        size = page.locator(".vista img").evaluate("""async img => {
-            const bitmap = await createImageBitmap(img);
-            const size = [bitmap.width, bitmap.height];
-            bitmap.close();
-            return size;
-        }""")
-        self.assertEqual(size, [1920, 1460] if src == MOUNTAIN else [3840, 2920])
+    def check_mountain_source(self, page, width, *, opening=False):
+        page.wait_for_function("""([src, opening]) => {
+            const loaded = img => img.complete && img.currentSrc === src;
+            return loaded(document.querySelector('.vista img')) &&
+              (!opening || loaded(document.querySelector('.opening img')));
+        }""", arg=[RIDGES[width], opening], timeout=15000)
+        self.assertEqual(decoded_size(page.locator(".vista img")), [width, width * 73 // 96])
 
     def check_mountain_sources(self, browser):
-        for width, height, dpr, touch, src in [
-            (390, 844, 1, False, MOUNTAIN), (915, 412, 2, False, MOUNTAIN),
-            (800, 1200, 1, False, MOUNTAIN), (3840, 2160, 1, False, MOUNTAIN_4K),
-            (1440, 900, 2, False, MOUNTAIN_4K), (390, 844, 3, False, MOUNTAIN_4K),
-            (390, 844, 3, True, MOUNTAIN_MOBILE_4K), (844, 390, 3, True, MOUNTAIN_MOBILE_4K),
-            (915, 412, 2, True, MOUNTAIN), (1024, 1366, 2, True, MOUNTAIN_4K),
+        for width, height, dpr, touch, initial, expanded in [
+            (390, 844, 1, False, 960, 1440), (915, 412, 2, False, 1440, 3840),
+            (800, 1200, 1, False, 960, 1920), (3840, 2160, 1, False, 1440, 3840),
+            (1440, 900, 2, False, 3840, 3840), (390, 844, 3, False, 1920, 3840),
+            (390, 844, 3, True, 1920, 3840), (844, 390, 3, True, 1920, 3840),
+            (915, 412, 2, True, 1440, 3840), (1024, 1366, 2, True, 1920, 3840),
         ]:
             with self.subTest(mountain=(width, height, dpr, touch)):
                 page = browser.new_page(
@@ -238,25 +261,29 @@ class Gallery(unittest.TestCase):
                 requests = []
                 page.on("request", lambda req, seen=requests: seen.append(req.url))
                 page.goto(URL)
-                self.check_mountain_source(page, src)
-                self.assertEqual([u for u in requests if u in (MOUNTAIN, MOUNTAIN_4K, MOUNTAIN_MOBILE_4K)], [src])
+                self.check_mountain_source(page, initial, opening=True)
+                self.assertEqual([u for u in requests if u in RIDGES.values()], [RIDGES[initial]])
+                # Only the moving landscape needs a larger source once the approach begins.
+                page.evaluate("scrollTo(0, 1)")
+                self.check_mountain_source(page, expanded)
+                self.assertEqual(page.locator(".opening img").evaluate("img => img.currentSrc"), RIDGES[initial])
                 if width == 800:
                     # Only the height changes. A taller portrait crop needs the larger image.
                     page.set_viewport_size({"width": width, "height": 1440})
-                    self.check_mountain_source(page, MOUNTAIN_4K)
+                    self.check_mountain_source(page, 3840)
                 page.close()
 
     def check_static_mountain(self, browser):
         page = browser.new_page(reduced_motion="reduce")
         page.route("**/*", serve)
         page.goto(URL)
-        for width, height in [(568, 320), (844, 390), (390, 844), (1366, 820),
-                              (1920, 800), (1080, 1920), (3840, 2160)]:
+        for width, height, source in [(568, 320, 960), (844, 390, 960), (390, 844, 1440),
+                                      (1366, 820, 1920), (1920, 800, 3840),
+                                      (1080, 1920, 3840), (3840, 2160, 3840)]:
             with self.subTest(static_view=(width, height)):
                 page.set_viewport_size({"width": width, "height": height})
-                large = width > 1920 or height * .85 > 1460
-                self.check_mountain_source(page, MOUNTAIN_4K if large else MOUNTAIN)
                 page.evaluate("document.getElementById('mountains').scrollIntoView()")
+                self.check_mountain_source(page, source)
                 self.assertTrue(page.locator(".terrain-credit").evaluate("""credit =>
                   credit.getBoundingClientRect().bottom <= credit.closest(".stage").getBoundingClientRect().bottom
                 """))
@@ -304,7 +331,7 @@ class Gallery(unittest.TestCase):
             page.wait_for_timeout(1200)
             return ImageChops.difference(before, valley())
 
-        air.wait_for(state="visible")
+        air.wait_for(state="visible", timeout=15000)
         # A half-resolution layer produces alternating soft and sharp
         # rows under the full-size terrain. Keep both grids aligned.
         width, height = air.evaluate("c => [c.width, c.height]")
@@ -326,7 +353,7 @@ class Gallery(unittest.TestCase):
             page.evaluate("document.getElementById('mountains').scrollIntoView()")
         self.assertEqual(depth.value.status, 200)
         self.assertEqual(struct.unpack_from(">II", depth.value.body(), 16), (3840, 2920))
-        self.check_mountain_source(page, MOUNTAIN_4K)
+        self.check_mountain_source(page, 3840)
         page.wait_for_function("""() => {
             const air = document.querySelector('.vista-air');
             return !air.hidden && air.width > 1920 && air.width * 73 === air.height * 96;
@@ -383,7 +410,7 @@ class Gallery(unittest.TestCase):
             expected = [[event, *size] for size in sizes for event in ("draw", "done")]
             page.wait_for_function("n => window.mistEvents.length >= n", arg=len(expected), timeout=15000)
             self.assertEqual(page.evaluate("n => window.mistEvents.slice(0, n)", len(expected)), expected)
-            self.check_mountain_source(page, MOUNTAIN_4K)
+            self.check_mountain_source(page, 3840)
         finally:
             page.close()
         self.check_mist_switches(browser)
@@ -393,7 +420,7 @@ class Gallery(unittest.TestCase):
         page.set_default_timeout(15000)
         pending = []
         page.route("**/*", serve)
-        page.route(MOUNTAIN, pending.append)
+        page.route(RIDGES[1920], pending.append)
         page.add_init_script("""(() => {
             const gl = WebGL2RenderingContext.prototype, upload = gl.texImage2D;
             const media = window.matchMedia.bind(window), events = window.mistEvents = [];
@@ -439,12 +466,14 @@ class Gallery(unittest.TestCase):
                 window.oldDecode = img.decode().then(() => 'resolved', error => error.name);
             }""")
             self.assertTrue(pending)
-            with page.expect_request(MOUNTAIN_4K):
+            with page.expect_request(RIDGES[3840]):
                 page.set_viewport_size({"width": 1920, "height": 1080})
+                # The taller viewport pins the stage and moves the mountain marker.
+                page.wait_for_selector("html.travel")
                 page.evaluate("document.getElementById('mountains').scrollIntoView({behavior:'instant'})")
             for route in pending:
                 route.abort()
-            self.check_mountain_source(page, MOUNTAIN_4K)
+            self.check_mountain_source(page, 3840)
             self.assertEqual(page.evaluate("window.oldDecode"), "EncodingError")
             # Only completed 2304-wide frames qualify for the native trial.
             expected = [[event, width] for width in (1920, 2304, 2304) for event in ("draw", "done")]
@@ -471,7 +500,7 @@ class Gallery(unittest.TestCase):
         page.route("**/*", unavailable)
         page.goto(URL + "#mountains")
         page.evaluate("document.getElementById('mountains').scrollIntoView()")
-        self.check_mountain_source(page, MOUNTAIN_4K)
+        self.check_mountain_source(page, 3840)
         air = page.locator(".vista-air")
         air.wait_for(state="visible", timeout=15000)
         self.assertEqual(requested, ["mountains-depth-4k.png", "mountains-depth.png"])
@@ -677,7 +706,7 @@ class Gallery(unittest.TestCase):
             page.wait_for_selector(f'[data-scene="{scene}"][aria-pressed="true"]')
             page.wait_for_function("!document.querySelector('#pair').hasAttribute('aria-busy')")
             page.evaluate("Promise.all([...document.querySelectorAll('#frames img')].map(i=>i.decode()))")
-            files = page.locator("#frames img").evaluate_all("imgs=>imgs.map(i=>i.src)")
+            images = page.locator("#frames img")
             self.assertEqual(page.locator(".extra > *").count(), 1)
             self.assertTrue(page.get_by_role("link", name="Benchmark details", exact=True).is_visible())
             engine, label, title, engine_label = SCENES[scene]
@@ -697,31 +726,43 @@ class Gallery(unittest.TestCase):
             elif scene == "iss":
                 self.assertIn("International Space Station", text)
                 self.assertIn("International Space Station", page.locator("#status").text_content())
-            baseline, assisted, thumb = media_paths(label)
-            self.assertEqual(files, [URL + baseline, URL + assisted + CACHE_VERSION])
-            self.assertEqual(
-                page.locator(f'[data-scene="{scene}"] img').get_attribute("src"),
-                thumb + CACHE_VERSION,
-            )
+            base = optimized_base(scene)
+            thumb = page.locator(f'[data-scene="{scene}"] img')
+            self.assertEqual(thumb.get_attribute("src"), f"{base}-192.webp")
+            thumb.evaluate("img => img.decode()")
+            self.assertEqual(thumb.evaluate("img => img.currentSrc"), URL + f"{base}-96.webp")
             self.assertEqual(page.locator("#test-type").inner_text().upper(), "GPT-6.3 ASTRA LOW")
             runs = json.loads((folder / "run.json").read_text(encoding="utf-8"))["runs"]
-            sizes = page.locator("#frames img").evaluate_all(
+            w, h = runs["without-realistic"]["size"]
+            slot = min(width * 0.9, 1312)
+            candidates = (320, 640, 960, w)
+            selected = next((n for n in candidates if n >= slot), w)
+            self.assertEqual(images.count(), 2)
+            for image, side in zip(images.all(), ("without", "with")):
+                prefix = f"{base}-{side}-"
+                self.assertEqual(image.evaluate("img => img.src"), URL + f"{prefix}{w}.webp")
+                self.assertEqual(image.evaluate("img => img.currentSrc"), URL + f"{prefix}{selected}.webp")
+                self.assertEqual(image.get_attribute("srcset"), ", ".join(
+                    f"{prefix}{n}.webp {n}w" for n in candidates
+                ))
+                self.assertEqual(decoded_size(image), [selected, selected * h // w])
+            # The source pixels keep the benchmark aspect ratio. Chrome rounds the
+            # density-corrected natural dimensions used by the layout to integers.
+            sizes = images.evaluate_all(
                 "imgs => imgs.map(img => [img.naturalWidth, img.naturalHeight])"
             )
-            size = runs["without-realistic"]["size"]
-            self.assertEqual(sizes, [size, size])
-            attributes = page.locator("#frames img").evaluate_all(
+            self.assertEqual(sizes, [[int(slot), int(slot * h / w)]] * 2)
+            attributes = images.evaluate_all(
                 "imgs => imgs.map(img => [+img.getAttribute('width'), +img.getAttribute('height')])"
             )
             self.assertEqual(attributes, sizes)
-            self.assertTrue(page.locator("#frames img").evaluate_all(
+            self.assertTrue(images.evaluate_all(
                 "imgs => imgs.every(img => getComputedStyle(img).objectFit === 'contain')"
             ))
             # With object-fit: contain, both images must fill the frame without bars.
-            w, h = size
             frame = page.locator("#frames").bounding_box()
-            self.assertAlmostEqual(frame["height"], frame["width"] * h / w, delta=0.1)
-            for image in page.locator("#frames img").all():
+            self.assertAlmostEqual(frame["height"], frame["width"] * sizes[0][1] / sizes[0][0], delta=0.1)
+            for image in images.all():
                 self.assertEqual(image.bounding_box(), frame)
             self.assertEqual(page.locator(".models").count(), 0)
             self.assertEqual(page.locator('a[href*="/releases/"]').count(), 0)
@@ -731,12 +772,13 @@ class Gallery(unittest.TestCase):
             self.assertEqual(page.evaluate("document.body.scrollWidth"), width)
 
         check("iss")  # Old #orbit links open the ISS comparison.
+        self.assertEqual(page.url, URL + "#iss")
         scenes = page.locator("[data-scene]").evaluate_all("tabs => tabs.map(t=>t.dataset.scene)")
         self.assertEqual(len(scenes), len(set(scenes)))
         self.assertEqual(scenes, list(SCENES))
         for scene in scenes:
             page.locator(f'[data-scene="{scene}"]').click()
-            self.assertEqual(page.url, URL + "#" + SCENES[scene][2].lower().replace(" ", "-"))
+            self.assertEqual(page.url, URL + scene_fragment(scene))
             check(scene)
         page.go_back()
         check("hangar")

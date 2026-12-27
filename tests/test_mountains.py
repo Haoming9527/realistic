@@ -45,19 +45,22 @@ class Doorway(unittest.TestCase):
 
     def test_entrance_and_valley_share_one_landscape(self):
         import re
+        from PIL import Image
 
         web = Path(__file__).resolve().parents[1] / "web"
         html = (web / "index.html").read_text(encoding="utf-8")
-        sources = re.findall(r'src="(media/mountains\.webp[^"]*)"', html)
-        self.assertEqual(len(sources), 2)
-        self.assertEqual(sources[0], sources[1])
-        for tag, suffix in (("img", "-4k"), ("source", "-mobile-4k")):
-            candidates = re.findall(rf'<{tag}\s[^>]*srcset="(media/mountains\.webp[^"]*)"', html)
-            self.assertEqual(len(candidates), 2)
-            self.assertEqual(candidates[0], candidates[1])
-            self.assertRegex(
-                candidates[0], rf"1920w,\s+media/mountains{suffix}\.webp\?v=\d+ 3840w"
-            )
+        tags = re.findall(r'<img\s[^>]*src="media/optimized/ridge-1920\.webp"[^>]*>', html)
+        self.assertEqual(len(tags), 2)
+        for attr in ("sizes", "srcset"):
+            values = [re.search(rf'{attr}="([^"]+)"', tag)[1] for tag in tags]
+            self.assertEqual(values[0], values[1])
+        candidates = re.search(r'srcset="([^"]+)"', tags[0])[1].split(",")
+        self.assertEqual(len(candidates), 4)
+        for entry, width in zip(candidates, (960, 1440, 1920, 3840)):
+            path, descriptor = entry.split()
+            self.assertEqual(descriptor, f"{width}w")
+            with Image.open(web / path) as ridge:
+                self.assertEqual(ridge.size, (width, width * 1460 // 1920))
         script = (web / "air.js").read_text(encoding="utf-8")
         for kind in ("depth", "depth-4k", "sun", "wind"):
             name = f"media/mountains-{kind}.png"
