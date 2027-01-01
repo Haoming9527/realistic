@@ -1,6 +1,12 @@
 [![Realistic — 构建一个世界，走进其中](.github/realistic.jpg)](https://haoming9527.github.io/realistic/)
 
 <p align="center">
+  <a href="https://www.npmjs.com/package/realistic"><img alt="npm 版本" src="https://img.shields.io/npm/v/realistic?style=flat-square&amp;color=7057dc"></a>
+  <a href="https://www.npmjs.com/package/realistic"><img alt="npm 月下载量" src="https://img.shields.io/npm/dm/realistic?style=flat-square&amp;color=4078ff"></a>
+  <a href="https://github.com/Haoming9527/realistic/stargazers"><img alt="GitHub 星标数" src="https://img.shields.io/github/stars/Haoming9527/realistic?style=flat-square&amp;color=de9100"></a>
+</p>
+
+<p align="center">
   <a href="README.md">English</a> ·
   <a href="https://haoming9527.github.io/realistic/"><strong>在线演示 ↗</strong></a> ·
   <a href="#工作原理">工作原理</a> ·
@@ -226,6 +232,15 @@ python3 -m unittest discover -s tests -p test_skill.py -v
 将 [`web/`](web/) 作为静态目录发布到站点根路径或子路径即可，无需构建。要在本地预览，请在仓库根目录运行 `python3 -m http.server 8000 --directory web`，然后打开 [localhost:8000](http://localhost:8000/)。
 
 本仓库通过 GitHub Pages 自动部署该目录。更换域名时，请同步更新 `web/index.html` 中的社交分享预览图地址（`og:image`）。
+
+## 星标趋势
+
+<a href="https://www.star-history.com/#Haoming9527/realistic&amp;Date">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=Haoming9527/realistic&amp;type=Date&amp;theme=dark">
+    <img alt="Realistic 的 GitHub 星标数量变化" src="https://api.star-history.com/svg?repos=Haoming9527/realistic&amp;type=Date" width="100%">
+  </picture>
+</a>
 
 ---
 

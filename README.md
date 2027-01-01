@@ -1,6 +1,12 @@
 [![Realistic — Build a world. Step inside.](.github/realistic.jpg)](https://haoming9527.github.io/realistic/)
 
 <p align="center">
+  <a href="https://www.npmjs.com/package/realistic"><img alt="npm version" src="https://img.shields.io/npm/v/realistic?style=flat-square&amp;color=7057dc"></a>
+  <a href="https://www.npmjs.com/package/realistic"><img alt="Monthly npm downloads" src="https://img.shields.io/npm/dm/realistic?style=flat-square&amp;color=4078ff"></a>
+  <a href="https://github.com/Haoming9527/realistic/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/Haoming9527/realistic?style=flat-square&amp;color=de9100"></a>
+</p>
+
+<p align="center">
   <a href="README_zh-CN.md">Simplified Chinese</a> ·
   <a href="https://haoming9527.github.io/realistic/"><strong>Demo ↗</strong></a> ·
   <a href="#how-it-works">How it works</a> ·
@@ -243,6 +249,15 @@ From the repository root, install test dependencies once with `npm ci --ignore-s
 Publish [`web/`](web/) as a static directory at any root or subpath. No build is required. To preview it locally, run `python3 -m http.server 8000 --directory web` and open [localhost:8000](http://localhost:8000/).
 
 GitHub Pages deploys this directory automatically. For a different domain, update the social preview URL (`og:image`) in `web/index.html`.
+
+## Star history
+
+<a href="https://www.star-history.com/#Haoming9527/realistic&amp;Date">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=Haoming9527/realistic&amp;type=Date&amp;theme=dark">
+    <img alt="GitHub stars over time for Realistic" src="https://api.star-history.com/svg?repos=Haoming9527/realistic&amp;type=Date" width="100%">
+  </picture>
+</a>
 
 ---
 
