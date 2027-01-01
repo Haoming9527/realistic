@@ -1,4 +1,6 @@
-[![Realistic — 构建一个世界，走进其中](.github/realistic.jpg)](https://haoming9527.github.io/realistic/)
+<h1 align="center"><img src="web/favicon.svg" width="30" height="30" alt=""> Realistic</h1>
+
+<p align="center">构建一个世界，<em>走进其中。</em></p>
 
 <p align="center">
   <a href="https://www.npmjs.com/package/realistic"><img alt="npm 版本" src="https://img.shields.io/npm/v/realistic?style=flat-square&amp;color=7057dc"></a>
@@ -8,7 +10,6 @@
 
 <p align="center">
   <a href="README.md">English</a> ·
-  <a href="https://haoming9527.github.io/realistic/"><strong>在线演示 ↗</strong></a> ·
   <a href="#工作原理">工作原理</a> ·
   <a href="#效果对比">效果对比</a> ·
   <a href="#示例提示词">示例提示词</a> ·

@@ -1,4 +1,6 @@
-[![Realistic — Build a world. Step inside.](.github/realistic.jpg)](https://haoming9527.github.io/realistic/)
+<h1 align="center"><img src="web/favicon.svg" width="30" height="30" alt=""> Realistic</h1>
+
+<p align="center">Build a world. <em>Step inside.</em></p>
 
 <p align="center">
   <a href="https://www.npmjs.com/package/realistic"><img alt="npm version" src="https://img.shields.io/npm/v/realistic?style=flat-square&amp;color=7057dc"></a>
@@ -8,7 +10,6 @@
 
 <p align="center">
   <a href="README_zh-CN.md">Simplified Chinese</a> ·
-  <a href="https://haoming9527.github.io/realistic/"><strong>Demo ↗</strong></a> ·
   <a href="#how-it-works">How it works</a> ·
   <a href="#benchmarks">Benchmarks</a> ·
   <a href="#try-a-prompt">Prompts</a> ·
