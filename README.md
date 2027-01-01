@@ -5,7 +5,7 @@
 <p align="center">
   <a href="https://www.npmjs.com/package/realistic"><img alt="npm version" src="https://img.shields.io/npm/v/realistic?style=flat-square&amp;color=7057dc"></a>
   <a href="https://www.npmjs.com/package/realistic"><img alt="Monthly npm downloads" src="https://img.shields.io/npm/dm/realistic?style=flat-square&amp;color=4078ff"></a>
-  <a href="https://github.com/Haoming9527/realistic/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/Haoming9527/realistic?style=flat-square&amp;color=de9100"></a>
+  <a href="https://github.com/Haoming9527/realistic/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/Haoming9527/realistic.svg?style=flat-square&amp;label=stars&amp;color=de9100"></a>
 </p>
 
 <p align="center">
