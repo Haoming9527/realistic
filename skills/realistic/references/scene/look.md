@@ -10,6 +10,14 @@ Trace each important source through the view. For direct sun, match the sky dire
 
 Set material scale from the object. Separate body color, fine normals and roughness. When the light or eye moves, check that a highlight shifts while a painted mark stays attached. Trace any wear to handling, weather or exposure. Avoid adding ambient occlusion where the lighting already accounts for it.
 
+## Choose the visible surface
+
+Start with the renderer's physically based material that best matches how the surface interacts with light. Identify what the camera sees at a boundary. Opaque paint on metal behaves as a dielectric. A chip can expose reflective metal. A transparent varnish contributes a separate reflection above the visible grain. Use a coverage mask for adjacent finishes and a layered shader for a coating over a base. Use transmission for a clear body and scattering where light spreads inside it.
+
+Match the light source's apparent size and check what the surface can reflect before tuning roughness. Compare a broad face and a grazing edge under the same light. Preserve a clean finish where the reference is uniform. Add maps or procedural variation only for features that affect the view. If the outline changes, model that change in shape.
+
+Check the actual map layout and scalar multipliers after import. For packed occlusion, roughness and metalness in red, green and blue respectively, [Blender](../blender/pbr-maps.md) leaves occlusion separate and [Three.js](../three/pbr-maps.md) uses the red channel for it. The [Godot helper](../../scripts/godot/kit.gd) reads roughness from red and takes scalar metalness. Split the maps or use native channel assignments for packed inputs. In [Unreal](../unreal/guide.md), trace the assigned instance through its parent material to verify the active masks. A slot name alone cannot establish the response.
+
 ## Static or live
 
 - Fixed lights and geometry can use traced indirect light, a UV bake or a spatial probe field. Cover the route including under overhangs. Space probes close enough to stay on the correct side of dividers. Pad UV charts and keep a consistent world-to-bake transform. Recompute affected lighting when emitters, occluders, openings or albedo change.

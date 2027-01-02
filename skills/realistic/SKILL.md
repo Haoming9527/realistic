@@ -14,6 +14,8 @@ Inspect the user's references first. For a new photorealistic scene without adeq
 
 Find a defining contour, a revealing junction or an interaction with light. Record the source and the decision it informed. Compare the first allowed view against that observation. References inform choices. Only match a specific composition when requested. If research is restricted or unavailable, work from permitted evidence and state important assumptions. For a repair, start with the supplied result and research the uncertain detail.
 
+When a key effect is unfamiliar, the current approach falls short or the user requests current methods, [research recent techniques](references/scene/reference.md#research-a-rendering-method) where permitted. Look for analogous works, scientific papers and practitioner interviews. Test a promising method against the existing approach only where it fits the shot, renderer and budget.
+
 ## Choose the deliverable
 
 Start with the matching output guide. Open additional guides only to answer a specific question. For a [repair](references/workflow/diagnosis.md), work on a copy, lock the original composition and pacing, and identify what to preserve. For a critique or technical check alone, report findings and stop.
@@ -32,7 +34,9 @@ Choose what the viewer should notice first and what gives it scale. Before locki
 
 Build editable geometry when the user asks for a 3D scene. Check supports and distinguish deliberate gaps from poor contact. Use evidence of wear where the scene calls for it.
 
-Follow the light past blockers to its receiver. When light should reveal something, [check the shape it reveals](references/scene/art-direction.md#follow-the-light-in-the-picture) at viewing size. Let relief and roughness shape the highlight. Keep reflections out of base color.
+Follow the light past blockers to its receiver. When light should reveal something, [check the shape it reveals](references/scene/art-direction.md#follow-the-light-in-the-picture) at viewing size.
+
+Use [physically based (PBR) materials](references/scene/look.md#choose-the-visible-surface) for physical surfaces. Match the exposed layer, relief scale and highlight to the reference. Keep lighting and reflections out of base color.
 
 ## Choose checks that can change the result
 
@@ -45,6 +49,8 @@ For expensive work, [estimate capacity](references/workflow/production.md) from 
 ## Test a cause before rendering again
 
 Inspect the first permitted view at delivery size. Compare what reads first with the brief. Find where a defect begins and ends. If it crosses several materials, check shared lighting, exposure or filtering first. If isolated, compare the affected surface with a nearby one under the same light.
+
+For pixelation, jagged edges or shimmer, [trace the first affected pass](references/scene/detail.md#diagnose-aliasing). Use anti-aliasing or shader filtering suited to the cause. Protect sharp detail and intentional texture.
 
 Choose a [physical check](references/scene/validation.md) that separates plausible causes. Predict one visible change and name a nearby detail to protect. Use existing pixels and geometry first. For a [controlled test](references/scene/experiments.md), vary one cause and hold exposure, framing, time and display transform fixed unless one of them is the variable. Use the smallest preview that resolves the issue within the review allowance.
 

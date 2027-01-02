@@ -6,6 +6,7 @@ import json
 import math
 import re
 import sys
+import unicodedata
 from collections import Counter
 from dataclasses import asdict, dataclass
 from functools import lru_cache
@@ -72,9 +73,10 @@ def read_index(directory=DIRECTORY):
 
 @lru_cache(maxsize=4096)
 def normalize(value):
-    return " ".join(
-        re.findall(r"[a-z0-9]+", value.casefold().replace("colour", "color"))
-    )
+    # Keep accented terms such as moiré searchable with either spelling.
+    text = unicodedata.normalize("NFD", value.casefold())
+    text = "".join(c for c in text if not unicodedata.combining(c))
+    return " ".join(re.findall(r"[a-z0-9]+", text.replace("colour", "color")))
 
 
 @lru_cache(maxsize=4096)

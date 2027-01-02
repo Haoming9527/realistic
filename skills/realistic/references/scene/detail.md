@@ -1,6 +1,24 @@
 # Will a fine mark survive the shot?
 
-Use the shot’s delivery raster and [camera track](../camera/motion.md#measure-framing-without-rendering). Mark the endpoints of a short groove, painted stripe or seam in world metres. The following example shows three samples within one exposure at a grazing angle.
+## Diagnose aliasing
+
+Inspect a native crop and the intended display size. Trace the first version showing the fault through the available source, render buffers, post-processing, encode and display. Check actual buffer dimensions against the displayed area in device pixels. Correct accidental magnification, nearest sampling or a low-resolution pass there. Preserve deliberate pixel art. A smoothing pass cannot recover missing detail.
+
+| Where the fault appears | First intervention | Protect |
+| --- | --- | --- |
+| Stepped geometry outlines | Check coverage samples on the target that draws the geometry. For stepped shadows check the shadow pass first. | Thin gaps and smooth curves |
+| Crawling texture or moiré at a slant | Check mip levels and anisotropic filtering. Preserve coverage in cutout mips. | Near texture and distant silhouette density |
+| Jagged lines drawn inside a shader | For an isolated threshold, smooth across the screen footprint of the continuous input using derivatives where supported. For repeated lines narrower than a pixel, integrate their coverage or use a prefiltered pattern. | Line weight and average brightness |
+| Sparkling glossy detail | Check whether unresolved normal variation makes a highlight flicker. Filter normals into roughness at coarse levels where supported. | Intentional glints and crisp nearby highlights |
+| Trails behind motion | Check motion vectors, newly revealed regions and history resets at cuts before increasing temporal accumulation. | Moving edges and the background they reveal |
+
+Use the active render path. In **Blender Cycles**, inspect pixel filter width and sample convergence separately. In **Three.js**, check the drawing buffer and any offscreen target's size and `samples`. Canvas antialiasing alone does not configure those targets. In **Godot 4**, check viewport 3D antialiasing and renderer support for roughness limiting. In **Unreal Engine 5**, inspect screen percentage and the active AA method. For detailed normal maps, check Normal to Roughness support.
+
+Compare the same crop and a nearby sharp feature. For interactive work, move, stop and reverse on the target device and check frame cost. For films use only locked stills and existing data until approval. A still cannot establish temporal stability.
+
+## Estimate projected width
+
+Use the shot’s delivery raster and [camera track](../camera/motion.md#measure-framing-without-rendering). Mark the endpoints of a short groove, painted stripe or seam in world metres. This optional example shows three samples within one exposure at a grazing angle.
 
 ```json
 {

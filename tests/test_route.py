@@ -28,6 +28,17 @@ class RouteTests(unittest.TestCase):
                 if output == "film":
                     self.assertIn("locked stills", advice["budget"])
 
+    def test_material_and_sampling_advice_stay_distinct(self):
+        for engine, output in product(route.ENGINES, route.LIMITS):
+            with self.subTest(engine=engine, output=output):
+                surface = route.choose(engine, output, "surface")
+                self.assertIn("references/scene/look.md", surface["guides"])
+                self.assertIn("references/" + route.ENGINES[engine], surface["guides"])
+                self.assertEqual("Kit.surface" in surface["first"], engine == "godot")
+                detail = route.choose(engine, output, "detail")
+                self.assertIn("references/scene/detail.md", detail["guides"])
+                self.assertNotIn("Kit.surface", detail["first"])
+
     def test_motion_does_not_always_invalidate_a_bake(self):
         for engine, expected in [
             ("threejs", "bakeHybrid"), ("godot", "LightmapGI"), ("unreal", "lightmap"),

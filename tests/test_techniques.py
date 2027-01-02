@@ -32,11 +32,11 @@ class TechniqueSearch(unittest.TestCase):
     def test_terms(self):
         # Sorted category/term pairs keep both cloud-shadow applications.
         pairs = sorted(f"{e.category}\t{t}" for e in self.entries for t in e.terms)
-        self.assertEqual(len(pairs), 357)
+        self.assertEqual(len(pairs), 360)
         self.assertEqual(len({e.category for e in self.entries}), 17)
         self.assertEqual(
             sha256("\n".join(pairs).encode()).hexdigest(),
-            "7933fef849e1d35886e316124ee78afb713c6b1a809d655ca3b6489f81980425",
+            "fed84bbf40c2f4f1147175dc451da80b8ec50fbfdafffbbe4ab6b8a1919dd605",
         )
         for e in self.entries:
             self.assertTrue(
@@ -51,6 +51,14 @@ class TechniqueSearch(unittest.TestCase):
 
     def test_problem_matching(self):
         for query, result in (
+            ("antialiasing", "Anti-Aliasing"),
+            ("pixelated edges", "Anti-Aliasing"),
+            ("moiré", "Mipmapping"),
+            ("moire pattern", "Mipmapping"),
+            ("shimmering textures", "Mipmapping"),
+            ("heat shimmer", "Heat Shimmer"),
+            ("specular shimmer", "Specular Anti-Aliasing"),
+            ("shader caching", "Shader Caching"),
             ("waxy faces", "Skin Shading"),
             ("wall light leak", "Light Leaking Prevention"),
             ("foot placement", "Foot IK / Foot Placement"),
@@ -92,6 +100,15 @@ class TechniqueSearch(unittest.TestCase):
         self.assertEqual(len(self.call("Cloud Shadows", "--limit", "2")), 2)
         self.assertEqual(self.call("zzzz", code=1), [])
         self.call("--limit", "0", code=2)
+
+    def test_delivery_modes(self):
+        for mode in ("offline", "interactive"):
+            for query, term in (("use anti-pixel shaders", "Anti-Aliasing"),
+                                ("use PBR materials", "PBR Materials")):
+                with self.subTest(mode=mode, query=query):
+                    result = self.call(query, "--mode", mode, "--limit", "1")
+                    self.assertIn(term, result[0]["terms"])
+        self.assertIn("Anti-Aliasing", self.call("jagged edges", "--mode", "offline")[0]["terms"])
         self.call("--category", "unknown", code=2)
 
 

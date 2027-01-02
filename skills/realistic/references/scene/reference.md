@@ -26,6 +26,18 @@ For a site reference, identify the date, visible side and viewing direction. Che
 
 Align sources in [local metric coordinates](construction.md). Check a landmark you left out of the fit. Record source, date, permitted use and uncertainty for each important dimension. Resolve conflicting years or surfaces before combining measurements. If access is limited, label what you inferred.
 
+## Research a rendering method
+
+When the visual target is clear but the implementation is uncertain, turn the hardest visible interaction into a question. Search by physical effect, failure and viewing conditions. A convincing reflection in a still may disappear when its source leaves the frame on a walk.
+
+Choose the evidence that can settle the question. Use public, non-sensitive search terms and respect research limits.
+
+- **Analogous work.** Inspect a finished shot or running scene with similar scale, movement and light. Identify what stays fixed, what changes and what the viewer can see beyond the main subject.
+- **Interviews and production breakdowns.** Look for the artist or engineer describing that effect. Separate what they confirm from your inference. Check whether a locked camera, compositing or offline processing made the result possible.
+- **Scientific papers.** Look for recent work alongside an established baseline. Read the method, comparisons and failure cases. Check required inputs, resolution, motion, hardware and cost. Verify support against documentation for the installed renderer.
+
+Adapt the smallest useful part. Predict where it should improve the image and where it might fail. Compare with the baseline at matched scale using [permitted tests](experiments.md). Keep it only if the gain survives delivery and fits the budget. Prefer the simpler method on a tie. Record the source, decision and evidence in existing project notes. Stop once the choice is clear.
+
 ## Build terrain from a survey
 
 For large landforms, check whether a bare-earth height grid resolves the ridges, drainage and saddles visible in the shot. Estimate how many pixels one sample covers at the nearest and farthest surfaces. Check units, coordinate system, tile edges, north direction, missing values and vertical jumps. Preserve the original grid and record any deliberate changes to the geography.

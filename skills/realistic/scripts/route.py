@@ -46,7 +46,8 @@ CHECKS = {
               "scale. Preserve broad shape and avoid adding detail that aliases in motion.",
     "motion": "Separate camera, lens and subject motion. Check near and far landmarks through the "
               "transition and preserve intentional cuts, holds and sliding.",
-    "surface": "Check map scale and color spaces. Wear should stay attached while gloss responds "
+    "surface": "Match the exposed layer to the reference. Check map scale, channels and color spaces. "
+               "Wear should stay attached while gloss responds "
                "to light or view direction. Preserve the silhouette.",
     "lighting": "Trace the source to a visible receiver. Enabling it should brighten the receiver "
                 "while a shielded patch stays stable.",
@@ -88,7 +89,8 @@ TOOLS = {
     "godot": {
         "framing": "Check the active Camera3D projection and clipping, then confirm the drawn pose with capture.gd.",
         "contact": "Use scene_bounds.gd measure on live MeshInstance3D nodes.",
-        "surface": "Check Kit.surface on imported UVs or Kit.finish for local triplanar detail.",
+        "surface": "Check Kit.surface on imported UVs or Kit.finish for local triplanar detail. "
+                   "Kit.surface reads roughness from red. Route packed ORM channels separately.",
         "light": "Inspect light range, masks and caster settings. For a new focused source use Kit.spot.",
         "reflection": "Check live reflection support for changing surroundings. For a static interior, "
                       "run check_renderer.gd only if a separate fixture is allowed before using Kit.room_probe.",
@@ -136,11 +138,15 @@ def choose(engine, output, issue, fixed=False):
             if issue == "resume":
                 verify = "Check saved source, caches and accepted output against the last valid checkpoint."
     elif issue == "reference":
-        first = "Inspect sources first. Use reference_fit.py for corresponding screen landmarks in a matched view."
+        first = (
+            "Inspect sources first. Use reference_fit.py for corresponding screen landmarks in a matched view. "
+            "For an uncertain effect, check comparable work and renderer support before testing a method."
+        )
         guides = ["scene/reference.md"]
     elif issue == "detail":
         first = (
-            "Check actual render dimensions and scaling before editing textures. With a compatible "
+            "Check actual render dimensions and scaling first. Locate the first pass with jagged edges, "
+            "texture shimmer or unstable highlights before choosing a filter. With a compatible "
             "track, use detail.py on the feature endpoints and the measured width and normal."
         )
         guides = ["scene/detail.md"]
@@ -183,6 +189,8 @@ def choose(engine, output, issue, fixed=False):
         if issue == "contact":
             first += " Declare intended relationships and run geometry_check.py on the bounds."
             guides = ["scene/geometry-check.md"]
+        elif issue == "surface":
+            guides.append("scene/look.md")
         elif issue == "exposure" and engine in ("blender", "threejs"):
             guides = ["camera/adaptation.md"]
         if issue == "exposure":

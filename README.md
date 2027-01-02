@@ -48,7 +48,7 @@ Realistic turns your prompt into an editable 3D scene. Your agent can [choose a 
 
 A window reflection painted onto a glazed jug can look photorealistic in a still. Walk past it and the illusion breaks. The reflection should slide across the glaze while the speckles stay put.
 
-1. **Build an editable scene.** The agent uses your references or a shot plan to set scale, framing and light. It builds or repairs the geometry and materials in your project.
+1. **Build an editable scene.** The agent uses references to set scale, framing, light and [physically based materials](skills/realistic/references/scene/look.md#choose-the-visible-surface). For difficult effects, it can [research current techniques](skills/realistic/references/scene/reference.md#research-a-rendering-method) and test what fits your renderer and budget.
 2. **Test what should change.** The agent [checks the scene](skills/realistic/references/workflow/interactive.md) from repeatable views. For the jug, it moves the camera and checks that the reflection moves independently of the surface texture.
 3. **Get a second opinion.** Each round, one [independent reviewer](#how-the-review-works) sees the renders without the prompt or build history. The agent fixes the most visible flaws and checks the same views again until they pass or you approve them.
 

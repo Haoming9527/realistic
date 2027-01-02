@@ -1,6 +1,6 @@
 # Choose a technique for a visible problem
 
-Start from one observable failure or a needed effect. The commands below illustrate separate searches. Use terms from the brief. Read only the most relevant results. Use the engine the scene actually runs on. A name in this index does not mean a specific build, GPU or browser supports the feature.
+Start from one observable failure or a needed effect. These optional commands illustrate separate searches. Use terms from the brief. Read only the most relevant results. Use the engine the scene actually runs on. A name in this index does not mean a specific build, GPU or browser supports the feature.
 
 ```sh
 python3 "$R/scripts/techniques.py" --list
@@ -23,6 +23,8 @@ Translate a request for better graphics into an observable change. For example, 
 
 | Cue | Technique and starting point | Check in the shot |
 | --- | --- | --- |
+| Different surfaces all look plastic | [Choose the visible layer](look.md#choose-the-visible-surface) and check reflection coverage before adjusting roughness. | Paint retains its body color where exposed metal reflects the environment. |
+| Pixelated edges or shimmering detail | [Locate the aliasing or resolution loss](detail.md#diagnose-aliasing) before choosing a filter. | The affected edge or pattern reads clearly without softening nearby detail. |
 | Grain stretches or slides | Use **texture mapping** with measured repeats, aligned UVs and linear data maps in [Blender](../blender/pbr-maps.md) or [Three.js](../three/pbr-maps.md). | A knot stays fixed to the moving wood while its highlight shifts. |
 | Leaf, lace or grille has a rectangular border | Use **alpha masking** in [Blender](../blender/pbr-maps.md#alpha-masking) or [Three.js](../three/pbr-maps.md#alpha-masking). Give close edges that reveal thickness real geometry. | Holes survive in the silhouette and shadow. There is no dark fringe against the sky. |
 | Stone ridges should break the outline | Use **tessellation and displacement** in [Blender](../blender/pbr-maps.md#silhouette-displacement) or [Three.js](../three/pbr-maps.md#silhouette-displacement). Reserve bump or normal maps for finer relief. | The profile changes at grazing angles without cracks, floating objects or excessive triangles. |
